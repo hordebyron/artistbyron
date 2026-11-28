@@ -8,9 +8,9 @@
 <style>
 .growth-art{display:block;width:100%;max-width:520px;height:auto;border-radius:var(--radius);border:1px solid var(--line);margin:0 auto 14px}
 .growth-sub{font-size:1.05rem;color:var(--muted);margin-top:-8px}
-.growth-top{display:flex;gap:24px;align-items:flex-start;margin-bottom:18px}
+.growth-top{display:flex;gap:24px;align-items:stretch;margin-bottom:18px}
 .growth-top .growth-art{flex:0 0 46%;max-width:520px;margin:0}
-.growth-top .growth-copy{flex:1;min-width:0}
+.growth-top .growth-copy{flex:1;min-width:0;display:flex;flex-direction:column}
 .growth-copy h1{margin-top:0}
 @media (max-width:759px){
   .growth-top{display:block;margin-bottom:0}
@@ -32,7 +32,7 @@
 #xrp-qr img{max-width:220px;height:auto;display:block;margin:8px auto}
 #xrp-qr .btn{display:inline-block}
 @media (min-width:760px){
-  .chain-btns{grid-template-columns:repeat(2,1fr);column-gap:48px}
+  .chain-btns{grid-template-columns:repeat(2,1fr);column-gap:48px;margin-top:auto}
   .chain-btn{padding:14px 8px;font-size:1rem;line-height:1.3}
 }
 /* Pill pay buttons (v234): a coin logo overlapping the left edge of a pill
@@ -58,7 +58,7 @@
 .info-box .trait-list li{padding:5px 0}
 @media (min-width:760px){ .info-grid{grid-template-columns:repeat(3,1fr)} }
 </style>
-<link rel="stylesheet" href="style.css?v=234">
+<link rel="stylesheet" href="style.css?v=236">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -75,28 +75,23 @@
       <div class="mint-bar"><div class="mint-bar-fill" id="growth-bar-fill" style="width:0%"></div></div>
       <p class="small" id="growth-breakdown">0 on WAX &middot; 0 on XRP</p>
       <div class="badges"><span class="badge">20 editions</span><span class="badge">WAX and XRP</span><span class="badge">Pay in DHC or $HORDE</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
+      <div class="chain-btns">
+        <div class="chain-col">
+          <button class="btn chain-btn pay-pill" type="button" data-chain="wax" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">1000 DHC</span></button>
+          <p class="small flow-status" id="wax-status" hidden></p>
+          <p class="small">Having trouble? <a href="growth-from-death-claim.html?d=23">Open the full WAX claim page</a></p>
+        </div>
+        <div class="chain-col">
+          <button class="btn chain-btn pay-pill" type="button" data-chain="xrp" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">19M HORDE</span></button>
+          <p class="small flow-status" id="xrp-status" hidden></p>
+          <div id="xrp-qr" hidden></div>
+          <p class="small">Having trouble? <a href="growth-from-death-pay.html">Open the full $HORDE pay page</a></p>
+        </div>
+      </div>
     </div>
   </div>
-
-  <section class="card" id="mint-card">
-    <h2>Get yours</h2>
-    <p>20 editions, one shared pool across WAX and XRP. Pay in DHC on WAX, or in $HORDE on XRP. Tap your chain.</p>
-    <div class="chain-btns">
-      <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="wax" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">1000 DHC</span></button>
-        <p class="small flow-status" id="wax-status" hidden></p>
-        <p class="small">Having trouble? <a href="growth-from-death-claim.html?d=23">Open the full WAX claim page</a></p>
-      </div>
-      <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="xrp" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">19M HORDE</span></button>
-        <p class="small flow-status" id="xrp-status" hidden></p>
-        <div id="xrp-qr" hidden></div>
-        <p class="small">Having trouble? <a href="growth-from-death-pay.html">Open the full $HORDE pay page</a></p>
-      </div>
-    </div>
-    <p class="small" id="growth-note">Live now. Tap your chain to buy. The counter is the shared pool across both chains.</p>
-    <p>Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
-  </section>
+  <p class="small" id="growth-note">Live now. Tap your chain to buy. The counter is the shared pool across both chains.</p>
+  <p>Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
 
   <div class="info-grid">
     <section class="card info-box">
