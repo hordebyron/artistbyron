@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=232">
+<link rel="stylesheet" href="style.css?v=233">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -668,7 +668,7 @@ function loadDrops(){
   var st = document.getElementById('drops-status');
   if (!box) return;
   var now = Math.floor(Date.now() / 1000);
-  var drops = (window.WAX_DROPS || []).filter(function(d){ return !d.end_time || d.end_time > now; }).slice(0, 3);
+  var drops = (window.WAX_DROPS || []).filter(function(d){ return !d.end_time || d.end_time > now; });
   if (!drops.length) { st.textContent = 'No drops are open right now. Check back soon.'; box.innerHTML = ''; return; }
   /* Paint right away from the list above. The claimed counts refresh in the
      background afterwards; if they never arrive, the saved counts stand. */

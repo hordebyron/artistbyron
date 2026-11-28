@@ -341,11 +341,12 @@ h1,h2,h3,.brand,.door-label b,.pick b{font-family:"Special Elite",Impact,"Arial 
 [hidden]{display:none!important}
 
 /* Newest Drop strip (WAX market, Nov 2026): the newest live drops first,
-   then the filters, then the market wall. On phones the strip scrolls sideways. */
-.drops-strip{display:grid;grid-template-columns:repeat(3,minmax(0,280px));gap:14px;justify-content:center}
-.drop-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);text-decoration:none;color:var(--ink);min-width:0}
+   then the filters, then the market wall. The strip scrolls sideways on
+   every screen, so when there are more than fit, the next one is a scroll over. */
+.drops-strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.drop-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);text-decoration:none;color:var(--ink);min-width:0;flex:0 0 280px;scroll-snap-align:start}
 .drop-card:hover{border-color:var(--red)}
-@media(max-width:640px){.drops-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px}.drop-card{flex:0 0 78%;scroll-snap-align:start}}
+@media(max-width:640px){.drop-card{flex:0 0 78%}}
 
 /* Detail popup (WAX market, Nov 2026): tap any card for the bigger picture
    and the details, AtomicHub style. On phones it opens as a sheet, not a box. */
