@@ -7,14 +7,56 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=220">
+<link rel="stylesheet" href="style.css?v=227">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  #first-visit-notice { display: none; margin: 14px 0 0; padding: 12px 16px; border: 1px solid var(--gold); border-radius: 10px; background: var(--panel2); }
+  #first-visit-notice.show { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  #first-visit-notice .fv-text { flex: 1 1 260px; font-size: 1rem; }
+  #first-visit-notice .fv-text b { color: var(--gold); }
+  #first-visit-notice .fv-actions { display: flex; gap: 8px; align-items: center; }
+  #first-visit-notice .fv-dismiss { background: transparent; border: 0; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 4px 8px; }
+  #first-visit-notice .fv-dismiss:hover { color: var(--ink); }
+</style>
 </head>
 <body>
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
+
+<div id="first-visit-notice" role="note">
+  <span class="fv-text"><b>First time here?</b> Join the Horde, it is free. Register and you are entered to win a Horde Reward, first 100 only.</span>
+  <span class="fv-actions">
+    <a class="btn" href="register.html">Register free</a>
+    <button class="fv-dismiss" type="button" id="first-visit-dismiss" aria-label="Dismiss">&times;</button>
+  </span>
+</div>
+<script>
+/* First-visit register notice: shows only to a visitor who has never
+   registered and has never dismissed it. Dismissing it hides it for good.
+   Tapping Register leaves it alone, so if they come back without having
+   registered, it shows again. Once they register, it never shows. */
+(function(){
+  var box = document.getElementById('first-visit-notice');
+  if (!box) return;
+  var seen = false, registered = false;
+  try { seen = localStorage.getItem('horde_first_visit_seen') === '1'; } catch (e) {}
+  try {
+    var p = JSON.parse(localStorage.getItem('horde_profile') || 'null');
+    var r = JSON.parse(localStorage.getItem('horde_registration') || 'null');
+    var w = p || r;
+    registered = !!(w && (w.name || w.wax || w.xrp || w.email));
+  } catch (e) {}
+  if (registered || seen) return;
+  box.classList.add('show');
+  var d = document.getElementById('first-visit-dismiss');
+  if (d) d.addEventListener('click', function(){
+    try { localStorage.setItem('horde_first_visit_seen', '1'); } catch (e) {}
+    box.classList.remove('show');
+  });
+})();
+</script>
 
 <p class="horde-intro">The Horde is my crew. Collectors, regulars, and anyone who shows up for the art.</p>
 
