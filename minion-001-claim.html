@@ -6,18 +6,20 @@
 <!-- Minion 001 NoName (Axe Ready) claim page: same login, same claim as sub-drop.html, with the payment attached in front of the claim in ONE wallet transaction. The drop is chosen by ?d= in the address. -->
 <title>Axe Ready - Minion 001 - pay with WAX</title>
 <meta name="description" content="Mint Minion 001 NoName, Axe Ready, with WAX. 50 cents for registered Horde members, a dollar for everyone else. Your Minion mints the moment you pay, right here on artistbyron.ca.">
-<link rel="stylesheet" href="style.css?v=225">
+<link rel="stylesheet" href="style.css?v=226">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-  #buy-card .buy-row { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
-  #buy-card img { width: 200px; max-width: 48vw; height: auto; display: block; }
-  #buy-card .buy-info { text-align: left; min-width: 220px; }
-  #buy-card .buy-price { font-size: 1.5em; font-weight: 700; margin: 0 0 2px; }
-  #buy-card #claim-btn { font-size: 1.05em; }
+  #buy-card .buy-row { display: flex; gap: 16px; align-items: center; justify-content: center; }
+  #buy-card img { width: 340px; max-width: 56vw; height: auto; display: block; flex: 0 0 auto; }
+  #buy-card .buy-info { text-align: left; flex: 1 1 auto; min-width: 0; }
+  #buy-card .buy-price { font-size: 1.4em; font-weight: 700; margin: 0 0 2px; }
+  #buy-card #claim-btn { font-size: 1em; width: 100%; }
   @media (max-width: 560px) {
-    #buy-card .buy-info { text-align: center; }
+    #buy-card .buy-row { gap: 12px; }
+    #buy-card .buy-price { font-size: 1.15em; }
+    #buy-card #claim-btn { font-size: 0.9em; }
   }
 </style>
 </head>
