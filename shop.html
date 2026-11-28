@@ -48,7 +48,7 @@
   .prod.feature{grid-template-columns:220px 1fr;gap:22px}
 }
 </style>
-<link rel="stylesheet" href="style.css?v=223">
+<link rel="stylesheet" href="style.css?v=224">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -631,7 +631,27 @@
   /* ---------- ETH / Base: injected EVM provider, else EIP-681 QR ---------- */
   async function payEth(o, result, my){
     if (!window.ethereum || typeof window.ethereum.request !== 'function') { showQrFallback(o, result, my); return; }
-    setR(result, '<p>Your wallet is asking you to approve sending ' + esc(o.amount) + ' ETH.</p>', my);
+    var chainId = await window.ethereum.request({ method: 'eth_chainId' });
+    if (parseInt(chainId, 16) !== 8453) {
+      setR(result, '<p>Switching your wallet to the Base network.</p>', my);
+      try {
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
+      } catch (e5) {
+        if (e5 && e5.code === 4902) {
+          try {
+            await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: '0x2105', chainName: 'Base', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: ['https://mainnet.base.org'], blockExplorerUrls: ['https://basescan.org'] }] });
+          } catch (e6) {
+            throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again.');
+          }
+        } else {
+          throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again.');
+        }
+      }
+      if (result._attempt !== my) return;
+      chainId = await window.ethereum.request({ method: 'eth_chainId' });
+      if (parseInt(chainId, 16) !== 8453) throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again.');
+    }
+    setR(result, '<p>Your wallet is asking you to approve sending ' + esc(o.amount) + ' ETH on Base.</p>', my);
     var accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
     if (result._attempt !== my) return;
     var from = accounts && accounts[0];
