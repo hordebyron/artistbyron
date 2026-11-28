@@ -6,7 +6,7 @@
 <!-- Minion 001 NoName (Axe Ready) pay page for XRP, Base and Solana: the buyer pays the Horde, then the minions mint the Minion to them. The chain and tier come from ?chain= and ?tier= in the address. Prices are fixed at setup from the live rate (27 Nov 2026), the same as the WAX drops. -->
 <title>Axe Ready - Minion 001 - pay</title>
 <meta name="description" content="Mint Minion 001 NoName, Axe Ready, with XRP, ETH or SOL. 50 cents for registered Horde members, a dollar for everyone else. You pay, the minions mint your Minion to you.">
-<link rel="stylesheet" href="style.css?v=223">
+<link rel="stylesheet" href="style.css?v=235">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -305,7 +305,7 @@ function solBlockhash(){
     return Promise.race([
       fetch(SOL_BLOCKHASH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY }, body: '{}' })
         .then(function(r){ if (!r.ok) throw new Error('blockhash ' + r.status); return r.json(); })
-        .then(function(j){ if (!j.blockhash) throw new Error('no blockhash'); return j.blockhash; }),
+        .then(function(j){ if (!j.blockhash) throw new Error('no blockhash'); return j; }),
       new Promise(function(_, reject){ setTimeout(function(){ reject(new Error('timeout')); }, 8000); })
     ]).catch(function(){
       if (tries < 3) return attempt();
@@ -315,6 +315,13 @@ function solBlockhash(){
   return attempt();
 }
 async function paySol(){
+  /* Phantom injects window.solana a beat after the page loads, and Brave can
+     be slow to do it. Wait a few seconds for it before saying no wallet. */
+  var waited = 0;
+  while ((!window.solana || typeof window.solana.signAndSendTransaction !== 'function') && waited < 4000) {
+    await new Promise(function(r){ setTimeout(r, 250); });
+    waited += 250;
+  }
   if (!window.solana || typeof window.solana.signAndSendTransaction !== 'function') throw new Error('no wallet on this device');
   if (typeof Buffer === 'undefined') {
     try {
@@ -335,13 +342,20 @@ async function paySol(){
   var provider = window.solana;
   setStatus('Connecting your Solana wallet…');
   await provider.connect();
-  var from = provider.publicKey;
-  if (!from) throw new Error('your wallet did not share an address');
+  if (!provider.publicKey) throw new Error('your wallet did not share an address');
   setStatus('Connected. Getting the latest Solana block…');
-  var blockhash = await solBlockhash();
+  var bh = await solBlockhash();
+  /* Rebuild the sender as one of THIS page's PublicKeys. provider.publicKey
+     comes from Phantom's own copy of web3.js; mixing it into a Transaction
+     built with the page's web3.js can serialise wrong, and Phantom's
+     simulation then fails ("Failed to simulate the results of this
+     request"). Rebuilding from the address string keeps every key in the
+     transaction an instance of the page's PublicKey class. */
+  var from = new solanaWeb3.PublicKey(provider.publicKey.toBase58());
   var tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: from, toPubkey: new solanaWeb3.PublicKey(C.payTo), lamports: T.lamports }));
   tx.feePayer = from;
-  tx.recentBlockhash = blockhash;
+  tx.recentBlockhash = bh.blockhash;
+  if (bh.lastValidBlockHeight) tx.lastValidBlockHeight = bh.lastValidBlockHeight;
   setStatus('Your Solana wallet is asking you to approve sending ' + T.amount + ' SOL.');
   var sig = await provider.signAndSendTransaction(tx);
   var signature = (sig && sig.signature) || sig;

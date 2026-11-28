@@ -48,7 +48,7 @@
   .prod.feature{grid-template-columns:220px 1fr;gap:22px}
 }
 </style>
-<link rel="stylesheet" href="style.css?v=224">
+<link rel="stylesheet" href="style.css?v=235">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -669,7 +669,7 @@
       return Promise.race([
         fetch(SOL_BLOCKHASH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY }, body: '{}' })
           .then(function(r){ if (!r.ok) throw new Error('blockhash ' + r.status); return r.json(); })
-          .then(function(j){ if (!j.blockhash) throw new Error('no blockhash'); return j.blockhash; }),
+          .then(function(j){ if (!j.blockhash) throw new Error('no blockhash'); return j; }),
         new Promise(function(_, reject){ setTimeout(function(){ reject(new Error('timeout')); }, 8000); })
       ]).catch(function(){
         if (tries < 3) return attempt();
@@ -679,6 +679,13 @@
     return attempt();
   }
   async function paySol(o, result, my){
+    /* Phantom injects window.solana a beat after the page loads, and Brave can
+       be slow to do it. Wait a few seconds for it before falling back to QR. */
+    var waited = 0;
+    while ((!window.solana || typeof window.solana.signAndSendTransaction !== 'function') && waited < 4000) {
+      await new Promise(function(r){ setTimeout(r, 250); });
+      waited += 250;
+    }
     if (!window.solana || typeof window.solana.signAndSendTransaction !== 'function') { showQrFallback(o, result, my); return; }
     if (typeof Buffer === 'undefined') {
       try {
@@ -702,14 +709,22 @@
     if (result._attempt !== my) return;
     var from = provider.publicKey;
     if (!from) { showQrFallback(o, result, my); return; }
-    var blockhash;
+    var bh;
     try {
       setR(result, '<p>Connected. Getting the latest Solana block…</p>', my);
-      blockhash = await solBlockhash();
+      bh = await solBlockhash();
     } catch (e) { showQrFallback(o, result, my); return; }
-    var tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: from, toPubkey: new solanaWeb3.PublicKey(o.wallet), lamports: solToLamports(o.amount) }));
-    tx.feePayer = from;
-    tx.recentBlockhash = blockhash;
+    /* Rebuild the sender as one of THIS page's PublicKeys. provider.publicKey
+       comes from Phantom's own copy of web3.js; mixing it into a Transaction
+       built with the page's web3.js can serialise wrong, and Phantom's
+       simulation then fails ("Failed to simulate the results of this
+       request"). Rebuilding from the address string keeps every key in the
+       transaction an instance of the page's PublicKey class. */
+    var fromKey = new solanaWeb3.PublicKey(from.toBase58());
+    var tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: fromKey, toPubkey: new solanaWeb3.PublicKey(o.wallet), lamports: solToLamports(o.amount) }));
+    tx.feePayer = fromKey;
+    tx.recentBlockhash = bh.blockhash;
+    if (bh.lastValidBlockHeight) tx.lastValidBlockHeight = bh.lastValidBlockHeight;
     if (result._attempt !== my) return;
     setR(result, '<p>Your Solana wallet is asking you to approve sending ' + esc(o.amount) + ' SOL.</p>', my);
     var sig = await provider.signAndSendTransaction(tx);
