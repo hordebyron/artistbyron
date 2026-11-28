@@ -31,12 +31,16 @@
 .chain-btn.btn-xrp{background:#fff !important;color:#111 !important;border:1px solid #c9d4dd}
 .chain-btn.btn-xrp:hover{background:#eef4f8 !important}
 .chain-btn:disabled{opacity:.55;cursor:not-allowed}
+.chain-col{display:flex;flex-direction:column;gap:8px}
+.flow-status{min-height:1.2em}
+#xrp-qr img{max-width:220px;height:auto;display:block;margin:8px auto}
+#xrp-qr .btn{display:inline-block}
 @media (min-width:760px){
   .chain-btns{grid-template-columns:repeat(2,1fr)}
   .chain-btn{padding:14px 8px;font-size:1rem;line-height:1.3}
 }
 </style>
-<link rel="stylesheet" href="style.css?v=230">
+<link rel="stylesheet" href="style.css?v=231">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -60,8 +64,17 @@
     <h2>Get yours</h2>
     <p>20 editions, one shared pool across WAX and XRP. Pay in DHC on WAX, or in $HORDE on XRP. Tap your chain.</p>
     <div class="chain-btns">
-      <button class="btn chain-btn btn-wax" type="button" data-chain="wax" disabled>Pay on WAX &middot; 1,000 DHC</button>
-      <button class="btn chain-btn btn-xrp" type="button" data-chain="xrp" disabled>Pay on XRP &middot; 19,000,000 $HORDE</button>
+      <div class="chain-col">
+        <button class="btn chain-btn btn-wax" type="button" data-chain="wax" disabled>Pay on WAX &middot; 1,000 DHC</button>
+        <p class="small flow-status" id="wax-status" hidden></p>
+        <p class="small">Having trouble? <a href="growth-from-death-claim.html?d=23">Open the full WAX claim page</a></p>
+      </div>
+      <div class="chain-col">
+        <button class="btn chain-btn btn-xrp" type="button" data-chain="xrp" disabled>Pay on XRP &middot; 19,000,000 $HORDE</button>
+        <p class="small flow-status" id="xrp-status" hidden></p>
+        <div id="xrp-qr" hidden></div>
+        <p class="small">Having trouble? <a href="growth-from-death-pay.html">Open the full $HORDE pay page</a></p>
+      </div>
     </div>
     <p class="small" id="growth-note">Live now. Tap your chain to buy. The counter is the shared pool across both chains.</p>
     <p>Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
@@ -87,46 +100,44 @@
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="showcase.html">Showcase</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on Loot Crates and first dibs on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script>
-/* Growth From Death mint: two big chain buttons with the price in each, and
-   a counter for the shared pool of 20. The counter reads the WAX template's
-   issued supply live and adds the XRP mints from
+/* Growth From Death: the two chain buttons trigger the wallet RIGHT HERE,
+   no new page. WAX logs in (Anchor / Cloud Wallet) and claims drop 23 in
+   one transaction (1,000 DHC transfer + claim). XRP opens Xaman inline
+   (QR / deep link) for the 19,000,000 $HORDE payment. The counter is the
+   shared pool of 20: WAX issued supply live + XRP mints from
    data/growth-from-death-counter.json (the minions update that file after
-   each XRP mint). At 20 the buttons say Sold out. */
+   each XRP mint). At 20 both buttons say Sold out. The full claim and pay
+   pages stay as fallbacks, linked under each button. */
 (function(){
   var countEl = document.getElementById('growth-count');
   var barFill = document.getElementById('growth-bar-fill');
   var breakdownEl = document.getElementById('growth-breakdown');
   var note = document.getElementById('growth-note');
-  var chainBtns = document.querySelectorAll('.chain-btn');
-  var MINT = {
-    wax: 'growth-from-death-claim.html?d=23',
-    xrp: 'growth-from-death-pay.html'
-  };
-  var PRICE = {
-    wax: '1,000 DHC',
-    xrp: '19,000,000 $HORDE'
-  };
-  var CHAIN_NAME = { wax: 'WAX', xrp: 'XRP' };
-  window.__growthMint = MINT;
-  window.__growthPrice = PRICE;
+  var waxBtn = document.querySelector('.chain-btn[data-chain="wax"]');
+  var xrpBtn = document.querySelector('.chain-btn[data-chain="xrp"]');
+  var waxStatus = document.getElementById('wax-status');
+  var xrpStatus = document.getElementById('xrp-status');
+  var xrpQr = document.getElementById('xrp-qr');
+  var PRICE = { wax: '1,000 DHC', xrp: '19,000,000 $HORDE' };
   var totalMinted = 0;
+  var waxDone = false, xrpDone = false, waxBusy = false, xrpBusy = false;
+  window.__growthPrice = PRICE;
+  window.__growthSetTotal = function(n){ totalMinted = n; renderButtons(); };
+  window.__growthTotal = function(){ return totalMinted; };
+  function setWaxStatus(msg){ if (waxStatus) { waxStatus.hidden = false; waxStatus.textContent = msg; } }
+  function setXrpStatus(msg){ if (xrpStatus) { xrpStatus.hidden = false; xrpStatus.textContent = msg; } }
   function renderButtons(){
     var soldOut = totalMinted >= 20;
-    chainBtns.forEach(function(b){
-      var c = b.getAttribute('data-chain');
-      var price = PRICE[c];
-      var url = MINT[c];
-      var name = CHAIN_NAME[c] || c.toUpperCase();
-      if (soldOut) {
-        b.disabled = true;
-        b.removeAttribute('data-href');
-        b.textContent = 'Sold out \u00b7 ' + name;
-      } else {
-        b.disabled = false;
-        b.setAttribute('data-href', url);
-        b.textContent = 'Pay on ' + name + ' \u00b7 ' + price;
-      }
-    });
+    if (waxBtn && !waxBusy) {
+      if (soldOut) { waxBtn.disabled = true; waxBtn.textContent = 'Sold out \u00b7 WAX'; }
+      else if (waxDone) { waxBtn.disabled = true; waxBtn.textContent = 'Claimed'; }
+      else { waxBtn.disabled = false; waxBtn.textContent = 'Pay on WAX \u00b7 ' + PRICE.wax; }
+    }
+    if (xrpBtn && !xrpBusy) {
+      if (soldOut) { xrpBtn.disabled = true; xrpBtn.textContent = 'Sold out \u00b7 XRP'; }
+      else if (xrpDone) { xrpBtn.disabled = true; xrpBtn.textContent = 'Paid'; }
+      else { xrpBtn.disabled = false; xrpBtn.textContent = 'Pay on XRP \u00b7 ' + PRICE.xrp; }
+    }
     if (note) note.textContent = soldOut ? 'Sold out. All 20 Growth From Death pieces are minted.' : 'Live now. Tap your chain to buy. The counter is the shared pool across both chains.';
   }
   async function refreshCount(){
@@ -153,16 +164,259 @@
     if (breakdownEl) breakdownEl.textContent = wax + ' on WAX \u00b7 ' + xrp + ' on XRP';
     renderButtons();
   }
-  chainBtns.forEach(function(b){
-    b.addEventListener('click', function(){
-      if (b.disabled) return;
-      var url = b.getAttribute('data-href');
-      if (url) location.href = url;
-    });
-  });
   renderButtons();
   refreshCount();
   setInterval(refreshCount, 60000);
+
+  /* ---- WAX: log in and claim drop 23 in one transaction, right here.
+     Same drop, price and transaction as the claim page. ---- */
+  var CONTRACT = 'hordedrop421';
+  var DROP_ID = 23;
+  var PRICE_STR = '1000.00000000 DHC';
+  var TOKEN_CONTRACT = 'dahordescoin';
+  var TOKEN_SYMBOL = 'DHC';
+  var TEMPLATE_ID = 912620;
+  var MAX_CLAIMABLE = 20;
+  var CHAIN_ID = '1064487b3cd1a897ce03ae5b6a865651747e2e152090f99c1d19d44e01aea5a4';
+  var CHAIN_URL = 'https://wax.greymass.com';
+  var waxKit = null, waxSession = null, waxDropLive = true;
+  function dispPrice(s){
+    if (!s) return 'Free';
+    var p = String(s).split(' ');
+    var n = parseFloat(p[0]);
+    return (isNaN(n) ? p[0] : String(n)) + (p[1] ? ' ' + p[1] : '');
+  }
+  async function waxTableRows(code, scope, table, lower, upper){
+    var body = { json: true, code: code, scope: scope, table: table, limit: 100 };
+    if (lower !== undefined) { body.lower_bound = lower; body.upper_bound = upper; }
+    var res = await fetch(CHAIN_URL + '/v1/chain/get_table_rows', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('table ' + table + ' ' + res.status);
+    var json = await res.json();
+    return json.rows || [];
+  }
+  async function waxTokenBalance(account){
+    var res = await fetch(CHAIN_URL + '/v1/chain/get_currency_balance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: TOKEN_CONTRACT, account: account, symbol: TOKEN_SYMBOL }) });
+    if (!res.ok) throw new Error('balance ' + res.status);
+    var arr = await res.json();
+    return (arr && arr.length) ? arr[0] : '0.00000000 ' + TOKEN_SYMBOL;
+  }
+  async function checkWaxDrop(){
+    try {
+      var rows = await waxTableRows(CONTRACT, CONTRACT, 'drops');
+      var drop = null;
+      for (var i = 0; i < rows.length; i++) { if (rows[i].drop_id === DROP_ID) drop = rows[i]; }
+      if (!drop) { waxDropLive = false; return; }
+      var claimed = parseInt(drop.claimed, 10);
+      try {
+        var trows = await waxTableRows('atomicassets', 'myhordeonwax', 'templates', TEMPLATE_ID, TEMPLATE_ID);
+        if (trows.length && trows[0].issued_supply !== undefined) claimed = parseInt(trows[0].issued_supply, 10);
+      } catch (e) {}
+      var prices = await waxTableRows(CONTRACT, CONTRACT, 'dropprices');
+      var priceOnChain = false;
+      for (var j = 0; j < prices.length; j++) {
+        if (prices[j].drop_id === DROP_ID && prices[j].listing_price === PRICE_STR && prices[j].token_contract === TOKEN_CONTRACT) priceOnChain = true;
+      }
+      var now = Math.floor(Date.now() / 1000);
+      waxDropLive = priceOnChain && now >= drop.start_time && now <= drop.end_time && claimed < MAX_CLAIMABLE;
+    } catch (e) { /* keep the last value, do not block on a network error */ }
+  }
+  async function ensureWaxKit(){
+    if (waxKit) return waxKit;
+    var m = await Promise.all([
+      import('https://esm.sh/@wharfkit/session@4.0.2'),
+      import('https://esm.sh/@wharfkit/web-renderer@4.0.2'),
+      import('https://esm.sh/@wharfkit/wallet-plugin-anchor@4.0.2'),
+      import('https://esm.sh/@wharfkit/wallet-plugin-cloudwallet@4.0.2')
+    ]);
+    waxKit = new m[0].SessionKit({
+      appName: 'artistbyron',
+      chains: [{ id: CHAIN_ID, url: CHAIN_URL }],
+      ui: new m[1].WebRenderer(),
+      walletPlugins: [new m[2].WalletPluginAnchor(), new m[3].WalletPluginCloudWallet()]
+    });
+    return waxKit;
+  }
+  async function doWaxLogin(){
+    setWaxStatus('Opening your wallet…');
+    try {
+      var res = await waxKit.login();
+      waxSession = res.session;
+      return true;
+    } catch (e) {
+      setWaxStatus('Login cancelled or failed. Tap Pay on WAX to try again.');
+      return false;
+    }
+  }
+  async function waxClaim(){
+    if (waxBusy) return;
+    waxBusy = true;
+    if (waxBtn) waxBtn.disabled = true;
+    try {
+      setWaxStatus('Connecting…');
+      await ensureWaxKit();
+      if (!waxSession) {
+        try { waxSession = await waxKit.restore(); } catch (e) {}
+      }
+      if (!waxSession) {
+        var ok = await doWaxLogin();
+        if (!ok) return;
+      }
+      var name = String(waxSession.actor);
+      await checkWaxDrop();
+      if (!waxDropLive) {
+        setWaxStatus('The drop is not live right now.');
+        return;
+      }
+      try {
+        var bal = await waxTokenBalance(name);
+        var have = parseFloat(bal);
+        var need = parseFloat(PRICE_STR);
+        if (!isNaN(have) && !isNaN(need) && have < need) {
+          setWaxStatus('This wallet holds ' + dispPrice(bal) + '. The price is ' + dispPrice(PRICE_STR) + ', so there is not enough ' + TOKEN_SYMBOL + ' in it for this drop.');
+          return;
+        }
+      } catch (e) { /* the chain is the judge, carry on */ }
+      setWaxStatus('Claiming… approve it in your wallet.');
+      var actions = [
+        { account: TOKEN_CONTRACT, name: 'transfer', authorization: [{ actor: name, permission: 'active' }], data: { from: name, to: CONTRACT, quantity: PRICE_STR, memo: 'drop:' + DROP_ID } },
+        { account: CONTRACT, name: 'claim', authorization: [{ actor: name, permission: 'active' }], data: { claimer: name, drop_id: DROP_ID } }
+      ];
+      var r = await waxSession.transact({ actions: actions }, { broadcast: true });
+      var tx = r.response && r.response.transaction_id ? r.response.transaction_id : '';
+      setWaxStatus('Done. Your piece is minting. It is on its way to ' + name + '.' + (tx ? ' Transaction: ' + tx : ''));
+      waxDone = true;
+      refreshCount();
+    } catch (e) {
+      var msg = (e && e.message) ? e.message : String(e);
+      if (msg.indexOf('short of the price') !== -1) msg = 'The payment did not cover the price. Nothing was taken.';
+      else if (msg.indexOf('this drop is paid') !== -1) msg = 'The payment did not reach the contract with the claim. Nothing was minted, try again.';
+      else if (msg.indexOf('already claimed its limit') !== -1) msg = 'You already claimed your limit for this drop.';
+      else if (msg.indexOf('sold out') !== -1) msg = 'The drop just sold out.';
+      else if (msg.indexOf('insufficient') !== -1 || msg.indexOf('overdrawn') !== -1) msg = 'Not enough ' + TOKEN_SYMBOL + ' in this wallet for the price.';
+      else if (/failed to fetch|network|load|import/i.test(msg)) msg = 'The WAX tools could not load just now. Tap Pay on WAX to try again.';
+      setWaxStatus('Claim did not go through: ' + msg);
+    } finally {
+      waxBusy = false;
+      renderButtons();
+    }
+  }
+  if (waxBtn) waxBtn.addEventListener('click', function(){ if (!waxBtn.disabled) waxClaim(); });
+  checkWaxDrop();
+  setInterval(checkWaxDrop, 60000);
+
+  /* ---- XRP: pay 19,000,000 $HORDE in Xaman, right here.
+     Same payment as the pay page: issued-currency Amount, memo
+     GROWTH-FROM-DEATH, QR and deep link shown inline. ---- */
+  var PAY_TO = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+  var MEMO = 'GROWTH-FROM-DEATH';
+  var HORDE_HEX = '24484F5244450000000000000000000000000000';
+  var HORDE_ISSUER = 'rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR';
+  var AMOUNT_VALUE = '19000000';
+  var AMOUNT_LABEL = '19,000,000 $HORDE';
+  var xrpKit = null, qrLibPromise = null;
+  function loadScript(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function loadQrLib(){
+    if (typeof qrcode === 'function') return Promise.resolve();
+    if (qrLibPromise) return qrLibPromise;
+    qrLibPromise = loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+    return qrLibPromise;
+  }
+  function makeQrImg(uri){
+    return loadQrLib().then(function(){
+      var qr = qrcode(0, 'M');
+      qr.addData(uri);
+      qr.make();
+      var img = document.createElement('img');
+      img.className = 'qr';
+      img.src = qr.createDataURL(6, 0);
+      img.alt = 'Scan with Xaman';
+      return img;
+    });
+  }
+  function showKitQr(ev){
+    if (!xrpQr || !ev) return;
+    xrpQr.hidden = false;
+    xrpQr.innerHTML = '';
+    var uri = ev.uri || ev.deeplink || '';
+    var link = ev.deeplink || ev.uri || '';
+    if (ev.qrPng) {
+      var img0 = document.createElement('img');
+      img0.className = 'qr'; img0.src = ev.qrPng; img0.alt = 'Scan with Xaman';
+      xrpQr.appendChild(img0);
+    } else if (uri) {
+      makeQrImg(uri).then(function(img){ xrpQr.appendChild(img); }).catch(function(){});
+    }
+    if (link) {
+      var p = document.createElement('p');
+      var a = document.createElement('a');
+      a.className = 'btn'; a.href = link; a.textContent = 'Open in Xaman';
+      p.appendChild(a); xrpQr.appendChild(p);
+    }
+  }
+  async function getXrpKit(){
+    if (xrpKit) return xrpKit;
+    await loadScript('https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js');
+    if (typeof XRPLWalletKit === 'undefined' || !XRPLWalletKit.createWalletKit) throw new Error('the wallet tools could not load');
+    xrpKit = XRPLWalletKit.createWalletKit({ network: 'mainnet', wallets: ['xaman', 'joey-wallet'], xamanClientId: '09e6660d-6fce-4f1c-991f-7b0497ef709d', autoReconnect: true });
+    var mgr = xrpKit.manager || xrpKit;
+    if (mgr && typeof mgr.on === 'function') mgr.on('qr', showKitQr);
+    return xrpKit;
+  }
+  function hexEncode(str){
+    return Array.from(new TextEncoder().encode(str)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+  }
+  async function xrpPay(){
+    if (xrpBusy) return;
+    xrpBusy = true;
+    if (xrpBtn) xrpBtn.disabled = true;
+    try {
+      setXrpStatus('Connecting…');
+      var kit = await getXrpKit();
+      var mgr = kit.manager || kit;
+      var acct = null;
+      try {
+        if (mgr && typeof mgr.autoReconnect === 'function') { try { await mgr.autoReconnect(); } catch (e2) {} }
+        acct = (typeof mgr.getAccount === 'function') ? mgr.getAccount() : null;
+      } catch (e3) {}
+      var fromAddr = acct && (acct.address || acct.account || acct.id || null);
+      if (!fromAddr) {
+        setXrpStatus('Opening Xaman. Scan the code with your Xaman app, or tap the link on your phone.');
+        try {
+          var res = await kit.connect('xaman');
+          fromAddr = res && res.account && (res.account.address || res.account.account || res.account.id || res.account);
+        } catch (e4) {
+          throw new Error('the Xaman connection did not go through. Nothing was spent. Tap Pay on XRP to try again, or send the amount yourself below.');
+        }
+      }
+      if (!fromAddr) throw new Error('the wallet did not return an address. Tap Pay on XRP to try again.');
+      setXrpStatus('Your wallet is asking you to approve sending ' + AMOUNT_LABEL + ' with the note ' + MEMO + '.');
+      var tx = { TransactionType: 'Payment', Account: fromAddr, Destination: PAY_TO, Amount: { currency: HORDE_HEX, issuer: HORDE_ISSUER, value: AMOUNT_VALUE }, Memos: [{ Memo: { MemoData: hexEncode(MEMO) } }] };
+      var signed = await mgr.signAndSubmit({ txJson: tx, methodHint: 'sendPayment' });
+      if (signed && signed.rejected) throw new Error('cancelled in the wallet');
+      var hash = (signed && (signed.hash || signed.txHash || (signed.result && signed.result.hash))) || '';
+      if (xrpQr) { xrpQr.hidden = true; xrpQr.innerHTML = ''; }
+      setXrpStatus('Paid. Your piece mints automatically in about 5 minutes. Watch for the free offer in your wallet and accept it.' + (hash ? ' Payment: ' + hash : ''));
+      xrpDone = true;
+      refreshCount();
+    } catch (e) {
+      var msg = (e && e.message) || 'the payment did not go through';
+      if (msg === 'the wallet tools could not load') {
+        setXrpStatus('No wallet was found on this device. Send ' + AMOUNT_LABEL + ' to ' + PAY_TO + ' yourself, with the note ' + MEMO + ', then watch for the free offer in your wallet and accept it.');
+      } else {
+        setXrpStatus('Nothing was spent. ' + msg + ' Tap Pay on XRP to try again.');
+      }
+    } finally {
+      xrpBusy = false;
+      renderButtons();
+    }
+  }
+  if (xrpBtn) xrpBtn.addEventListener('click', function(){ if (!xrpBtn.disabled) xrpPay(); });
 })();
 </script>
 <script>
