@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Growth From Death pay page for $HORDE on XRP: the buyer pays $HORDE, the minions mint the piece automatically (about 5 minutes), then the buyer accepts the free offer in Xaman to take it. Price is fixed at setup, 19,000,000 $HORDE (Byron, 28 Nov 2026). -->
+<title>Growth From Death - pay with $HORDE</title>
+<meta name="description" content="Mint Growth From Death, ink on paper, with $HORDE on XRP. 19,000,000 $HORDE. You pay, the minions mint your piece to you.">
+<link rel="stylesheet" href="style.css?v=230">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<main class="wrap">
+  <h1 id="pay-name">Growth From Death</h1>
+  <p id="pay-blurb">Pay in $HORDE on XRP. Your piece mints automatically after you pay, about 5 minutes.</p>
+
+  <section class="card">
+    <img src="art/growth-from-death.jpg" alt="Growth From Death, a mushroom growing from a skull, ink on paper" style="width:100%;max-width:520px;display:block;margin:0 auto;">
+    <p id="pay-info"><strong>Amount:</strong> <span id="info-amount">19,000,000 $HORDE</span><br>
+    <strong>Pay to:</strong> <span id="info-payto">rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH</span><br>
+    <strong>Note:</strong> <span id="info-memo">GROWTH-FROM-DEATH</span><br>
+    <strong>Limit:</strong> 5 per wallet, 20 total across WAX and XRP</p>
+    <p class="small" id="pay-status">Checking the mint…</p>
+    <p class="small">This is a mint-on-demand piece. You pay here, and the minions mint your piece to the address you paid from. Nothing is pre-minted. You need $HORDE in your wallet to pay. After you pay, your piece arrives as a free offer. Watch for the offer in your wallet and accept it, that is how your piece lands. It costs only the tiny transaction fee to accept, and the offer never expires.</p>
+    <p class="small" id="horde-offer-note" hidden>Your piece is on its way as a free offer. Accept the offer in Xaman to take it.</p>
+  </section>
+
+  <section class="card" id="pay-card">
+    <p id="pay-how">Tap Pay and approve it in Xaman. The amount, the address, and the note GROWTH-FROM-DEATH are already filled in.</p>
+    <p><button class="btn" type="button" id="pay-btn" disabled>Pay</button></p>
+    <p class="small" id="pay-result"></p>
+    <p><button class="btn ghost" type="button" id="copy-details-btn">Copy payment details</button></p>
+    <p class="small" id="copy-details-status"></p>
+    <div id="tell-minions" hidden>
+      <p><strong>Paid, or paying by hand. Let the minions know so your piece gets minted.</strong></p>
+      <p class="small" id="tell-minions-details" style="background:#221f1d;border:1px solid #3a3633;border-radius:10px;padding:12px 14px;word-break:break-word;"></p>
+      <p><a class="btn" href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Paste it in #general on Discord</a></p>
+    </div>
+    <p class="small" id="manual-note" hidden>No wallet on this device? Send exactly 19,000,000 $HORDE to the address above yourself, with the note GROWTH-FROM-DEATH. Then watch for the free offer in your wallet and accept it.</p>
+    <p class="small">If your piece has not arrived in about 10 minutes, let the minions know on <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord</a>.</p>
+    <p><a href="growth-from-death.html">&larr; Back to Growth From Death</a></p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap small">
+  <p>Artist Byron · Morden, Manitoba · <a href="https://ko-fi.com/artistbyron" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord, The House of the Horde</a></p>
+<p class="small">Get first word on Loot Crates and first dibs on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<script>
+// ===== GROWTH FROM DEATH PAY CONFIG: $HORDE on XRP only.
+// Price is FIXED at setup (Byron, 28 Nov 2026): 19,000,000 $HORDE.
+// $HORDE is an issued currency: currency hex 24484F5244450000000000000000000000000000,
+// issuer rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR. The buyer must hold $HORDE.
+var PAY_TO = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+var MEMO = 'GROWTH-FROM-DEATH';
+var HORDE_HEX = '24484F5244450000000000000000000000000000';
+var HORDE_ISSUER = 'rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR';
+var AMOUNT_VALUE = '19000000';
+var AMOUNT_LABEL = '19,000,000 $HORDE';
+var payStatus = document.getElementById('pay-status');
+var payBtn = document.getElementById('pay-btn');
+var payResult = document.getElementById('pay-result');
+var payHow = document.getElementById('pay-how');
+var tellMinions = document.getElementById('tell-minions');
+var manualNote = document.getElementById('manual-note');
+var hordeOfferNote = document.getElementById('horde-offer-note');
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function setStatus(msg){ if (payStatus) payStatus.textContent = msg; }
+function setResult(html){ if (payResult) payResult.innerHTML = html; }
+var xrpKit = null;
+var qrLibPromise = null;
+function loadScript(src){
+  return new Promise(function(resolve, reject){
+    var s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+function loadQrLib(){
+  if (typeof qrcode === 'function') return Promise.resolve();
+  if (qrLibPromise) return qrLibPromise;
+  qrLibPromise = loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+  return qrLibPromise;
+}
+function makeQrImg(uri){
+  return loadQrLib().then(function(){
+    var qr = qrcode(0, 'M');
+    qr.addData(uri);
+    qr.make();
+    var img = document.createElement('img');
+    img.className = 'qr';
+    img.src = qr.createDataURL(6, 0);
+    img.alt = 'Scan with Xaman';
+    return img;
+  });
+}
+function showKitQr(ev){
+  if (!payResult || !ev) return;
+  var slot = payResult.querySelector('.kit-qr');
+  if (!slot) { slot = document.createElement('div'); slot.className = 'kit-qr'; payResult.appendChild(slot); }
+  var uri = ev.uri || ev.deeplink || '';
+  var link = ev.deeplink || ev.uri || '';
+  slot.innerHTML = '';
+  if (ev.qrPng) {
+    var img0 = document.createElement('img');
+    img0.className = 'qr'; img0.src = ev.qrPng; img0.alt = 'Scan with Xaman';
+    slot.appendChild(img0);
+  } else if (uri) {
+    makeQrImg(uri).then(function(img){ slot.appendChild(img); }).catch(function(){});
+  }
+  if (link) {
+    var p = document.createElement('p');
+    var a = document.createElement('a');
+    a.className = 'btn'; a.href = link; a.textContent = 'Open in Xaman';
+    p.appendChild(a); slot.appendChild(p);
+  }
+}
+async function getXrpKit(){
+  if (xrpKit) return xrpKit;
+  await loadScript('https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js');
+  if (typeof XRPLWalletKit === 'undefined' || !XRPLWalletKit.createWalletKit) throw new Error('the wallet tools could not load');
+  xrpKit = XRPLWalletKit.createWalletKit({ network: 'mainnet', wallets: ['xaman', 'joey-wallet'], xamanClientId: '09e6660d-6fce-4f1c-991f-7b0497ef709d', autoReconnect: true });
+  var mgr = xrpKit.manager || xrpKit;
+  if (mgr && typeof mgr.on === 'function') mgr.on('qr', showKitQr);
+  return xrpKit;
+}
+function hexEncode(str){
+  return Array.from(new TextEncoder().encode(str)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+}
+function paymentDetails(txHash, fromAddr){
+  return 'Hi minions, I paid for Growth From Death.\n\nAmount: ' + AMOUNT_LABEL + '\nPaid to: ' + PAY_TO + '\nNote: ' + MEMO + '\nPayment tx: ' + (txHash || '(not sent yet)') + '\nMy receiving address: ' + (fromAddr || '(your XRP address)') + '\n\nPlease mint my piece to that address. Thank you.';
+}
+function copyText(text, statusEl){
+  function done(ok){
+    if (!statusEl) return;
+    statusEl.textContent = ok ? 'Copied. Paste it in #general on the Horde Discord.' : 'Copy did not work. Select the details above and copy them by hand.';
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ fallbackCopy(text, done); });
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  done(ok);
+}
+function showTellMinions(txHash, fromAddr){
+  var details = document.getElementById('tell-minions-details');
+  if (details) details.innerHTML = 'Item: Growth From Death<br>Amount: ' + esc(AMOUNT_LABEL) + '<br>Paid to: <span style="word-break:break-all">' + esc(PAY_TO) + '</span><br>Note: ' + esc(MEMO) + '<br>Payment tx: <span style="word-break:break-all">' + esc(txHash || '(not sent yet)') + '</span><br>Your address: <span style="word-break:break-all">' + esc(fromAddr || '(your XRP address)') + '</span>';
+  tellMinions.hidden = false;
+}
+function showPaid(txHash, fromAddr){
+  setResult('<strong>Paid.</strong> Payment: <span style="word-break:break-all">' + esc(txHash) + '</span><br>From: <span style="word-break:break-all">' + esc(fromAddr) + '</span>');
+  showTellMinions(txHash, fromAddr);
+  if (hordeOfferNote) hordeOfferNote.hidden = false;
+  payBtn.disabled = true;
+  payBtn.textContent = 'Paid';
+  setStatus('Payment sent. Your piece mints automatically in about 5 minutes, then accept the free offer in Xaman to take it.');
+}
+async function payHorde(){
+  var kit = await getXrpKit();
+  var mgr = kit.manager || kit;
+  var acct = null;
+  try {
+    if (mgr && typeof mgr.autoReconnect === 'function') { try { await mgr.autoReconnect(); } catch (e2) {} }
+    acct = (typeof mgr.getAccount === 'function') ? mgr.getAccount() : null;
+  } catch (e3) {}
+  var fromAddr = acct && (acct.address || acct.account || acct.id || null);
+  if (!fromAddr) {
+    setStatus('Opening Xaman. Scan the code with your Xaman app, or tap the link on your phone.');
+    try {
+      var res = await kit.connect('xaman');
+      fromAddr = res && res.account && (res.account.address || res.account.account || res.account.id || res.account);
+    } catch (e4) {
+      throw new Error('the Xaman connection did not go through. Nothing was spent. Tap Pay to try again, or send the amount yourself below.');
+    }
+  }
+  if (!fromAddr) throw new Error('the wallet did not return an address. Tap Pay to try again.');
+  setStatus('Your wallet is asking you to approve sending ' + AMOUNT_LABEL + ' with the note ' + MEMO + '.');
+  var tx = { TransactionType: 'Payment', Account: fromAddr, Destination: PAY_TO, Amount: { currency: HORDE_HEX, issuer: HORDE_ISSUER, value: AMOUNT_VALUE }, Memos: [{ Memo: { MemoData: hexEncode(MEMO) } }] };
+  var signed = await mgr.signAndSubmit({ txJson: tx, methodHint: 'sendPayment' });
+  if (signed && signed.rejected) throw new Error('cancelled in the wallet');
+  var hash = (signed && (signed.hash || signed.txHash || (signed.result && signed.result.hash))) || '';
+  showPaid(hash || 'sent, check your wallet history', fromAddr);
+}
+function init(){
+  setStatus('Ready. Tap Pay.');
+  payBtn.disabled = false;
+  payBtn.textContent = 'Pay ' + AMOUNT_LABEL;
+  manualNote.hidden = false;
+  var copyBtn = document.getElementById('copy-details-btn');
+  var copyStatus = document.getElementById('copy-details-status');
+  if (copyBtn) copyBtn.addEventListener('click', function(){
+    copyText(paymentDetails('', ''), copyStatus);
+    showTellMinions('', '');
+  });
+}
+payBtn.addEventListener('click', async function(){
+  if (payBtn.disabled) return;
+  payBtn.disabled = true;
+  payBtn.textContent = 'Paying…';
+  setResult('');
+  try {
+    await payHorde();
+  } catch (e) {
+    var msg = (e && e.message) || 'the payment did not go through';
+    if (msg === 'the wallet tools could not load') {
+      setStatus('No wallet was found on this device. Send the amount above yourself, then watch for the free offer in your wallet and accept it.');
+      showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
+      if (hordeOfferNote) hordeOfferNote.hidden = false;
+    } else {
+      setStatus('Nothing was spent. ' + msg + ' Tap Pay to try again.');
+    }
+    payBtn.disabled = false;
+    payBtn.textContent = 'Pay ' + AMOUNT_LABEL;
+  }
+});
+init();
+</script>
+<script>
+(function(){
+  var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
+  var known = false;
+  try { known = !!(localStorage.getItem('horde_profile') || localStorage.getItem('horde_registration')); } catch (e) {}
+  if (known) links.forEach(function(a){ a.textContent = 'My Profile'; a.href = 'profile.html'; });
+})();
+</script>
+</body>
+</html>
