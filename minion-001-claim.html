@@ -6,10 +6,20 @@
 <!-- Minion 001 NoName (Axe Ready) claim page: same login, same claim as sub-drop.html, with the payment attached in front of the claim in ONE wallet transaction. The drop is chosen by ?d= in the address. -->
 <title>Axe Ready - Minion 001 - pay with WAX</title>
 <meta name="description" content="Mint Minion 001 NoName, Axe Ready, with WAX. 50 cents for registered Horde members, a dollar for everyone else. Your Minion mints the moment you pay, right here on artistbyron.ca.">
-<link rel="stylesheet" href="style.css?v=192">
+<link rel="stylesheet" href="style.css?v=225">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  #buy-card .buy-row { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  #buy-card img { width: 200px; max-width: 48vw; height: auto; display: block; }
+  #buy-card .buy-info { text-align: left; min-width: 220px; }
+  #buy-card .buy-price { font-size: 1.5em; font-weight: 700; margin: 0 0 2px; }
+  #buy-card #claim-btn { font-size: 1.05em; }
+  @media (max-width: 560px) {
+    #buy-card .buy-info { text-align: center; }
+  }
+</style>
 </head>
 <body>
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
@@ -17,26 +27,33 @@
   <h1 id="drop-name">Paid drop</h1>
   <p id="drop-blurb"></p>
 
-  <section class="card">
-    <img id="drop-img" src="" alt="" style="width:100%;max-width:520px;display:block;margin:0 auto;">
-    <p id="drop-info"><strong>Collection:</strong> <span id="info-collection"></span><br>
-    <strong>Template:</strong> <span id="info-template"></span><br>
-    <strong>Price:</strong> <span id="info-price"></span><br>
-    <strong>Limit:</strong> <span id="info-limit"></span><br>
-    <strong>Starts:</strong> <span id="info-starts"></span><br>
-    <strong>Ends:</strong> <span id="info-ends"></span></p>
-    <p class="small" id="drop-status">Checking the drop…</p>
-    <p class="small">This mint runs on the Horde's own drop contract. You pay and claim right here, you never have to leave this site. The price goes in full to Byron, the contract takes no fee. Five per wallet, 100 total across all chains.</p>
+  <section class="card" id="buy-card">
+    <div class="buy-row">
+      <img id="drop-img" src="" alt="">
+      <div class="buy-info">
+        <p class="buy-price"><span id="info-price"></span></p>
+        <p class="small" id="drop-status">Checking the drop…</p>
+        <p><button class="btn" type="button" id="claim-btn" disabled>Claim</button></p>
+        <p class="small" id="claim-status"></p>
+      </div>
+    </div>
   </section>
 
   <section class="card" id="claim-card">
-    <p>Log in with your WAX wallet, Anchor or Cloud Wallet. Claiming signs one transaction in your wallet: the payment and the claim together, and the NFT mints straight to you. If the claim fails for any reason, the payment fails with it, so your money never leaves without the NFT.</p>
+    <p>Log in with your WAX wallet, Anchor or Cloud Wallet. Claiming signs one transaction: the payment and the claim together, and the NFT mints straight to you. If the claim fails, the payment fails with it, so your money never leaves without the NFT.</p>
     <p><button class="btn" type="button" id="wax-login-btn">Log in with WAX</button></p>
     <p class="small" id="login-status">Not logged in yet.</p>
-    <p><button class="btn" type="button" id="claim-btn" disabled>Claim</button></p>
-    <p class="small" id="claim-status"></p>
     <p><button class="btn ghost" type="button" id="wax-logout-btn" hidden>Log out</button></p>
     <p><a href="minion-001.html">&larr; Back to Axe Ready</a></p>
+  </section>
+
+  <section class="card">
+    <p id="drop-info"><strong>Collection:</strong> <span id="info-collection"></span><br>
+    <strong>Template:</strong> <span id="info-template"></span><br>
+    <strong>Limit:</strong> <span id="info-limit"></span><br>
+    <strong>Starts:</strong> <span id="info-starts"></span><br>
+    <strong>Ends:</strong> <span id="info-ends"></span></p>
+    <p class="small">This mint runs on the Horde's own drop contract. You pay and claim right here, you never have to leave this site. The price goes in full to Byron, the contract takes no fee. Five per wallet, 100 total across all chains.</p>
   </section>
 </main>
 <footer class="foot"><div class="wrap small">
