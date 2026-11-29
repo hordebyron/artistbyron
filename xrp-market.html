@@ -32,13 +32,44 @@
     });
   })();
   </script>
+  <style>
+  .crate-hero{display:grid;gap:16px}
+  .crate-hero-img img{width:100%;max-width:420px;display:block;border-radius:8px}
+  .crate-hero-copy h2{margin-top:0}
+  .crate-hero-copy p{margin-top:0}
+  @media (min-width:700px){
+    .crate-hero{grid-template-columns:420px 1fr;align-items:start}
+    .crate-hero-img img{max-width:100%}
+  }
+  .crate-prev{margin-top:16px;border-top:1px solid #333;padding-top:12px}
+  .crate-prev-label{margin-bottom:8px}
+  .crate-carousel{display:flex;align-items:center;gap:10px}
+  .crate-carousel img{flex:1;min-width:0;max-height:320px;object-fit:cover;border-radius:8px;display:block;cursor:pointer}
+  .carousel-arrow{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid #555;background:#111;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+  .carousel-arrow:hover{border-color:#fff}
+  </style>
   <section class="card" id="crate-feature">
-    <h2>Holiday Loot Crate</h2>
-    <p><img src="art/loot-crate-holiday.jpg" alt="Holiday Loot Crate" style="width:100%;max-width:420px;display:block;border-radius:8px" loading="lazy"></p>
-    <p>Byron's third Loot Crate, and the last one of the year. Contents are secret. Orders close Mon 30 Nov, ships in the first two weeks of December.</p>
-    <p><strong>27 XRP</strong> · <span id="crate-count">Checking how many are left…</span></p>
-    <p class="btn-row"><button class="btn" type="button" id="crate-buy" disabled>Buy a Loot Crate token — 27 XRP</button> <a class="btn ghost" href="loot-crate.html">About the crate</a></p>
-    <p class="small" id="crate-buy-status"></p>
+    <div class="crate-hero">
+      <div class="crate-hero-img">
+        <img src="art/loot-crate-holiday.jpg" alt="Holiday Loot Crate" loading="lazy">
+      </div>
+      <div class="crate-hero-copy">
+        <h2>Holiday Loot Crate</h2>
+        <p>Byron's third Loot Crate, and the last one of the year. Contents are secret. Orders close Mon 30 Nov, ships in the first two weeks of December.</p>
+        <p><strong>27 XRP</strong> · <span id="crate-count">Checking how many are left…</span></p>
+        <p class="btn-row"><button class="btn" type="button" id="crate-buy" disabled>Buy a Loot Crate token — 27 XRP</button> <a class="btn ghost" href="loot-crate.html">About the crate</a></p>
+        <p class="small" id="crate-buy-status"></p>
+      </div>
+    </div>
+    <div class="crate-prev">
+      <p class="small crate-prev-label">Previous crates, opened by the Horde. Tap a photo or the arrows to see the next one:</p>
+      <div class="crate-carousel">
+        <button class="carousel-arrow" type="button" id="crate-prev" aria-label="Previous photo">&#8249;</button>
+        <img id="crate-prev-img" src="art/crate-prev-meg-crate.jpg" alt="A previous Loot Crate, opened">
+        <button class="carousel-arrow" type="button" id="crate-next" aria-label="Next photo">&#8250;</button>
+      </div>
+      <p class="small" id="crate-prev-cap">1 of 6 · MeG's crate</p>
+    </div>
   </section>
 
   <section class="card" id="drops-card">
@@ -658,6 +689,34 @@
       updateCrateFeature();
     });
   });
+
+  /* ---------- previous crates carousel: tap the photo or the arrows ---------- */
+  (function(){
+    var photos = [
+      { src: 'art/crate-prev-meg-crate.jpg', cap: "MeG's crate" },
+      { src: 'art/crate-prev-padnic-crate.jpg', cap: "NicPad's crate, from France" },
+      { src: 'art/crate-prev-finderfound-crate.jpg', cap: "Finderfound's crate" },
+      { src: 'art/crate-prev-heldiwan-crate.jpg', cap: "Jordan's crate" },
+      { src: 'art/crate-prev-metaphysic-crate-1.jpg', cap: "MetaphysicClay's crate" },
+      { src: 'art/crate-prev-stone-crate.jpg', cap: "Stone's crate" }
+    ];
+    var img = document.getElementById('crate-prev-img');
+    var cap = document.getElementById('crate-prev-cap');
+    var prev = document.getElementById('crate-prev');
+    var next = document.getElementById('crate-next');
+    if (!img || !cap || !prev || !next) return;
+    var i = 0;
+    function show(n){
+      i = (n + photos.length) % photos.length;
+      img.src = photos[i].src;
+      img.alt = 'A previous Loot Crate, opened: ' + photos[i].cap;
+      cap.textContent = (i + 1) + ' of ' + photos.length + ' · ' + photos[i].cap;
+    }
+    prev.addEventListener('click', function(){ show(i - 1); });
+    next.addEventListener('click', function(){ show(i + 1); });
+    img.addEventListener('click', function(){ show(i + 1); });
+    show(0);
+  })();
   async function buyOffer(o, btn){
     if (busy) return;
     if (!myAddr) {
