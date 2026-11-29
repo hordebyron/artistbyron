@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=252">
+<link rel="stylesheet" href="style.css?v=253">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -35,6 +35,12 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
 .pieces figcaption{font-size:.82rem;color:var(--muted);margin-top:4px;word-break:break-word}
 .pieces figure{cursor:pointer}
 #sc-picks:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+#sc-wax-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.wax-step{display:block;width:100%;text-align:left;background:#0f0f14;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;color:var(--ink);font:inherit}
+.wax-step img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:#111}
+.wax-step .pick-name{display:block;font-weight:700;margin-top:8px;word-break:break-word}
+.wax-step .pick-sub{display:block;color:var(--muted);font-size:.85rem}
+.wax-back{background:none;border:none;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;padding:0;text-decoration:underline}
 .sc-pick{display:block;position:relative;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:#0f0f14}
 .sc-pick:has(input:checked){border-color:var(--red)}
 .sc-pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;border:1px solid var(--line);background:#0f0f14}
@@ -109,10 +115,17 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
     <h2>Edit your profile</h2>
     <div id="my-showcase-edit" style="margin-top:6px">
       <h3>Your showcase</h3>
-      <p class="small">Pick the XRP collections you want to show off on the Showcase page. Nothing is shown by default, and you can change your picks any time.</p>
+      <p class="small">Pick the XRP collections and WAX templates you want to show off on the Showcase page. Nothing is shown by default, and you can change your picks any time.</p>
       <p class="small" id="sc-note">Loading your collections…</p>
       <p id="sc-toggle-row" hidden><button class="btn ghost" type="button" id="sc-toggle-btn">Edit my showcase</button></p>
-      <div id="sc-picks" hidden></div>
+      <div id="sc-picks-wrap" hidden>
+        <h4 id="sc-xrp-head">XRP collections</h4>
+        <div id="sc-picks"></div>
+        <h4 id="sc-wax-head">WAX templates</h4>
+        <p class="small" id="sc-wax-hint">Pick a collection, then a schema, then tick the templates you want to show off.</p>
+        <p id="sc-wax-nav" class="small"></p>
+        <div id="sc-wax-picks"></div>
+      </div>
       <p id="sc-save-row" hidden><button class="btn" type="button" id="sc-save-btn">Save my showcase</button> <a href="showcase.html" class="small">View the Showcase page</a></p>
       <p class="small" id="sc-status" aria-live="polite"></p>
     </div>
@@ -1129,6 +1142,57 @@ function scCollName(coll, meta){
   if (meta && meta.collection) return meta.collection;
   return 'Collection ' + coll.taxon;
 }
+var SC_AA = 'https://wax.api.atomicassets.io/atomicassets/v1';
+function scWaxImgUrl(img){
+  if (!img || typeof img !== 'string') return '';
+  if (/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[0-9a-z]+)$/.test(img)) return 'https://gateway.pinata.cloud/ipfs/' + img;
+  return ipfsUrl(img);
+}
+async function scWaxGet(path){
+  var r = await fetch(SC_AA + path);
+  if (!r.ok) throw new Error('wax ' + r.status);
+  var j = await r.json();
+  if (!j.success) throw new Error('wax no');
+  return j.data;
+}
+async function scReadWaxCollectionAssets(addr, collection){
+  var all = [], page = 1, guard = 0;
+  while (guard++ < 5) {
+    var rows = await scWaxGet('/assets?owner=' + encodeURIComponent(addr) + '&collection_name=' + encodeURIComponent(collection) + '&limit=1000&page=' + page);
+    if (!rows || !rows.length) break;
+    all = all.concat(rows);
+    if (rows.length < 1000) break;
+    page++;
+  }
+  var bySchema = {}, order = [];
+  all.forEach(function(a){
+    var sn = (a.schema && a.schema.schema_name) || '';
+    var tid = a.template && a.template.template_id;
+    if (!sn || tid === undefined || tid === null) return;
+    if (!bySchema[sn]) { bySchema[sn] = { name: sn, total: 0, templates: {}, tOrder: [] }; order.push(sn); }
+    var sc = bySchema[sn];
+    sc.total++;
+    var key = String(tid);
+    if (!sc.templates[key]) {
+      var d = a.data || {};
+      sc.templates[key] = { id: Number(tid), total: 0, cover: d.img || '', name: d.name || d.Title || ('Template ' + tid), assets: [] };
+      sc.tOrder.push(key);
+    }
+    var t = sc.templates[key];
+    t.total++;
+    t.assets.push(a);
+  });
+  return { schemas: order.map(function(sn){
+    var sc = bySchema[sn];
+    return { name: sn, total: sc.total, templates: sc.tOrder.map(function(k){ return sc.templates[k]; }) };
+  }) };
+}
+async function scReadWaxCollections(addr){
+  var d = await scWaxGet('/accounts/' + encodeURIComponent(addr));
+  return ((d && d.collections) || []).filter(function(c){ return Number(c.assets) > 0; }).map(function(c){
+    return { collection: c.collection.collection_name, name: c.collection.name || c.collection.collection_name, total: Number(c.assets) || 0, img: c.collection.img || '' };
+  });
+}
 /* On any profile view, show a "View showcase" link when this member has picks. */
 async function loadShowcaseLink(p){
   var el = document.getElementById('view-showcase');
@@ -1137,7 +1201,7 @@ async function loadShowcaseLink(p){
   el.hidden = true;
   if (!p || !p.no) return;
   try {
-    var r = await fetch(SB_URL + '/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(p.no) + '&chain=eq.xrp', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    var r = await fetch(SB_URL + '/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(p.no), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
     var rows = await r.json();
     if (rows && rows.length) {
       a.href = 'showcase.html?member=' + encodeURIComponent(p.no);
@@ -1146,16 +1210,21 @@ async function loadShowcaseLink(p){
   } catch (e) {}
 }
 /* The picker, inside Edit your profile. Same picks as the Showcase page.
-   The list stays hidden until you tap Edit my showcase, then it opens as a grid. */
+   The list stays hidden until you tap Edit my showcase, then it opens as a grid.
+   WAX picks drill down: collection, then schema, then templates. */
 var __scLoaded = false, __scOpen = false;
+var __scWaxPicked = {};
+var __scWaxNav = { level: 'collections', collection: '', schema: '' };
+var __scWaxCache = {};
+var __scWaxColls = [];
 function setupShowcaseEditor(){
   if (!state.mine || !state.session || !state.session.token) return;
   var p = state.row ? rowToP(state.row) : null;
   var note = document.getElementById('sc-note');
   var toggleRow = document.getElementById('sc-toggle-row');
   if (!note || !toggleRow) return;
-  if (!p || !p.xrp) { note.textContent = 'Link an XRP wallet below first, then your collections will show up here to pick from.'; return; }
-  note.textContent = 'Nothing is shown by default. Tap Edit my showcase to pick the collections you want to show off.';
+  if (!p || (!p.xrp && !p.wax)) { note.textContent = 'Link an XRP or WAX wallet below first, then your collections will show up here to pick from.'; return; }
+  note.textContent = 'Nothing is shown by default. Tap Edit my showcase to pick what you want to show off.';
   toggleRow.hidden = false;
   if (!window.__scToggleBound) {
     window.__scToggleBound = true;
@@ -1163,7 +1232,7 @@ function setupShowcaseEditor(){
   }
 }
 async function toggleScPicker(){
-  var box = document.getElementById('sc-picks');
+  var wrap = document.getElementById('sc-picks-wrap');
   var saveRow = document.getElementById('sc-save-row');
   var btn = document.getElementById('sc-toggle-btn');
   if (!__scLoaded) {
@@ -1173,9 +1242,86 @@ async function toggleScPicker(){
     if (!__scLoaded) { btn.textContent = 'Edit my showcase'; return; }
   }
   __scOpen = !__scOpen;
-  box.hidden = !__scOpen;
+  wrap.hidden = !__scOpen;
   saveRow.hidden = !__scOpen;
   btn.textContent = __scOpen ? 'Hide my picks' : 'Edit my showcase';
+}
+function scRenderWaxPicker(){
+  var p = state.row ? rowToP(state.row) : null;
+  var waxAddr = p && p.wax ? String(p.wax).trim() : '';
+  var nav = document.getElementById('sc-wax-nav');
+  var box = document.getElementById('sc-wax-picks');
+  if (!nav || !box) return;
+  box.innerHTML = '';
+  if (__scWaxNav.level === 'collections') {
+    nav.textContent = 'Your WAX collections:';
+    __scWaxColls.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'wax-step';
+      var img = c.img ? '<img src="' + esc(scWaxImgUrl(c.img)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
+      b.innerHTML = img + '<span class="pick-name">' + esc(c.name) + '</span><span class="pick-sub">' + c.total + (c.total === 1 ? ' piece' : ' pieces') + ' · ' + esc(c.collection) + '</span>';
+      b.addEventListener('click', function(){ __scWaxNav = { level: 'schemas', collection: c.collection, schema: '' }; scRenderWaxPicker(); });
+      box.appendChild(b);
+    });
+    if (!__scWaxColls.length) box.innerHTML = '<p class="small">No WAX NFTs in your linked wallet yet.</p>';
+    return;
+  }
+  if (__scWaxNav.level === 'schemas') {
+    nav.innerHTML = '';
+    var back = document.createElement('button');
+    back.type = 'button'; back.className = 'wax-back'; back.textContent = '‹ All collections';
+    back.addEventListener('click', function(){ __scWaxNav = { level: 'collections', collection: '', schema: '' }; scRenderWaxPicker(); });
+    nav.appendChild(back);
+    var lbl = document.createElement('span');
+    lbl.textContent = ' ' + __scWaxNav.collection + ' · pick a schema:';
+    nav.appendChild(lbl);
+    var grouped = __scWaxCache[__scWaxNav.collection];
+    if (!grouped) { box.innerHTML = '<p class="small">Loading…</p>'; scLoadWaxSchemas(__scWaxNav.collection); return; }
+    grouped.schemas.forEach(function(s){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'wax-step';
+      b.innerHTML = '<span class="pick-name">' + esc(s.name) + '</span><span class="pick-sub">' + s.total + (s.total === 1 ? ' piece' : ' pieces') + ' · ' + s.templates.length + (s.templates.length === 1 ? ' template' : ' templates') + '</span>';
+      b.addEventListener('click', function(){ __scWaxNav = { level: 'templates', collection: __scWaxNav.collection, schema: s.name }; scRenderWaxPicker(); });
+      box.appendChild(b);
+    });
+    return;
+  }
+  nav.innerHTML = '';
+  var back2 = document.createElement('button');
+  back2.type = 'button'; back2.className = 'wax-back'; back2.textContent = '‹ ' + __scWaxNav.collection + ' schemas';
+  back2.addEventListener('click', function(){ __scWaxNav = { level: 'schemas', collection: __scWaxNav.collection, schema: '' }; scRenderWaxPicker(); });
+  nav.appendChild(back2);
+  var lbl2 = document.createElement('span');
+  lbl2.textContent = ' ' + __scWaxNav.collection + ' / ' + __scWaxNav.schema + ' · tick the templates:';
+  nav.appendChild(lbl2);
+  var grouped2 = __scWaxCache[__scWaxNav.collection];
+  if (!grouped2) { box.innerHTML = '<p class="small">Loading…</p>'; return; }
+  var schema = null;
+  grouped2.schemas.forEach(function(s){ if (s.name === __scWaxNav.schema) schema = s; });
+  if (!schema) { box.innerHTML = '<p class="small">Nothing in this schema.</p>'; return; }
+  schema.templates.forEach(function(t){
+    var key = __scWaxNav.collection + '|' + __scWaxNav.schema + '|' + t.id;
+    var row = document.createElement('label');
+    row.className = 'sc-pick';
+    var img = t.cover ? '<img src="' + esc(scWaxImgUrl(t.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
+    row.innerHTML = '<input type="checkbox" data-collection="' + esc(__scWaxNav.collection) + '" data-schema="' + esc(__scWaxNav.schema) + '" data-template="' + t.id + '"' + (__scWaxPicked[key] ? ' checked' : '') + '>' + img +
+      '<span class="sc-body"><span class="sc-name">' + esc(t.name) + '</span><span class="sc-sub">' + t.total + (t.total === 1 ? ' piece' : ' pieces') + ' · Template ' + t.id + '</span></span>';
+    row.querySelector('input').addEventListener('change', function(e){
+      if (e.target.checked) __scWaxPicked[key] = true; else delete __scWaxPicked[key];
+    });
+    box.appendChild(row);
+  });
+}
+async function scLoadWaxSchemas(collection){
+  var p = state.row ? rowToP(state.row) : null;
+  var waxAddr = p && p.wax ? String(p.wax).trim() : '';
+  if (!waxAddr) return;
+  try {
+    __scWaxCache[collection] = await scReadWaxCollectionAssets(waxAddr, collection);
+  } catch (e) {
+    __scWaxCache[collection] = { schemas: [] };
+  }
+  if (__scWaxNav.collection === collection && __scWaxNav.level === 'schemas') scRenderWaxPicker();
 }
 async function loadShowcaseEditor(){
   if (!state.mine || !state.session || !state.session.token) return;
@@ -1185,33 +1331,54 @@ async function loadShowcaseEditor(){
   var saveRow = document.getElementById('sc-save-row');
   var status = document.getElementById('sc-status');
   if (!note || !box) return;
-  if (!p || !p.xrp) { note.textContent = 'Link an XRP wallet below first, then your collections will show up here to pick from.'; return; }
+  if (!p || (!p.xrp && !p.wax)) { note.textContent = 'Link an XRP or WAX wallet below first, then your collections will show up here to pick from.'; return; }
   var saved = [];
   try {
-    var r = await fetch(SB_URL + '/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(p.no) + '&chain=eq.xrp', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    var r = await fetch(SB_URL + '/rest/v1/showcase_picks?select=chain,issuer,taxon,collection,schema,template_id&profile_no=eq.' + encodeURIComponent(p.no), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
     saved = await r.json() || [];
   } catch (e) { saved = []; }
-  var colls = [];
-  try { colls = await scReadCollections(String(p.xrp).trim()); }
-  catch (e) { note.textContent = 'Your wallet could not be read just now. Try again in a bit.'; return; }
-  if (!colls.length) { note.textContent = 'No XRP NFTs in your linked wallet yet, so there is nothing to pick from.'; return; }
-  await scPool(colls, 4, async function(c){
-    var m = await scFetchMeta(c.items[0].uri);
-    c.cover = m.img || '';
-    c.name = scCollName(c, m);
-    return c;
+  saved.forEach(function(s){
+    if (s.chain === 'wax' && s.collection) __scWaxPicked[s.collection + '|' + s.schema + '|' + s.template_id] = true;
   });
-  box.innerHTML = '';
-  colls.forEach(function(c){
-    var checked = saved.some(function(s){ return s.issuer === c.issuer && String(s.taxon) === String(c.taxon); });
-    var row = document.createElement('label');
-    row.className = 'sc-pick';
-    var img = c.cover ? '<img src="' + esc(ipfsUrl(c.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
-    row.innerHTML = '<input type="checkbox" data-issuer="' + esc(c.issuer) + '" data-taxon="' + esc(c.taxon) + '"' + (checked ? ' checked' : '') + '>' + img +
-      '<span class="sc-body"><span class="sc-name">' + esc(c.name) + '</span><span class="sc-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(scShortAddr(c.issuer)) + '</span></span>';
-    box.appendChild(row);
-  });
-  saveRow.hidden = false;
+  /* XRP collections */
+  if (p.xrp) {
+    var colls = [];
+    try { colls = await scReadCollections(String(p.xrp).trim()); }
+    catch (e) { colls = []; box.innerHTML = '<p class="small">Your XRP wallet could not be read just now.</p>'; }
+    if (colls.length) {
+      await scPool(colls, 4, async function(c){
+        var m = await scFetchMeta(c.items[0].uri);
+        c.cover = m.img || '';
+        c.name = scCollName(c, m);
+        return c;
+      });
+      box.innerHTML = '';
+      colls.forEach(function(c){
+        var checked = saved.some(function(s){ return s.chain === 'xrp' && s.issuer === c.issuer && String(s.taxon) === String(c.taxon); });
+        var row = document.createElement('label');
+        row.className = 'sc-pick';
+        var img = c.cover ? '<img src="' + esc(ipfsUrl(c.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
+        row.innerHTML = '<input type="checkbox" data-issuer="' + esc(c.issuer) + '" data-taxon="' + esc(c.taxon) + '"' + (checked ? ' checked' : '') + '>' + img +
+          '<span class="sc-body"><span class="sc-name">' + esc(c.name) + '</span><span class="sc-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(scShortAddr(c.issuer)) + '</span></span>';
+        box.appendChild(row);
+      });
+    } else if (!box.innerHTML) {
+      box.innerHTML = '<p class="small">No XRP NFTs in your linked wallet yet.</p>';
+    }
+  } else {
+    document.getElementById('sc-xrp-head').hidden = true;
+    box.innerHTML = '';
+  }
+  /* WAX templates */
+  if (p.wax) {
+    try { __scWaxColls = await scReadWaxCollections(String(p.wax).trim()); }
+    catch (e) { __scWaxColls = []; }
+    scRenderWaxPicker();
+  } else {
+    document.getElementById('sc-wax-head').hidden = true;
+    document.getElementById('sc-wax-hint').hidden = true;
+    document.getElementById('sc-wax-picks').innerHTML = '';
+  }
   __scLoaded = true;
   if (!window.__scSaveBound) {
     window.__scSaveBound = true;
@@ -1219,7 +1386,11 @@ async function loadShowcaseEditor(){
       status.textContent = 'Saving…';
       var picks = [];
       box.querySelectorAll('input[type=checkbox]:checked').forEach(function(cb){
-        picks.push({ issuer: cb.getAttribute('data-issuer'), taxon: Number(cb.getAttribute('data-taxon')) });
+        picks.push({ chain: 'xrp', issuer: cb.getAttribute('data-issuer'), taxon: Number(cb.getAttribute('data-taxon')) });
+      });
+      Object.keys(__scWaxPicked).forEach(function(key){
+        var parts = key.split('|');
+        picks.push({ chain: 'wax', collection: parts[0], schema: parts[1], template_id: Number(parts[2]) });
       });
       try {
         var res = await checkerPost({ action: 'showcase', token: state.session.token, picks: picks });

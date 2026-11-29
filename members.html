@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Members</title>
 <meta name="description" content="Every member of the Horde, with levels, badges and the leaderboard.">
-<link rel="stylesheet" href="style.css?v=251">
+<link rel="stylesheet" href="style.css?v=253">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -122,7 +122,7 @@ async function scanXrp(addr){
   // Who has a showcase to show off, so their card gets a View showcase badge.
   var showcaseSet = {};
   try {
-    var scp = await sbGet('/rest/v1/showcase_picks?select=profile_no&chain=eq.xrp');
+    var scp = await sbGet('/rest/v1/showcase_picks?select=profile_no');
     (scp || []).forEach(function(s){ showcaseSet[s.profile_no] = true; });
   } catch (e) {}
   // Simple view (Byron, 25 Nov 2026): a visitor who is not logged in, or
