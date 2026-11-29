@@ -15,8 +15,13 @@
 .sticker-minus{margin-top:6px;background:none;border:1px solid var(--line);border-radius:999px;padding:2px 12px;font:inherit;cursor:pointer;color:inherit}
 .picks-bar{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:18px 0;box-shadow:0 -4px 18px rgba(0,0,0,.35);z-index:5}
 .picks-line{font-size:1.15rem;font-weight:700;word-break:break-all}
+.pick-guard{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.pick-guard-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;max-width:480px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.pick-guard-box h3{margin-top:0}
+.pick-guard-line{font-size:1.15rem;font-weight:700;word-break:break-all;border:1px dashed var(--line);border-radius:8px;padding:10px}
+.pick-guard-box .btn-row{flex-wrap:wrap}
 </style>
-<link rel="stylesheet" href="style.css?v=155">
+<link rel="stylesheet" href="style.css?v=246">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -62,9 +67,17 @@
     <p class="btn-row"><button class="btn" id="copy-picks" type="button" disabled>Copy my number line</button><button class="btn" id="clear-picks" type="button" disabled>Clear picks</button></p>
   </div>
   <h2>Check out</h2>
-  <p>Pick your pack size, then paste your number line into the note at checkout.</p>
-  <p class="btn-row"><a class="btn" href="https://buy.stripe.com/7sY5kE3Fc1J12qid5D8IU1d">1 sticker &mdash; CA$5</a><a class="btn" href="https://buy.stripe.com/eVq8wQb7E9btfd45Db8IU1e">Pack of 3 &mdash; CA$11</a><a class="btn" href="https://buy.stripe.com/cNi9AU4JgcnFe902qZ8IU1f">Pack of 5 &mdash; CA$13</a><a class="btn" href="https://buy.stripe.com/bJe9AU5NkdrJ2qi4z78IU1g">Pack of 10 &mdash; CA$19</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/TGGJG6ERUGN2C" aria-label="Pay with PayPal"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span></a></p>
-  <p class="small">PayPal takes all six pack sizes, including 50 and 100. This opens Stripe's secure checkout.</p>
+  <p>Pick your pack size. Your picks copy themselves when you tap a pay button, and card checkout asks for them in a box before you can pay, so Sasha always knows which ones to pack.</p>
+  <p class="btn-row"><a class="btn checkout-btn" data-pack="1" href="https://buy.stripe.com/6oU4gAgrYdrJfd46Hf8IU1h">1 sticker &mdash; CA$5</a><a class="btn checkout-btn" data-pack="3" href="https://buy.stripe.com/5kQdRagrY87p6Gy8Pn8IU1i">Pack of 3 &mdash; CA$11</a><a class="btn checkout-btn" data-pack="5" href="https://buy.stripe.com/7sYfZifnU4Vd7KC0iR8IU1j">Pack of 5 &mdash; CA$13</a><a class="btn checkout-btn" data-pack="10" href="https://buy.stripe.com/4gM4gA5NkdrJc0S8Pn8IU1k">Pack of 10 &mdash; CA$19</a><a class="btn paypal checkout-btn" href="https://www.paypal.com/ncp/payment/TGGJG6ERUGN2C" aria-label="Pay with PayPal"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span></a></p>
+  <p class="small">PayPal takes all six pack sizes, including 50 and 100. Card buttons open Stripe's secure checkout.</p>
+  <div class="pick-guard" id="pick-guard" hidden>
+    <div class="pick-guard-box" role="alertdialog" aria-labelledby="pick-guard-title" aria-describedby="pick-guard-msg">
+      <h3 id="pick-guard-title">Hold on</h3>
+      <p id="pick-guard-msg"></p>
+      <p class="pick-guard-line" id="pick-guard-line" hidden></p>
+      <p class="btn-row"><button class="btn" id="pick-guard-copy" type="button">Copy my picks and continue</button><button class="btn" id="pick-guard-continue" type="button">Continue anyway</button><button class="btn" id="pick-guard-close" type="button">Let me fix it</button></p>
+    </div>
+  </div>
   <p><a href="shop.html#merch">Back to the shop</a></p>
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on Loot Crates and first dibs on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
@@ -132,26 +145,98 @@
     picks[n] = (picks[n] || 0) + 1;
     render();
   });
-  copyBtn.addEventListener('click', function () {
-    var nl = numberLine();
-    if (!nl) return;
-    function done() {
-      copyBtn.textContent = 'Copied!';
-      setTimeout(function () { copyBtn.textContent = 'Copy my number line'; }, 2000);
-    }
+  function copyLine(nl, cb) {
     function fallback() {
       var ta = document.createElement('textarea');
       ta.value = nl;
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); done(); } catch (err) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) {}
       document.body.removeChild(ta);
+      cb(!!ok);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(nl).then(done, fallback);
+      navigator.clipboard.writeText(nl).then(function () { cb(true); }, fallback);
     } else { fallback(); }
+  }
+  copyBtn.addEventListener('click', function () {
+    var nl = numberLine();
+    if (!nl) return;
+    copyLine(nl, function (ok) {
+      if (!ok) return;
+      copyBtn.textContent = 'Copied!';
+      setTimeout(function () { copyBtn.textContent = 'Copy my number line'; }, 2000);
+    });
   });
   clearBtn.addEventListener('click', function () { picks = {}; render(); });
+  // Checkout guard: auto-copy the number line when a pay button is tapped,
+  // and warn before checkout when the picks are missing, the count does not
+  // match the pack, or the automatic copy was blocked.
+  var guard = document.getElementById('pick-guard');
+  var guardTitle = document.getElementById('pick-guard-title');
+  var guardMsg = document.getElementById('pick-guard-msg');
+  var guardLine = document.getElementById('pick-guard-line');
+  var guardCopy = document.getElementById('pick-guard-copy');
+  var guardContinue = document.getElementById('pick-guard-continue');
+  var guardClose = document.getElementById('pick-guard-close');
+  var pendingHref = null;
+  function showGuard(title, msg, line, showCopy, showContinue) {
+    guardTitle.textContent = title;
+    guardMsg.textContent = msg;
+    guardCopy.textContent = 'Copy my picks and continue';
+    if (line) { guardLine.hidden = false; guardLine.textContent = line; }
+    else { guardLine.hidden = true; guardLine.textContent = ''; }
+    guardCopy.hidden = !showCopy;
+    guardContinue.hidden = !showContinue;
+    guard.hidden = false;
+  }
+  function hideGuard() { guard.hidden = true; pendingHref = null; }
+  guardClose.addEventListener('click', hideGuard);
+  guard.addEventListener('click', function (e) { if (e.target === guard) hideGuard(); });
+  guardContinue.addEventListener('click', function () {
+    var href = pendingHref;
+    hideGuard();
+    if (href) window.location.href = href;
+  });
+  guardCopy.addEventListener('click', function () {
+    var nl = numberLine();
+    var href = pendingHref;
+    copyLine(nl, function (ok) {
+      if (ok) guardCopy.textContent = 'Copied!';
+      hideGuard();
+      if (href) window.location.href = href;
+    });
+  });
+  document.querySelectorAll('.checkout-btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var href = btn.getAttribute('href');
+      var t = total();
+      var nl = numberLine();
+      if (!t) {
+        pendingHref = null;
+        showGuard('No stickers picked yet', 'Tap some stickers above first, then check out, so Sasha knows which ones to pack.', '', false, false);
+        return;
+      }
+      var pack = btn.getAttribute('data-pack');
+      if (pack && Number(pack) !== t) {
+        pendingHref = href;
+        showGuard('That is ' + t + ' sticker' + (t === 1 ? '' : 's') + ', not a pack of ' + pack, 'Your number line has ' + t + ' pick' + (t === 1 ? '' : 's') + '. Sasha packs exactly what is in your number line, so check the count before you pay.', nl, true, true);
+        return;
+      }
+      if (!pack && PACKS.indexOf(t) === -1) {
+        pendingHref = href;
+        showGuard('Packs are 1, 3, 5, 10, 50 and 100', 'You picked ' + t + ' stickers, which is not a pack size. Add or remove one to make a pack.', nl, true, true);
+        return;
+      }
+      copyLine(nl, function (ok) {
+        if (ok) { window.location.href = href; return; }
+        pendingHref = href;
+        showGuard('Your picks did not copy by themselves', 'Your browser blocked the automatic copy. Here is your number line, copy it and paste it into the "Your sticker picks" box at checkout.', nl, true, true);
+      });
+    });
+  });
   render();
 })();
 </script>
