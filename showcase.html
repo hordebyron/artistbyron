@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Showcase · Artist Byron</title>
 <meta name="description" content="Horde collectors showing off the XRP collections and WAX templates they chose to share. Nothing appears here unless a collector picks it.">
-<link rel="stylesheet" href="style.css?v=253">
+<link rel="stylesheet" href="style.css?v=254">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -29,6 +29,7 @@
   .wax-step .pick-name { display: block; font-weight: 700; margin-top: 8px; word-break: break-word; }
   .wax-step .pick-sub { display: block; color: var(--muted); font-size: .85rem; }
   .wax-back { background: none; border: none; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; padding: 0; text-decoration: underline; }
+  .wax-more { grid-column: 1 / -1; justify-self: center; }
   .pick-row { display: block; position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; background: #0f0f14; }
   .pick-row:has(input:checked) { border-color: var(--red); }
   .pick-row img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; display: block; background: #111; }
@@ -210,6 +211,19 @@
     if (/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[0-9a-z]+)$/.test(img)) return 'https://gateway.pinata.cloud/ipfs/' + img;
     return gwUrl(img);
   }
+  /* Second gateway for when Pinata is slow or rate-limited. */
+  function waxImgFallback(img){
+    if (!img || typeof img !== 'string') return '';
+    if (/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[0-9a-z]+)$/.test(img)) return 'https://ipfs.filebase.io/ipfs/' + img;
+    var path = ipfsPathOf(img);
+    if (path) return 'https://ipfs.filebase.io/ipfs/' + path;
+    return '';
+  }
+  function waxImgTag(cover){
+    if (!cover) return '<img src="art/horde-h-black.png" alt="" loading="lazy">';
+    var fb = waxImgFallback(cover);
+    return '<img src="' + esc(waxImgUrl(cover)) + '" alt="" loading="lazy"' + (fb ? ' onerror="this.onerror=null;this.src=\'' + esc(fb) + '\'"' : '') + '>';
+  }
   async function waxGet(path){
     var r = await fetch(AA + path);
     if (!r.ok) throw new Error('wax ' + r.status);
@@ -340,7 +354,7 @@
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'wax-step';
         b.innerHTML = '<span class="pick-name">' + esc(s.name) + '</span><span class="pick-sub">' + s.total + (s.total === 1 ? ' piece' : ' pieces') + ' · ' + s.templates.length + (s.templates.length === 1 ? ' template' : ' templates') + '</span>';
-        b.addEventListener('click', function(){ myWaxNav = { level: 'templates', collection: myWaxNav.collection, schema: s.name }; renderWaxPicker(); });
+        b.addEventListener('click', function(){ myWaxNav = { level: 'templates', collection: myWaxNav.collection, schema: s.name, shown: 24 }; renderWaxPicker(); });
         box.appendChild(b);
       });
       return;
@@ -359,11 +373,12 @@
     var schema = null;
     grouped2.schemas.forEach(function(s){ if (s.name === myWaxNav.schema) schema = s; });
     if (!schema) { box.innerHTML = '<p class="small">Nothing in this schema.</p>'; return; }
-    schema.templates.forEach(function(t){
+    var shown = myWaxNav.shown || 24;
+    schema.templates.slice(0, shown).forEach(function(t){
       var key = myWaxNav.collection + '|' + myWaxNav.schema + '|' + t.id;
       var row = document.createElement('label');
       row.className = 'pick-row';
-      var img = t.cover ? '<img src="' + esc(waxImgUrl(t.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
+      var img = waxImgTag(t.cover);
       row.innerHTML = '<input type="checkbox" data-collection="' + esc(myWaxNav.collection) + '" data-schema="' + esc(myWaxNav.schema) + '" data-template="' + t.id + '"' + (myWaxPicked[key] ? ' checked' : '') + '>' + img +
         '<span class="pick-body"><span class="pick-name">' + esc(t.name) + '</span><span class="pick-sub">' + t.total + (t.total === 1 ? ' piece' : ' pieces') + ' · Template ' + t.id + '</span></span>';
       row.querySelector('input').addEventListener('change', function(e){
@@ -371,6 +386,13 @@
       });
       box.appendChild(row);
     });
+    if (schema.templates.length > shown) {
+      var more = document.createElement('button');
+      more.type = 'button'; more.className = 'btn ghost wax-more';
+      more.textContent = 'Show more (' + (schema.templates.length - shown) + ' left)';
+      more.addEventListener('click', function(){ myWaxNav.shown = shown + 24; renderWaxPicker(); });
+      box.appendChild(more);
+    }
   }
   async function loadWaxSchemas(collection){
     try {
@@ -411,7 +433,7 @@
           var checked = myPicks.some(function(p){ return p.chain === 'xrp' && p.issuer === c.issuer && String(p.taxon) === String(c.taxon); });
           var row = document.createElement('label');
           row.className = 'pick-row';
-          var img = c.cover ? '<img src="' + esc(gwUrl(c.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
+          var img = waxImgTag(c.cover);
           row.innerHTML = '<input type="checkbox" data-issuer="' + esc(c.issuer) + '" data-taxon="' + esc(c.taxon) + '"' + (checked ? ' checked' : '') + '>' + img +
             '<span class="pick-body"><span class="pick-name">' + esc(c.name) + '</span><span class="pick-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(shortAddr(c.issuer)) + '</span></span>';
           box.appendChild(row);
@@ -541,7 +563,7 @@
         var card = document.createElement('button');
         card.type = 'button';
         card.className = 'coll-card';
-        var img = c.cover ? '<img src="' + esc(c.chain === 'wax' ? waxImgUrl(c.cover) : gwUrl(c.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
+        var img = waxImgTag(c.cover);
         var sub = c.chain === 'wax'
           ? (c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(c.collection) + ' / ' + esc(c.schema))
           : (c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(shortAddr(c.issuer)));
@@ -592,7 +614,7 @@
     grid.className = 'coll-pieces';
     metas.forEach(function(m){
       if (!m) return;
-      var img = m.img ? '<img src="' + esc(coll.chain === 'wax' ? waxImgUrl(m.img) : gwUrl(m.img)) + '" alt="" loading="lazy">' : '<img src="art/horde-h-black.png" alt="" loading="lazy">';
+      var img = waxImgTag(m.img);
       var fig = document.createElement('figure');
       fig.innerHTML = img + '<figcaption>' + esc(m.name) + '</figcaption>';
       grid.appendChild(fig);
