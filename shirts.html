@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick your shirt design - Artist Byron</title>
+<meta name="description" content="Pick your shirt design from Byron's art. Tap the one you want, copy your pick, and paste it into the note at checkout.">
+<style>
+.shirt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.shirt-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:8px;cursor:pointer;position:relative;text-align:center;margin:0}
+.shirt-card img{width:100%;aspect-ratio:1/1;object-fit:contain;display:block;border-radius:8px}
+.shirt-num{position:absolute;top:6px;left:6px;background:var(--red);color:#fff;font-weight:700;font-size:1rem;width:34px;height:34px;line-height:34px;border-radius:50%;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.shirt-name{margin:8px 0 0;font-weight:700}
+.shirt-card.picked{outline:3px solid var(--gold);outline-offset:-3px}
+.picks-bar{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:18px 0;box-shadow:0 -4px 18px rgba(0,0,0,.35);z-index:5}
+.picks-line{font-size:1.15rem;font-weight:700;word-break:break-all}
+</style>
+<link rel="stylesheet" href="style.css?v=155">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span><span class="nav-drop"><a href="shop.html" class="active">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<main class="wrap">
+  <h1>Pick your shirt design</h1>
+  <p>Tap the design you want on your shirt. One design per shirt. Your pick shows below. Copy it and paste it into the note at checkout, along with your size and shirt colour, so Sasha knows exactly which design to print.</p>
+  <p class="price">CA$27 in the USA &middot; CA$37 elsewhere, shipping included</p>
+  <div class="shirt-grid" id="shirt-grid">
+    <figure class="shirt-card" data-num="1" data-name="HORDE monster letters" tabindex="0"><span class="shirt-num">1</span><img src="art/shirt-horde.jpg" alt="HORDE monster letters shirt" loading="lazy"><figcaption class="shirt-name">HORDE monster letters</figcaption></figure>
+    <figure class="shirt-card" data-num="2" data-name="Surreal Bird" tabindex="0"><span class="shirt-num">2</span><img src="art/shirt-bird.jpg" alt="Surreal Bird shirt" loading="lazy"><figcaption class="shirt-name">Surreal Bird</figcaption></figure>
+    <figure class="shirt-card" data-num="3" data-name="Psychedelic Cat" tabindex="0"><span class="shirt-num">3</span><img src="art/shirt-psychedelic-cat.jpg" alt="Psychedelic Cat shirt" loading="lazy"><figcaption class="shirt-name">Psychedelic Cat</figcaption></figure>
+    <figure class="shirt-card" data-num="4" data-name="Sketch Cat" tabindex="0"><span class="shirt-num">4</span><img src="art/shirt-sketch-cat.jpg" alt="Sketch Cat shirt" loading="lazy"><figcaption class="shirt-name">Sketch Cat</figcaption></figure>
+    <figure class="shirt-card" data-num="5" data-name="Red Drip H" tabindex="0"><span class="shirt-num">5</span><img src="art/shirt-red-h.jpg" alt="Red Drip H shirt" loading="lazy"><figcaption class="shirt-name">Red Drip H</figcaption></figure>
+    <figure class="shirt-card" data-num="6" data-name="Grim Zombie" tabindex="0"><span class="shirt-num">6</span><img src="art/shirt-grim-zombie.jpg" alt="Grim Zombie shirt" loading="lazy"><figcaption class="shirt-name">Grim Zombie</figcaption></figure>
+    <figure class="shirt-card" data-num="7" data-name="Mug Monster" tabindex="0"><span class="shirt-num">7</span><img src="art/shirt-mug-monster.jpg" alt="Mug Monster shirt" loading="lazy"><figcaption class="shirt-name">Mug Monster</figcaption></figure>
+    <figure class="shirt-card" data-num="8" data-name="Neon Monster Cat" tabindex="0"><span class="shirt-num">8</span><img src="art/shirt-neon-cat.jpg" alt="Neon Monster Cat shirt" loading="lazy"><figcaption class="shirt-name">Neon Monster Cat</figcaption></figure>
+    <figure class="shirt-card" data-num="9" data-name="Neon Unicorn" tabindex="0"><span class="shirt-num">9</span><img src="art/shirt-unicorn.jpg" alt="Neon Unicorn shirt" loading="lazy"><figcaption class="shirt-name">Neon Unicorn</figcaption></figure>
+    <figure class="shirt-card" data-num="10" data-name="Neon Zombie" tabindex="0"><span class="shirt-num">10</span><img src="art/shirt-neon-zombie.jpg" alt="Neon Zombie shirt" loading="lazy"><figcaption class="shirt-name">Neon Zombie</figcaption></figure>
+  </div>
+  <div class="picks-bar" id="picks-bar">
+    <p><strong>Your pick:</strong> <span class="picks-line" id="picks-line">Nothing picked yet. Tap a design above.</span></p>
+    <p class="btn-row"><button class="btn" id="copy-picks" type="button" disabled>Copy my pick</button><button class="btn" id="clear-picks" type="button" disabled>Clear pick</button></p>
+  </div>
+  <h2>Check out</h2>
+  <p>Pick your design above, then pay here. Paste your pick into the note at checkout, along with your size and shirt colour.</p>
+  <p class="btn-row"><a class="btn" href="https://buy.stripe.com/3cI14ogrY73l1me8Pn8IU0f">USA &mdash; CA$27</a><a class="btn" href="https://buy.stripe.com/3cI4gAejQ0EX6Gy0iR8IU0g">Elsewhere &mdash; CA$37</a></p>
+  <p class="small">This opens Stripe's secure checkout.</p>
+  <p><a href="shop.html#shirts">Back to the shop</a></p>
+</main>
+<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on Loot Crates and first dibs on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+
+<script>
+(function () {
+  var pick = null;
+  var grid = document.getElementById('shirt-grid');
+  var line = document.getElementById('picks-line');
+  var copyBtn = document.getElementById('copy-picks');
+  var clearBtn = document.getElementById('clear-picks');
+  function pickText() {
+    if (!pick) return '';
+    var card = grid.querySelector('.shirt-card[data-num="' + pick + '"]');
+    var name = card ? card.getAttribute('data-name') : '';
+    return '#' + pick + ' - ' + name;
+  }
+  function render() {
+    line.textContent = pick ? pickText() : 'Nothing picked yet. Tap a design above.';
+    copyBtn.disabled = !pick;
+    clearBtn.disabled = !pick;
+    grid.querySelectorAll('.shirt-card').forEach(function (card) {
+      card.classList.toggle('picked', card.getAttribute('data-num') === pick);
+    });
+  }
+  function choose(card) {
+    if (!card) return;
+    var n = card.getAttribute('data-num');
+    pick = (pick === n) ? null : n;
+    render();
+  }
+  grid.addEventListener('click', function (e) {
+    var card = e.target.closest('.shirt-card');
+    if (card) choose(card);
+  });
+  grid.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target.closest('.shirt-card');
+    if (!card) return;
+    e.preventDefault();
+    choose(card);
+  });
+  copyBtn.addEventListener('click', function () {
+    var t = pickText();
+    if (!t) return;
+    function done() {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(function () { copyBtn.textContent = 'Copy my pick'; }, 2000);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, fallback);
+    } else { fallback(); }
+  });
+  clearBtn.addEventListener('click', function () { pick = null; render(); });
+  render();
+})();
+</script>
+
+<script data-goatcounter="https://artistbyron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
