@@ -85,7 +85,7 @@
           <button class="btn chain-btn pay-pill" type="button" data-chain="xrp" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">19M HORDE</span></button>
           <p class="small flow-status" id="xrp-status" hidden></p>
           <div id="xrp-qr" hidden></div>
-          <p class="small">Having trouble? <a href="growth-from-death-pay.html">Open the full $HORDE pay page</a></p>
+          <p class="small">Having trouble? <a href="growth-from-death-pay-offer.html">Open the full $HORDE pay page</a></p>
         </div>
       </div>
     </div>
@@ -117,9 +117,12 @@
 <script>
 /* Growth From Death: the two chain buttons trigger the wallet RIGHT HERE,
    no new page. WAX logs in (Anchor / Cloud Wallet) and claims drop 23 in
-   one transaction (1,000 DHC transfer + claim). XRP opens Xaman inline
-   (QR / deep link) for the 19,000,000 $HORDE payment. The counter is the
-   shared pool of 20: WAX issued supply live + XRP mints from
+   one transaction (1,000 DHC transfer + claim). XRP goes to the offer page
+   (growth-from-death-pay-offer.html): the buyer reserves with their XRP
+   address, the minions mint and create a priced offer for 19,000,000
+   $HORDE, and the buyer accepts it in Xaman. No standalone Payment, so
+   Xaman shows no payment warning. The counter is the shared pool of 20:
+   WAX issued supply live + XRP mints from
    data/growth-from-death-counter.json (the minions update that file after
    each XRP mint). At 20 both buttons say Sold out. The full claim and pay
    pages stay as fallbacks, linked under each button. */
@@ -436,7 +439,7 @@
       renderButtons();
     }
   }
-  if (xrpBtn) xrpBtn.addEventListener('click', function(){ if (!xrpBtn.disabled) xrpPay(); });
+  if (xrpBtn) xrpBtn.addEventListener('click', function(){ if (!xrpBtn.disabled) window.location.href = 'growth-from-death-pay-offer.html'; });
 })();
 </script>
 <script>
