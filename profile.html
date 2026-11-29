@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=250">
+<link rel="stylesheet" href="style.css?v=251">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -103,6 +103,14 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
 
   <section class="card" id="edit-card" hidden>
     <h2>Edit your profile</h2>
+    <div id="my-showcase-edit" style="margin-top:6px">
+      <h3>Your showcase</h3>
+      <p class="small">Pick the XRP collections you want to show off on the Showcase page. Nothing is shown by default, and you can change your picks any time.</p>
+      <p class="small" id="sc-note">Loading your collections…</p>
+      <div id="sc-picks"></div>
+      <p id="sc-save-row" hidden><button class="btn" type="button" id="sc-save-btn">Save my showcase</button> <a href="showcase.html" class="small">View the Showcase page</a></p>
+      <p class="small" id="sc-status" aria-live="polite"></p>
+    </div>
     <div class="pfp-wrap">
       <div>
         <img class="pfp" id="pfp-preview" src="art/horde-h-black.png" alt="Your profile picture">
@@ -150,14 +158,6 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
         <p style="font-size:1.6rem;letter-spacing:.2em;margin:8px 0" id="link-code"></p>
         <p class="small" id="link-status" aria-live="polite"></p>
       </div>
-    </div>
-    <div id="my-showcase-edit" style="margin-top:18px">
-      <h3>Your showcase</h3>
-      <p class="small">Pick the XRP collections you want to show off on the Showcase page. Nothing is shown by default, and you can change your picks any time.</p>
-      <p class="small" id="sc-note">Loading your collections…</p>
-      <div id="sc-picks"></div>
-      <p id="sc-save-row" hidden><button class="btn" type="button" id="sc-save-btn">Save my showcase</button> <a href="showcase.html" class="small">View the Showcase page</a></p>
-      <p class="small" id="sc-status" aria-live="polite"></p>
     </div>
   </section>
 
