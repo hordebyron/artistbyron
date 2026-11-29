@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Showcase · Artist Byron</title>
 <meta name="description" content="Horde collectors showing off the XRP collections they chose to share. Nothing appears here unless a collector picks it.">
-<link rel="stylesheet" href="style.css?v=250">
+<link rel="stylesheet" href="style.css?v=252">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -22,11 +22,14 @@
   .coll-pieces figure { margin: 0; }
   .coll-pieces img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; display: block; background: #111; }
   .coll-pieces figcaption { font-size: .8rem; color: var(--muted); margin-top: 4px; word-break: break-word; }
-  .pick-row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
-  .pick-row img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #111; flex: none; }
-  .pick-row .pick-name { font-weight: 700; }
-  .pick-row .pick-sub { color: var(--muted); font-size: .85rem; }
-  .pick-row input { width: 20px; height: 20px; flex: none; }
+  #my-picks:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+  .pick-row { display: block; position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; background: #0f0f14; }
+  .pick-row:has(input:checked) { border-color: var(--red); }
+  .pick-row img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; display: block; background: #111; }
+  .pick-row input { position: absolute; top: 16px; left: 16px; width: 22px; height: 22px; margin: 0; }
+  .pick-row .pick-body { display: block; }
+  .pick-row .pick-name { display: block; font-weight: 700; margin-top: 8px; word-break: break-word; }
+  .pick-row .pick-sub { display: block; color: var(--muted); font-size: .85rem; }
 </style>
 </head>
 <body>
@@ -38,7 +41,8 @@
   <section class="card" id="my-showcase">
     <h2>Your showcase</h2>
     <p id="my-showcase-note">Loading your collections…</p>
-    <div id="my-picks"></div>
+    <p id="my-picks-toggle-row" hidden><button class="btn ghost" type="button" id="my-picks-toggle">Edit my showcase</button></p>
+    <div id="my-picks" hidden></div>
     <p class="btn-row" id="my-save-row" hidden><button class="btn" type="button" id="my-save-btn">Save my showcase</button></p>
     <p class="small" id="my-save-status"></p>
   </section>
@@ -188,11 +192,10 @@
   /* ---------- your showcase (holder picks, opt-in, default none) ---------- */
   var myPicks = []; /* [{ issuer, taxon }] currently saved */
   var myColls = []; /* collections in my wallet, with cover meta */
+  var myPickerLoaded = false;
+  var myPickerOpen = false;
   async function loadMySection(){
     var note = document.getElementById('my-showcase-note');
-    var box = document.getElementById('my-picks');
-    var saveRow = document.getElementById('my-save-row');
-    var status = document.getElementById('my-save-status');
     if (!session || !session.token || !myNo) {
       note.innerHTML = 'Log in to pick the collections you want to show off. <a href="login.html">Log in</a>';
       return;
@@ -201,7 +204,32 @@
       note.textContent = 'Link an XRP wallet on your profile first, then your collections will show up here to pick from.';
       return;
     }
-    note.textContent = 'Nothing is shown by default. Tick the collections you want to show off, then save.';
+    note.textContent = 'Nothing is shown by default. Tap Edit my showcase to pick the collections you want to show off.';
+    document.getElementById('my-picks-toggle-row').hidden = false;
+    if (!window.__myPickerToggleBound) {
+      window.__myPickerToggleBound = true;
+      document.getElementById('my-picks-toggle').addEventListener('click', toggleMyPicker);
+    }
+  }
+  async function toggleMyPicker(){
+    var box = document.getElementById('my-picks');
+    var saveRow = document.getElementById('my-save-row');
+    var btn = document.getElementById('my-picks-toggle');
+    if (!myPickerLoaded) {
+      btn.disabled = true; btn.textContent = 'Loading…';
+      await loadMyPicker();
+      btn.disabled = false;
+      if (!myPickerLoaded) { btn.textContent = 'Edit my showcase'; return; }
+    }
+    myPickerOpen = !myPickerOpen;
+    box.hidden = !myPickerOpen;
+    saveRow.hidden = !myPickerOpen;
+    btn.textContent = myPickerOpen ? 'Hide my picks' : 'Edit my showcase';
+  }
+  async function loadMyPicker(){
+    var note = document.getElementById('my-showcase-note');
+    var box = document.getElementById('my-picks');
+    var status = document.getElementById('my-save-status');
     try {
       var picks = await sbGet('/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(myNo) + '&chain=eq.xrp');
       myPicks = (picks || []).map(function(p){ return { issuer: p.issuer, taxon: p.taxon }; });
@@ -231,26 +259,29 @@
       row.className = 'pick-row';
       var img = c.cover ? '<img src="' + esc(gwUrl(c.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
       row.innerHTML = '<input type="checkbox" data-issuer="' + esc(c.issuer) + '" data-taxon="' + esc(c.taxon) + '"' + (checked ? ' checked' : '') + '>' + img +
-        '<span><span class="pick-name">' + esc(c.name) + '</span><br><span class="pick-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(shortAddr(c.issuer)) + '</span></span>';
+        '<span class="pick-body"><span class="pick-name">' + esc(c.name) + '</span><span class="pick-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(shortAddr(c.issuer)) + '</span></span>';
       box.appendChild(row);
     });
-    saveRow.hidden = false;
-    document.getElementById('my-save-btn').addEventListener('click', async function(){
-      status.textContent = 'Saving…';
-      var picks = [];
-      box.querySelectorAll('input[type=checkbox]:checked').forEach(function(cb){
-        picks.push({ issuer: cb.getAttribute('data-issuer'), taxon: Number(cb.getAttribute('data-taxon')) });
+    myPickerLoaded = true;
+    if (!window.__mySaveBound) {
+      window.__mySaveBound = true;
+      document.getElementById('my-save-btn').addEventListener('click', async function(){
+        status.textContent = 'Saving…';
+        var picks = [];
+        box.querySelectorAll('input[type=checkbox]:checked').forEach(function(cb){
+          picks.push({ issuer: cb.getAttribute('data-issuer'), taxon: Number(cb.getAttribute('data-taxon')) });
+        });
+        try {
+          var res = await checkerPost({ action: 'showcase', token: session.token, picks: picks });
+          if (res && res.error) { status.textContent = res.error; return; }
+          myPicks = picks;
+          status.textContent = picks.length ? ('Saved. Your showcase now shows ' + picks.length + (picks.length === 1 ? ' collection.' : ' collections.')) : 'Saved. Nothing of yours is shown now.';
+          await loadWall();
+        } catch (e) {
+          status.textContent = 'Could not save just now. Try again in a bit.';
+        }
       });
-      try {
-        var res = await checkerPost({ action: 'showcase', token: session.token, picks: picks });
-        if (res && res.error) { status.textContent = res.error; return; }
-        myPicks = picks;
-        status.textContent = picks.length ? ('Saved. Your showcase now shows ' + picks.length + (picks.length === 1 ? ' collection.' : ' collections.')) : 'Saved. Nothing of yours is shown now.';
-        await loadWall();
-      } catch (e) {
-        status.textContent = 'Could not save just now. Try again in a bit.';
-      }
-    });
+    }
   }
 
   /* ---------- public wall ---------- */

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=251">
+<link rel="stylesheet" href="style.css?v=252">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -34,10 +34,14 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
 .pieces img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#0f0f14}
 .pieces figcaption{font-size:.82rem;color:var(--muted);margin-top:4px;word-break:break-word}
 .pieces figure{cursor:pointer}
-.sc-pick{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
-.sc-pick img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#0f0f14}
-.sc-pick .sc-name{font-weight:700}
-.sc-pick .sc-sub{color:var(--muted);font-size:.9rem}
+#sc-picks:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.sc-pick{display:block;position:relative;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:#0f0f14}
+.sc-pick:has(input:checked){border-color:var(--red)}
+.sc-pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;border:1px solid var(--line);background:#0f0f14}
+.sc-pick input{position:absolute;top:16px;left:16px;width:22px;height:22px;margin:0}
+.sc-pick .sc-body{display:block}
+.sc-pick .sc-name{display:block;font-weight:700;margin-top:8px;word-break:break-word}
+.sc-pick .sc-sub{display:block;color:var(--muted);font-size:.85rem}
 .nopic{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.85rem;text-align:center;padding:8px}
 </style>
 </head>
@@ -107,7 +111,8 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
       <h3>Your showcase</h3>
       <p class="small">Pick the XRP collections you want to show off on the Showcase page. Nothing is shown by default, and you can change your picks any time.</p>
       <p class="small" id="sc-note">Loading your collections…</p>
-      <div id="sc-picks"></div>
+      <p id="sc-toggle-row" hidden><button class="btn ghost" type="button" id="sc-toggle-btn">Edit my showcase</button></p>
+      <div id="sc-picks" hidden></div>
       <p id="sc-save-row" hidden><button class="btn" type="button" id="sc-save-btn">Save my showcase</button> <a href="showcase.html" class="small">View the Showcase page</a></p>
       <p class="small" id="sc-status" aria-live="polite"></p>
     </div>
@@ -1140,7 +1145,38 @@ async function loadShowcaseLink(p){
     }
   } catch (e) {}
 }
-/* The picker, inside Edit your profile. Same picks as the Showcase page. */
+/* The picker, inside Edit your profile. Same picks as the Showcase page.
+   The list stays hidden until you tap Edit my showcase, then it opens as a grid. */
+var __scLoaded = false, __scOpen = false;
+function setupShowcaseEditor(){
+  if (!state.mine || !state.session || !state.session.token) return;
+  var p = state.row ? rowToP(state.row) : null;
+  var note = document.getElementById('sc-note');
+  var toggleRow = document.getElementById('sc-toggle-row');
+  if (!note || !toggleRow) return;
+  if (!p || !p.xrp) { note.textContent = 'Link an XRP wallet below first, then your collections will show up here to pick from.'; return; }
+  note.textContent = 'Nothing is shown by default. Tap Edit my showcase to pick the collections you want to show off.';
+  toggleRow.hidden = false;
+  if (!window.__scToggleBound) {
+    window.__scToggleBound = true;
+    document.getElementById('sc-toggle-btn').addEventListener('click', toggleScPicker);
+  }
+}
+async function toggleScPicker(){
+  var box = document.getElementById('sc-picks');
+  var saveRow = document.getElementById('sc-save-row');
+  var btn = document.getElementById('sc-toggle-btn');
+  if (!__scLoaded) {
+    btn.disabled = true; btn.textContent = 'Loading…';
+    await loadShowcaseEditor();
+    btn.disabled = false;
+    if (!__scLoaded) { btn.textContent = 'Edit my showcase'; return; }
+  }
+  __scOpen = !__scOpen;
+  box.hidden = !__scOpen;
+  saveRow.hidden = !__scOpen;
+  btn.textContent = __scOpen ? 'Hide my picks' : 'Edit my showcase';
+}
 async function loadShowcaseEditor(){
   if (!state.mine || !state.session || !state.session.token) return;
   var p = state.row ? rowToP(state.row) : null;
@@ -1150,7 +1186,6 @@ async function loadShowcaseEditor(){
   var status = document.getElementById('sc-status');
   if (!note || !box) return;
   if (!p || !p.xrp) { note.textContent = 'Link an XRP wallet below first, then your collections will show up here to pick from.'; return; }
-  note.textContent = 'Nothing is shown by default. Tick the collections you want to show off, then save.';
   var saved = [];
   try {
     var r = await fetch(SB_URL + '/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(p.no) + '&chain=eq.xrp', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
@@ -1173,10 +1208,11 @@ async function loadShowcaseEditor(){
     row.className = 'sc-pick';
     var img = c.cover ? '<img src="' + esc(ipfsUrl(c.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
     row.innerHTML = '<input type="checkbox" data-issuer="' + esc(c.issuer) + '" data-taxon="' + esc(c.taxon) + '"' + (checked ? ' checked' : '') + '>' + img +
-      '<span><span class="sc-name">' + esc(c.name) + '</span><br><span class="sc-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(scShortAddr(c.issuer)) + '</span></span>';
+      '<span class="sc-body"><span class="sc-name">' + esc(c.name) + '</span><span class="sc-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(scShortAddr(c.issuer)) + '</span></span>';
     box.appendChild(row);
   });
   saveRow.hidden = false;
+  __scLoaded = true;
   if (!window.__scSaveBound) {
     window.__scSaveBound = true;
     document.getElementById('sc-save-btn').addEventListener('click', async function(){
@@ -1200,7 +1236,7 @@ async function loadShowcaseEditor(){
 document.getElementById('edit-toggle').addEventListener('click', function(){
   var ec = document.getElementById('edit-card');
   if (ec) { ec.hidden = false; ec.scrollIntoView({ behavior: 'smooth' }); }
-  loadShowcaseEditor();
+  setupShowcaseEditor();
 });
 document.getElementById('unlock-edit').addEventListener('click', function(){
   var uc = document.getElementById('unlock-card');
