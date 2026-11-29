@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=249">
+<link rel="stylesheet" href="style.css?v=250">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -34,6 +34,10 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
 .pieces img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#0f0f14}
 .pieces figcaption{font-size:.82rem;color:var(--muted);margin-top:4px;word-break:break-word}
 .pieces figure{cursor:pointer}
+.sc-pick{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.sc-pick img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#0f0f14}
+.sc-pick .sc-name{font-weight:700}
+.sc-pick .sc-sub{color:var(--muted);font-size:.9rem}
 .nopic{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.85rem;text-align:center;padding:8px}
 </style>
 </head>
@@ -83,6 +87,7 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
         <p id="view-key"><strong>HODLer:</strong> <span id="key-text">checking…</span></p>
         <p id="view-wallets" class="small"></p>
         <p id="view-links" class="small"></p>
+        <p id="view-showcase" hidden><a id="view-showcase-link" href="showcase.html">View showcase</a></p>
         <p id="edit-row" hidden><button class="btn ghost" type="button" id="edit-toggle">Edit profile</button> <button class="btn ghost" type="button" id="pair-phone-btn">Connect your phone</button> <button class="btn ghost" type="button" id="session-logout">Log out of this device</button> <button class="btn ghost" type="button" id="unlock-edit" hidden>Unlock to edit this profile</button></p>
         <!-- horde-phone-pair: QR code that logs your phone in as this profile only -->
         <div id="pair-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
@@ -145,6 +150,14 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
         <p style="font-size:1.6rem;letter-spacing:.2em;margin:8px 0" id="link-code"></p>
         <p class="small" id="link-status" aria-live="polite"></p>
       </div>
+    </div>
+    <div id="my-showcase-edit" style="margin-top:18px">
+      <h3>Your showcase</h3>
+      <p class="small">Pick the XRP collections you want to show off on the Showcase page. Nothing is shown by default, and you can change your picks any time.</p>
+      <p class="small" id="sc-note">Loading your collections…</p>
+      <div id="sc-picks"></div>
+      <p id="sc-save-row" hidden><button class="btn" type="button" id="sc-save-btn">Save my showcase</button> <a href="showcase.html" class="small">View the Showcase page</a></p>
+      <p class="small" id="sc-status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -502,6 +515,7 @@ async function renderProfile(row){
     }
   }
   loadPieces(p);
+  loadShowcaseLink(p);
 }
 
 var profWallets = { xrp: '', wax: '' };
@@ -1024,9 +1038,169 @@ async function loadPieces(p){
   setLevel(piecesW, piecesX);
 }
 
+/* ---------- collector showcase (picker in edit, link on the view) ---------- */
+var SC_MUSE_XRP = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+var SC_KNOWN = {};
+SC_KNOWN[SC_MUSE_XRP + '|66602'] = 'HODLer';
+SC_KNOWN[SC_MUSE_XRP + '|66603'] = 'Holiday Loot Crate';
+SC_KNOWN[SC_MUSE_XRP + '|66608'] = 'Bush Skull';
+SC_KNOWN[SC_MUSE_XRP + '|66609'] = 'Minion 001';
+SC_KNOWN[SC_MUSE_XRP + '|66610'] = 'Growth From Death';
+function scShortAddr(a){ return a && a.length > 12 ? a.slice(0, 6) + '...' + a.slice(-4) : (a || ''); }
+function scHexToStr(hex){
+  try {
+    var bytes = new Uint8Array(hex.match(/.{1,2}/g).map(function(b){ return parseInt(b, 16); }));
+    return new TextDecoder().decode(bytes);
+  } catch (e) { return ''; }
+}
+async function scFetchJson(url, ms){
+  var ctl = new AbortController();
+  var t = setTimeout(function(){ ctl.abort(); }, ms || 9000);
+  try { var r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error('bad'); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function scFetchMeta(uriHex){
+  if (!uriHex) return {};
+  var url = scHexToStr(uriHex);
+  if (!url) return {};
+  var path = '';
+  if (url.indexOf('ipfs://') === 0) path = url.slice(7);
+  else { var m = url.match(/\/ipfs\/(.+)$/); if (m) path = m[1]; }
+  var tries = [];
+  if (path) tries = ['https://gateway.pinata.cloud/ipfs/' + path, 'https://ipfs.filebase.io/ipfs/' + path, 'https://ipfs.io/ipfs/' + path];
+  else if (url.indexOf('http') === 0) tries = [url];
+  for (var i = 0; i < tries.length; i++) {
+    try {
+      var md = await scFetchJson(tries[i], 9000);
+      var out = {};
+      if (md.name) out.name = String(md.name);
+      if (md.image) out.img = String(md.image);
+      var coll = null;
+      if (typeof md.collection === 'string' && md.collection) coll = md.collection;
+      else if (md.collection && typeof md.collection.name === 'string') coll = md.collection.name;
+      else if (Array.isArray(md.attributes)) {
+        for (var a = 0; a < md.attributes.length; a++) {
+          var at = md.attributes[a] || {};
+          if (/^collection$/i.test(String(at.trait_type || '')) && at.value) { coll = String(at.value); break; }
+        }
+      }
+      if (coll) out.collection = coll;
+      return out;
+    } catch (e) {}
+  }
+  return {};
+}
+async function scPool(items, n, fn){
+  var out = new Array(items.length), i = 0;
+  async function worker(){ while (i < items.length){ var k = i++; try { out[k] = await fn(items[k], k); } catch (e) { out[k] = null; } } }
+  var ws = []; for (var w = 0; w < Math.min(n, items.length); w++) ws.push(worker());
+  await Promise.all(ws);
+  return out;
+}
+async function scReadCollections(addr){
+  var all = [], marker = null, guard = 0;
+  while (guard++ < 10) {
+    var p = { method: 'account_nfts', params: [{ account: addr, limit: 400 }] };
+    if (marker) p.params[0].marker = marker;
+    var res = await chainPost('https://xrplcluster.com', '/', p);
+    var list = (res && res.result && res.result.account_nfts) || [];
+    list.forEach(function(n){
+      all.push({ token: n.NFTokenID, issuer: n.Issuer || n.issuer || '', taxon: (n.NFTokenTaxon !== undefined ? n.NFTokenTaxon : n.nftoken_taxon), uri: n.URI || '' });
+    });
+    marker = res && res.result && res.result.marker;
+    if (!marker) break;
+  }
+  var byKey = {}, order = [];
+  all.forEach(function(it){
+    if (!it.issuer || it.taxon === undefined || it.taxon === null) return;
+    var key = it.issuer + '|' + it.taxon;
+    if (!byKey[key]) { byKey[key] = { issuer: it.issuer, taxon: it.taxon, items: [] }; order.push(key); }
+    byKey[key].items.push(it);
+  });
+  return order.map(function(k){ return byKey[k]; });
+}
+function scCollName(coll, meta){
+  if (SC_KNOWN[coll.issuer + '|' + coll.taxon]) return SC_KNOWN[coll.issuer + '|' + coll.taxon];
+  if (meta && meta.collection) return meta.collection;
+  return 'Collection ' + coll.taxon;
+}
+/* On any profile view, show a "View showcase" link when this member has picks. */
+async function loadShowcaseLink(p){
+  var el = document.getElementById('view-showcase');
+  var a = document.getElementById('view-showcase-link');
+  if (!el || !a) return;
+  el.hidden = true;
+  if (!p || !p.no) return;
+  try {
+    var r = await fetch(SB_URL + '/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(p.no) + '&chain=eq.xrp', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    var rows = await r.json();
+    if (rows && rows.length) {
+      a.href = 'showcase.html?member=' + encodeURIComponent(p.no);
+      el.hidden = false;
+    }
+  } catch (e) {}
+}
+/* The picker, inside Edit your profile. Same picks as the Showcase page. */
+async function loadShowcaseEditor(){
+  if (!state.mine || !state.session || !state.session.token) return;
+  var p = state.row ? rowToP(state.row) : null;
+  var note = document.getElementById('sc-note');
+  var box = document.getElementById('sc-picks');
+  var saveRow = document.getElementById('sc-save-row');
+  var status = document.getElementById('sc-status');
+  if (!note || !box) return;
+  if (!p || !p.xrp) { note.textContent = 'Link an XRP wallet below first, then your collections will show up here to pick from.'; return; }
+  note.textContent = 'Nothing is shown by default. Tick the collections you want to show off, then save.';
+  var saved = [];
+  try {
+    var r = await fetch(SB_URL + '/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(p.no) + '&chain=eq.xrp', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    saved = await r.json() || [];
+  } catch (e) { saved = []; }
+  var colls = [];
+  try { colls = await scReadCollections(String(p.xrp).trim()); }
+  catch (e) { note.textContent = 'Your wallet could not be read just now. Try again in a bit.'; return; }
+  if (!colls.length) { note.textContent = 'No XRP NFTs in your linked wallet yet, so there is nothing to pick from.'; return; }
+  await scPool(colls, 4, async function(c){
+    var m = await scFetchMeta(c.items[0].uri);
+    c.cover = m.img || '';
+    c.name = scCollName(c, m);
+    return c;
+  });
+  box.innerHTML = '';
+  colls.forEach(function(c){
+    var checked = saved.some(function(s){ return s.issuer === c.issuer && String(s.taxon) === String(c.taxon); });
+    var row = document.createElement('label');
+    row.className = 'sc-pick';
+    var img = c.cover ? '<img src="' + esc(ipfsUrl(c.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
+    row.innerHTML = '<input type="checkbox" data-issuer="' + esc(c.issuer) + '" data-taxon="' + esc(c.taxon) + '"' + (checked ? ' checked' : '') + '>' + img +
+      '<span><span class="sc-name">' + esc(c.name) + '</span><br><span class="sc-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(scShortAddr(c.issuer)) + '</span></span>';
+    box.appendChild(row);
+  });
+  saveRow.hidden = false;
+  if (!window.__scSaveBound) {
+    window.__scSaveBound = true;
+    document.getElementById('sc-save-btn').addEventListener('click', async function(){
+      status.textContent = 'Saving…';
+      var picks = [];
+      box.querySelectorAll('input[type=checkbox]:checked').forEach(function(cb){
+        picks.push({ issuer: cb.getAttribute('data-issuer'), taxon: Number(cb.getAttribute('data-taxon')) });
+      });
+      try {
+        var res = await checkerPost({ action: 'showcase', token: state.session.token, picks: picks });
+        if (res && res.error) { status.textContent = res.error; return; }
+        status.textContent = picks.length ? ('Saved. Your showcase now shows ' + picks.length + (picks.length === 1 ? ' collection.' : ' collections.')) : 'Saved. Nothing of yours is shown now.';
+        loadShowcaseLink(p);
+      } catch (e) {
+        status.textContent = 'Could not save just now. Try again in a bit.';
+      }
+    });
+  }
+}
+
 document.getElementById('edit-toggle').addEventListener('click', function(){
   var ec = document.getElementById('edit-card');
   if (ec) { ec.hidden = false; ec.scrollIntoView({ behavior: 'smooth' }); }
+  loadShowcaseEditor();
 });
 document.getElementById('unlock-edit').addEventListener('click', function(){
   var uc = document.getElementById('unlock-card');
