@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Showcase · Artist Byron</title>
+<meta name="description" content="Horde collectors showing off the XRP collections they chose to share. Nothing appears here unless a collector picks it.">
+<link rel="stylesheet" href="style.css?v=248">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  #showcase-wall .member-block { margin: 22px 0; }
+  #showcase-wall .member-block h3 { margin: 0 0 10px; }
+  .coll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .coll-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; font: inherit; color: var(--ink); }
+  .coll-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #111; }
+  .coll-card .coll-body { padding: 10px 12px; }
+  .coll-card .coll-name { font-weight: 700; font-size: .98rem; }
+  .coll-card .coll-sub { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+  .coll-pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+  .coll-pieces figure { margin: 0; }
+  .coll-pieces img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; display: block; background: #111; }
+  .coll-pieces figcaption { font-size: .8rem; color: var(--muted); margin-top: 4px; word-break: break-word; }
+  .pick-row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .pick-row img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #111; flex: none; }
+  .pick-row .pick-name { font-weight: 700; }
+  .pick-row .pick-sub { color: var(--muted); font-size: .85rem; }
+  .pick-row input { width: 20px; height: 20px; flex: none; }
+</style>
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="showcase.html" class="active">Showcase</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<main class="wrap">
+  <h1>The Showcase</h1>
+  <p>Horde collectors showing off the collections they chose to share. Nothing appears here unless a collector picks it, and what you see is the collection, not a wall of single pieces.</p>
+
+  <section class="card" id="my-showcase">
+    <h2>Your showcase</h2>
+    <p id="my-showcase-note">Loading your collections…</p>
+    <div id="my-picks"></div>
+    <p class="btn-row" id="my-save-row" hidden><button class="btn" type="button" id="my-save-btn">Save my showcase</button></p>
+    <p class="small" id="my-save-status"></p>
+  </section>
+
+  <p class="small" id="showcase-status">Loading the showcase…</p>
+  <div id="showcase-wall"></div>
+</main>
+<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="showcase.html">Showcase</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p></div></footer>
+<script>
+(function(){
+  var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
+  var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+  var CHECKER_URL = SB_URL + '/functions/v1/update-profile';
+  var RPC_URLS = ['https://xrplcluster.com/', 'https://s1.ripple.com:51234/'];
+  var MUSE_XRP = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+  /* Known collection names for the pieces the minions issue. Anything
+     else takes its name from the piece metadata, or falls back to the
+     taxon number. */
+  var KNOWN = {};
+  KNOWN[MUSE_XRP + '|66602'] = 'HODLer';
+  KNOWN[MUSE_XRP + '|66603'] = 'Holiday Loot Crate';
+  KNOWN[MUSE_XRP + '|66608'] = 'Bush Skull';
+  KNOWN[MUSE_XRP + '|66609'] = 'Minion 001';
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function shortAddr(a){ return a && a.length > 12 ? a.slice(0, 6) + '...' + a.slice(-4) : (a || ''); }
+  function loadSession(){ try { var r = localStorage.getItem('horde_session'); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+  function loadProfile(){ try { var r = JSON.parse(localStorage.getItem('horde_profile') || 'null'); if (!r) r = JSON.parse(localStorage.getItem('horde_registration') || 'null'); return r; } catch (e) { return null; } }
+  async function checkerPost(payload){
+    var r = await fetch(CHECKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(payload) });
+    return r.json();
+  }
+  async function sbGet(path){
+    var r = await fetch(SB_URL + path, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    if (!r.ok) throw new Error('supabase ' + r.status);
+    return r.json();
+  }
+  async function rpc(method, params){
+    var lastErr = null;
+    for (var i = 0; i < RPC_URLS.length; i++) {
+      try {
+        var r = await fetch(RPC_URLS[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: method, params: [params] }) });
+        var j = await r.json();
+        if (!j.result) throw new Error('ledger did not answer');
+        if (j.result.error) throw new Error(j.result.error_message || j.result.error);
+        return j.result;
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('ledger did not answer');
+  }
+  async function pool(items, n, fn){
+    var out = new Array(items.length), i = 0;
+    async function worker(){ while (i < items.length){ var k = i++; try { out[k] = await fn(items[k], k); } catch (e) { out[k] = null; } } }
+    var ws = []; for (var w = 0; w < Math.min(n, items.length); w++) ws.push(worker());
+    await Promise.all(ws);
+    return out;
+  }
+  function ipfsPathOf(url){
+    if (!url || typeof url !== 'string') return '';
+    if (url.indexOf('ipfs://') === 0) return url.slice(7);
+    var m = url.match(/\/ipfs\/(.+)$/);
+    return m ? m[1] : '';
+  }
+  function gwUrl(raw){
+    var path = ipfsPathOf(raw);
+    if (path) return 'https://gateway.pinata.cloud/ipfs/' + path;
+    return raw || '';
+  }
+  function hexToStr(hex){
+    try {
+      var bytes = new Uint8Array(hex.match(/.{1,2}/g).map(function(b){ return parseInt(b, 16); }));
+      return new TextDecoder().decode(bytes);
+    } catch (e) { return ''; }
+  }
+  async function fetchJson(url, ms){
+    var ctl = new AbortController();
+    var t = setTimeout(function(){ ctl.abort(); }, ms || 9000);
+    try { var r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error('bad'); return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+  /* Read one piece's metadata. Returns name, image and a collection
+     name when the metadata carries one. */
+  async function fetchMeta(uriHex){
+    if (!uriHex) return {};
+    var url = hexToStr(uriHex);
+    if (!url) return {};
+    var path = ipfsPathOf(url);
+    var tries = [];
+    if (path) tries = ['https://gateway.pinata.cloud/ipfs/' + path, 'https://ipfs.filebase.io/ipfs/' + path, 'https://ipfs.io/ipfs/' + path];
+    else if (url.indexOf('http') === 0) tries = [url];
+    for (var i = 0; i < tries.length; i++) {
+      try {
+        var m = await fetchJson(tries[i], 9000);
+        var out = {};
+        if (m.name) out.name = String(m.name);
+        if (m.image) out.img = String(m.image);
+        var coll = null;
+        if (typeof m.collection === 'string' && m.collection) coll = m.collection;
+        else if (m.collection && typeof m.collection.name === 'string') coll = m.collection.name;
+        else if (Array.isArray(m.attributes)) {
+          for (var a = 0; a < m.attributes.length; a++) {
+            var at = m.attributes[a] || {};
+            if (/^collection$/i.test(String(at.trait_type || '')) && at.value) { coll = String(at.value); break; }
+          }
+        }
+        if (coll) out.collection = coll;
+        return out;
+      } catch (e) {}
+    }
+    return {};
+  }
+  /* All of one wallet's XRP NFTs, grouped by collection (issuer + taxon).
+     Returns [{ issuer, taxon, items: [{ token, uri }] }]. */
+  async function readCollections(addr){
+    var all = [], marker = null, guard = 0;
+    while (guard++ < 10) {
+      var p = { account: addr, limit: 400 };
+      if (marker) p.marker = marker;
+      var res = await rpc('account_nfts', p);
+      (res.account_nfts || []).forEach(function(n){
+        all.push({ token: n.NFTokenID, issuer: n.Issuer || n.issuer || '', taxon: (n.NFTokenTaxon !== undefined ? n.NFTokenTaxon : n.nftoken_taxon), uri: n.URI || '' });
+      });
+      marker = res.marker;
+      if (!marker) break;
+    }
+    var byKey = {}, order = [];
+    all.forEach(function(it){
+      if (!it.issuer || it.taxon === undefined || it.taxon === null) return;
+      var key = it.issuer + '|' + it.taxon;
+      if (!byKey[key]) { byKey[key] = { issuer: it.issuer, taxon: it.taxon, items: [] }; order.push(key); }
+      byKey[key].items.push(it);
+    });
+    return order.map(function(k){ return byKey[k]; });
+  }
+  function collName(coll, meta){
+    if (KNOWN[coll.issuer + '|' + coll.taxon]) return KNOWN[coll.issuer + '|' + coll.taxon];
+    if (meta && meta.collection) return meta.collection;
+    return 'Collection ' + coll.taxon;
+  }
+
+  var session = loadSession();
+  var me = loadProfile();
+  var myNo = (session && session.profile_no) || (me && me.profile_no) || null;
+  var myXrp = (me && me.xrp && String(me.xrp).trim()) || '';
+
+  /* ---------- your showcase (holder picks, opt-in, default none) ---------- */
+  var myPicks = []; /* [{ issuer, taxon }] currently saved */
+  var myColls = []; /* collections in my wallet, with cover meta */
+  async function loadMySection(){
+    var note = document.getElementById('my-showcase-note');
+    var box = document.getElementById('my-picks');
+    var saveRow = document.getElementById('my-save-row');
+    var status = document.getElementById('my-save-status');
+    if (!session || !session.token || !myNo) {
+      note.innerHTML = 'Log in to pick the collections you want to show off. <a href="login.html">Log in</a>';
+      return;
+    }
+    if (!myXrp) {
+      note.textContent = 'Link an XRP wallet on your profile first, then your collections will show up here to pick from.';
+      return;
+    }
+    note.textContent = 'Nothing is shown by default. Tick the collections you want to show off, then save.';
+    try {
+      var picks = await sbGet('/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(myNo) + '&chain=eq.xrp');
+      myPicks = (picks || []).map(function(p){ return { issuer: p.issuer, taxon: p.taxon }; });
+    } catch (e) { myPicks = []; }
+    try {
+      myColls = await readCollections(myXrp);
+    } catch (e) {
+      note.textContent = 'Your wallet could not be read just now. Try again in a bit.';
+      return;
+    }
+    if (!myColls.length) {
+      note.textContent = 'No XRP NFTs in your linked wallet yet, so there is nothing to pick from.';
+      return;
+    }
+    /* Cover art for each of my collections (first piece only). */
+    await pool(myColls, 4, async function(c){
+      var m = await fetchMeta(c.items[0].uri);
+      c.cover = m.img || '';
+      c.name = collName(c, m);
+      return c;
+    });
+    box.innerHTML = '';
+    myColls.forEach(function(c){
+      var key = c.issuer + '|' + c.taxon;
+      var checked = myPicks.some(function(p){ return p.issuer === c.issuer && String(p.taxon) === String(c.taxon); });
+      var row = document.createElement('label');
+      row.className = 'pick-row';
+      var img = c.cover ? '<img src="' + esc(gwUrl(c.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
+      row.innerHTML = '<input type="checkbox" data-issuer="' + esc(c.issuer) + '" data-taxon="' + esc(c.taxon) + '"' + (checked ? ' checked' : '') + '>' + img +
+        '<span><span class="pick-name">' + esc(c.name) + '</span><br><span class="pick-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(shortAddr(c.issuer)) + '</span></span>';
+      box.appendChild(row);
+    });
+    saveRow.hidden = false;
+    document.getElementById('my-save-btn').addEventListener('click', async function(){
+      status.textContent = 'Saving…';
+      var picks = [];
+      box.querySelectorAll('input[type=checkbox]:checked').forEach(function(cb){
+        picks.push({ issuer: cb.getAttribute('data-issuer'), taxon: Number(cb.getAttribute('data-taxon')) });
+      });
+      try {
+        var res = await checkerPost({ action: 'showcase', token: session.token, picks: picks });
+        if (res && res.error) { status.textContent = res.error; return; }
+        myPicks = picks;
+        status.textContent = picks.length ? ('Saved. Your showcase now shows ' + picks.length + (picks.length === 1 ? ' collection.' : ' collections.')) : 'Saved. Nothing of yours is shown now.';
+        await loadWall();
+      } catch (e) {
+        status.textContent = 'Could not save just now. Try again in a bit.';
+      }
+    });
+  }
+
+  /* ---------- public wall ---------- */
+  async function loadWall(){
+    var status = document.getElementById('showcase-status');
+    var wall = document.getElementById('showcase-wall');
+    status.textContent = 'Loading the showcase…';
+    wall.innerHTML = '';
+    var picks;
+    try {
+      picks = await sbGet('/rest/v1/showcase_picks?select=profile_no,chain,issuer,taxon&chain=eq.xrp&order=profile_no.asc');
+    } catch (e) {
+      status.textContent = 'The showcase is being set up. Check back soon.';
+      return;
+    }
+    if (!picks || !picks.length) {
+      status.textContent = 'Nobody is showing a collection yet. Be the first: log in and pick yours above.';
+      return;
+    }
+    var byMember = {};
+    picks.forEach(function(p){
+      if (!byMember[p.profile_no]) byMember[p.profile_no] = [];
+      byMember[p.profile_no].push({ issuer: p.issuer, taxon: p.taxon });
+    });
+    var nos = Object.keys(byMember).map(Number).sort(function(a, b){ return a - b; });
+    var profiles = {};
+    try {
+      var rows = await sbGet('/rest/v1/profiles?select=profile_no,name,xrp&profile_no=in.(' + nos.join(',') + ')');
+      (rows || []).forEach(function(r){ profiles[r.profile_no] = r; });
+    } catch (e) {}
+    var shown = 0;
+    await pool(nos, 3, async function(no){
+      var row = profiles[no];
+      if (!row || !row.xrp) return;
+      var colls;
+      try { colls = await readCollections(String(row.xrp).trim()); } catch (e) { return; }
+      var wanted = byMember[no];
+      var picked = colls.filter(function(c){
+        return wanted.some(function(w){ return w.issuer === c.issuer && String(w.taxon) === String(c.taxon); });
+      });
+      if (!picked.length) return;
+      await pool(picked, 4, async function(c){
+        var m = await fetchMeta(c.items[0].uri);
+        c.cover = m.img || '';
+        c.name = collName(c, m);
+        return c;
+      });
+      var block = document.createElement('div');
+      block.className = 'member-block';
+      var h = document.createElement('h3');
+      h.textContent = (row.name || ('Horde #' + no)) + ' · Horde #' + no;
+      block.appendChild(h);
+      var grid = document.createElement('div');
+      grid.className = 'coll-grid';
+      picked.forEach(function(c){
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'coll-card';
+        var img = c.cover ? '<img src="' + esc(gwUrl(c.cover)) + '" alt="">' : '<img src="art/horde-h-black.png" alt="">';
+        card.innerHTML = img + '<span class="coll-body"><span class="coll-name">' + esc(c.name) + '</span><br><span class="coll-sub">' + c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(shortAddr(c.issuer)) + '</span></span>';
+        card.addEventListener('click', function(){ togglePieces(block, c, card); });
+        grid.appendChild(card);
+      });
+      block.appendChild(grid);
+      var piecesBox = document.createElement('div');
+      piecesBox.className = 'coll-pieces-wrap';
+      block.appendChild(piecesBox);
+      wall.appendChild(block);
+      shown++;
+    });
+    status.textContent = shown ? '' : 'Nobody is showing a collection yet. Be the first: log in and pick yours above.';
+  }
+  async function togglePieces(block, coll, card){
+    var wrap = block.querySelector('.coll-pieces-wrap');
+    if (!wrap) return;
+    if (wrap.dataset.open === coll.issuer + '|' + coll.taxon) { wrap.innerHTML = ''; wrap.dataset.open = ''; return; }
+    wrap.dataset.open = coll.issuer + '|' + coll.taxon;
+    wrap.innerHTML = '<p class="small">Loading the pieces…</p>';
+    var items = coll.items.slice(0, 12);
+    var metas = await pool(items, 6, async function(it){
+      var m = await fetchMeta(it.uri);
+      return { name: m.name || ('Piece ' + String(it.token).slice(0, 10) + '…'), img: m.img || '' };
+    });
+    wrap.innerHTML = '';
+    var grid = document.createElement('div');
+    grid.className = 'coll-pieces';
+    metas.forEach(function(m){
+      if (!m) return;
+      var fig = document.createElement('figure');
+      var img = m.img ? '<img src="' + esc(gwUrl(m.img)) + '" alt="" loading="lazy">' : '<img src="art/horde-h-black.png" alt="" loading="lazy">';
+      fig.innerHTML = img + '<figcaption>' + esc(m.name) + '</figcaption>';
+      grid.appendChild(fig);
+    });
+    wrap.appendChild(grid);
+    if (coll.items.length > items.length) {
+      var more = document.createElement('p');
+      more.className = 'small';
+      more.textContent = 'Showing 12 of ' + coll.items.length + ' pieces in this collection.';
+      wrap.appendChild(more);
+    }
+  }
+
+  /* The crypto gate: crypto-only nav links stay hidden until the
+     visitor is logged in with a wallet on their profile. */
+  (function(){
+    var w = loadProfile();
+    var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
+    if (hasWallet) return;
+    document.querySelectorAll('.crypto-only').forEach(function(m){ m.remove(); });
+  })();
+
+  loadMySection();
+  loadWall();
+})();
+</script>
+</body>
+</html>
