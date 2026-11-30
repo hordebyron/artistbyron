@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=262">
+<link rel="stylesheet" href="style.css?v=267">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
-<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <section class="card" id="crypto-locked">
     <h2>This part of the Horde is for members with a wallet</h2>
@@ -214,7 +214,9 @@
     556: 'Simple Pumpkin Spice', 666: 'Mushroom Cap Collection',
     1111: 'HORDE Glitch', 66601: 'Faces of the Horde',
     557: 'I FKN LOVE COFFEE', 1666: 'The Way of the Zombie',
-    66602: 'HODLer', 66603: 'Holiday Loot Crate', 66608: 'Bush Skull'
+    66602: 'HODLer', 66603: 'Holiday Loot Crate', 66608: 'Bush Skull',
+    66609: 'Minion 001', 66610: 'Growth From Death',
+    66611: 'Horde of the Rising Sun'
   };
 
   /* ---------- newest drops strip, same shape as the WAX page ---------- */
@@ -608,6 +610,11 @@
   var openCollection = '';
   var houseNfts = [];
   var houseLoaded = false;
+  /* The full enumeration (data/xrp-collections-full.json): every live
+     token in every collection, with holder, name and image. Loads in the
+     background; see loadFullCollections below. */
+  var fullNfts = [];
+  var fullLoaded = false;
   function collectionKey(issuer, taxon){ return issuer + ':' + taxon; }
   function collectionName(taxon){
     if (TAXON_NAMES[taxon] != null) return TAXON_NAMES[taxon];
@@ -618,16 +625,30 @@
     offers.forEach(function(o){
       if (!ISSUERS[o.issuer]) return;
       var k = collectionKey(o.issuer, o.taxon);
-      if (!map[k]) map[k] = { issuer: o.issuer, taxon: o.taxon, name: collectionName(o.taxon), listed: [], unlisted: [] };
+      if (!map[k]) map[k] = { issuer: o.issuer, taxon: o.taxon, name: collectionName(o.taxon), listed: [], unlisted: [], seen: {} };
       map[k].listed.push(o);
+      map[k].seen[o.token] = true;
     });
     houseNfts.forEach(function(n){
       if (TAXON_NAMES[n.taxon] == null) return;
       var k = collectionKey(n.issuer, n.taxon);
-      if (!map[k]) map[k] = { issuer: n.issuer, taxon: n.taxon, name: collectionName(n.taxon), listed: [], unlisted: [] };
-      var listedTokens = {};
-      map[k].listed.forEach(function(o){ listedTokens[o.token] = true; });
-      if (!listedTokens[n.token]) map[k].unlisted.push(n);
+      if (!map[k]) map[k] = { issuer: n.issuer, taxon: n.taxon, name: collectionName(n.taxon), listed: [], unlisted: [], seen: {} };
+      if (!map[k].seen[n.token]) { map[k].unlisted.push(n); map[k].seen[n.token] = true; }
+    });
+    /* Third source: the full enumeration (data/xrp-collections-full.json).
+       Every live token in every collection, for sale or not. Dedupe by
+       token ID against the offers and the house-held pieces above; the
+       entries that are left are the ones held by other people. Only
+       pieces ISSUED by a house wallet count (taxon numbers are per
+       issuer), same as the other two sources. Until the file loads (or
+       if it fails), the collections are just offers + house-held, as
+       before. */
+    fullNfts.forEach(function(n){
+      if (!ISSUERS[n.issuer]) return;
+      if (TAXON_NAMES[n.taxon] == null) return;
+      var k = collectionKey(n.issuer, n.taxon);
+      if (!map[k]) map[k] = { issuer: n.issuer, taxon: n.taxon, name: collectionName(n.taxon), listed: [], unlisted: [], seen: {} };
+      if (!map[k].seen[n.token]) { map[k].unlisted.push(n); map[k].seen[n.token] = true; }
     });
     var list = Object.keys(map).map(function(k){ return map[k]; });
     list = list.filter(function(c){ return c.listed.length || c.unlisted.length; });
@@ -687,7 +708,8 @@
       card.appendChild(nm);
       var sl = document.createElement('p');
       sl.className = 'mkt-meta';
-      sl.textContent = c.listed.length + ' for sale' + (c.unlisted.length ? ' · ' + c.unlisted.length + ' held, not listed' : '');
+      var total = c.listed.length + c.unlisted.length;
+      sl.textContent = (total === 1 ? '1 piece' : total + ' pieces') + ' · ' + c.listed.length + ' for sale';
       card.appendChild(sl);
       var foot = document.createElement('div');
       foot.className = 'mkt-foot';
@@ -720,7 +742,8 @@
       return String(a.name).localeCompare(String(b.name));
     });
     if (q) items = items.filter(function(it){ return (it.name || '').toLowerCase().indexOf(q) !== -1; });
-    statusEl.textContent = c.name + ' — ' + c.listed.length + ' for sale, ' + c.unlisted.length + ' held and not listed.';
+    var total = c.listed.length + c.unlisted.length;
+    statusEl.textContent = c.name + ' — ' + (total === 1 ? '1 piece in the whole collection' : total + ' pieces in the whole collection') + ', ' + c.listed.length + ' for sale.';
     /* Header, IMCollectibles-style: banner, centred name and description,
        four-stat row, tabs, then the sort control on the NFTs tab. */
     var head = document.getElementById('coll-head');
@@ -776,7 +799,7 @@
       var panel = document.createElement('div');
       panel.style.gridColumn = '1 / -1';
       var pl = document.createElement('p');
-      pl.textContent = (detailTab === 'activity' ? 'Recent sales for this collection live on IMCollectibles. ' : 'The full holder list for this collection lives on IMCollectibles. ') + 'The pieces here are the ones for sale on this site and the ones the Horde wallets still hold.';
+      pl.textContent = (detailTab === 'activity' ? 'Recent sales for this collection live on IMCollectibles. ' : 'The full holder list for this collection lives on IMCollectibles. ') + 'Every piece in this collection is shown on the NFTs tab, for sale or not.';
       panel.appendChild(pl);
       var lk = document.createElement('p');
       var a = document.createElement('a');
@@ -895,6 +918,37 @@
     houseNfts = withMeta.concat(houseNfts.slice(200));
     renderWall();
   }
+  /* The full enumeration (data/xrp-collections-full.json): every live
+     token in every collection, with its holder, name and image. Loads in
+     the background and never blocks the page: the collections paint from
+     the offers + house-held pieces first, then re-render with the full
+     counts when this lands. If it fails or is slow, the page just keeps
+     showing offers + house-held, exactly as before. */
+  function houseLabelFor(owner){
+    for (var i = 0; i < HOUSE_WALLETS.length; i++) if (HOUSE_WALLETS[i].addr === owner) return HOUSE_WALLETS[i].holder;
+    return shortAddr(owner);
+  }
+  function loadFullCollections(){
+    if (fullLoaded) return;
+    fullLoaded = true;
+    fetch('data/xrp-collections-full.json', { cache: 'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('full collections not available'); return r.json(); })
+      .then(function(j){
+        var cols = (j && j.collections) || {};
+        var found = [];
+        Object.keys(cols).forEach(function(k){
+          var col = cols[k] || {};
+          if (!ISSUERS[col.issuer]) return;
+          if (TAXON_NAMES[col.taxon] == null) return;
+          (col.tokens || []).forEach(function(tk){
+            found.push({ token: tk.token, issuer: col.issuer, taxon: col.taxon, uri: tk.uri || '', holder: tk.owner || '', holderLabel: houseLabelFor(tk.owner), name: tk.name || '', img: tk.img || '' });
+          });
+        });
+        fullNfts = found;
+        renderWall();
+      })
+      .catch(function(){ /* offers + house-held stay as they are */ });
+  }
   /* ---------- featured Holiday Loot Crate ---------- */
   var crateBtn = document.getElementById('crate-buy');
   var crateCount = document.getElementById('crate-count');
@@ -995,6 +1049,7 @@
     await refreshWall();
     updateCrateFeature();
     loadHouseWallets();
+    loadFullCollections();
   }).catch(function(){ statusEl.textContent = 'The market could not load just now. Try again in a bit.'; if (crateCount) crateCount.textContent = 'Could not check just now.'; });
 
   /* ---------- sell side ---------- */
