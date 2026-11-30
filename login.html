@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Artist Byron</title>
 <meta name="description" content="Log in to the Horde. One login, one profile, both chains.">
-<link rel="stylesheet" href="style.css?v=265">
+<link rel="stylesheet" href="style.css?v=266">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
 .door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
@@ -117,6 +117,28 @@ document.getElementById('login-no-btn').addEventListener('click', async function
 function emailLoginCall(body) {
   return fetch(SB_URL + '/functions/v1/email-verify', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
 }
+/* ?next= : a page that needs a login (the free claim) sends the member
+   here first. After any sign-in below succeeds, go straight back there.
+   Only relative pages on this site are accepted, never another site. */
+function goNext(){
+  var next = '';
+  try { next = new URLSearchParams(location.search).get('next') || ''; } catch (e) {}
+  if (!next) return false;
+  if (next.indexOf('://') !== -1 || next.slice(0, 2) === '//' || next.charAt(0) === '/' || next.indexOf('\\') !== -1 || next.indexOf(':') !== -1) return false;
+  try { location.href = next; } catch (e) {}
+  return true;
+}
+(function(){
+  // If this visit came from a page that needs a login, the done button
+  // goes back there instead of to the profile.
+  try {
+    var next = new URLSearchParams(location.search).get('next') || '';
+    if (next && next.indexOf('://') === -1 && next.slice(0, 2) !== '//' && next.charAt(0) !== '/' && next.indexOf(':') === -1) {
+      var b = document.getElementById('email-login-profile');
+      if (b) { b.href = next; b.textContent = 'Back to your free claim'; }
+    }
+  } catch (e) {}
+})();
 document.getElementById('email-login-send').addEventListener('click', async function(){
   var st = document.getElementById('email-login-status');
   var em = document.getElementById('email-login-addr').value.trim().toLowerCase();
@@ -146,6 +168,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   document.getElementById('email-login-done').hidden = false;
   var row = await sbByNo(j.profile_no);
   if (row) { sbMirrorLocal(row); try { localStorage.setItem('horde_profile', JSON.stringify(row)); } catch (e) {} }
+  goNext();
 });
 </script>
 <script>
@@ -333,6 +356,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     st.textContent = 'This phone is connected. Welcome back' + (j.name ? ', ' + j.name : '') + '.';
     document.getElementById('email-login-done').hidden = false;
+    setTimeout(goNext, 800);
     sbByNo(j.profile_no).then(function(row){
       if (row) { sbMirrorLocal(row); try { localStorage.setItem('horde_profile', JSON.stringify(row)); } catch (e) {} }
     });

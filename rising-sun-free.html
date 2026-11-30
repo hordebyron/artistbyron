@@ -13,7 +13,7 @@
      straight to the wallet. Solana has no free leg yet. -->
 <title>Horde of the Rising Sun - claim your free one</title>
 <meta name="description" content="Registered Horde members get one free Horde of the Rising Sun, their pick of XRP, WAX or Base. One per member, from the same 20 editions.">
-<link rel="stylesheet" href="style.css?v=265">
+<link rel="stylesheet" href="style.css?v=266">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
 
   <section class="card" id="claim-card">
     <h2>Claim your free one</h2>
-    <p class="small">Your wallet address is where the piece goes. If you are logged in, it is filled in from your profile.</p>
+    <p class="small">Your wallet address is where the piece goes. If you are logged in, it is filled in from your profile. Not logged in yet? Tap Claim and you will sign in first, then your free one goes in right away.</p>
     <p><label for="buyer-addr">Your <span id="addr-label">wallet</span> address</label><br>
     <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="" style="width:100%;max-width:520px;"></p>
     <p><button class="btn" type="button" id="claim-btn">Claim my free one</button></p>
@@ -83,12 +83,29 @@ function validAddr(chain, a){
   if (chain === 'base') return /^0x[0-9a-fA-F]{40}$/.test(a || '');
   return false;
 }
+function readLocal(key){
+  try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v || null; } catch (e) { return null; }
+}
 function loadProfile(){
-  try {
-    var p = JSON.parse(localStorage.getItem('horde_profile') || 'null');
-    if (p && p.profile_no) { profileNo = p.profile_no; profileName = p.name || ''; return p; }
-  } catch (e) {}
-  return null;
+  // Login lives in three keys on this site and each page used to check a
+  // different one, so a member could be logged in on their profile and
+  // still be told to log in here. Read all three: profile_no from the
+  // profile row or the session, wallets from the row or the registration
+  // mirror. Registration alone has no profile_no, so it cannot claim.
+  var p = readLocal('horde_profile');
+  var s = readLocal('horde_session');
+  var r = readLocal('horde_registration');
+  var no = (p && p.profile_no) || (s && s.profile_no) || null;
+  if (!no) return null;
+  profileNo = no;
+  profileName = (p && p.name) || (s && s.name) || (r && r.name) || '';
+  return {
+    profile_no: no,
+    name: profileName,
+    xrp: (p && p.xrp) || (r && r.xrp) || '',
+    wax: (p && p.wax) || (r && r.wax) || '',
+    base: (p && p.base) || ''
+  };
 }
 async function readClaim(){
   var r = await fetch(SB_URL + '?profile_no=eq.' + profileNo + '&select=profile_no,chain,wallet,status,mint,token_id,asset_id', {
@@ -122,6 +139,15 @@ function startPolling(){
   }, 30000);
 }
 async function claim(){
+  if (!profileNo) {
+    // Not logged in yet. Remember this claim, go sign in, and the page
+    // claims it the moment they come back. Works for every sign-in on
+    // login.html: email code, WAX wallet, or phone pair.
+    try { sessionStorage.setItem('rising_sun_pending_claim', JSON.stringify({ chain: CHAIN, wallet: (buyerInput.value || '').trim() })); } catch (e) {}
+    claimStatus.textContent = 'Taking you to sign in first, then your free one goes in right away.';
+    location.href = 'login.html?next=' + encodeURIComponent('rising-sun-free.html?chain=' + CHAIN);
+    return;
+  }
   var addr = (buyerInput.value || '').trim();
   if (!validAddr(CHAIN, addr)) {
     claimStatus.textContent = 'That does not look like a ' + C.label + ' address. Check it and try again.';
@@ -170,8 +196,9 @@ claimBtn.addEventListener('click', claim);
   buyerInput.placeholder = C.placeholder;
   var p = loadProfile();
   if (!p) {
-    claimStatus.innerHTML = 'Log in with your Horde profile first, the free drop is for registered members. <a href="login.html">Log in</a>';
-    claimBtn.disabled = true;
+    // Not logged in. The Claim button stays live: tapping it signs them
+    // in first and claims right after they come back.
+    claimStatus.textContent = 'Tap Claim to sign in first, then your free one goes in right away. One free per registered member.';
     return;
   }
   if (p[C.walletKey]) buyerInput.value = String(p[C.walletKey]).trim();
@@ -179,6 +206,21 @@ claimBtn.addEventListener('click', claim);
     claimStatus.textContent = 'The free drop opens at 1:00 PM, Monday 30 November 2026. Come back then.';
     claimBtn.disabled = true;
     claimBtn.textContent = 'Opens at 1:00 PM';
+    return;
+  }
+  // Back from sign-in with a claim waiting: fire it straight away.
+  var pending = null;
+  try { pending = JSON.parse(sessionStorage.getItem('rising_sun_pending_claim') || 'null'); } catch (e) {}
+  if (pending && pending.chain === CHAIN) {
+    try { sessionStorage.removeItem('rising_sun_pending_claim'); } catch (e) {}
+    if (pending.wallet && !buyerInput.value) buyerInput.value = pending.wallet;
+    if (validAddr(CHAIN, (buyerInput.value || '').trim())) {
+      claimStatus.textContent = 'Signed in. Claiming your free one now.';
+      claim();
+    } else {
+      claimStatus.textContent = 'Signed in. Type your ' + C.label + ' address below, then tap Claim.';
+      buyerInput.focus();
+    }
     return;
   }
   claimStatus.textContent = 'Ready. One free per member, and this is yours if you have not claimed one yet.';

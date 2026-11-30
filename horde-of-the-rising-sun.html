@@ -61,7 +61,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=265">
+<link rel="stylesheet" href="style.css?v=266">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -175,7 +175,17 @@
   var PAY_LABEL = { wax: '301 WAX', dhc: '978 DHC', xrp: '1.07 XRP', horde: '29.4M HORDE', sol: '0.0141 SOL', base: '0.000609 ETH' };
   function isLive(){ return Math.floor(Date.now() / 1000) >= LAUNCH_AT; }
   function loggedIn(){
-    try { var p = JSON.parse(localStorage.getItem('horde_profile') || 'null'); return !!(p && (p.profile_no || p.name)); } catch (e) { return false; }
+    // Login lives in three keys and each page used to check a different
+    // one. Accept any of them, the same as the free claim page does.
+    try {
+      var p = JSON.parse(localStorage.getItem('horde_profile') || 'null');
+      var s = JSON.parse(localStorage.getItem('horde_session') || 'null');
+      var r = JSON.parse(localStorage.getItem('horde_registration') || 'null');
+      if (p && (p.profile_no || p.name)) return true;
+      if (s && s.profile_no) return true;
+      if (r && (r.name || r.wax || r.xrp)) return true;
+      return false;
+    } catch (e) { return false; }
   }
   function setStatus(id, msg){ var el = document.getElementById(id); if (el) { el.hidden = false; el.textContent = msg; } }
   function setBtnLabel(btn, label){
@@ -198,13 +208,12 @@
     document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){
       if (soldOut) { btn.disabled = true; btn.textContent = 'Sold out'; }
       else if (!live) { btn.disabled = true; }
-      else if (!member) { btn.disabled = true; }
       else { btn.disabled = false; }
     });
     if (freeStatus) {
       if (soldOut) freeStatus.textContent = 'Sold out. All 20 are minted.';
       else if (!live) freeStatus.textContent = 'Opens today at 1:00 PM. Log in with your Horde profile to claim your free one.';
-      else if (!member) freeStatus.textContent = 'Log in with your Horde profile to claim your free one.';
+      else if (!member) freeStatus.textContent = 'Tap your chain for your free one. If you are not logged in yet, you will sign in first, then your claim goes in right away.';
       else freeStatus.textContent = 'You are logged in. Pick your chain for your free one, one per member.';
     }
   }
