@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Minion 001 NoName (Axe Ready) pay page for XRP, Base and Solana: the buyer pays the Horde, then the minions mint the Minion to them. The chain and tier come from ?chain= and ?tier= in the address. Prices are fixed at setup from the live rate (27 Nov 2026), the same as the WAX drops. -->
 <title>Axe Ready - Minion 001 - pay</title>
-<meta name="description" content="Mint Minion 001 NoName, Axe Ready, with XRP, ETH or SOL. 50 cents for registered Horde members, a dollar for everyone else. You pay, the minions mint your Minion to you.">
-<link rel="stylesheet" href="style.css?v=260">
+<meta name="description" content="Mint Minion 001 NoName, Axe Ready, with XRP, ETH or SOL. Members pay 0.53 XRP, 0.00029927 ETH or 0.0069 SOL, everyone else pays double. You pay, the minions mint your Minion to you.">
+<link rel="stylesheet" href="style.css?v=264">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -65,20 +65,20 @@ var PAY_CONFIGS = {
     label: 'XRP', symbol: 'XRP',
     payTo: 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH',
     memo: 'MINION-001',
-    member: { amount: '0.53', drops: '530000', blurb: 'Registered Horde member price, 50 cents in XRP.' },
-    public: { amount: '1.05', drops: '1050000', blurb: 'Everyone price, $1 in XRP.' }
+    member: { amount: '0.53', drops: '530000', blurb: 'Registered Horde member price, 0.53 XRP.' },
+    public: { amount: '1.05', drops: '1050000', blurb: 'Everyone price, 1.05 XRP.' }
   },
   base: {
     label: 'Base (ETH)', symbol: 'ETH',
     payTo: '0xa0a290233b72232687055Cf9A01C0A30Ec42950D',
-    member: { amount: '0.00029927', wei: '299265005147358', blurb: 'Registered Horde member price, 50 cents in ETH.' },
-    public: { amount: '0.00059853', wei: '598530010294716', blurb: 'Everyone price, $1 in ETH.' }
+    member: { amount: '0.00029927', wei: '299265005147358', blurb: 'Registered Horde member price, 0.00029927 ETH.' },
+    public: { amount: '0.00059853', wei: '598530010294716', blurb: 'Everyone price, 0.00059853 ETH.' }
   },
   sol: {
     label: 'Solana', symbol: 'SOL',
     payTo: 'JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9',
-    member: { amount: '0.0069', lamports: 6900000, blurb: 'Registered Horde member price, 50 cents in SOL.' },
-    public: { amount: '0.0139', lamports: 13900000, blurb: 'Everyone price, $1 in SOL.' }
+    member: { amount: '0.0069', lamports: 6900000, blurb: 'Registered Horde member price, 0.0069 SOL.' },
+    public: { amount: '0.0139', lamports: 13900000, blurb: 'Everyone price, 0.0139 SOL.' }
   }
 };
 var LAUNCH = new Date('2026-11-27T13:00:00-05:00').getTime();
@@ -169,11 +169,11 @@ function setStatus(msg){ if (payStatus) payStatus.textContent = msg; }
 function setResult(html){ if (payResult) payResult.innerHTML = html; }
 function mailtoLink(txHash, fromAddr){
   var subject = 'Minion 001 - ' + C.label + ' - ' + (TIER === 'member' ? 'member' : 'everyone');
-  var body = 'Hi minions, I paid for Minion 001 NoName (Axe Ready).\n\nChain: ' + C.label + '\nTier: ' + (TIER === 'member' ? 'member (50 cents)' : 'everyone ($1)') + '\nAmount: ' + T.amount + ' ' + C.symbol + '\nPaid to: ' + C.payTo + '\nPayment tx: ' + txHash + '\nMy receiving address: ' + fromAddr + '\n\nPlease mint my Minion to that address. Thank you.';
+  var body = 'Hi minions, I paid for Minion 001 NoName (Axe Ready).\n\nChain: ' + C.label + '\nTier: ' + (TIER === 'member' ? 'member' : 'everyone') + ' (' + T.amount + ' ' + C.symbol + ')' + '\nAmount: ' + T.amount + ' ' + C.symbol + '\nPaid to: ' + C.payTo + '\nPayment tx: ' + txHash + '\nMy receiving address: ' + fromAddr + '\n\nPlease mint my Minion to that address. Thank you.';
   return 'mailto:' + MINIONS_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
 }
 function paidMessage(txHash, fromAddr){
-  return 'Hi minions, I paid for Minion 001 NoName (Axe Ready).\n\nChain: ' + C.label + '\nTier: ' + (TIER === 'member' ? 'member (50 cents)' : 'everyone ($1)') + '\nAmount: ' + T.amount + ' ' + C.symbol + '\nPaid to: ' + C.payTo + '\nPayment tx: ' + txHash + '\nMy receiving address: ' + fromAddr + '\n\nPlease mint my Minion to that address. Thank you.';
+  return 'Hi minions, I paid for Minion 001 NoName (Axe Ready).\n\nChain: ' + C.label + '\nTier: ' + (TIER === 'member' ? 'member' : 'everyone') + ' (' + T.amount + ' ' + C.symbol + ')' + '\nAmount: ' + T.amount + ' ' + C.symbol + '\nPaid to: ' + C.payTo + '\nPayment tx: ' + txHash + '\nMy receiving address: ' + fromAddr + '\n\nPlease mint my Minion to that address. Thank you.';
 }
 function copyText(text, statusEl){
   function done(ok){
@@ -386,7 +386,7 @@ function init(){
   payHow.textContent = 'Tap Pay and approve it in ' + walletName + '. ' + (CHAIN === 'xrp' ? 'The amount, the address, and the note MINION-001 are already filled in. After you pay, your Minion is minted automatically within a few minutes, then accept the free offer in your wallet.' : 'After you pay, copy the payment details below and paste them in #general on the Horde Discord so your Minion gets minted to your address.');
   if (CHAIN === 'xrp') manualNote.textContent = 'No wallet on this device? Send the exact amount above to the address above yourself, with the note MINION-001. Your Minion is minted automatically within a few minutes, then accept the free offer in your wallet.';
   if (TIER === 'member' && !isMember()) {
-    setStatus('The member price is for registered Horde members only. Register first, then come back, or pay the everyone price of $1.');
+    setStatus('The member price is for registered Horde members only. Register first, then come back, or pay the everyone price of ' + C.public.amount + ' ' + C.symbol + '.');
     payBtn.disabled = true;
     payBtn.textContent = 'Members only';
     return;
