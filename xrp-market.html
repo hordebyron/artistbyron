@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=256">
+<link rel="stylesheet" href="style.css?v=257">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -41,6 +41,12 @@
   .market-hero-row{display:grid;gap:16px}
   @media (min-width:900px){
     .market-hero-row{grid-template-columns:1fr 2fr;align-items:start}
+  }
+  /* The newest drops sit beside the crate as a 2x2 grid, not a scrolling
+     row that cuts the last card off. */
+  #drops-card .drops-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:visible;padding-bottom:0}
+  @media (max-width:480px){
+    #drops-card .drops-strip{grid-template-columns:1fr}
   }
   .crate-prev{margin-top:16px;border-top:1px solid #333;padding-top:12px}
   .crate-prev-label{margin-bottom:8px}
@@ -614,6 +620,12 @@
     return list;
   }
   function xrpPrice(p){ return (p && p.currency === 'XRP') ? p.value : Infinity; }
+  function openCollectionView(c){
+    openCollection = collectionKey(c.issuer, c.taxon);
+    wallShown = 24;
+    document.getElementById('sales-back').hidden = false;
+    renderWall();
+  }
   function renderCollections(){
     var q = (searchEl.value || '').toLowerCase();
     var list = buildCollections().filter(function(c){
@@ -626,6 +638,8 @@
       card.className = 'mkt-card';
       var img = document.createElement('img');
       img.alt = ''; img.className = 'mkt-img';
+      img.style.cursor = 'pointer';
+      img.addEventListener('click', function(){ openCollectionView(c); });
       var cover = (c.listed[0] && c.listed[0].img) || (c.unlisted[0] && c.unlisted[0].img) || '';
       if (cover) raceImg(img, cover); else img.style.visibility = 'hidden';
       card.appendChild(img);
@@ -642,7 +656,7 @@
       var open = document.createElement('button');
       open.className = 'btn'; open.type = 'button';
       open.textContent = 'See the collection';
-      open.addEventListener('click', function(){ openCollection = collectionKey(c.issuer, c.taxon); wallShown = 24; document.getElementById('sales-back').hidden = false; renderWall(); });
+      open.addEventListener('click', function(){ openCollectionView(c); });
       foot.appendChild(open);
       card.appendChild(foot);
       grid.appendChild(card);
