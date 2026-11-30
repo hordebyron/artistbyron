@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=258">
+<link rel="stylesheet" href="style.css?v=262">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -237,6 +237,7 @@
   /* The drop list lives here in the page, not in a fetch: paint from the
      saved list first. Update it whenever a drop opens or closes. */
   var XRP_DROPS = [
+    { claim_url: 'horde-of-the-rising-sun.html', claimed: 0, image: 'art/horde-of-the-rising-sun.jpg', max_claimable: 20, name: 'Horde of the Rising Sun', price_text: '1.07 XRP / 29,400,000 $HORDE', badge: 'FREE for members', end_time: 0 },
     { claim_url: 'growth-from-death.html', claimed: 0, image: 'art/growth-from-death.jpg', max_claimable: 20, name: 'Growth From Death', price_text: '19,000,000 $HORDE', badge: 'DHC and $HORDE only', end_time: 0 },
     { claim_url: 'minion-001.html', claimed: 0, image: 'art/minion-001-noname.jpg', max_claimable: 100, name: 'Minion 001 NoName', price_text: '0.53 XRP members / 1.05 XRP everyone', badge: 'HORDE HISTORY', end_time: 0 },
     { claim_url: 'loot-crate.html', claimed: 0, image: 'art/loot-crate-holiday.jpg', max_claimable: 25, name: 'Holiday Loot Crate', price_text: '27 XRP', badge: 'RWA with Utility', end_time: 0 },
