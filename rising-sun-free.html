@@ -13,7 +13,7 @@
      straight to the wallet. Solana has no free leg yet. -->
 <title>Horde of the Rising Sun - claim your free one</title>
 <meta name="description" content="Registered Horde members get one free Horde of the Rising Sun, their pick of XRP, WAX or Base. One per member, from the same 20 editions.">
-<link rel="stylesheet" href="style.css?v=266">
+<link rel="stylesheet" href="style.css?v=268">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -35,8 +35,9 @@
 
   <section class="card" id="claim-card">
     <h2>Claim your free one</h2>
-    <p class="small">Your wallet address is where the piece goes. If you are logged in, it is filled in from your profile. Not logged in yet? Tap Claim and you will sign in first, then your free one goes in right away.</p>
-    <p><label for="buyer-addr">Your <span id="addr-label">wallet</span> address</label><br>
+    <p class="small">Your piece goes straight to the wallet on your profile. Nothing to type. Not logged in yet? Tap Claim and you will sign in first, then your free one goes in right away.</p>
+    <p id="addr-line" hidden>Going to your <span id="addr-label2">wallet</span> account: <b id="addr-shown"></b></p>
+    <p id="addr-edit"><label for="buyer-addr">Your <span id="addr-label">wallet</span> address</label><br>
     <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="" style="width:100%;max-width:520px;"></p>
     <p><button class="btn" type="button" id="claim-btn">Claim my free one</button></p>
     <p class="small" id="claim-status">Ready.</p>
@@ -74,6 +75,7 @@ var doneCard = document.getElementById('done-card');
 var doneTitle = document.getElementById('done-title');
 var doneInfo = document.getElementById('done-info');
 var profileNo = null;
+var resolvedAddr = ''; // the wallet the piece goes to, from the profile when it has one; the typed box only when it does not
 var profileName = '';
 var pollTimer = null;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -148,7 +150,7 @@ async function claim(){
     location.href = 'login.html?next=' + encodeURIComponent('rising-sun-free.html?chain=' + CHAIN);
     return;
   }
-  var addr = (buyerInput.value || '').trim();
+  var addr = resolvedAddr || (buyerInput.value || '').trim();
   if (!validAddr(CHAIN, addr)) {
     claimStatus.textContent = 'That does not look like a ' + C.label + ' address. Check it and try again.';
     return;
@@ -192,16 +194,40 @@ claimBtn.addEventListener('click', claim);
   }
   document.getElementById('info-chain').textContent = C.label;
   document.getElementById('addr-label').textContent = C.label;
+  document.getElementById('addr-label2').textContent = C.label;
   document.getElementById('chain-note').textContent = C.note;
   buyerInput.placeholder = C.placeholder;
+  var addrLine = document.getElementById('addr-line');
+  var addrEdit = document.getElementById('addr-edit');
+  var addrShown = document.getElementById('addr-shown');
+  // The wallet is automatic: when the profile has it, it shows as plain
+  // text and there is nothing to type. The box only appears when the
+  // profile has no wallet for this chain, or nobody is logged in yet.
+  function showAuto(addr){
+    resolvedAddr = addr;
+    addrShown.textContent = addr;
+    addrLine.hidden = false;
+    addrEdit.hidden = true;
+  }
+  function showEdit(prefill){
+    resolvedAddr = '';
+    if (prefill) buyerInput.value = prefill;
+    addrLine.hidden = true;
+    addrEdit.hidden = false;
+  }
+  var pending = null;
+  try { pending = JSON.parse(sessionStorage.getItem('rising_sun_pending_claim') || 'null'); } catch (e) {}
+  var pendingWallet = (pending && pending.chain === CHAIN) ? (pending.wallet || '') : '';
   var p = loadProfile();
   if (!p) {
     // Not logged in. The Claim button stays live: tapping it signs them
     // in first and claims right after they come back.
+    showEdit(pendingWallet);
     claimStatus.textContent = 'Tap Claim to sign in first, then your free one goes in right away. One free per registered member.';
     return;
   }
-  if (p[C.walletKey]) buyerInput.value = String(p[C.walletKey]).trim();
+  if (p[C.walletKey]) showAuto(String(p[C.walletKey]).trim());
+  else showEdit(pendingWallet);
   if (Date.now() < LAUNCH) {
     claimStatus.textContent = 'The free drop opens at 1:00 PM, Monday 30 November 2026. Come back then.';
     claimBtn.disabled = true;
@@ -209,12 +235,9 @@ claimBtn.addEventListener('click', claim);
     return;
   }
   // Back from sign-in with a claim waiting: fire it straight away.
-  var pending = null;
-  try { pending = JSON.parse(sessionStorage.getItem('rising_sun_pending_claim') || 'null'); } catch (e) {}
   if (pending && pending.chain === CHAIN) {
     try { sessionStorage.removeItem('rising_sun_pending_claim'); } catch (e) {}
-    if (pending.wallet && !buyerInput.value) buyerInput.value = pending.wallet;
-    if (validAddr(CHAIN, (buyerInput.value || '').trim())) {
+    if (resolvedAddr || validAddr(CHAIN, (buyerInput.value || '').trim())) {
       claimStatus.textContent = 'Signed in. Claiming your free one now.';
       claim();
     } else {
