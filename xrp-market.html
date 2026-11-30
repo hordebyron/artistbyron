@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=257">
+<link rel="stylesheet" href="style.css?v=258">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -48,6 +48,25 @@
   @media (max-width:480px){
     #drops-card .drops-strip{grid-template-columns:1fr}
   }
+  /* Collection page, IMCollectibles-style: a banner, the name and
+     description centred, a four-stat row, tabs, and a sort control. The
+     item cards carry the name in gold on a dark strip, with the price
+     as a badge on the picture for listed pieces. */
+  .coll-banner{width:100%;height:220px;object-fit:cover;border-radius:12px;display:block;background:#171310}
+  .coll-name{text-align:center;font-size:1.8rem;margin:18px 0 6px}
+  .coll-desc{text-align:center;color:#b9b9c4;max-width:640px;margin:0 auto 18px}
+  .coll-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:0 0 6px}
+  .coll-stat b{display:block;font-size:1.35rem}
+  .coll-stat span{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#b9b9c4}
+  .coll-tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:16px 0 12px}
+  .coll-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#b9b9c4;font:inherit;padding:8px 2px;cursor:pointer}
+  .coll-tabs button.on{color:#fff;border-bottom-color:#d4a017}
+  .coll-sort{display:flex;justify-content:flex-end;margin-bottom:12px}
+  .coll-sort select{max-width:190px}
+  .coll-card{position:relative}
+  .coll-card .mkt-img{border-radius:8px 8px 0 0}
+  .coll-card .mkt-name{color:#f5c518;background:#14101c;border-radius:0 0 8px 8px;padding:8px 10px;margin:0;min-height:0}
+  .price-badge{position:absolute;top:10px;right:10px;background:rgba(10,10,14,.88);border-radius:8px;padding:6px 10px;font-weight:700;color:#fff;z-index:1}
   .crate-prev{margin-top:16px;border-top:1px solid #333;padding-top:12px}
   .crate-prev-label{margin-bottom:8px}
   .crate-carousel{display:flex;align-items:center;gap:10px}
@@ -117,6 +136,7 @@
 
   <section class="card">
     <h2>For sale right now</h2>
+    <div id="coll-head"></div>
     <p id="sales-back" hidden><button class="btn ghost" type="button" id="sales-back-btn">&larr; All collections</button></p>
     <p style="margin:6px 0">
       <input type="text" id="sales-search" placeholder="Search by name or seller" autocomplete="off" style="max-width:240px">
@@ -620,13 +640,30 @@
     return list;
   }
   function xrpPrice(p){ return (p && p.currency === 'XRP') ? p.value : Infinity; }
+  /* Known collection pages, IMCollectibles-style. The banner, description
+     and totals are the collection's own; totals are from IMCollectibles'
+     index on the date in the note and go stale, so they are dated. */
+  var COLLECTION_META = {
+    'rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf:1': {
+      banner: 'ipfs://QmciMSgEVj5pu449Dc3NMaThDP4Aqpdd7TPo7ZDNfa2D8Q',
+      desc: 'This is a collection of zombies that are just zombies. Everything is hand drawn and painted with ink and paint. Some artwork is available as physicals that could be purchased. NOT ALL, sadly.',
+      stats: { owners: '104', floor: '20.00 XRP', volume: '1.2K XRP', assets: '327' },
+      statsNote: 'Collection totals from IMCollectibles, 29 Nov 2026.'
+    }
+  };
+  var detailTab = 'nfts', detailSort = 'listed';
+  function imcUrl(c, hash){
+    return 'https://imcollectibles.io/collections/?issuer=' + encodeURIComponent(c.issuer) + '&taxon=' + encodeURIComponent(c.taxon) + (hash ? '#' + hash : '');
+  }
   function openCollectionView(c){
     openCollection = collectionKey(c.issuer, c.taxon);
     wallShown = 24;
+    detailTab = 'nfts'; detailSort = 'listed';
     document.getElementById('sales-back').hidden = false;
     renderWall();
   }
   function renderCollections(){
+    document.getElementById('coll-head').innerHTML = '';
     var q = (searchEl.value || '').toLowerCase();
     var list = buildCollections().filter(function(c){
       return !q || c.name.toLowerCase().indexOf(q) !== -1;
@@ -668,25 +705,114 @@
     var list = buildCollections();
     var c = null;
     for (var i = 0; i < list.length; i++) if (collectionKey(list[i].issuer, list[i].taxon) === openCollection) { c = list[i]; break; }
-    if (!c) { openCollection = ''; document.getElementById('sales-back').hidden = true; renderCollections(); return; }
+    if (!c) { openCollection = ''; document.getElementById('sales-back').hidden = true; document.getElementById('coll-head').innerHTML = ''; renderCollections(); return; }
+    var meta = COLLECTION_META[collectionKey(c.issuer, c.taxon)] || null;
     var q = (searchEl.value || '').toLowerCase();
     var items = [];
     c.listed.forEach(function(o){ items.push({ kind: 'listed', offer: o, price: xrpPrice(o.price), name: o.name || '', img: o.img || '', token: o.token }); });
     c.unlisted.forEach(function(n){ items.push({ kind: 'unlisted', nft: n, price: Infinity, name: n.name || '', img: n.img || '', token: n.token }); });
     items.sort(function(a, b){
-      if (a.price !== b.price) return a.price - b.price;
+      var ap = (a.price === Infinity) ? 1 : 0, bp = (b.price === Infinity) ? 1 : 0;
+      if (ap !== bp) return ap - bp;
+      if (detailSort === 'high') { if (a.price !== b.price) return b.price - a.price; }
+      else if (a.price !== b.price) return a.price - b.price;
       return String(a.name).localeCompare(String(b.name));
     });
     if (q) items = items.filter(function(it){ return (it.name || '').toLowerCase().indexOf(q) !== -1; });
-    statusEl.textContent = c.name + ' — ' + c.listed.length + ' for sale, ' + c.unlisted.length + ' held and not listed, cheapest first.';
+    statusEl.textContent = c.name + ' — ' + c.listed.length + ' for sale, ' + c.unlisted.length + ' held and not listed.';
+    /* Header, IMCollectibles-style: banner, centred name and description,
+       four-stat row, tabs, then the sort control on the NFTs tab. */
+    var head = document.getElementById('coll-head');
+    head.innerHTML = '';
+    var bannerSrc = (meta && meta.banner) || (c.listed[0] && c.listed[0].img) || (c.unlisted[0] && c.unlisted[0].img) || '';
+    if (bannerSrc) {
+      var b = document.createElement('img');
+      b.className = 'coll-banner'; b.alt = '';
+      raceImg(b, bannerSrc);
+      head.appendChild(b);
+    }
+    var hnm = document.createElement('h3');
+    hnm.className = 'coll-name'; hnm.textContent = c.name;
+    head.appendChild(hnm);
+    if (meta && meta.desc) {
+      var d = document.createElement('p');
+      d.className = 'coll-desc'; d.textContent = meta.desc;
+      head.appendChild(d);
+    }
+    var floor = Infinity;
+    c.listed.forEach(function(o){ var p = xrpPrice(o.price); if (p < floor) floor = p; });
+    var sv = (meta && meta.stats) ? meta.stats : { owners: '—', floor: (floor === Infinity ? '—' : floor + ' XRP'), volume: '—', assets: String(c.listed.length + c.unlisted.length) };
+    var stats = document.createElement('div');
+    stats.className = 'coll-stats';
+    [['owners', sv.owners], ['floor', sv.floor], ['volume', sv.volume], ['assets', sv.assets]].forEach(function(s){
+      var box = document.createElement('div');
+      box.className = 'coll-stat';
+      var v = document.createElement('b'); v.textContent = s[1];
+      var l = document.createElement('span'); l.textContent = s[0];
+      box.appendChild(v); box.appendChild(l);
+      stats.appendChild(box);
+    });
+    head.appendChild(stats);
+    if (meta && meta.statsNote) {
+      var note = document.createElement('p');
+      note.className = 'small'; note.style.textAlign = 'center'; note.style.margin = '0 0 6px';
+      note.textContent = meta.statsNote;
+      head.appendChild(note);
+    }
+    var tabs = document.createElement('div');
+    tabs.className = 'coll-tabs';
+    [['nfts', 'NFTs'], ['activity', 'Activity'], ['holders', 'Holders']].forEach(function(tp){
+      var tb = document.createElement('button');
+      tb.type = 'button'; tb.textContent = tp[1];
+      if (detailTab === tp[0]) tb.className = 'on';
+      tb.addEventListener('click', function(){ detailTab = tp[0]; renderWall(); });
+      tabs.appendChild(tb);
+    });
+    head.appendChild(tabs);
     grid.innerHTML = '';
+    var moreBtn = document.getElementById('sales-more');
+    if (detailTab !== 'nfts') {
+      var panel = document.createElement('div');
+      panel.style.gridColumn = '1 / -1';
+      var pl = document.createElement('p');
+      pl.textContent = (detailTab === 'activity' ? 'Recent sales for this collection live on IMCollectibles. ' : 'The full holder list for this collection lives on IMCollectibles. ') + 'The pieces here are the ones for sale on this site and the ones the Horde wallets still hold.';
+      panel.appendChild(pl);
+      var lk = document.createElement('p');
+      var a = document.createElement('a');
+      a.href = imcUrl(c, detailTab); a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = 'See ' + (detailTab === 'activity' ? 'Activity' : 'Holders') + ' on IMCollectibles';
+      lk.appendChild(a);
+      panel.appendChild(lk);
+      grid.appendChild(panel);
+      if (moreBtn) moreBtn.hidden = true;
+      return;
+    }
+    var sortRow = document.createElement('div');
+    sortRow.className = 'coll-sort';
+    var sel = document.createElement('select');
+    sel.setAttribute('aria-label', 'Sort pieces');
+    [['listed', 'Listed First'], ['low', 'Price Low-High'], ['high', 'Price High-Low']].forEach(function(op){
+      var o = document.createElement('option');
+      o.value = op[0]; o.textContent = op[1];
+      if (detailSort === op[0]) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function(){ detailSort = sel.value; renderWall(); });
+    sortRow.appendChild(sel);
+    head.appendChild(sortRow);
     items.slice(0, wallShown).forEach(function(it){
       var card = document.createElement('div');
-      card.className = 'mkt-card';
+      card.className = 'mkt-card coll-card';
       var img = document.createElement('img');
       img.alt = ''; img.className = 'mkt-img';
       if (it.img) raceImg(img, it.img); else img.style.visibility = 'hidden';
       card.appendChild(img);
+      if (it.kind === 'listed') {
+        var badge = document.createElement('div');
+        badge.className = 'price-badge';
+        badge.textContent = priceText(it.offer.price);
+        card.appendChild(badge);
+      }
       var nm = document.createElement('p');
       nm.className = 'mkt-name';
       nm.textContent = it.name || 'Untitled piece';
@@ -728,7 +854,6 @@
       card.appendChild(foot);
       grid.appendChild(card);
     });
-    var moreBtn = document.getElementById('sales-more');
     if (moreBtn) moreBtn.hidden = items.length <= wallShown;
   }
   function renderWall(){
