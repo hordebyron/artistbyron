@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=255">
+<link rel="stylesheet" href="style.css?v=256">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -563,8 +563,12 @@
      (taxon 1) first, Daily Editions (taxon 247) second, then the rest by
      how many pieces are for sale. A collection shows when it has a live
      offer, or when one of the house wallets still holds a transferable
-     piece of it. Pieces from other artists that the Horde wallet happens
-     to hold never show: only taxons in TAXON_NAMES are Byron collections.
+     piece of it. The ISSUER is what makes a piece Byron's: taxon numbers
+     are per issuer, so the Horde wallet also holds other artists' pieces
+     that happen to share a taxon number (ten taxon-1 pieces from nine
+     other issuers sit in it). Only pieces ISSUED by a house wallet count,
+     on both the offers side and the held side, or strangers' art shows up
+     under Byron's collection names.
      Tapping a collection opens the whole thing: every piece for sale,
      then the ones held and not listed, cheapest first. No 5-of-a-kind
      cap here: Byron asked for the entire collection. */
@@ -585,6 +589,7 @@
   function buildCollections(){
     var map = {};
     offers.forEach(function(o){
+      if (!ISSUERS[o.issuer]) return;
       var k = collectionKey(o.issuer, o.taxon);
       if (!map[k]) map[k] = { issuer: o.issuer, taxon: o.taxon, name: collectionName(o.taxon), listed: [], unlisted: [] };
       map[k].listed.push(o);
@@ -731,6 +736,7 @@
           if (marker) p.marker = marker;
           var res = await rpc('account_nfts', p);
           (res.account_nfts || []).forEach(function(n){
+            if (!ISSUERS[n.Issuer]) return;
             if (TAXON_NAMES[n.NFTokenTaxon] == null) return;
             if (!((n.Flags || 0) & 8)) return;
             found.push({ token: n.NFTokenID, issuer: n.Issuer, taxon: n.NFTokenTaxon, uri: n.URI || '', holder: HOUSE_WALLETS[w].addr, holderLabel: HOUSE_WALLETS[w].holder, name: '', img: '' });
