@@ -6,7 +6,7 @@
 <!-- Minion 001 NoName (Axe Ready) pay page for XRP, Base and Solana: the buyer pays the Horde, then the minions mint the Minion to them. The chain and tier come from ?chain= and ?tier= in the address. Prices are fixed at setup from the live rate (27 Nov 2026), the same as the WAX drops. -->
 <title>Axe Ready - Minion 001 - pay</title>
 <meta name="description" content="Mint Minion 001 NoName, Axe Ready, with XRP, ETH or SOL. 50 cents for registered Horde members, a dollar for everyone else. You pay, the minions mint your Minion to you.">
-<link rel="stylesheet" href="style.css?v=255">
+<link rel="stylesheet" href="style.css?v=260">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
     <strong>Opens:</strong> 1:00 PM, Friday 27 November 2026</p>
     <p class="small" id="pay-status">Checking the mint…</p>
     <p class="small">This is a mint-on-demand piece. You pay here, and the minions mint your Minion to the address you paid from. Nothing is pre-minted. Every piece is numbered Mint 1 of 100 to Mint 100 of 100, in the order they are claimed across all chains. The price goes in full to Byron.</p>
-    <p class="small" id="xrp-offer-note" hidden>On XRP, your Minion arrives as a free offer. After you pay, watch for the offer in your wallet and accept it — that is how your Minion lands. It costs only the tiny transaction fee to accept, and the offer never expires.</p>
+    <p class="small" id="xrp-offer-note" hidden>On XRP, your Minion is minted automatically within a few minutes of paying, and arrives as a free offer. Watch for the offer in your wallet and accept it — that is how your Minion lands. It costs only the tiny transaction fee to accept, and the offer never expires.</p>
   </section>
 
   <section class="card" id="pay-card">
@@ -39,7 +39,8 @@
       <p class="small" id="sol-qr-link-row"><a id="sol-qr-link" href="#">Open in your wallet</a></p>
     </div>
     <div id="tell-minions" hidden>
-      <p><strong>Paid. Now let the minions know so your Minion gets minted.</strong></p>
+      <p><strong id="tell-minions-heading">Paid. Now let the minions know so your Minion gets minted.</strong></p>
+      <p class="small" id="tell-minions-xrp-note" hidden>If nothing arrives in 10 minutes, paste the details below in #general on Discord or email them, and the minions will look into it.</p>
       <p class="small" id="tell-minions-details" style="background:#221f1d;border:1px solid #3a3633;border-radius:10px;padding:12px 14px;word-break:break-word;"></p>
       <p><button class="btn" type="button" id="copy-paid-btn">Copy payment details</button>
       <a class="btn" href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Paste it in #general on Discord</a></p>
@@ -197,6 +198,15 @@ function fallbackCopy(text, done){
   done(ok);
 }
 function showTellMinions(txHash, fromAddr){
+  var heading = document.getElementById('tell-minions-heading');
+  var xrpNote = document.getElementById('tell-minions-xrp-note');
+  if (CHAIN === 'xrp') {
+    if (heading) heading.textContent = 'Paid. Your Minion is minted automatically within a few minutes.';
+    if (xrpNote) xrpNote.hidden = false;
+  } else {
+    if (heading) heading.textContent = 'Paid. Now let the minions know so your Minion gets minted.';
+    if (xrpNote) xrpNote.hidden = true;
+  }
   var details = document.getElementById('tell-minions-details');
   if (details) details.innerHTML = 'Item: Minion 001 NoName (Axe Ready)<br>Chain: ' + esc(C.label) + '<br>Amount: ' + esc(T.amount) + ' ' + esc(C.symbol) + '<br>Paid to: <span style="word-break:break-all">' + esc(C.payTo) + '</span><br>Payment tx: <span style="word-break:break-all">' + esc(txHash) + '</span><br>Your address: <span style="word-break:break-all">' + esc(fromAddr) + '</span>';
   var emailLink = document.getElementById('tell-minions-email');
@@ -213,7 +223,7 @@ function showPaid(txHash, fromAddr){
   if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
   payBtn.disabled = true;
   payBtn.textContent = 'Paid';
-  setStatus('Payment sent. Copy the details below and paste them in #general on the Horde Discord so your Minion gets minted to ' + fromAddr + '.');
+  setStatus(CHAIN === 'xrp' ? 'Payment sent. Your Minion is minted automatically within a few minutes, then watch for the free offer in your wallet and accept it.' : 'Payment sent. Copy the details below and paste them in #general on the Horde Discord so your Minion gets minted to ' + fromAddr + '.');
 }
 async function payXrp(){
   var kit = await getXrpKit();
@@ -373,7 +383,8 @@ function init(){
   document.getElementById('info-price').textContent = T.amount + ' ' + C.symbol + (TIER === 'member' ? ' (member)' : ' (everyone)');
   document.getElementById('info-payto').textContent = C.payTo;
   var walletName = CHAIN === 'xrp' ? 'Xaman or Joey' : CHAIN === 'base' ? 'your Base wallet (MetaMask, Phantom, or any EVM wallet)' : 'Phantom';
-  payHow.textContent = 'Tap Pay and approve it in ' + walletName + '. ' + (CHAIN === 'xrp' ? 'The amount, the address, and the note MINION-001 are already filled in.' : 'After you pay, copy the payment details below and paste them in #general on the Horde Discord so your Minion gets minted to your address.');
+  payHow.textContent = 'Tap Pay and approve it in ' + walletName + '. ' + (CHAIN === 'xrp' ? 'The amount, the address, and the note MINION-001 are already filled in. After you pay, your Minion is minted automatically within a few minutes, then accept the free offer in your wallet.' : 'After you pay, copy the payment details below and paste them in #general on the Horde Discord so your Minion gets minted to your address.');
+  if (CHAIN === 'xrp') manualNote.textContent = 'No wallet on this device? Send the exact amount above to the address above yourself, with the note MINION-001. Your Minion is minted automatically within a few minutes, then accept the free offer in your wallet.';
   if (TIER === 'member' && !isMember()) {
     setStatus('The member price is for registered Horde members only. Register first, then come back, or pay the everyone price of $1.');
     payBtn.disabled = true;
@@ -405,7 +416,7 @@ payBtn.addEventListener('click', async function(){
   } catch (e) {
     var msg = (e && e.message) || 'the payment did not go through';
     if (msg === 'no wallet on this device' || msg === 'the wallet tools could not load' || msg === 'the Solana tools could not load') {
-      setStatus('No wallet was found on this device. Send the amount above yourself, then copy the payment details below and paste them in #general on the Horde Discord.');
+      setStatus(CHAIN === 'xrp' ? 'No wallet was found on this device. Send the amount above yourself, with the note MINION-001. Your Minion is minted automatically within a few minutes.' : 'No wallet was found on this device. Send the amount above yourself, then copy the payment details below and paste them in #general on the Horde Discord.');
       showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
       if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
     } else if (msg.indexOf('Solana would not answer') === 0) {
