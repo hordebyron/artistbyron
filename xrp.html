@@ -21,7 +21,7 @@
 }
 </style>
 
-<link rel="stylesheet" href="style.css?v=265">
+<link rel="stylesheet" href="style.css?v=280">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@ async function sbFind(wax, xrp){
     if (wax) filters.push('wax.eq.' + encodeURIComponent(wax));
     if (xrp) filters.push('xrp.eq.' + encodeURIComponent(xrp));
     if (!filters.length) return null;
-    var res = await fetch(SB_URL + '/rest/v1/profiles?select=*&or=(' + filters.join(',') + ')&limit=1', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    var res = await fetch(SB_URL + '/rest/v1/profiles?select=profile_no,name,badge_name,badge_flagged,wax,xrp,discord,kofi,x_handle,about,xrp_token_id,wax_asset_id,key_issued,created_at,level,pfp,base,sol,email_verified,points,last_daily_points&or=(' + filters.join(',') + ')&limit=1', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
     var rows = await res.json();
     return (rows && rows.length) ? rows[0] : null;
   } catch (e) { return null; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Artist Byron</title>
 <meta name="description" content="Log in to the Horde. One login, one profile, both chains.">
-<link rel="stylesheet" href="style.css?v=266">
+<link rel="stylesheet" href="style.css?v=280">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
 .door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
@@ -62,14 +62,14 @@ var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
 async function sbFind(wax, xrp){
   try {
     var q = wax ? 'wax=eq.' + encodeURIComponent(wax) : 'xrp=eq.' + encodeURIComponent(xrp);
-    var res = await fetch(SB_URL + '/rest/v1/profiles?select=*&' + q, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    var res = await fetch(SB_URL + '/rest/v1/profiles?select=profile_no,name,badge_name,badge_flagged,wax,xrp,discord,kofi,x_handle,about,xrp_token_id,wax_asset_id,key_issued,created_at,level,pfp,base,sol,email_verified,points,last_daily_points&' + q, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
     var rows = await res.json();
     return (rows && rows.length) ? rows[0] : null;
   } catch (e) { return null; }
 }
 async function sbByNo(n){
   try {
-    var res = await fetch(SB_URL + '/rest/v1/profiles?select=*&profile_no=eq.' + encodeURIComponent(n), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    var res = await fetch(SB_URL + '/rest/v1/profiles?select=profile_no,name,badge_name,badge_flagged,wax,xrp,discord,kofi,x_handle,about,xrp_token_id,wax_asset_id,key_issued,created_at,level,pfp,base,sol,email_verified,points,last_daily_points&profile_no=eq.' + encodeURIComponent(n), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
     var rows = await res.json();
     return (rows && rows.length) ? rows[0] : null;
   } catch (e) { return null; }
