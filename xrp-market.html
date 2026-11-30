@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=249">
+<link rel="stylesheet" href="style.css?v=255">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
-<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="showcase.html">Showcase</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <section class="card" id="crypto-locked">
     <h2>This part of the Horde is for members with a wallet</h2>
@@ -37,9 +37,10 @@
   .crate-hero-img img{width:100%;max-width:420px;display:block;border-radius:8px}
   .crate-hero-copy h2{margin-top:0}
   .crate-hero-copy p{margin-top:0}
-  @media (min-width:700px){
-    .crate-hero{grid-template-columns:420px 1fr;align-items:start}
-    .crate-hero-img img{max-width:100%}
+  /* The crate is a third of the row, the newest drops take two thirds. */
+  .market-hero-row{display:grid;gap:16px}
+  @media (min-width:900px){
+    .market-hero-row{grid-template-columns:1fr 2fr;align-items:start}
   }
   .crate-prev{margin-top:16px;border-top:1px solid #333;padding-top:12px}
   .crate-prev-label{margin-bottom:8px}
@@ -48,6 +49,7 @@
   .carousel-arrow{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid #555;background:#111;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
   .carousel-arrow:hover{border-color:#fff}
   </style>
+  <div class="market-hero-row">
   <section class="card" id="crate-feature">
     <div class="crate-hero">
       <div class="crate-hero-img">
@@ -77,6 +79,7 @@
     <div id="xrp-drops-strip" class="drops-strip"></div>
     <p class="small" id="xrp-drops-status">Loading the newest drops…</p>
   </section>
+  </div>
 
   <h1>The XRP Market</h1>
   <p>This is the Horde's own market. Byron pieces on XRP, offered for sale by the people who hold them, bought and sold right here on this page. You sign in your own wallet, the ledger settles it wallet to wallet, and nobody takes a marketplace cut. Not us, not anyone.</p>
@@ -108,13 +111,9 @@
 
   <section class="card">
     <h2>For sale right now</h2>
-    <p id="sales-filters" style="margin:10px 0"></p>
+    <p id="sales-back" hidden><button class="btn ghost" type="button" id="sales-back-btn">&larr; All collections</button></p>
     <p style="margin:6px 0">
       <input type="text" id="sales-search" placeholder="Search by name or seller" autocomplete="off" style="max-width:240px">
-      <select id="sales-sort">
-        <option value="low">Price, low to high</option>
-        <option value="high">Price, high to low</option>
-      </select>
     </p>
     <p class="small" id="sales-status">Loading the market…</p>
     <div id="sales-grid" class="mkt-grid"></div>
@@ -177,9 +176,9 @@
     'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH': 'with the Horde'
   };
   var TACO_ISSUER = 'rhy' + 'gvDyyaNSfPdsN8UzGTENBYXJyxy4eKw', TACO_TAXON = 476671391;
-  /* Collection names by taxon, and the order Byron wants the filter
-     buttons in. The buttons are built from the taxons that actually have
-     pieces for sale, in this order first, then the rest. */
+  /* Collection names by taxon. Only taxons in this map are Byron
+     collections; other taxons the house wallets happen to hold are
+     other artists' pieces and never show on this market. */
   var TAXON_NAMES = {
     1: 'the Horde', 2: 'TV Heads', 4: 'Big Cup of Thanks', 5: 'Byrons Ink',
     6: 'I Love Zombies', 8: 'Sketchy Cats', 11: 'Signatures and Stuff',
@@ -191,7 +190,6 @@
     557: 'I FKN LOVE COFFEE', 1666: 'The Way of the Zombie',
     66602: 'HODLer', 66603: 'Holiday Loot Crate', 66608: 'Bush Skull'
   };
-  var TAXON_ORDER = [1, 999, 130001, 247, 321, 5, 2];
 
   /* ---------- newest drops strip, same shape as the WAX page ---------- */
   function dropImg(src){
@@ -277,7 +275,6 @@
   var statusEl = document.getElementById('sales-status');
   var updatedEl = document.getElementById('sales-updated');
   var searchEl = document.getElementById('sales-search');
-  var sortEl = document.getElementById('sales-sort');
   var walletStatus = document.getElementById('wallet-status');
   var walletButtons = document.getElementById('wallet-buttons');
   var walletConnected = document.getElementById('wallet-connected');
@@ -293,7 +290,7 @@
   var piecesEl = document.getElementById('my-pieces');
   var piecesStatus = document.getElementById('my-pieces-status');
 
-  var offers = [], fTaxon = '', myAddr = null, myPieces = [], myListings = [], busy = false, gatheredAt = '', wallShown = 24;
+  var offers = [], myAddr = null, myPieces = [], myListings = [], busy = false, gatheredAt = '', wallShown = 24;
 
   /* The wallet already linked on the member's profile. It is the address
      the page shows and reads from. The signing session (myAddr) only ever
@@ -557,109 +554,200 @@
     var checked = await pool(offers, 6, verifyOffer);
     offers = checked.filter(Boolean);
     var after = offers.map(function(o){ return o.offer; }).join(',');
-    if (before !== after) { renderFilters(); renderWall(); }
+    if (before !== after) { renderWall(); }
     if (!keepNote) updatedEl.textContent = (gatheredAt ? 'Wall gathered ' + gatheredAt + '. ' : '') + 'Every offer on this wall was checked against the ledger just now, so what you see is really for sale.';
     updateCrateFeature();
   }
-  function taxonLabel(t){
-    if (TAXON_NAMES[t] != null) return TAXON_NAMES[t];
-    return 'Taxon ' + t;
+  /* ---------- the market, collections first ----------
+     A collection is one issuer + one taxon. Byron's order: the Horde
+     (taxon 1) first, Daily Editions (taxon 247) second, then the rest by
+     how many pieces are for sale. A collection shows when it has a live
+     offer, or when one of the house wallets still holds a transferable
+     piece of it. Pieces from other artists that the Horde wallet happens
+     to hold never show: only taxons in TAXON_NAMES are Byron collections.
+     Tapping a collection opens the whole thing: every piece for sale,
+     then the ones held and not listed, cheapest first. No 5-of-a-kind
+     cap here: Byron asked for the entire collection. */
+  var COLLECTION_ORDER = [1, 247];
+  var HOUSE_WALLETS = [
+    { addr: 'rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf', holder: 'the Horde' },
+    { addr: 'rnVwvg7GmJr2DJWXwWKTFHsox1FqcDwney', holder: 'Byron' },
+    { addr: 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH', holder: 'the minions' }
+  ];
+  var openCollection = '';
+  var houseNfts = [];
+  var houseLoaded = false;
+  function collectionKey(issuer, taxon){ return issuer + ':' + taxon; }
+  function collectionName(taxon){
+    if (TAXON_NAMES[taxon] != null) return TAXON_NAMES[taxon];
+    return 'Taxon ' + taxon;
   }
-  function renderFilters(){
-    var wrap = document.getElementById('sales-filters');
-    if (!wrap) return;
-    var counts = {};
-    offers.forEach(function(o){ var t = o.taxon; counts[t] = (counts[t] || 0) + 1; });
-    var present = Object.keys(counts);
-    var ordered = [];
-    TAXON_ORDER.forEach(function(t){
-      var k = String(t);
-      if (counts[k] != null) ordered.push(k);
+  function buildCollections(){
+    var map = {};
+    offers.forEach(function(o){
+      var k = collectionKey(o.issuer, o.taxon);
+      if (!map[k]) map[k] = { issuer: o.issuer, taxon: o.taxon, name: collectionName(o.taxon), listed: [], unlisted: [] };
+      map[k].listed.push(o);
     });
-    var rest = present.filter(function(k){ return TAXON_ORDER.indexOf(+k) === -1; });
-    rest.sort(function(a, b){ return (counts[b] - counts[a]) || (+a - +b); });
-    ordered = ordered.concat(rest);
-    if (fTaxon && counts[fTaxon] == null) fTaxon = '';
-    wrap.innerHTML = '';
-    var all = document.createElement('button');
-    all.className = 'btn' + (fTaxon ? ' ghost' : '');
-    all.type = 'button';
-    all.setAttribute('data-taxon', '');
-    all.textContent = 'All';
-    wrap.appendChild(all);
-    ordered.forEach(function(k){
-      var b = document.createElement('button');
-      b.className = 'btn' + (fTaxon === k ? '' : ' ghost');
-      b.type = 'button';
-      b.setAttribute('data-taxon', k);
-      b.textContent = taxonLabel(k);
-      wrap.appendChild(b);
+    houseNfts.forEach(function(n){
+      if (TAXON_NAMES[n.taxon] == null) return;
+      var k = collectionKey(n.issuer, n.taxon);
+      if (!map[k]) map[k] = { issuer: n.issuer, taxon: n.taxon, name: collectionName(n.taxon), listed: [], unlisted: [] };
+      var listedTokens = {};
+      map[k].listed.forEach(function(o){ listedTokens[o.token] = true; });
+      if (!listedTokens[n.token]) map[k].unlisted.push(n);
     });
-  }
-  function renderWall(){
-    var q = (searchEl.value || '').toLowerCase();
-    var list = offers.filter(function(o){
-      if (fTaxon && String(o.taxon) !== fTaxon) return false;
-      if (q && (o.name || '').toLowerCase().indexOf(q) === -1 && (o.seller || '').toLowerCase().indexOf(q) === -1) return false;
-      return true;
-    });
+    var list = Object.keys(map).map(function(k){ return map[k]; });
+    list = list.filter(function(c){ return c.listed.length || c.unlisted.length; });
     list.sort(function(a, b){
-      var av = a.price && a.price.currency === 'XRP' ? a.price.value : Infinity;
-      var bv = b.price && b.price.currency === 'XRP' ? b.price.value : Infinity;
-      return sortEl.value === 'high' ? bv - av : av - bv;
+      var ai = COLLECTION_ORDER.indexOf(+a.taxon), bi = COLLECTION_ORDER.indexOf(+b.taxon);
+      if (ai !== -1 || bi !== -1) return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+      var d = b.listed.length - a.listed.length;
+      if (d) return d;
+      return String(a.name).localeCompare(String(b.name));
     });
-    /* Byron's rule: never more than 5 of the same item in a row. Cap
-       each identical name at 5 tiles on the wall. */
-    var perName = {};
-    list = list.filter(function(o){
-      var k = o.name || o.token;
-      perName[k] = (perName[k] || 0) + 1;
-      return perName[k] <= 5;
+    return list;
+  }
+  function xrpPrice(p){ return (p && p.currency === 'XRP') ? p.value : Infinity; }
+  function renderCollections(){
+    var q = (searchEl.value || '').toLowerCase();
+    var list = buildCollections().filter(function(c){
+      return !q || c.name.toLowerCase().indexOf(q) !== -1;
     });
-    statusEl.textContent = list.length + ' Byron piece' + (list.length === 1 ? '' : 's') + ' offered for sale on XRP right now.';
+    statusEl.textContent = list.length + ' collection' + (list.length === 1 ? '' : 's') + ' of Byron pieces on XRP. Tap one to see every piece in it, for sale or not.';
     grid.innerHTML = '';
-    list.slice(0, wallShown).forEach(function(o){
+    list.slice(0, wallShown).forEach(function(c){
       var card = document.createElement('div');
       card.className = 'mkt-card';
       var img = document.createElement('img');
       img.alt = ''; img.className = 'mkt-img';
-      if (o.img) raceImg(img, o.img); else img.style.visibility = 'hidden';
+      var cover = (c.listed[0] && c.listed[0].img) || (c.unlisted[0] && c.unlisted[0].img) || '';
+      if (cover) raceImg(img, cover); else img.style.visibility = 'hidden';
       card.appendChild(img);
       var nm = document.createElement('p');
       nm.className = 'mkt-name';
-      nm.textContent = o.name || 'Untitled piece';
+      nm.textContent = c.name;
       card.appendChild(nm);
       var sl = document.createElement('p');
       sl.className = 'mkt-meta';
-      sl.textContent = 'seller ' + shortAddr(o.seller) + ' · ' + o.issuer_name;
+      sl.textContent = c.listed.length + ' for sale' + (c.unlisted.length ? ' · ' + c.unlisted.length + ' held, not listed' : '');
       card.appendChild(sl);
       var foot = document.createElement('div');
       foot.className = 'mkt-foot';
-      var pr = document.createElement('p');
-      pr.className = 'mkt-price';
-      pr.textContent = priceText(o.price);
-      foot.appendChild(pr);
-      if ((myAddr || linkedXrp) && o.seller === (myAddr || linkedXrp)) {
-        var mine = document.createElement('p');
-        mine.className = 'small'; mine.style.margin = '0';
-        mine.textContent = 'Your listing. Manage it under Sell your pieces.';
-        foot.appendChild(mine);
-      } else {
-        var buy = document.createElement('button');
-        buy.className = 'btn'; buy.type = 'button';
-        buy.textContent = 'Buy';
-        buy.addEventListener('click', function(){ buyOffer(o, buy); });
-        foot.appendChild(buy);
-        var alt = document.createElement('p');
-        alt.className = 'small'; alt.style.margin = '6px 0 0';
-        alt.innerHTML = 'or <a target="_blank" rel="noopener" href="https://bithomp.com/en/nft/' + esc(o.token) + '">view on Bithomp</a>';
-        foot.appendChild(alt);
-      }
+      var open = document.createElement('button');
+      open.className = 'btn'; open.type = 'button';
+      open.textContent = 'See the collection';
+      open.addEventListener('click', function(){ openCollection = collectionKey(c.issuer, c.taxon); wallShown = 24; document.getElementById('sales-back').hidden = false; renderWall(); });
+      foot.appendChild(open);
       card.appendChild(foot);
       grid.appendChild(card);
     });
     var moreBtn = document.getElementById('sales-more');
     if (moreBtn) moreBtn.hidden = list.length <= wallShown;
+  }
+  function renderCollectionDetail(){
+    var list = buildCollections();
+    var c = null;
+    for (var i = 0; i < list.length; i++) if (collectionKey(list[i].issuer, list[i].taxon) === openCollection) { c = list[i]; break; }
+    if (!c) { openCollection = ''; document.getElementById('sales-back').hidden = true; renderCollections(); return; }
+    var q = (searchEl.value || '').toLowerCase();
+    var items = [];
+    c.listed.forEach(function(o){ items.push({ kind: 'listed', offer: o, price: xrpPrice(o.price), name: o.name || '', img: o.img || '', token: o.token }); });
+    c.unlisted.forEach(function(n){ items.push({ kind: 'unlisted', nft: n, price: Infinity, name: n.name || '', img: n.img || '', token: n.token }); });
+    items.sort(function(a, b){
+      if (a.price !== b.price) return a.price - b.price;
+      return String(a.name).localeCompare(String(b.name));
+    });
+    if (q) items = items.filter(function(it){ return (it.name || '').toLowerCase().indexOf(q) !== -1; });
+    statusEl.textContent = c.name + ' — ' + c.listed.length + ' for sale, ' + c.unlisted.length + ' held and not listed, cheapest first.';
+    grid.innerHTML = '';
+    items.slice(0, wallShown).forEach(function(it){
+      var card = document.createElement('div');
+      card.className = 'mkt-card';
+      var img = document.createElement('img');
+      img.alt = ''; img.className = 'mkt-img';
+      if (it.img) raceImg(img, it.img); else img.style.visibility = 'hidden';
+      card.appendChild(img);
+      var nm = document.createElement('p');
+      nm.className = 'mkt-name';
+      nm.textContent = it.name || 'Untitled piece';
+      card.appendChild(nm);
+      var sl = document.createElement('p');
+      sl.className = 'mkt-meta';
+      if (it.kind === 'listed') sl.textContent = 'seller ' + shortAddr(it.offer.seller) + ' · ' + it.offer.issuer_name;
+      else sl.textContent = 'Held by ' + it.nft.holderLabel + ' · not listed';
+      card.appendChild(sl);
+      var foot = document.createElement('div');
+      foot.className = 'mkt-foot';
+      if (it.kind === 'listed') {
+        var pr = document.createElement('p');
+        pr.className = 'mkt-price';
+        pr.textContent = priceText(it.offer.price);
+        foot.appendChild(pr);
+        if ((myAddr || linkedXrp) && it.offer.seller === (myAddr || linkedXrp)) {
+          var mine = document.createElement('p');
+          mine.className = 'small'; mine.style.margin = '0';
+          mine.textContent = 'Your listing. Manage it under Sell your pieces.';
+          foot.appendChild(mine);
+        } else {
+          var buy = document.createElement('button');
+          buy.className = 'btn'; buy.type = 'button';
+          buy.textContent = 'Buy';
+          buy.addEventListener('click', function(){ buyOffer(it.offer, buy); });
+          foot.appendChild(buy);
+          var alt = document.createElement('p');
+          alt.className = 'small'; alt.style.margin = '6px 0 0';
+          alt.innerHTML = 'or <a target="_blank" rel="noopener" href="https://bithomp.com/en/nft/' + esc(it.token) + '">view on Bithomp</a>';
+          foot.appendChild(alt);
+        }
+      } else {
+        var nl = document.createElement('p');
+        nl.className = 'small'; nl.style.margin = '0';
+        nl.textContent = 'Not listed. Ask Byron if you want this one.';
+        foot.appendChild(nl);
+      }
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+    var moreBtn = document.getElementById('sales-more');
+    if (moreBtn) moreBtn.hidden = items.length <= wallShown;
+  }
+  function renderWall(){
+    if (openCollection) { renderCollectionDetail(); return; }
+    renderCollections();
+  }
+  /* The pieces the house wallets still hold, so a collection can show
+     its unlisted pieces too. Runs once, in the background, after the
+     offers load; the collections re-render when it lands. */
+  async function loadHouseWallets(){
+    if (houseLoaded) return;
+    houseLoaded = true;
+    var found = [];
+    for (var w = 0; w < HOUSE_WALLETS.length; w++) {
+      try {
+        var marker = null, guard = 0;
+        while (guard++ < 10) {
+          var p = { account: HOUSE_WALLETS[w].addr, limit: 400 };
+          if (marker) p.marker = marker;
+          var res = await rpc('account_nfts', p);
+          (res.account_nfts || []).forEach(function(n){
+            if (TAXON_NAMES[n.NFTokenTaxon] == null) return;
+            if (!((n.Flags || 0) & 8)) return;
+            found.push({ token: n.NFTokenID, issuer: n.Issuer, taxon: n.NFTokenTaxon, uri: n.URI || '', holder: HOUSE_WALLETS[w].addr, holderLabel: HOUSE_WALLETS[w].holder, name: '', img: '' });
+          });
+          marker = res.marker;
+          if (!marker) break;
+        }
+      } catch (e) {}
+    }
+    houseNfts = found;
+    var withMeta = await pool(houseNfts.slice(0, 200), 6, async function(n){
+      var m = await fetchMeta(n.uri);
+      n.name = m.name; n.img = m.img;
+      return n;
+    });
+    houseNfts = withMeta.concat(houseNfts.slice(200));
+    renderWall();
   }
   /* ---------- featured Holiday Loot Crate ---------- */
   var crateBtn = document.getElementById('crate-buy');
@@ -745,24 +833,22 @@
     }
     busy = false;
   }
-  document.getElementById('sales-filters').addEventListener('click', function(e){
-    var b = e.target.closest('button[data-taxon]'); if (!b) return;
-    fTaxon = b.getAttribute('data-taxon');
+  document.getElementById('sales-back-btn').addEventListener('click', function(){
+    openCollection = '';
     wallShown = 24;
-    renderFilters();
+    document.getElementById('sales-back').hidden = true;
     renderWall();
   });
   searchEl.addEventListener('input', function(){ wallShown = 24; renderWall(); });
-  sortEl.addEventListener('change', function(){ wallShown = 24; renderWall(); });
   document.getElementById('sales-more').addEventListener('click', function(){ wallShown += 24; renderWall(); });
   fetch('data/xrp-sales.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(async function(j){
     offers = j.offers || [];
     gatheredAt = j.generated_at || '';
     if (gatheredAt) updatedEl.textContent = 'Wall gathered ' + gatheredAt + '. Checking every offer against the ledger…';
-    renderFilters();
     renderWall();
     await refreshWall();
     updateCrateFeature();
+    loadHouseWallets();
   }).catch(function(){ statusEl.textContent = 'The market could not load just now. Try again in a bit.'; if (crateCount) crateCount.textContent = 'Could not check just now.'; });
 
   /* ---------- sell side ---------- */
