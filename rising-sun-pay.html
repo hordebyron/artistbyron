@@ -6,7 +6,7 @@
 <!-- Horde of the Rising Sun pay page for XRP, Base and Solana: the buyer pays the Horde, then the minions mint the piece to them. The chain comes from ?chain= in the address. One price per chain, anyone can buy. Prices are fixed at setup from the live rate (30 Nov 2026), the same as the WAX drops. -->
 <title>Horde of the Rising Sun - pay</title>
 <meta name="description" content="Get Horde of the Rising Sun, ink on paper, with XRP, ETH or SOL. 1.07 XRP, 0.000609 ETH or 0.0141 SOL. You pay, the minions mint your piece to you.">
-<link rel="stylesheet" href="style.css?v=265">
+<link rel="stylesheet" href="style.css?v=274">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -27,6 +27,14 @@
     <p class="small" id="pay-status">Checking the mint…</p>
     <p class="small">This is a mint-on-demand piece. You pay here, and the minions mint your piece to the address you paid from. Nothing is pre-minted. Every piece is numbered Mint 1 of 20 to Mint 20 of 20, in the order they are claimed across all chains. The price goes in full to Byron.</p>
     <p class="small" id="xrp-offer-note" hidden>On XRP, your piece is minted automatically within a few minutes of paying, and arrives as a free offer. Watch for the offer in your wallet and accept it — that is how your piece lands. It costs only the tiny transaction fee to accept, and the offer never expires.</p>
+    <div id="xrp-accept" hidden>
+      <h3>Your piece is ready. One last tap: accept it in Xaman</h3>
+      <p>On XRP your piece waits as a free offer. It is not in your wallet until you accept it, and it will not show in your own NFT list yet, because you do not own it until you accept. Open Xaman, search this token ID, and tap Accept. It costs only the tiny transaction fee, and the offer never expires.</p>
+      <p><code id="xrp-token-id" style="word-break:break-all"></code></p>
+      <p><button class="btn" type="button" id="copy-token-btn">Copy token ID</button>
+      <a class="btn" id="xrp-offers-link" href="#" target="_blank" rel="noopener">See the offer</a></p>
+      <p class="small" id="copy-token-status"></p>
+    </div>
   </section>
 
   <section class="card" id="pay-card">
@@ -217,10 +225,56 @@ function showTellMinions(txHash, fromAddr){
   if (copyBtn) copyBtn.onclick = function(){ copyText(paidMessage(txHash, fromAddr), statusEl); };
   tellMinions.hidden = false;
 }
+function showXrpAccept(tokenId){
+  var panel = document.getElementById('xrp-accept');
+  if (!panel || !tokenId) return;
+  document.getElementById('xrp-token-id').textContent = tokenId;
+  var link = document.getElementById('xrp-offers-link');
+  if (link) link.href = 'https://xrpscan.com/nft/' + tokenId + '/offers';
+  var copyBtn = document.getElementById('copy-token-btn');
+  var copyStatus = document.getElementById('copy-token-status');
+  if (copyBtn) copyBtn.onclick = function(){
+    fallbackCopy(tokenId, function(ok){
+      if (copyStatus) copyStatus.textContent = ok ? 'Copied. Paste it into Xaman search.' : 'Copy did not work. Select the token ID above and copy it by hand.';
+    });
+  };
+  panel.hidden = false;
+}
+var xrpAcceptTimer = null;
+var xrpAcceptTries = 0;
+async function findRisingSunToken(addr){
+  var endpoints = ['https://xrplcluster.com/', 'https://s1.ripple.com:51234/'];
+  for (var i = 0; i < endpoints.length; i++) {
+    try {
+      var r = await fetch(endpoints[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: 'account_nfts', params: [{ account: addr, limit: 400 }] }) });
+      if (!r.ok) continue;
+      var d = await r.json();
+      var list = (d.result && d.result.account_nfts) || [];
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].NFTokenTaxon === 66611) return list[j].NFTokenID;
+      }
+      return null;
+    } catch (e) { /* try the next endpoint */ }
+  }
+  return null;
+}
+function pollXrpMint(addr){
+  if (xrpAcceptTimer) clearInterval(xrpAcceptTimer);
+  xrpAcceptTries = 0;
+  xrpAcceptTimer = setInterval(async function(){
+    xrpAcceptTries++;
+    if (xrpAcceptTries > 20) { clearInterval(xrpAcceptTimer); xrpAcceptTimer = null; return; }
+    try {
+      var tokenId = await findRisingSunToken(addr);
+      if (tokenId) { clearInterval(xrpAcceptTimer); xrpAcceptTimer = null; showXrpAccept(tokenId); }
+    } catch (e) { /* keep polling */ }
+  }, 30000);
+}
 function showPaid(txHash, fromAddr){
   setResult('<strong>Paid.</strong> Payment: <span style="word-break:break-all">' + esc(txHash) + '</span><br>From: <span style="word-break:break-all">' + esc(fromAddr) + '</span>');
   showTellMinions(txHash, fromAddr);
   if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
+  if (CHAIN === 'xrp' && fromAddr && fromAddr.charAt(0) === 'r') pollXrpMint(fromAddr);
   payBtn.disabled = true;
   payBtn.textContent = 'Paid';
   setStatus(CHAIN === 'xrp' ? 'Payment sent. Your piece is minted automatically within a few minutes, then watch for the free offer in your wallet and accept it.' : 'Payment sent. Copy the details below and paste them in #general on the Horde Discord so your piece gets minted to ' + fromAddr + '.');

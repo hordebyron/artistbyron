@@ -13,7 +13,7 @@
      straight to the wallet. Solana has no free leg yet. -->
 <title>Horde of the Rising Sun - claim your free one</title>
 <meta name="description" content="Registered Horde members get one free Horde of the Rising Sun, their pick of XRP, WAX or Base. One per member, from the same 20 editions.">
-<link rel="stylesheet" href="style.css?v=268">
+<link rel="stylesheet" href="style.css?v=274">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -46,6 +46,14 @@
   <section class="card" id="done-card" hidden>
     <h2 id="done-title">It is yours</h2>
     <p id="done-info"></p>
+    <div id="xrp-accept" hidden>
+      <h3>One last tap: accept it in Xaman</h3>
+      <p>On XRP your piece waits as a free offer. It is not in your wallet until you accept it, and it will not show in your own NFT list yet, because you do not own it until you accept. Open Xaman, search this token ID, and tap Accept. It costs only the tiny transaction fee, and the offer never expires.</p>
+      <p><code id="xrp-token-id" style="word-break:break-all"></code></p>
+      <p><button class="btn" type="button" id="copy-token-btn">Copy token ID</button>
+      <a class="btn" id="xrp-offers-link" href="#" target="_blank" rel="noopener">See the offer</a></p>
+      <p class="small" id="copy-token-status"></p>
+    </div>
     <p><a href="horde-of-the-rising-sun.html">&larr; Back to Horde of the Rising Sun</a></p>
   </section>
 
@@ -117,13 +125,35 @@ async function readClaim(){
   var rows = await r.json();
   return rows && rows.length ? rows[0] : null;
 }
+function showXrpAccept(tokenId){
+  var panel = document.getElementById('xrp-accept');
+  if (!panel || !tokenId) return;
+  document.getElementById('xrp-token-id').textContent = tokenId;
+  var link = document.getElementById('xrp-offers-link');
+  if (link) link.href = 'https://xrpscan.com/nft/' + tokenId + '/offers';
+  var copyBtn = document.getElementById('copy-token-btn');
+  var copyStatus = document.getElementById('copy-token-status');
+  if (copyBtn) copyBtn.onclick = function(){
+    var ta = document.createElement('textarea');
+    ta.value = tokenId; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (copyStatus) copyStatus.textContent = ok ? 'Copied. Paste it into Xaman search.' : 'Copy did not work. Select the token ID above and copy it by hand.';
+  };
+  panel.hidden = false;
+}
 function showClaimed(row){
   document.getElementById('claim-card').hidden = true;
   doneCard.hidden = false;
   var chainLabel = (CHAINS[row.chain] || {}).label || row.chain;
+  var acceptPanel = document.getElementById('xrp-accept');
+  if (acceptPanel) acceptPanel.hidden = true;
   if (row.status === 'minted') {
     doneTitle.textContent = 'Your free one is minted';
     doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + (row.mint ? ' - Mint ' + esc(row.mint) + ' of 20' : '') + '.</strong> One free per member, and that was yours.';
+    if (row.chain === 'xrp' && row.token_id) showXrpAccept(row.token_id);
   } else {
     doneTitle.textContent = 'Your free one is on its way';
     doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + '.</strong> The minions are minting it now, usually a few minutes. One free per member, and that was yours.';
