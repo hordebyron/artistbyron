@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=280">
+<link rel="stylesheet" href="style.css?v=284">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -153,6 +153,10 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
           <p><label for="pf-sol">Solana wallet</label>
           <input type="text" id="pf-sol" placeholder="Your Solana address" autocomplete="off" spellcheck="false" maxlength="44">
           <span class="small">Free mints on Solana get sent to this wallet.</span></p>
+          <p><strong>What other people see</strong><br><span class="small">All three start off. Only you see the full thing until you switch one on.</span></p>
+          <p><label><input type="checkbox" id="pf-show-wallet"> Show my wallet addresses on my public profile</label></p>
+          <p><label><input type="checkbox" id="pf-show-pieces"> Show my piece count and level on my public profile</label></p>
+          <p><label><input type="checkbox" id="pf-show-balances"> Show my wallet balances on my public profile</label></p>
           <p><button class="btn" type="submit">Save</button></p>
         </form>
         <p class="small" id="pf-status" aria-live="polite"></p>
@@ -246,21 +250,54 @@ async function checkerPost(payload){
   var r = await fetch(CHECKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(payload) });
   return r.json();
 }
-async function sbByNo(n){
+/* Profile reads go through the member-lookup Edge Function now (Phase 2,
+   30 Nov 2026): the browser can no longer read wallet addresses. Your
+   own profile loads with the session token (full row, wallets included);
+   anyone else's loads as a public view (safe columns, linked-or-not
+   flags, public extra wallets only). */
+function lookupPost(body){
+  return fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+}
+async function sbOwn(token){
   try {
-    var res = await fetch(SB_URL + '/rest/v1/profiles?select=profile_no,name,badge_name,badge_flagged,wax,xrp,discord,kofi,x_handle,about,xrp_token_id,wax_asset_id,key_issued,created_at,level,pfp,base,sol,email_verified,points,last_daily_points&profile_no=eq.' + encodeURIComponent(n), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
-    var rows = await res.json();
-    return (rows && rows.length) ? rows[0] : null;
+    var j = await lookupPost({ action: 'read-own', token: token });
+    if (!j || !j.ok) return null;
+    var row = j.profile;
+    row.__wallets = j.wallets || [];
+    return row;
   } catch (e) { return null; }
+}
+async function sbPublic(n){
+  try {
+    var j = await lookupPost({ action: 'read-public', profile_no: Number(n) });
+    if (!j || !j.ok) return null;
+    var row = j.profile;
+    row.__has = j.has || {};
+    row.__show = j.show || {};
+    row.__level = j.level || 0;
+    row.__pieces = j.pieces || 0;
+    row.__collections = j.collections || 0;
+    row.__hodler = !!j.hodler;
+    row.__walletsPublic = j.wallets_public || [];
+    return row;
+  } catch (e) { return null; }
+}
+async function sbByNo(n){
+  // Startup paths: your own number loads full, anyone else's loads public.
+  if (state.session && state.session.profile_no === Number(n)) return sbOwn(state.session.token);
+  return sbPublic(n);
 }
 async function sbExtras(no){
   var out = { xrp: [], wax: [], btc: [] };
   try {
-    var res = await fetch(SB_URL + '/rest/v1/profile_wallets?select=chain,address,visibility,is_main&profile_no=eq.' + encodeURIComponent(no), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
-    if (!res.ok) { res = await fetch(SB_URL + '/rest/v1/profile_wallets?select=chain,address,visibility&profile_no=eq.' + encodeURIComponent(no), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } }); }
-    if (!res.ok) return out;
-    var rows = await res.json();
-    (rows || []).forEach(function(r){ if (r && out[r.chain]) out[r.chain].push({ address: r.address || '', visibility: r.visibility || 'public', isMain: !!r.is_main }); });
+    if (state.row && state.row.__wallets) {
+      state.row.__wallets.forEach(function(r){ if (r && out[r.chain]) out[r.chain].push({ address: r.address || '', visibility: r.visibility || 'public', isMain: !!r.is_main }); });
+      return out;
+    }
+    if (state.row && state.row.__walletsPublic) {
+      state.row.__walletsPublic.forEach(function(r){ if (r && out[r.chain]) out[r.chain].push({ address: r.address || '', visibility: r.visibility || 'public', isMain: !!r.is_main }); });
+      return out;
+    }
   } catch (e) {}
   return out;
 }
@@ -274,7 +311,7 @@ async function getExtras(no){
   return d;
 }
 function rowToP(row){
-  return { no: row.profile_no, name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '', email_verified: row.email_verified || false, x: row.x_handle || '', about: row.about || '', pfp: row.pfp || '', base: row.base || '', sol: row.sol || '', points: (typeof row.points === 'number' ? row.points : 0), last_daily_points: row.last_daily_points || '' };
+  return { no: row.profile_no, name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '', email_verified: row.email_verified || false, x: row.x_handle || '', about: row.about || '', pfp: row.pfp || '', base: row.base || '', sol: row.sol || '', points: (typeof row.points === 'number' ? row.points : 0), last_daily_points: row.last_daily_points || '', has: row.__has || {}, show: row.__show || { wallet: !!row.show_wallet, pieces: !!row.show_pieces, balances: !!row.show_balances }, levelPub: row.__level || 0, piecesPub: row.__pieces || 0, collsPub: row.__collections || 0, hodlerPub: !!row.__hodler };
 }
 
 var OUR_ISSUERS = { 'rnVwvg7GmJr2DJWXwWKTFHsox1FqcDwney': 1, 'rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf': 1, 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH': 1 };
@@ -376,10 +413,10 @@ function setLevel(w, x){
 }
 function renderBadges(p, hasKey){
   var defs = [
-    { label: 'WAX', on: !!p.wax },
-    { label: 'XRP', on: !!p.xrp },
-    { label: 'Base', on: !!p.base },
-    { label: 'Solana', on: !!p.sol },
+    { label: 'WAX', on: !!p.wax || !!(p.has && p.has.wax) },
+    { label: 'XRP', on: !!p.xrp || !!(p.has && p.has.xrp) },
+    { label: 'Base', on: !!p.base || !!(p.has && p.has.base) },
+    { label: 'Solana', on: !!p.sol || !!(p.has && p.has.sol) },
     { label: 'Verified', on: !!p.email_verified },
     { label: 'Discord', on: !!p.discord },
     { label: 'HODLer', on: !!hasKey }
@@ -416,6 +453,9 @@ function fillForm(p){
   document.getElementById('link-xrp').value = p.xrp || '';
   document.getElementById('pfp-preview').src = pfpSrc(p.pfp);
   document.getElementById('edit-who').textContent = 'You are editing Horde profile #' + p.no + ', ' + p.name + '. These are the same words everyone sees on the shared list.';
+  document.getElementById('pf-show-wallet').checked = !!(p.show && p.show.wallet);
+  document.getElementById('pf-show-pieces').checked = !!(p.show && p.show.pieces);
+  document.getElementById('pf-show-balances').checked = !!(p.show && p.show.balances);
 }
 async function renderProfile(row){
   state.row = row;
@@ -448,9 +488,13 @@ async function renderProfile(row){
   document.getElementById('view-about').textContent = p.about || '';
   var w = [];
   if (p.wax) w.push('<div><strong>WAX wallet:</strong> ' + esc(p.wax) + '</div>');
+  else if (p.has && p.has.wax) w.push('<div><strong>WAX wallet:</strong> linked</div>');
   if (p.xrp) w.push('<div><strong>XRP wallet:</strong> ' + esc(p.xrp) + '</div>');
+  else if (p.has && p.has.xrp) w.push('<div><strong>XRP wallet:</strong> linked</div>');
   if (p.base) w.push('<div><strong>Base wallet:</strong> ' + esc(p.base) + '</div>');
+  else if (p.has && p.has.base) w.push('<div><strong>Base wallet:</strong> linked</div>');
   if (p.sol) w.push('<div><strong>Solana wallet:</strong> ' + esc(p.sol) + '</div>');
+  else if (p.has && p.has.sol) w.push('<div><strong>Solana wallet:</strong> linked</div>');
   // BTC has no column on profiles, so it reads from profile_wallets
   // chain 'btc', public rows only. There is no way to set it from this
   // page yet: the save action only takes the fields the checker knows.
@@ -477,13 +521,48 @@ async function renderProfile(row){
   }
   document.getElementById('unlock-card').hidden = !!state.session;
   if (state.mine) fillForm(p);
-  loadBalances(p);
+  /* Balances: yours are counted on the page; anyone else's come from
+     the server only when they switched balances on. */
+  if (state.mine) loadBalances(p);
+  else if (p.show && p.show.balances) {
+    lookupPost({ action: 'balances', profile_no: row.profile_no }).then(function(bj){
+      var el = document.getElementById('balances-text');
+      if (!el) return;
+      if (bj && bj.ok && bj.parts && bj.parts.length) el.textContent = bj.parts.join(' · ');
+      else el.textContent = 'could not load just now.';
+    }).catch(function(){ var el2 = document.getElementById('balances-text'); if (el2) el2.textContent = 'could not load just now.'; });
+  }
+  else { var bel = document.getElementById('balances-text'); if (bel) bel.textContent = 'Wallet balances show on your own profile.'; }
   renderBadges(p, false);
+  /* Level line: yours is counted on the page; anyone else's comes from
+     the server only when they switched piece counts on. Hidden
+     otherwise, so it never reads Level 0 for a member who simply
+     keeps their count private. */
+  if (!state.mine) {
+    var lvlEl = document.getElementById('view-level');
+    if (p.show && p.show.pieces) {
+      window.__levelSet = true;
+      if (lvlEl) lvlEl.innerHTML = '<strong>Level ' + (p.levelPub || 0) + ' · ' + rankName(p.levelPub || 0) + '</strong>';
+    } else if (lvlEl) {
+      lvlEl.hidden = true;
+    }
+  }
   // Chain buyer badges start empty on every render; loadPieces fills
   // them in as each chain's holdings are read.
   window.__chainBuyer = { wax: false, xrp: false, base: false, sol: false };
   renderBuyerBadges();
   var k = document.getElementById('key-text');
+  if (!state.mine) {
+    /* Other members' HODLer status is a holdings fact, so it follows
+       the piece-count switch: shown when on, and nothing that could
+       read as a no when off. */
+    if (p.show && p.show.pieces) {
+      if (k) k.textContent = p.hodlerPub ? 'yes' : 'not yet. HODLers are sent by hand for now: message Byron on X (@ArtistByron) or in the Discord and he will send yours.';
+      if (p.hodlerPub) renderBadges(p, true);
+    } else if (k) {
+      k.textContent = 'Sent by hand: message Byron on X (@ArtistByron) or in the Discord and he will send yours.';
+    }
+  } else {
   var keys = [];
   try {
     if (p.xrp) {
@@ -508,6 +587,7 @@ async function renderProfile(row){
   } catch (e) {}
   k.textContent = keys.length ? 'yes · ' + keys.join(' and ') : 'not yet. HODLers are sent by hand for now: message Byron on X (@ArtistByron) or in the Discord and he will send yours.';
   if (keys.length) renderBadges(p, true);
+  }
   // Horde points: the balance shows on every profile. On your own
   // profile, first visit each day shows a "Claim your reward" button;
   // tap it to bank +10. The server checks the date, so refreshes and
@@ -534,7 +614,16 @@ async function renderProfile(row){
       });
     }
   }
-  loadPieces(p);
+  /* Pieces: yours load in full below. Anyone else's count shows as one
+     plain line, only when they switched piece counts on; the
+     collection drill-down stays yours alone. */
+  if (state.mine) loadPieces(p);
+  else if (p.show && p.show.pieces) {
+    var pc = document.getElementById('pieces-card');
+    var ht = document.getElementById('holdings-text');
+    if (pc) pc.hidden = false;
+    if (ht) ht.textContent = (p.piecesPub || 0).toLocaleString('en-US') + ' pieces · Level ' + (p.levelPub || 0) + ' · ' + (p.collsPub || 0) + ' collections';
+  }
   loadShowcaseLink(p);
 }
 
@@ -1459,7 +1548,10 @@ document.getElementById('profile-form').addEventListener('submit', async functio
     discord: document.getElementById('pf-discord').value.trim(),
     x_handle: document.getElementById('pf-x').value.trim(),
     base: document.getElementById('pf-base').value.trim(),
-    sol: document.getElementById('pf-sol').value.trim()
+    sol: document.getElementById('pf-sol').value.trim(),
+    show_wallet: document.getElementById('pf-show-wallet').checked,
+    show_pieces: document.getElementById('pf-show-pieces').checked,
+    show_balances: document.getElementById('pf-show-balances').checked
   };
   if (window.__pendingPfp) fields.pfp = window.__pendingPfp;
   status.textContent = 'Saving to the shared list…';

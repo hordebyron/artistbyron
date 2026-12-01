@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Showcase · Artist Byron</title>
 <meta name="description" content="Horde collectors showing off the XRP collections and WAX templates they chose to share. Nothing appears here unless a collector picks it.">
-<link rel="stylesheet" href="style.css?v=265">
+<link rel="stylesheet" href="style.css?v=284">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -89,6 +89,9 @@
   async function checkerPost(payload){
     var r = await fetch(CHECKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(payload) });
     return r.json();
+  }
+  function lookupPost(body){
+    return fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
   }
   async function sbGet(path){
     var r = await fetch(SB_URL + path, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
@@ -487,75 +490,33 @@
     var wall = document.getElementById('showcase-wall');
     status.textContent = 'Loading the showcase…';
     wall.innerHTML = '';
-    var picks;
+    /* The wall comes from the member-lookup Edge Function now (Phase 2,
+       30 Nov 2026): the page used to fetch each member's wallet address
+       to list their picked collections. The function does the counting
+       on the server and returns names, covers and pieces only. */
+    var wallMembers = [];
     try {
-      picks = await sbGet('/rest/v1/showcase_picks?select=profile_no,chain,issuer,taxon,collection,schema,template_id&order=profile_no.asc');
+      var wj = await lookupPost({ action: 'showcase' });
+      if (!wj || !wj.ok) throw new Error('bad');
+      wallMembers = wj.members || [];
     } catch (e) {
       status.textContent = 'The showcase is being set up. Check back soon.';
       return;
     }
-    if (!picks || !picks.length) {
+    if (!wallMembers.length) {
       status.textContent = 'Nobody is showing a collection yet. Be the first: log in and pick yours above.';
       return;
     }
-    var byMember = {};
-    picks.forEach(function(p){
-      if (!byMember[p.profile_no]) byMember[p.profile_no] = [];
-      byMember[p.profile_no].push(p);
-    });
-    var nos = Object.keys(byMember).map(Number).sort(function(a, b){ return a - b; });
-    var profiles = {};
-    try {
-      var rows = await sbGet('/rest/v1/profiles?select=profile_no,name,xrp,wax&profile_no=in.(' + nos.join(',') + ')');
-      (rows || []).forEach(function(r){ profiles[r.profile_no] = r; });
-    } catch (e) {}
     var shown = 0;
-    await pool(nos, 3, async function(no){
-      var row = profiles[no];
-      if (!row) return;
-      var wanted = byMember[no];
-      var picked = [];
-      /* XRP picks: collections in this member's XRP wallet. */
-      var xrpWanted = wanted.filter(function(w){ return w.chain === 'xrp'; });
-      if (xrpWanted.length && row.xrp) {
-        var colls;
-        try { colls = await readCollections(String(row.xrp).trim()); } catch (e) { colls = []; }
-        var xrpPicked = colls.filter(function(c){
-          return xrpWanted.some(function(w){ return w.issuer === c.issuer && String(w.taxon) === String(c.taxon); });
-        });
-        await pool(xrpPicked, 4, async function(c){
-          var m = await fetchMeta(c.items[0].uri);
-          c.cover = m.img || '';
-          c.name = collName(c, m);
-          c.chain = 'xrp';
-          return c;
-        });
-        picked = picked.concat(xrpPicked);
-      }
-      /* WAX picks: templates in this member's WAX wallet. */
-      var waxWanted = wanted.filter(function(w){ return w.chain === 'wax'; });
-      if (waxWanted.length && row.wax) {
-        var waxAddr = String(row.wax).trim();
-        await pool(waxWanted, 3, async function(w){
-          var assets;
-          try { assets = await readWaxTemplateAssets(waxAddr, w.template_id); } catch (e) { return; }
-          if (!assets || !assets.length) return;
-          var d0 = (assets[0] && assets[0].data) || {};
-          picked.push({
-            chain: 'wax',
-            collection: w.collection, schema: w.schema, template_id: w.template_id,
-            name: d0.name || d0.Title || ('Template ' + w.template_id),
-            cover: d0.img || '',
-            items: assets
-          });
-        });
-      }
+    wallMembers.forEach(function(m){
+      var no = m.profile_no;
+      var picked = m.collections || [];
       if (!picked.length) return;
       var block = document.createElement('div');
       block.className = 'member-block';
       block.id = 'member-' + no;
       var h = document.createElement('h3');
-      h.textContent = (row.name || ('Horde #' + no)) + ' · Horde #' + no;
+      h.textContent = (m.name || ('Horde #' + no)) + ' · Horde #' + no;
       block.appendChild(h);
       var grid = document.createElement('div');
       grid.className = 'coll-grid';
@@ -566,7 +527,7 @@
         var img = waxImgTag(c.cover);
         var sub = c.chain === 'wax'
           ? (c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(c.collection) + ' / ' + esc(c.schema))
-          : (c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · ' + esc(shortAddr(c.issuer)));
+          : (c.items.length + (c.items.length === 1 ? ' piece' : ' pieces') + ' · Taxon ' + c.taxon);
         card.innerHTML = img + '<span class="coll-body"><span class="coll-name">' + esc(c.name) + '</span><br><span class="coll-sub">' + sub + '</span></span>';
         card.addEventListener('click', function(){ togglePieces(block, c, card); });
         grid.appendChild(card);

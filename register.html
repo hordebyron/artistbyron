@@ -9,7 +9,7 @@
 
 
 
-<link rel="stylesheet" href="style.css?v=280">
+<link rel="stylesheet" href="style.css?v=284">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -101,40 +101,18 @@ var KEY = 'horde_registration';
    can add a profile and read profiles, nothing else. */
 var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
 var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
-async function sbFind(wax, xrp){
-  try {
-    var filters = [];
-    if (wax) filters.push('wax.eq.' + encodeURIComponent(wax));
-    if (xrp) filters.push('xrp.eq.' + encodeURIComponent(xrp));
-    if (!filters.length) return null;
-    var res = await fetch(SB_URL + '/rest/v1/profiles?select=profile_no,name,badge_name,badge_flagged,wax,xrp,discord,kofi,x_handle,about,xrp_token_id,wax_asset_id,key_issued,created_at,level,pfp,base,sol,email_verified,points,last_daily_points&or=(' + filters.join(',') + ')&limit=1', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
-    var rows = await res.json();
-    return (rows && rows.length) ? rows[0] : null;
-  } catch (e) { return null; }
-}
-async function sbFindAny(p){
-  try {
-    var tries = [];
-    if (p.wax) tries.push(['wax', p.wax]);
-    if (p.xrp) tries.push(['xrp', p.xrp]);
-    if (p.kofi) tries.push(['kofi', p.kofi]);
-    if (p.discord) tries.push(['discord', p.discord]);
-    for (var i = 0; i < tries.length; i++) {
-      var res = await fetch(SB_URL + '/rest/v1/profiles?select=profile_no,name,badge_name,badge_flagged,wax,xrp,discord,kofi,x_handle,about,xrp_token_id,wax_asset_id,key_issued,created_at,level,pfp,base,sol,email_verified,points,last_daily_points&' + tries[i][0] + '=eq.' + encodeURIComponent(tries[i][1]), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
-      var rows = await res.json();
-      if (rows && rows.length) return rows[0];
-    }
-  } catch (e) {}
-  return null;
-}
+/* Registration goes through the member-lookup Edge Function now (Phase 2,
+   30 Nov 2026): the dedupe by wallet used to read every profile from the
+   browser. The function checks and inserts on the server instead. */
 async function sbSaveProfile(p){
   try {
-    var existing = await sbFindAny(p);
-    if (existing) return existing;
-    var res = await fetch(SB_URL + '/rest/v1/profiles', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(p) });
-    var rows = await res.json();
-    return (rows && rows.length) ? rows[0] : null;
+    var j = await lookupPost({ action: 'register', name: p.name, email: p.email || '', discord: p.discord || '', kofi: p.kofi || '', wax: p.wax || '', xrp: p.xrp || '', base: p.base || '', sol: p.sol || '' });
+    if (!j || !j.ok) return null;
+    return { profile_no: j.profile_no, name: j.name, email_verified: !!j.email_verified };
   } catch (e) { return null; }
+}
+function lookupPost(body){
+  return fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
 }
 
 var form = document.getElementById('register-form');

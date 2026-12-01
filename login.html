@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Artist Byron</title>
 <meta name="description" content="Log in to the Horde. One login, one profile, both chains.">
-<link rel="stylesheet" href="style.css?v=280">
+<link rel="stylesheet" href="style.css?v=284">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
 .door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
@@ -59,20 +59,30 @@
 <script>
 var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
 var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+/* Wallet lookups go through the member-lookup Edge Function now (Phase 2,
+   30 Nov 2026): the browser can no longer read wallet addresses, so the
+   function finds the profile and returns only the number, the name and
+   whether an email is already on it. */
 async function sbFind(wax, xrp){
   try {
-    var q = wax ? 'wax=eq.' + encodeURIComponent(wax) : 'xrp=eq.' + encodeURIComponent(xrp);
-    var res = await fetch(SB_URL + '/rest/v1/profiles?select=profile_no,name,badge_name,badge_flagged,wax,xrp,discord,kofi,x_handle,about,xrp_token_id,wax_asset_id,key_issued,created_at,level,pfp,base,sol,email_verified,points,last_daily_points&' + q, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
-    var rows = await res.json();
-    return (rows && rows.length) ? rows[0] : null;
+    var j = await lookupPost({ action: 'lookup-wallet', chain: wax ? 'wax' : 'xrp', address: wax || xrp });
+    return (j && j.ok) ? j : null;
   } catch (e) { return null; }
 }
 async function sbByNo(n){
   try {
-    var res = await fetch(SB_URL + '/rest/v1/profiles?select=profile_no,name,badge_name,badge_flagged,wax,xrp,discord,kofi,x_handle,about,xrp_token_id,wax_asset_id,key_issued,created_at,level,pfp,base,sol,email_verified,points,last_daily_points&profile_no=eq.' + encodeURIComponent(n), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
-    var rows = await res.json();
-    return (rows && rows.length) ? rows[0] : null;
+    var j = await lookupPost({ action: 'lookup-number', profile_no: Number(n) });
+    return (j && j.ok) ? j : null;
   } catch (e) { return null; }
+}
+async function sbOwn(token){
+  try {
+    var j = await lookupPost({ action: 'read-own', token: token });
+    return (j && j.ok) ? j.profile : null;
+  } catch (e) { return null; }
+}
+function lookupPost(body){
+  return fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
 }
 function sbMirrorLocal(r){
   try { localStorage.setItem('horde_registration', JSON.stringify({ name: r.name || '', wax: r.wax || '', xrp: r.xrp || '', discord: r.discord || '', kofi: r.kofi || '' })); } catch (e) {}
@@ -166,7 +176,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   try { localStorage.setItem('horde_email_login', em); } catch (e) {}
   st.textContent = 'Signed in. Welcome back, ' + (j.name || '') + '.';
   document.getElementById('email-login-done').hidden = false;
-  var row = await sbByNo(j.profile_no);
+  var row = await sbOwn(j.token);
   if (row) { sbMirrorLocal(row); try { localStorage.setItem('horde_profile', JSON.stringify(row)); } catch (e) {} }
   goNext();
 });
@@ -213,7 +223,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
     setSt('Looking up the profile for ' + linkActor + '…');
     var row = await sbFind(linkActor, null);
     if (!row) { setSt('No Horde profile uses the WAX name ' + linkActor + ' yet. Register first, then come back here.'); return; }
-    if (row.email) { setSt('Profile #' + row.profile_no + ' already has an email. Use the email sign in above.'); return; }
+    if (row.has_email) { setSt('Profile #' + row.profile_no + ' already has an email. Use the email sign in above.'); return; }
     linkProfileNo = row.profile_no;
     foundEl.textContent = 'Found profile #' + row.profile_no + (row.name ? ' (' + row.name + ')' : '') + '. Link your email to it.';
     form.hidden = false;
@@ -357,7 +367,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
     st.textContent = 'This phone is connected. Welcome back' + (j.name ? ', ' + j.name : '') + '.';
     document.getElementById('email-login-done').hidden = false;
     setTimeout(goNext, 800);
-    sbByNo(j.profile_no).then(function(row){
+    sbOwn(j.token).then(function(row){
       if (row) { sbMirrorLocal(row); try { localStorage.setItem('horde_profile', JSON.stringify(row)); } catch (e) {} }
     });
   })
