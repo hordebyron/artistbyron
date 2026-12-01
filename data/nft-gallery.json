@@ -2409,12 +2409,6 @@
    "link": "xrp-market.html"
   },
   {
-   "name": "Horde Holiday Loot Crates",
-   "icon": "art/loot-crate-xrp.png",
-   "count": 25,
-   "link": "loot-crate.html"
-  },
-  {
    "name": "Horde Subscriber",
    "icon": "https://metadata.imcollectibles.io/img.php?url=ipfs%3A%2F%2FQmSpjwtkZtFWB6pgVRP5vebqpPdEf8a1Q6kKcVraMKwHs1",
    "count": 10,

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=297">
+<link rel="stylesheet" href="style.css?v=300">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -37,11 +37,8 @@
   .crate-hero-img img{width:100%;max-width:420px;display:block;border-radius:8px}
   .crate-hero-copy h2{margin-top:0}
   .crate-hero-copy p{margin-top:0}
-  /* The crate is a third of the row, the newest drops take two thirds. */
+  /* The newest drops take the full row. */
   .market-hero-row{display:grid;gap:16px}
-  @media (min-width:900px){
-    .market-hero-row{grid-template-columns:1fr 2fr;align-items:start}
-  }
   /* The newest drops sit beside the crate as a 2x2 grid, not a scrolling
      row that cuts the last card off. */
   #drops-card .drops-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:visible;padding-bottom:0}
@@ -75,30 +72,6 @@
   .carousel-arrow:hover{border-color:#fff}
   </style>
   <div class="market-hero-row">
-  <section class="card" id="crate-feature">
-    <div class="crate-hero">
-      <div class="crate-hero-img">
-        <img src="art/loot-crate-holiday.jpg" alt="Holiday Loot Crate" loading="lazy">
-      </div>
-      <div class="crate-hero-copy">
-        <h2>Holiday Loot Crate</h2>
-        <p>Byron's third Loot Crate, and the last one of the year. Contents are secret. Orders close Mon 30 Nov, ships in the first two weeks of December.</p>
-        <p><strong>27 XRP</strong> · <span id="crate-count">Checking how many are left…</span></p>
-        <p class="btn-row"><button class="btn" type="button" id="crate-buy" disabled>Buy a Loot Crate token — 27 XRP</button> <a class="btn ghost" href="loot-crate.html">About the crate</a></p>
-        <p class="small" id="crate-buy-status"></p>
-      </div>
-    </div>
-    <div class="crate-prev">
-      <p class="small crate-prev-label">Previous crates, opened by the Horde. Tap a photo or the arrows to see the next one:</p>
-      <div class="crate-carousel">
-        <button class="carousel-arrow" type="button" id="crate-prev" aria-label="Previous photo">&#8249;</button>
-        <img id="crate-prev-img" src="art/crate-prev-meg-crate.jpg" alt="A previous Loot Crate, opened">
-        <button class="carousel-arrow" type="button" id="crate-next" aria-label="Next photo">&#8250;</button>
-      </div>
-      <p class="small" id="crate-prev-cap">1 of 6 · MeG's crate</p>
-    </div>
-  </section>
-
   <section class="card" id="drops-card">
     <h2>Newest Drop</h2>
     <div id="xrp-drops-strip" class="drops-strip"></div>
@@ -171,7 +144,7 @@
 </main>
 <footer class="foot"><div class="wrap small">
   <p>Artist Byron · Morden, Manitoba · <a href="https://ko-fi.com/artistbyron" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord, The House of the Horde</a></p>
-<p class="small">Get first word on Loot Crates and first dibs on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script>
 (function(){
   var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
@@ -214,7 +187,7 @@
     556: 'Simple Pumpkin Spice', 666: 'Mushroom Cap Collection',
     1111: 'HORDE Glitch', 66601: 'Faces of the Horde',
     557: 'I FKN LOVE COFFEE', 1666: 'The Way of the Zombie',
-    66602: 'HODLer', 66603: 'Holiday Loot Crate', 66608: 'Bush Skull',
+    66602: 'HODLer', 66608: 'Bush Skull',
     66609: 'Minion 001', 66610: 'Growth From Death',
     66611: 'Horde of the Rising Sun', 66612: 'Horde Art Gallery'
   };
@@ -243,7 +216,6 @@
     { claim_url: 'horde-of-the-rising-sun.html', claimed: 0, image: 'art/horde-of-the-rising-sun.jpg', max_claimable: 20, name: 'Horde of the Rising Sun', price_text: '1.07 XRP / 29,400,000 $HORDE', end_time: 0 },
     { claim_url: 'growth-from-death.html', claimed: 0, image: 'art/growth-from-death.jpg', max_claimable: 20, name: 'Growth From Death', price_text: '19,000,000 $HORDE', badge: 'DHC and $HORDE only', end_time: 0 },
     { claim_url: 'minion-001.html', claimed: 0, image: 'art/minion-001-noname.jpg', max_claimable: 100, name: 'Minion 001 NoName', price_text: '0.53 XRP members / 1.05 XRP everyone', badge: 'HORDE HISTORY', end_time: 0 },
-    { claim_url: 'loot-crate.html', claimed: 0, image: 'art/loot-crate-holiday.jpg', max_claimable: 25, name: 'Holiday Loot Crate', price_text: '27 XRP', badge: 'RWA with Utility', end_time: 0 },
     { claim_url: 'bush-skull.html', claimed: 0, image: 'art/eye-2026-11-24-closeup-strip.jpg', max_claimable: 1, name: 'Bush Skull', price_text: '19 XRP', badge: '1 of 1, own the original', end_time: 0 }
   ];
   function loadXrpDrops(){
@@ -586,7 +558,6 @@
     var after = offers.map(function(o){ return o.offer; }).join(',');
     if (before !== after) { renderWall(); }
     if (!keepNote) updatedEl.textContent = (gatheredAt ? 'Wall gathered ' + gatheredAt + '. ' : '') + 'Every offer on this wall was checked against the ledger just now, so what you see is really for sale.';
-    updateCrateFeature();
   }
   /* ---------- the market, collections first ----------
      A collection is one issuer + one taxon. Byron's order: the Horde
@@ -950,62 +921,6 @@
       })
       .catch(function(){ /* offers + house-held stay as they are */ });
   }
-  /* ---------- featured Holiday Loot Crate ---------- */
-  var crateBtn = document.getElementById('crate-buy');
-  var crateCount = document.getElementById('crate-count');
-  var crateStatus = document.getElementById('crate-buy-status');
-  function cheapestCrate(){
-    var best = null;
-    offers.forEach(function(o){
-      if (o.taxon !== 66603) return;
-      if (!o.price || o.price.currency !== 'XRP') return;
-      if (!best || o.price.value < best.price.value) best = o;
-    });
-    return best;
-  }
-  function updateCrateFeature(){
-    if (!crateBtn) return;
-    var n = offers.filter(function(o){ return o.taxon === 66603; }).length;
-    if (crateCount) crateCount.textContent = n ? (n + ' token' + (n === 1 ? '' : 's') + ' for sale on the ledger') : 'None for sale right now.';
-    crateBtn.disabled = !cheapestCrate();
-  }
-  if (crateBtn) crateBtn.addEventListener('click', function(){
-    var o = cheapestCrate();
-    if (!o) { if (crateStatus) crateStatus.textContent = 'No Loot Crate tokens are for sale right now.'; return; }
-    buyOffer(o, crateBtn).then(function(){
-      crateBtn.disabled = false;
-      crateBtn.textContent = 'Buy a Loot Crate token — 27 XRP';
-      updateCrateFeature();
-    });
-  });
-
-  /* ---------- previous crates carousel: tap the photo or the arrows ---------- */
-  (function(){
-    var photos = [
-      { src: 'art/crate-prev-meg-crate.jpg', cap: "MeG's crate" },
-      { src: 'art/crate-prev-padnic-crate.jpg', cap: "NicPad's crate, from France" },
-      { src: 'art/crate-prev-finderfound-crate.jpg', cap: "Finderfound's crate" },
-      { src: 'art/crate-prev-heldiwan-crate.jpg', cap: "Jordan's crate" },
-      { src: 'art/crate-prev-metaphysic-crate-1.jpg', cap: "MetaphysicClay's crate" },
-      { src: 'art/crate-prev-stone-crate.jpg', cap: "Stone's crate" }
-    ];
-    var img = document.getElementById('crate-prev-img');
-    var cap = document.getElementById('crate-prev-cap');
-    var prev = document.getElementById('crate-prev');
-    var next = document.getElementById('crate-next');
-    if (!img || !cap || !prev || !next) return;
-    var i = 0;
-    function show(n){
-      i = (n + photos.length) % photos.length;
-      img.src = photos[i].src;
-      img.alt = 'A previous Loot Crate, opened: ' + photos[i].cap;
-      cap.textContent = (i + 1) + ' of ' + photos.length + ' · ' + photos[i].cap;
-    }
-    prev.addEventListener('click', function(){ show(i - 1); });
-    next.addEventListener('click', function(){ show(i + 1); });
-    img.addEventListener('click', function(){ show(i + 1); });
-    show(0);
-  })();
   async function buyOffer(o, btn){
     if (busy) return;
     if (!myAddr) {
@@ -1048,10 +963,9 @@
     if (gatheredAt) updatedEl.textContent = 'Wall gathered ' + gatheredAt + '. Checking every offer against the ledger…';
     renderWall();
     await refreshWall();
-    updateCrateFeature();
     loadHouseWallets();
     loadFullCollections();
-  }).catch(function(){ statusEl.textContent = 'The market could not load just now. Try again in a bit.'; if (crateCount) crateCount.textContent = 'Could not check just now.'; });
+  }).catch(function(){ statusEl.textContent = 'The market could not load just now. Try again in a bit.'; });
 
   /* ---------- sell side ---------- */
   function issuerNameFor(nft){
