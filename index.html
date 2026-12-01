@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=283">
+<link rel="stylesheet" href="style.css?v=298">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -61,15 +61,13 @@
 <p class="horde-intro">The Horde is my crew. Collectors, regulars, and anyone who shows up for the art.</p>
 
 <section class="card hero-card">
-  <div class="duo">
-    <img class="hero-crate-img" src="art/loot-crate-holiday.jpg" alt="The Horde Holiday Loot Crate">
-    <img src="art/finderfound-crate.jpg" alt="A Horde crate opened at a buyer's home, contents spread out">
-  </div>
-  <h2>The Holiday Loot Crate is here</h2>
-  <p>The third Horde crate, and the last one of the year. A box of horror from Byron's desk, contents secret until it lands on your doorstep. $35 CAD, about $24 US, shipping included. Orders close at the end of November, and the crates ship in the first two weeks of December.</p>
-  <p class="crate-countdown" id="crate-countdown">Orders close at the end of November</p>
-  <p class="btn-row"><a class="btn cardpay" href="https://buy.stripe.com/4gMdRa0t0bjBfd40iR8IU00"><svg class="card-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="10" x2="12" y2="10"/></svg>Debit or Credit Card</a> <a class="btn paypal" href="https://www.paypal.com/ncp/payment/UKFXWHKBF7FY6" aria-label="Pay with PayPal"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span></a> <a class="btn cryptopay crypto-gated" href="loot-crate.html" hidden>Pay with crypto</a></p>
-  <p class="small">This opens Stripe's secure checkout.</p>
+  <a href="nattering-natterers.html"><img class="hero-drop-img" src="https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR" alt="The Nattering Natterers, ink on paper"></a>
+  <h2>The Nattering Natterers is live</h2>
+  <p>20 editions, ink on paper. Free for registered members, 1 free total, pick WAX, XRP or Base. Everyone else pays in the coin of their chain.</p>
+  <p class="crate-countdown" id="natterers-countdown">Free until tomorrow, 2 Dec, 4:00 PM</p>
+  <p id="natterers-count">20 editions · free for registered members</p>
+  <p class="btn-row"><a class="btn" href="nattering-natterers-free.html">Claim your free piece</a> <a class="btn ghost" href="nattering-natterers.html">See the drop</a></p>
+  <p class="small">Not registered yet? <a href="register.html">Register free</a>, then claim.</p>
 </section>
 
 <section class="hero-bleed">
@@ -97,7 +95,7 @@
   <h2>New in the house</h2>
   <div class="fresh">
     <a class="crypto-gated" href="minion-001.html" hidden><img src="art/minion-001-noname.jpg" alt="Minion 001 NoName, Axe Ready, an ink sketch of a small creature with an axe"><span>New · Minion 001, Axe Ready</span></a>
-    <a href="shop.html"><img src="art/loot-crate-holiday.jpg" alt="The Holiday Loot Crate"><span>New · The Holiday Loot Crate</span></a>
+    <a href="nattering-natterers.html"><img src="https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR" alt="The Nattering Natterers"><span>New · The Nattering Natterers, free for members</span></a>
     <a href="nft-gallery.html"><img src="art/gallery/gold-skull-blue-background.jpg" alt="Gold skull on a blue background"><span>New · The NFT Gallery</span></a>
     <a href="gallery.html"><img src="art/gallery/many-skulls-crowd.jpg" alt="Many overlapping skulls with spiral eyes"><span>Fresh on the wall · The Gallery</span></a>
     <a href="members.html"><img src="art/join-the-horde-wax.webp" alt="Join the Horde"><span>New · Member standings</span></a>
@@ -169,6 +167,7 @@
 .hero-crate-img:hover{outline:2px solid var(--red);outline-offset:2px}
 .crate-countdown{text-align:center;font-weight:700;color:var(--red);font-size:1.1rem;margin:10px 0 2px}
 .hero-card .btn.cardpay{font-size:1.15rem;padding:14px 22px}
+.hero-drop-img{width:100%;border-radius:10px;display:block}
 </style>
 <button id="fb-btn" type="button">See a bug? Tell me</button>
 <div id="fb-panel" hidden>
@@ -270,23 +269,35 @@
 </script>
 
 <script>
-/* Loot Crate countdown: orders close at the end of Mon 30 Nov 2026, Byron's
-   clock (UTC-5). Ticks every second; at zero it says orders closed. */
+/* Natterers free window: free claims end Wed 2 Dec 2026, 4:00 PM Byron's
+   clock (UTC-5). Ticks every second; at zero it says the free window ended.
+   The claimed count paints from data/nattering-natterers-counter.json. */
 (function(){
-  var el = document.getElementById('crate-countdown');
-  if (!el) return;
-  var end = new Date('2026-12-01T00:00:00-05:00').getTime();
-  function tick(){
-    var left = end - Date.now();
-    if (left <= 0) { el.textContent = 'Orders closed'; return; }
-    var s = Math.floor(left / 1000);
-    var d = Math.floor(s / 86400); s -= d * 86400;
-    var h = Math.floor(s / 3600); s -= h * 3600;
-    var m = Math.floor(s / 60); s -= m * 60;
-    el.textContent = d + (d === 1 ? ' day ' : ' days ') + h + (h === 1 ? ' hr ' : ' hrs ') + m + ' min ' + s + ' sec left to order';
+  var el = document.getElementById('natterers-countdown');
+  if (el) {
+    var end = new Date('2026-12-02T16:00:00-05:00').getTime();
+    function tick(){
+      var left = end - Date.now();
+      if (left <= 0) { el.textContent = 'Free window ended'; return; }
+      var s = Math.floor(left / 1000);
+      var h = Math.floor(s / 3600); s -= h * 3600;
+      var m = Math.floor(s / 60); s -= m * 60;
+      el.textContent = h + (h === 1 ? ' hr ' : ' hrs ') + m + ' min ' + s + ' sec of free left';
+    }
+    tick();
+    setInterval(tick, 1000);
   }
-  tick();
-  setInterval(tick, 1000);
+  var c = document.getElementById('natterers-count');
+  if (c) {
+    fetch('data/nattering-natterers-counter.json?v=' + Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var total = d.total || 0;
+        var left = 20 - total;
+        c.textContent = total + ' of 20 claimed · ' + left + ' left · free for registered members';
+      })
+      .catch(function(){});
+  }
 })();
 </script>
 
