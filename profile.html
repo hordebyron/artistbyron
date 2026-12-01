@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=300">
+<link rel="stylesheet" href="style.css?v=301">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
 </style>
 </head>
 <body>
-<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <div id="profile-intro">
   <h1>My Horde profile</h1>
@@ -99,6 +99,7 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
         <p id="view-wallets" class="small"></p>
         <p id="view-links" class="small"></p>
         <p id="view-showcase" hidden><a id="view-showcase-link" href="showcase.html">View showcase</a></p>
+        <p id="view-fanart" hidden><a class="btn ghost" href="fan-art.html">Submit your fan art</a></p>
         <p id="edit-row" hidden><button class="btn ghost" type="button" id="edit-toggle">Edit profile</button> <button class="btn ghost" type="button" id="pair-phone-btn">Connect your phone</button> <button class="btn ghost" type="button" id="session-logout">Log out of this device</button> <button class="btn ghost" type="button" id="unlock-edit" hidden>Unlock to edit this profile</button></p>
         <!-- horde-phone-pair: QR code that logs your phone in as this profile only -->
         <div id="pair-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
@@ -130,6 +131,76 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
       <p id="sc-save-row" hidden><button class="btn" type="button" id="sc-save-btn">Save my showcase</button> <a href="showcase.html" class="small">View the Showcase page</a></p>
       <p class="small" id="sc-status" aria-live="polite"></p>
     </div>
+    <div id="my-fanart-edit" style="margin-top:6px">
+      <h3>Your fan art</h3>
+      <p class="small">Made something from Byron's world? Post it on X with #JoinTheHorde #ArtistByron #HordeFanArt, then send the post link here. Byron approves every piece before it hangs, and you get 25 Horde Points when it is approved.</p>
+      <form id="pf-fan-form">
+        <p><label for="pf-fan-post-url">Link to your post on X</label>
+        <input type="text" id="pf-fan-post-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://x.com/yourname/status/1234567890" maxlength="300" required></p>
+        <p><label for="pf-fan-title">Title for your piece (optional)</label>
+        <input type="text" id="pf-fan-title" autocomplete="off" maxlength="80" placeholder="e.g. Zombie Cat at Dawn"></p>
+        <p><label for="pf-fan-x">Your X handle</label>
+        <input type="text" id="pf-fan-x" autocomplete="off" maxlength="40" placeholder="@yourname"></p>
+        <p><label for="pf-fan-artist">Name to show on the wall</label>
+        <input type="text" id="pf-fan-artist" autocomplete="off" maxlength="80" placeholder="Your name"></p>
+        <p><label for="pf-fan-img">Picture link (optional, only if the post link does not show the picture)</label>
+        <input type="text" id="pf-fan-img" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://... your image link" maxlength="500"></p>
+        <p><button class="btn" type="submit" id="pf-fan-send">Submit it</button></p>
+        <p class="small" id="pf-fan-status" aria-live="polite"></p>
+      </form>
+      <p class="small"><a href="fan-art.html">See the fan art wall</a></p>
+    </div>
+    <style>
+    #my-fanart-edit label{display:block;font-weight:600;margin:.6em 0 .25em}
+    #my-fanart-edit input[type=text]{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #33333f;background:#0f0f14;color:#f2f2f2;font-family:inherit}
+    #pf-fan-status{min-height:1.2em}
+    </style>
+    <script>
+    (function(){
+      var form = document.getElementById('pf-fan-form');
+      if (!form) return;
+      var prof = null, sess = null;
+      try { prof = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
+      try { sess = JSON.parse(localStorage.getItem('horde_session') || 'null'); } catch (e) {}
+      var profileNo = (prof && prof.profile_no) || (sess && sess.profile_no) || null;
+      if (prof && prof.x_handle) document.getElementById('pf-fan-x').value = prof.x_handle;
+      if (prof && prof.name) document.getElementById('pf-fan-artist').value = prof.name;
+      form.addEventListener('submit', async function(e){
+        e.preventDefault();
+        var msg = document.getElementById('pf-fan-status');
+        var send = document.getElementById('pf-fan-send');
+        var url = document.getElementById('pf-fan-post-url').value.trim();
+        if (!url || (url.indexOf('x.com/') < 0 && url.indexOf('twitter.com/') < 0) || url.indexOf('/status/') < 0) {
+          msg.textContent = 'That does not look like a post link. Paste the full link to your post on X.';
+          return;
+        }
+        if (!profileNo) { msg.textContent = 'Log in first, then submit.'; return; }
+        send.disabled = true; msg.textContent = 'Sending…';
+        try {
+          var r = await fetch('https://tuzzavnacfzveucwhdeq.supabase.co/rest/v1/fan_art_submissions', {
+            method: 'POST',
+            headers: { apikey: 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', Authorization: 'Bearer sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify({
+              profile_no: profileNo,
+              artist: document.getElementById('pf-fan-artist').value.trim() || null,
+              x_handle: document.getElementById('pf-fan-x').value.trim() || null,
+              post_url: url,
+              title: document.getElementById('pf-fan-title').value.trim() || null,
+              image_url: document.getElementById('pf-fan-img').value.trim() || null
+            })
+          });
+          if (!r.ok) throw new Error('bad');
+          msg.textContent = 'Thanks, it is in. Byron approves every piece before it hangs, and you get 25 Horde Points when it is approved.';
+          document.getElementById('pf-fan-post-url').value = '';
+          document.getElementById('pf-fan-title').value = '';
+          document.getElementById('pf-fan-img').value = '';
+        } catch (err) {
+          msg.textContent = 'Could not send just now. Try again in a bit.';
+        }
+        send.disabled = false;
+      });
+    })();
+    </script>
     <div class="pfp-wrap">
       <div>
         <img class="pfp" id="pfp-preview" src="art/horde-h-black.png" alt="Your profile picture">
@@ -223,7 +294,7 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
     </div>
   </div>
 </main>
-<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script>
 /* Horde profile, clean build (live 21 Nov 2026, replaced the old page).
    The model, decided 21 Nov 2026 after the old page's save saga, and
@@ -474,6 +545,7 @@ async function renderProfile(row){
   // simply missing (Sasha hunted for it, 21 Nov).
   document.getElementById('edit-row').hidden = false;
   document.getElementById('edit-toggle').hidden = !state.mine;
+  document.getElementById('view-fanart').hidden = !state.mine;
   document.getElementById('pair-phone-btn').hidden = !state.mine;
   document.getElementById('session-logout').hidden = !state.mine;
   document.getElementById('unlock-edit').hidden = state.mine;
