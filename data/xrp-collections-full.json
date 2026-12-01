@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T17:53:09.200Z",
+ "generated_at": "2026-12-01T11:38:49.380Z",
  "collections": {
   "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf:1": {
    "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
@@ -41171,8 +41171,8 @@
      "owner": "rGWSjLhdWiVca94tw7SxQtZK4UKU7FerTq",
      "flags": 25,
      "uri": "ipfs://QmSFqrQLAztxicvPp8QTRVWEoitUUZ61uZcav4iw2GkGKR",
-     "name": "",
-     "img": ""
+     "name": "Minion 001 NoName",
+     "img": "ipfs://QmcDJGqjMW3K2mvyi3iekYwP4W7zWS6Pbq8EcBjBzvhEL9"
     }
    ]
   },
@@ -45252,6 +45252,37 @@
      "uri": "ipfs://QmYKyZwEhN3VwKMhKWmt3Lq2q9CUundYMA7Dju4uwyCocp",
      "name": "Twelve Skull Psycho Cycle #18",
      "img": "ipfs://QmbMGsSwNKbfPPo4ftAW4FhMnQ1d2g3nJtLJTporbjGzG1"
+    }
+   ]
+  },
+  "rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH:66611": {
+   "issuer": "rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH",
+   "taxon": 66611,
+   "name": "Horde of the Rising Sun",
+   "tokens": [
+    {
+     "token": "001932C8AEA4DD10C96DF6447F51C45C666B0F453A7B11F81C52545D067503D3",
+     "owner": "rGWSjLhdWiVca94tw7SxQtZK4UKU7FerTq",
+     "flags": 25,
+     "uri": "ipfs://QmTq5U3kNN96zwHbN2q8NV3VcyqvLBDuBV3nMjACTcWtmA",
+     "name": "Horde of the Rising Sun",
+     "img": "ipfs://QmX6QLZkRowkvradVDpAvY7akd9bxfQ49qu9kAkt4wHmCN"
+    },
+    {
+     "token": "001932C8AEA4DD10C96DF6447F51C45C666B0F453A7B11F83338255C067503D4",
+     "owner": "rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH",
+     "flags": 25,
+     "uri": "ipfs://QmXw21cAPR2AdjE9wiX53YfuFWHyaWCPqN2LbxEbGp1joH",
+     "name": "Horde of the Rising Sun",
+     "img": "ipfs://QmX6QLZkRowkvradVDpAvY7akd9bxfQ49qu9kAkt4wHmCN"
+    },
+    {
+     "token": "001932C8AEA4DD10C96DF6447F51C45C666B0F453A7B11F84A1FF643067503D5",
+     "owner": "rPzhN5N5pJgz7B8DRMfhpLtVB9RpEX3qCe",
+     "flags": 25,
+     "uri": "ipfs://QmcStKRHPyQkAEzXwLZvZGi2bRu18ePhYa3g6Vij416Eps",
+     "name": "Horde of the Rising Sun",
+     "img": "ipfs://QmX6QLZkRowkvradVDpAvY7akd9bxfQ49qu9kAkt4wHmCN"
     }
    ]
   }
