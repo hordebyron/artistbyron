@@ -21,7 +21,7 @@
 }
 </style>
 
-<link rel="stylesheet" href="style.css?v=284">
+<link rel="stylesheet" href="style.css?v=286">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -51,6 +51,14 @@
     <h2 id="welcome-title">Welcome to the Horde</h2>
     <p id="welcome-text"></p>
     <div id="inventory"></div>
+    <div id="prove-box" hidden style="margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px">
+      <p><strong>Log in with this wallet</strong></p>
+      <p class="small" id="prove-text">Prove this wallet is yours and you are logged in, no email needed.</p>
+      <p><button class="btn" type="button" id="prove-btn">Prove this wallet and log in</button></p>
+      <p id="prove-code" style="font-size:1.15rem;font-weight:700;word-break:break-all"></p>
+      <p><button class="btn ghost" type="button" id="prove-copy" hidden>Copy code</button></p>
+      <p class="small" id="prove-status"></p>
+    </div>
     <p class="small" id="switch-wallet-wrap" hidden><a href="#" id="switch-wallet">Use a different wallet</a></p>
   </section>
 
@@ -77,6 +85,85 @@ async function sbFind(wax, xrp){
 }
 function lookupPost(body){
   return fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+}
+/* XRP wallet login (Byron, 30 Nov 2026): the same one-drop proof the
+   profile page uses to link a wallet, but here it logs you in. The
+   challenge needs no session token when the address is already on a
+   profile, and login.html already accepts a proven XRP address, so
+   nothing else has to change. On a phone this is: tap Prove, send
+   1 drop with the code as the memo from Xaman, come back, logged in. */
+var CHECKER_URL = SB_URL + '/functions/v1/update-profile';
+function checkerPost(payload){
+  return fetch(CHECKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(payload) }).then(function(r){ return r.json(); });
+}
+var proveAddr = null;
+var proveRow = null;
+var proveLoggedIn = false;
+var provePollTimer = null;
+function stopProvePoll(){ if (provePollTimer) { clearInterval(provePollTimer); provePollTimer = null; } }
+function resetProveBox(){
+  stopProvePoll();
+  proveLoggedIn = false;
+  var box = document.getElementById('prove-box');
+  if (box) box.hidden = true;
+  var code = document.getElementById('prove-code'); if (code) code.textContent = '';
+  var copy = document.getElementById('prove-copy'); if (copy) copy.hidden = true;
+  var st = document.getElementById('prove-status'); if (st) st.textContent = '';
+  var tx = document.getElementById('prove-text'); if (tx) tx.textContent = 'Prove this wallet is yours and you are logged in, no email needed.';
+  var btn = document.getElementById('prove-btn'); if (btn) { btn.disabled = false; btn.textContent = 'Prove this wallet and log in'; }
+}
+async function beginXrpProof(addr, sbRow){
+  var box = document.getElementById('prove-box');
+  var txt = document.getElementById('prove-text');
+  var code = document.getElementById('prove-code');
+  var copy = document.getElementById('prove-copy');
+  var lst = document.getElementById('prove-status');
+  var btn = document.getElementById('prove-btn');
+  box.hidden = false;
+  txt.textContent = 'Getting your one-time code…';
+  code.textContent = '';
+  copy.hidden = true;
+  lst.textContent = '';
+  btn.disabled = true;
+  var ch;
+  try { ch = await checkerPost({ action: 'challenge', chain: 'xrp', address: addr }); }
+  catch (e) { txt.textContent = 'The checker could not be reached just now. Try again in a minute.'; btn.disabled = false; return; }
+  if (!ch || !ch.nonce) {
+    txt.textContent = (ch && ch.error) ? ch.error : 'That wallet could not be proved just now.';
+    btn.disabled = false;
+    return;
+  }
+  code.textContent = ch.nonce;
+  copy.hidden = false;
+  txt.textContent = 'From your XRP wallet ' + addr + ', send 1 drop (0.000001 XRP) to ' + (ch.send_to || '') + ' with exactly this code as the memo. In Xaman the memo is called a tag or note on some screens, use the one labelled memo.';
+  lst.textContent = 'Watching the chain for your proof.';
+  box.scrollIntoView({ behavior: 'smooth' });
+  var tries = 0;
+  stopProvePoll();
+  provePollTimer = setInterval(async function(){
+    tries++;
+    var res;
+    try { res = await checkerPost({ action: 'check', nonce: ch.nonce }); }
+    catch (e) { return; }
+    if (!res) return;
+    if (res.status === 'proven') {
+      stopProvePoll();
+      lst.textContent = 'Proof seen. You are logged in.';
+      try { localStorage.setItem('horde_proven', addr); } catch (e) {}
+      proveLoggedIn = true;
+      txt.textContent = 'Logged in as ' + (sbRow && sbRow.name ? sbRow.name : addr) + '. No email needed.';
+      btn.disabled = false;
+      btn.textContent = 'Go to your profile';
+    } else if (res.status === 'expired' || res.status === 'used' || res.status === 'unknown') {
+      stopProvePoll();
+      lst.textContent = 'That code is done. Tap Prove again for a fresh code.';
+      btn.disabled = false;
+    } else if (tries > 60) {
+      stopProvePoll();
+      lst.textContent = 'Still no proof seen after a few minutes. If you sent it, wait a bit and try again. Nothing is lost.';
+      btn.disabled = false;
+    }
+  }, 4000);
 }
 function sbMirrorLocal(row){
   if (!row) return;
@@ -195,12 +282,36 @@ async function showHorde(addr) {
   if (zeroRows.length) html += '<details><summary>Collections you do not hold yet (' + zeroRows.length + ')</summary><ul class="collection-list">' + zeroRows.map(rowHtml).join('') + '</ul></details>';
   if (sbRow) html += '<p><a class="btn" href="profile.html?n=' + sbRow.profile_no + '">Your Horde profile is loaded, view it here</a></p>';
   /* The button below takes you to your profile. Log in there with
-     your email to unlock it on this device. */
+     your email to unlock it on this device, or prove this wallet
+     below and log in with it instead. */
   inventoryEl.innerHTML = html;
   document.getElementById('switch-wallet-wrap').hidden = false;
+  if (sbRow) { proveAddr = addr; proveRow = sbRow; resetProveBox(); document.getElementById('prove-box').hidden = false; }
+  else resetProveBox();
+}
+document.getElementById('prove-btn').addEventListener('click', function(){
+  if (proveLoggedIn && proveRow) { location.href = 'profile.html?n=' + proveRow.profile_no; return; }
+  if (proveAddr) beginXrpProof(proveAddr, proveRow);
+});
+document.getElementById('prove-copy').addEventListener('click', function(){
+  var code = document.getElementById('prove-code').textContent;
+  if (!code) return;
+  var done = function(){ document.getElementById('prove-status').textContent = 'Code copied. Paste it as the memo in your wallet.'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(done, function(){ fallbackCopy(code); done(); }); }
+  else { fallbackCopy(code); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
 }
 document.getElementById('switch-wallet').addEventListener('click', function(e){
   e.preventDefault();
+  resetProveBox();
+  proveAddr = null;
+  proveRow = null;
   welcomeCard.hidden = true;
   loginCard.hidden = false;
   statusEl.textContent = 'Paste your XRPL address below to see your Horde.';
