@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fan Art — Artist Byron</title>
 <meta name="description" content="Fan art made by the Horde, for the Horde. Post yours on X with #JoinTheHorde #ArtistByron #HordeFanArt and earn 25 Horde Points when it is approved.">
-<link rel="stylesheet" href="style.css?v=265">
+<link rel="stylesheet" href="style.css?v=291">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -21,9 +21,33 @@
 <ol class="steps">
 <li><strong>Make it.</strong> Draw, paint, colour, or remix anything from Byron's world: Minions, zombies, skulls, the Horde.</li>
 <li><strong>Post it on X</strong> with all three tags: <a href="https://x.com/hashtag/JoinTheHorde">#JoinTheHorde</a> <a href="https://x.com/hashtag/ArtistByron">#ArtistByron</a> <a href="https://x.com/hashtag/HordeFanArt">#HordeFanArt</a></li>
+<li><strong>Submit the post below</strong>, so the minions can grab the graphic and hang it here with your name on it.</li>
 <li><strong>Get 25 Horde Points</strong> when it is approved, and see it hanging on this wall.</li>
 </ol>
 <p class="small">Every piece is approved by Byron before it shows. It has to be your own work, inspired by Byron's art. Posting it on X with the tags is also how you advertise the Horde, so it earns its points.</p>
+</section>
+
+<section class="card" id="submit">
+<h2>Submit your fan art</h2>
+<div id="fan-form-loggedout">
+<p>Log in to submit your fan art, so it hangs here with your name on it and your 25 points land on your profile.</p>
+<p><a class="btn" href="login.html">Log in</a></p>
+</div>
+<form id="fan-form" hidden>
+<p><label for="fan-post-url">Link to your post on X</label>
+<input type="text" id="fan-post-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://x.com/yourname/status/1234567890" maxlength="300" required></p>
+<p><label for="fan-title">Title for your piece (optional)</label>
+<input type="text" id="fan-title" autocomplete="off" maxlength="80" placeholder="e.g. Zombie Cat at Dawn"></p>
+<p><label for="fan-x">Your X handle</label>
+<input type="text" id="fan-x" autocomplete="off" maxlength="40" placeholder="@yourname"></p>
+<p><label for="fan-artist">Name to show on the wall</label>
+<input type="text" id="fan-artist" autocomplete="off" maxlength="80" placeholder="Your name"></p>
+<p><label for="fan-img">Picture link (optional, only if the post link does not show the picture)</label>
+<input type="text" id="fan-img" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://... your image link" maxlength="500"></p>
+<p><button class="btn" type="submit" id="fan-send">Submit it</button></p>
+<p class="small" id="fan-status" aria-live="polite"></p>
+</form>
+<p class="small">One post per submission. The graphic comes from your post, so make sure the picture is in the post itself.</p>
 </section>
 
 <h2>The wall</h2>
@@ -44,6 +68,9 @@
 .nft-card .btn{margin-top:auto;width:100%}
 .fan-empty{color:#b9b9c4}
 .fan-pts{display:inline-block;background:#b91c1c;color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700;margin:0 0 .5em}
+#submit label{display:block;font-weight:600;margin:.6em 0 .25em}
+#submit input[type=text]{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #33333f;background:#0f0f14;color:#f2f2f2;font-family:inherit}
+#fan-status{min-height:1.2em}
 </style>
 <script>
 (function(){
@@ -56,7 +83,7 @@
     if (im.indexOf('ipfs://') === 0) return 'https://gateway.pinata.cloud/ipfs/' + im.slice(7);
     return im;
   }
-  fetch('data/fan-art.json?v=255').then(function(r){ return r.json(); }).then(function(d){
+  fetch('data/fan-art.json?v=291').then(function(r){ return r.json(); }).then(function(d){
     var pieces = (d && d.pieces) || [];
     if (!pieces.length) { empty.hidden = false; return; }
     empty.hidden = true;
@@ -76,6 +103,53 @@
       grid.appendChild(card);
     });
   }).catch(function(){ empty.hidden = false; });
+})();
+</script>
+<script>
+(function(){
+  var form = document.getElementById('fan-form');
+  var loggedOut = document.getElementById('fan-form-loggedout');
+  var prof = null, sess = null;
+  try { prof = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
+  try { sess = JSON.parse(localStorage.getItem('horde_session') || 'null'); } catch (e) {}
+  var profileNo = (prof && prof.profile_no) || (sess && sess.profile_no) || null;
+  if (!profileNo) { loggedOut.hidden = false; form.hidden = true; return; }
+  loggedOut.hidden = true; form.hidden = false;
+  if (prof && prof.x_handle) document.getElementById('fan-x').value = prof.x_handle;
+  if (prof && prof.name) document.getElementById('fan-artist').value = prof.name;
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var msg = document.getElementById('fan-status');
+    var send = document.getElementById('fan-send');
+    var url = document.getElementById('fan-post-url').value.trim();
+    if (!url || (url.indexOf('x.com/') < 0 && url.indexOf('twitter.com/') < 0) || url.indexOf('/status/') < 0) {
+      msg.textContent = 'That does not look like a post link. Paste the full link to your post on X.';
+      return;
+    }
+    send.disabled = true; msg.textContent = 'Sending…';
+    try {
+      var r = await fetch('https://tuzzavnacfzveucwhdeq.supabase.co/rest/v1/fan_art_submissions', {
+        method: 'POST',
+        headers: { apikey: 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', Authorization: 'Bearer sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          profile_no: profileNo,
+          artist: document.getElementById('fan-artist').value.trim() || null,
+          x_handle: document.getElementById('fan-x').value.trim() || null,
+          post_url: url,
+          title: document.getElementById('fan-title').value.trim() || null,
+          image_url: document.getElementById('fan-img').value.trim() || null
+        })
+      });
+      if (!r.ok) throw new Error('bad');
+      msg.textContent = 'Thanks, it is in. Byron approves every piece before it hangs, and you get 25 Horde Points when it is approved.';
+      document.getElementById('fan-post-url').value = '';
+      document.getElementById('fan-title').value = '';
+      document.getElementById('fan-img').value = '';
+    } catch (err) {
+      msg.textContent = 'Could not send just now. Try again in a bit.';
+    }
+    send.disabled = false;
+  });
 })();
 </script>
 </main>
