@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the Nattering Natterers FREE claim page (v1).
+     One free piece per REGISTERED member, their pick of chain (XRP, WAX or
+     Base). The registry is public.nattering_natterers_free_claims, keyed by
+     profile_no: one row per member, ever. This page checks the table first;
+     if the member already claimed on any chain, it says so and stops.
+     If not, it writes the claim row and the minions mint the piece:
+     XRP arrives as a free offer to accept in Xaman, WAX and Base mint
+     straight to the wallet. Solana has no free leg yet. -->
+<title>the Nattering Natterers - claim your free one</title>
+<meta name="description" content="Registered Horde members get one free Nattering Natterers, their pick of XRP, WAX or Base. One per member, from the same 20 editions.">
+<link rel="stylesheet" href="style.css?v=292">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<main class="wrap">
+  <h1 id="pay-name">the Nattering Natterers</h1>
+  <p id="pay-blurb">Your free one, as a registered Horde member. One per member, your pick of chain. Once you pick one, that is your free one.</p>
+
+  <section class="card">
+    <a href="nattering-natterers.html"><img src="https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR" data-cid="Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR" data-step="0" alt="the Nattering Natterers, overlapping chattering skull faces, ink on paper" style="width:100%;max-width:520px;display:block;margin:0 auto;" onerror="imgFallback(this)"></a>
+    <p id="pay-info"><strong>Chain:</strong> <span id="info-chain"></span><br>
+    <strong>Price:</strong> Free, for registered members<br>
+    <strong>Limit:</strong> 1 free per member, 20 total across all chains<br>
+    <strong>Opens:</strong> 4:00 PM, Tuesday 1 December 2026</p>
+    <p class="small" id="chain-note"></p>
+  </section>
+
+  <section class="card" id="claim-card">
+    <h2>Claim your free one</h2>
+    <p class="small">Your piece goes straight to the wallet on your profile. Nothing to type. Not logged in yet? Tap Claim and you will sign in first, then your free one goes in right away.</p>
+    <p id="addr-line" hidden>Going to your <span id="addr-label2">wallet</span> account: <b id="addr-shown"></b></p>
+    <p id="addr-edit"><label for="buyer-addr">Your <span id="addr-label">wallet</span> address</label><br>
+    <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="" style="width:100%;max-width:520px;"></p>
+    <p><button class="btn" type="button" id="claim-btn">Claim my free one</button></p>
+    <p class="small" id="claim-status">Ready.</p>
+  </section>
+
+  <section class="card" id="done-card" hidden>
+    <h2 id="done-title">It is yours</h2>
+    <p id="done-info"></p>
+    <div id="xrp-accept" hidden>
+      <h3>One last tap: accept it in Xaman</h3>
+      <p>On XRP your piece waits as a free offer. It is not in your wallet until you accept it, and it will not show in your own NFT list yet, because you do not own it until you accept. Open Xaman, search this token ID, and tap Accept. It costs only the tiny transaction fee, and the offer never expires.</p>
+      <p><code id="xrp-token-id" style="word-break:break-all"></code></p>
+      <p><button class="btn" type="button" id="copy-token-btn">Copy token ID</button>
+      <a class="btn" id="xrp-offers-link" href="#" target="_blank" rel="noopener">See the offer</a></p>
+      <p class="small" id="copy-token-status"></p>
+    </div>
+    <p><a href="nattering-natterers.html">&larr; Back to the Nattering Natterers</a></p>
+  </section>
+
+  <p class="small"><a href="nattering-natterers.html">&larr; Back to the Nattering Natterers</a> · If your piece has not arrived in about 10 minutes, let the minions know on <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord</a>.</p>
+</main>
+<footer class="foot"><div class="wrap small">
+  <p>Artist Byron · Morden, Manitoba · <a href="https://ko-fi.com/artistbyron" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord, The House of the Horde</a></p>
+<p class="small">Get first word on Loot Crates and first dibs on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<script>
+/* Pinata-first image fallback (same pattern as wax-gallery.html): if the
+   Pinata gateway does not answer, try Filebase, then ipfs.io, then the
+   red H. */
+function imgFallback(im){
+  var cid = im.getAttribute('data-cid');
+  var step = parseInt(im.getAttribute('data-step') || '0', 10);
+  if (!cid) return;
+  if (step === 0) { im.setAttribute('data-step', '1'); im.src = 'https://ipfs.filebase.io/ipfs/' + cid; }
+  else if (step === 1) { im.setAttribute('data-step', '2'); im.src = 'https://ipfs.io/ipfs/' + cid; }
+  else { im.onerror = null; im.src = 'art/horde-h-black.png'; }
+}
+</script>
+<script>
+// ===== THE NATTERING NATTERERS FREE CLAIM: one per registered member.
+// Registry: public.nattering_natterers_free_claims, profile_no is the primary key.
+var LAUNCH = new Date('2026-12-01T16:00:00-05:00').getTime();
+var CHAINS = {
+  xrp: { label: 'XRP', note: 'On XRP your piece arrives as a free offer. Watch for it in Xaman or Joey and accept it, that is how it lands.', walletKey: 'xrp', placeholder: 'r...' },
+  wax: { label: 'WAX', note: 'On WAX your piece mints straight to your WAX account.', walletKey: 'wax', placeholder: 'yourname.wam' },
+  base: { label: 'Base (ETH)', note: 'On Base your piece mints straight to your Base wallet.', walletKey: 'base', placeholder: '0x...' }
+};
+var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/rest/v1/nattering_natterers_free_claims';
+var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+var params = new URLSearchParams(location.search);
+var CHAIN = (params.get('chain') || '').toLowerCase();
+var C = CHAINS[CHAIN] || null;
+var buyerInput = document.getElementById('buyer-addr');
+var claimBtn = document.getElementById('claim-btn');
+var claimStatus = document.getElementById('claim-status');
+var doneCard = document.getElementById('done-card');
+var doneTitle = document.getElementById('done-title');
+var doneInfo = document.getElementById('done-info');
+var profileNo = null;
+var resolvedAddr = ''; // the wallet the piece goes to, from the profile when it has one; the typed box only when it does not
+var profileName = '';
+var pollTimer = null;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function validAddr(chain, a){
+  if (chain === 'xrp') return /^r[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(a || '');
+  if (chain === 'wax') return /^[a-z1-5.]{1,12}$/.test(a || '');
+  if (chain === 'base') return /^0x[0-9a-fA-F]{40}$/.test(a || '');
+  return false;
+}
+function readLocal(key){
+  try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v || null; } catch (e) { return null; }
+}
+function loadProfile(){
+  // Login lives in three keys on this site and each page used to check a
+  // different one, so a member could be logged in on their profile and
+  // still be told to log in here. Read all three: profile_no from the
+  // profile row or the session, wallets from the row or the registration
+  // mirror. Registration alone has no profile_no, so it cannot claim.
+  var p = readLocal('horde_profile');
+  var s = readLocal('horde_session');
+  var r = readLocal('horde_registration');
+  var no = (p && p.profile_no) || (s && s.profile_no) || null;
+  if (!no) return null;
+  profileNo = no;
+  profileName = (p && p.name) || (s && s.name) || (r && r.name) || '';
+  return {
+    profile_no: no,
+    name: profileName,
+    xrp: (p && p.xrp) || (r && r.xrp) || '',
+    wax: (p && p.wax) || (r && r.wax) || '',
+    base: (p && p.base) || ''
+  };
+}
+async function readClaim(){
+  var r = await fetch(SB_URL + '?profile_no=eq.' + profileNo + '&select=profile_no,chain,wallet,status,mint,token_id,asset_id', {
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+  });
+  if (!r.ok) throw new Error('the registry did not answer (status ' + r.status + ')');
+  var rows = await r.json();
+  return rows && rows.length ? rows[0] : null;
+}
+function showXrpAccept(tokenId){
+  var panel = document.getElementById('xrp-accept');
+  if (!panel || !tokenId) return;
+  document.getElementById('xrp-token-id').textContent = tokenId;
+  var link = document.getElementById('xrp-offers-link');
+  if (link) link.href = 'https://xrpscan.com/nft/' + tokenId + '/offers';
+  var copyBtn = document.getElementById('copy-token-btn');
+  var copyStatus = document.getElementById('copy-token-status');
+  if (copyBtn) copyBtn.onclick = function(){
+    var ta = document.createElement('textarea');
+    ta.value = tokenId; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (copyStatus) copyStatus.textContent = ok ? 'Copied. Paste it into Xaman search.' : 'Copy did not work. Select the token ID above and copy it by hand.';
+  };
+  panel.hidden = false;
+}
+function showClaimed(row){
+  document.getElementById('claim-card').hidden = true;
+  doneCard.hidden = false;
+  var chainLabel = (CHAINS[row.chain] || {}).label || row.chain;
+  var acceptPanel = document.getElementById('xrp-accept');
+  if (acceptPanel) acceptPanel.hidden = true;
+  if (row.status === 'minted') {
+    doneTitle.textContent = 'Your free one is minted';
+    doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + (row.mint ? ' - Mint ' + esc(row.mint) + ' of 20' : '') + '.</strong> One free per member, and that was yours.';
+    if (row.chain === 'xrp' && row.token_id) showXrpAccept(row.token_id);
+  } else {
+    doneTitle.textContent = 'Your free one is on its way';
+    doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + '.</strong> The minions are minting it now, usually a few minutes. One free per member, and that was yours.';
+    startPolling();
+  }
+}
+function stopPolling(){ if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+function startPolling(){
+  stopPolling();
+  pollTimer = setInterval(async function(){
+    try {
+      var row = await readClaim();
+      if (row && row.status === 'minted') { stopPolling(); showClaimed(row); }
+    } catch (e) { /* keep polling */ }
+  }, 30000);
+}
+async function claim(){
+  if (!profileNo) {
+    // Not logged in yet. Remember this claim, go sign in, and the page
+    // claims it the moment they come back. Works for every sign-in on
+    // login.html: email code, WAX wallet, or phone pair.
+    try { sessionStorage.setItem('nattering_natterers_pending_claim', JSON.stringify({ chain: CHAIN, wallet: (buyerInput.value || '').trim() })); } catch (e) {}
+    claimStatus.textContent = 'Taking you to sign in first, then your free one goes in right away.';
+    location.href = 'login.html?next=' + encodeURIComponent('nattering-natterers-free.html?chain=' + CHAIN);
+    return;
+  }
+  var addr = resolvedAddr || (buyerInput.value || '').trim();
+  if (!validAddr(CHAIN, addr)) {
+    claimStatus.textContent = 'That does not look like a ' + C.label + ' address. Check it and try again.';
+    return;
+  }
+  claimBtn.disabled = true;
+  claimBtn.textContent = 'Claiming…';
+  claimStatus.textContent = 'Checking the registry…';
+  try {
+    var existing = await readClaim();
+    if (existing) { showClaimed(existing); return; }
+    var r = await fetch(SB_URL, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ profile_no: profileNo, chain: CHAIN, wallet: addr })
+    });
+    if (r.status === 409) {
+      // Another claim from this member landed first. Read it back.
+      var row = await readClaim();
+      if (row) { showClaimed(row); return; }
+      throw new Error('a claim already exists for this profile');
+    }
+    if (!r.ok) throw new Error('the claim did not go through (status ' + r.status + ')');
+    claimStatus.textContent = 'Claimed. The minions are minting your free piece now, usually a few minutes. ' + C.note;
+    document.getElementById('claim-card').hidden = true;
+    doneCard.hidden = false;
+    doneTitle.textContent = 'Claimed';
+    doneInfo.innerHTML = '<strong>Your free one on ' + esc(C.label) + ' is being minted.</strong> ' + esc(C.note);
+    startPolling();
+  } catch (e) {
+    claimStatus.textContent = 'Nothing was claimed. ' + (e && e.message ? e.message : 'Try again in a bit.');
+    claimBtn.disabled = false;
+    claimBtn.textContent = 'Claim my free one';
+  }
+}
+claimBtn.addEventListener('click', claim);
+(function init(){
+  if (!C) {
+    document.getElementById('pay-blurb').textContent = 'Pick a chain on the Nattering Natterers page first.';
+    claimBtn.disabled = true;
+    return;
+  }
+  document.getElementById('info-chain').textContent = C.label;
+  document.getElementById('addr-label').textContent = C.label;
+  document.getElementById('addr-label2').textContent = C.label;
+  document.getElementById('chain-note').textContent = C.note;
+  buyerInput.placeholder = C.placeholder;
+  var addrLine = document.getElementById('addr-line');
+  var addrEdit = document.getElementById('addr-edit');
+  var addrShown = document.getElementById('addr-shown');
+  // The wallet is automatic: when the profile has it, it shows as plain
+  // text and there is nothing to type. The box only appears when the
+  // profile has no wallet for this chain, or nobody is logged in yet.
+  function showAuto(addr){
+    resolvedAddr = addr;
+    addrShown.textContent = addr;
+    addrLine.hidden = false;
+    addrEdit.hidden = true;
+  }
+  function showEdit(prefill){
+    resolvedAddr = '';
+    if (prefill) buyerInput.value = prefill;
+    addrLine.hidden = true;
+    addrEdit.hidden = false;
+  }
+  var pending = null;
+  try { pending = JSON.parse(sessionStorage.getItem('nattering_natterers_pending_claim') || 'null'); } catch (e) {}
+  var pendingWallet = (pending && pending.chain === CHAIN) ? (pending.wallet || '') : '';
+  var p = loadProfile();
+  if (!p) {
+    // Not logged in. The Claim button stays live: tapping it signs them
+    // in first and claims right after they come back.
+    showEdit(pendingWallet);
+    claimStatus.textContent = 'Tap Claim to sign in first, then your free one goes in right away. One free per registered member.';
+    return;
+  }
+  if (p[C.walletKey]) showAuto(String(p[C.walletKey]).trim());
+  else showEdit(pendingWallet);
+  if (Date.now() < LAUNCH) {
+    claimStatus.textContent = 'The free drop opens at 4:00 PM, Tuesday 1 December 2026. Come back then.';
+    claimBtn.disabled = true;
+    claimBtn.textContent = 'Opens at 4:00 PM';
+    return;
+  }
+  // Back from sign-in with a claim waiting: fire it straight away.
+  if (pending && pending.chain === CHAIN) {
+    try { sessionStorage.removeItem('nattering_natterers_pending_claim'); } catch (e) {}
+    if (resolvedAddr || validAddr(CHAIN, (buyerInput.value || '').trim())) {
+      claimStatus.textContent = 'Signed in. Claiming your free one now.';
+      claim();
+    } else {
+      claimStatus.textContent = 'Signed in. Type your ' + C.label + ' address below, then tap Claim.';
+      buyerInput.focus();
+    }
+    return;
+  }
+  claimStatus.textContent = 'Ready. One free per member, and this is yours if you have not claimed one yet.';
+  readClaim().then(function(row){
+    if (row) showClaimed(row);
+  }).catch(function(){ /* the claim button still works; the registry check runs again on tap */ });
+})();
+</script>
+<script>
+(function(){
+  var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
+  var known = false;
+  try { known = !!(localStorage.getItem('horde_profile') || localStorage.getItem('horde_registration')); } catch (e) {}
+  if (known) links.forEach(function(a){ a.textContent = 'My Profile'; a.href = 'profile.html'; });
+})();
+</script>
+</body>
+</html>
