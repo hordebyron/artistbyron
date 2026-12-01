@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAX Gallery</title>
+<meta name="description" content="The WAX side of the Horde, shelved like books. Open a collection, pick a folder, and see which pieces you hold.">
+<style>
+.shelf{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-end;padding:26px 6px 22px;border-bottom:10px solid #3a2c22;border-radius:0 0 6px 6px;margin:10px 0 18px}
+.book{display:block;width:172px;text-decoration:none;color:#f2f2f2;background:var(--cover,#7f1d1d);border-radius:4px 12px 12px 4px;box-shadow:6px 6px 0 rgba(0,0,0,.45);padding:16px 14px 14px 26px;position:relative;transition:transform .15s ease}
+.book:hover{transform:translateY(-6px)}
+.book:before{content:'';position:absolute;left:0;top:0;bottom:0;width:12px;background:rgba(0,0,0,.4);border-radius:4px 0 0 4px}
+.book:after{content:'';position:absolute;right:5px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.22)}
+.book-art{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#111;margin-bottom:12px}
+.book-title{display:block;font-weight:700;font-size:1.05rem;line-height:1.25}
+.book-sub{display:block;font-size:.82rem;opacity:.85;margin-top:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px 4px;margin:14px 0 0}
+.tab{padding:9px 16px;background:#23232c;border:1px solid #3a3a46;border-bottom:none;border-radius:12px 12px 0 0;color:#f2f2f2;font-family:inherit;font-size:.92rem;cursor:pointer;max-width:100%;overflow-wrap:break-word}
+.tab.on{background:#b91c1c;border-color:#b91c1c;font-weight:700}
+.folder{border:1px solid #3a3a46;border-radius:0 12px 12px 12px;padding:16px;background:#14141b}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tcard{border:1px solid #33333f;border-radius:12px;overflow:hidden;background:#0f0f14}
+.tcard img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#222}
+.tcard .tname{padding:9px 10px 4px;font-weight:600;font-size:.92rem;line-height:1.25}
+.tcard .tsub{padding:0 10px 10px;font-size:.8rem;color:#b9b9c4}
+.tcard .ttag{display:inline-block;margin:0 10px 10px;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700}
+.tcard.owned .ttag{background:#166534;color:#dcfce7}
+.tcard.missing img{filter:grayscale(1);opacity:.75}
+.tcard.missing .ttag{background:#33333f;color:#d4d4d8}
+a.tcard{color:inherit;text-decoration:none;display:block}
+a.tcard:hover{border-color:#b91c1c}
+.tcard .mkt-link{display:block;padding:0 10px 10px;font-size:.82rem;color:#f87171}
+.backlink{display:inline-block;margin:6px 0 2px}
+</style>
+<link rel="stylesheet" href="style.css?v=286">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<main class="wrap">
+  <div id="shelf-view">
+    <h1>WAX Gallery</h1>
+    <p>The WAX side of the Horde, shelved like books. Open one to look inside.</p>
+    <p class="small" id="shelf-note"></p>
+    <div class="shelf" id="shelf"></div>
+    <p class="small">Pieces you hold show in colour. The ones you do not hold yet show in grey, with a link to find them on the marketplace.</p>
+  </div>
+
+  <div id="inside-view" hidden>
+    <p><a href="#" class="backlink" id="back-link">&larr; Back to the shelf</a></p>
+    <h1 id="inside-title">Collection</h1>
+    <p class="small" id="inside-note"></p>
+    <div class="tabs" id="tabs"></div>
+    <div class="folder">
+      <p class="small" id="folder-status">Loading…</p>
+      <div class="tgrid" id="tgrid"></div>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="commissions.html">Commissions</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on Loot Crates and first dibs on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<script>
+var AA = 'https://wax.api.atomicassets.io/atomicassets/v1';
+var COLLECTIONS = [
+  { id: 'byronartset1', name: 'Byron art set one', cover: 'https://gateway.pinata.cloud/ipfs/QmTPFQfm635sid4G2SHELV6CY8HbHeNssdmgV7qp2tMMQS', color: '#8b1a1a' },
+  { id: 'myzombiecats', name: 'My zombie cats', cover: 'https://gateway.pinata.cloud/ipfs/QmNro3DimgmzKs8qLQteMf4zMuZazejZYGuBsdKdykCwEu', color: '#14532d' },
+  { id: 'myhordeonwax', name: 'HORDE on WAX', cover: 'art/horde-h-icon.png', color: '#1f2937' },
+  { id: 'myzicklearmy', name: 'My Zickle Army', cover: 'https://gateway.pinata.cloud/ipfs/QmRyvX197jX3fpdZqUz5zERNtEDbonAFBtgaBKNPuT2LQv', color: '#365314' }
+];
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function imgTag(cid, alt){
+  if (!cid) return '<img src="art/horde-h-black.png" alt="" loading="lazy" decoding="async">';
+  if (/^https:/.test(cid)) return '<img src="' + esc(cid) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async">';
+  return '<img src="https://gateway.pinata.cloud/ipfs/' + esc(cid) + '" data-cid="' + esc(cid) + '" data-step="0" alt="' + esc(alt || '') + '" loading="lazy" decoding="async" onerror="imgFallback(this)">';
+}
+function imgFallback(im){
+  var cid = im.getAttribute('data-cid');
+  var step = parseInt(im.getAttribute('data-step') || '0', 10);
+  if (!cid) return;
+  if (step === 0) { im.setAttribute('data-step', '1'); im.src = 'https://ipfs.filebase.io/ipfs/' + cid; }
+  else if (step === 1) { im.setAttribute('data-step', '2'); im.src = 'https://ipfs.io/ipfs/' + cid; }
+  else { im.onerror = null; im.src = 'art/horde-h-black.png'; }
+}
+function getViewerWax(){
+  var w = null;
+  try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
+  if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
+  if (w && w.wax && /^[a-z1-5.]{1,12}$/.test(String(w.wax).trim())) return String(w.wax).trim();
+  try {
+    var p = localStorage.getItem('horde_proven') || '';
+    if (/^[a-z1-5.]{1,12}$/.test(p.trim())) return p.trim();
+  } catch (e) {}
+  return null;
+}
+var viewerWax = getViewerWax();
+async function fetchJSON(url){
+  var r = await fetch(url);
+  if (!r.ok) throw new Error('bad ' + r.status);
+  return r.json();
+}
+async function fetchAll(url){
+  var out = [];
+  var page = 1;
+  for (var i = 0; i < 20; i++) {
+    var j = await fetchJSON(url + (url.indexOf('?') === -1 ? '?' : '&') + 'page=' + page + '&limit=1000');
+    var rows = (j && j.data) ? j.data : [];
+    out = out.concat(rows);
+    if (rows.length < 1000) break;
+    page++;
+  }
+  return out;
+}
+var schemaCache = {};
+async function getSchemas(collId){
+  if (schemaCache[collId]) return schemaCache[collId];
+  var j = await fetchJSON(AA + '/schemas?collection_name=' + encodeURIComponent(collId) + '&limit=1000');
+  var names = ((j && j.data) || []).map(function(s){ return s.schema_name; }).filter(Boolean);
+  schemaCache[collId] = names;
+  return names;
+}
+var ownedCache = {};
+async function getOwned(collId){
+  if (!viewerWax) return null;
+  if (ownedCache[collId]) return ownedCache[collId];
+  var assets = await fetchAll(AA + '/assets?owner=' + encodeURIComponent(viewerWax) + '&collection_name=' + encodeURIComponent(collId));
+  var set = {};
+  assets.forEach(function(a){ var t = a && a.template && a.template.template_id; if (t) set[String(t)] = true; });
+  ownedCache[collId] = set;
+  return set;
+}
+var shelfEl = document.getElementById('shelf');
+var shelfNote = document.getElementById('shelf-note');
+var shelfView = document.getElementById('shelf-view');
+var insideView = document.getElementById('inside-view');
+var insideTitle = document.getElementById('inside-title');
+var insideNote = document.getElementById('inside-note');
+var tabsEl = document.getElementById('tabs');
+var folderStatus = document.getElementById('folder-status');
+var tgrid = document.getElementById('tgrid');
+function renderShelf(){
+  shelfEl.innerHTML = COLLECTIONS.map(function(c){
+    return '<a class="book" href="#c=' + encodeURIComponent(c.id) + '" style="--cover:' + c.color + '">'
+      + '<img class="book-art" src="' + esc(c.cover) + '" alt="" loading="lazy">'
+      + '<span class="book-title">' + esc(c.name) + '</span>'
+      + '<span class="book-sub" data-coll="' + esc(c.id) + '">…</span>'
+      + '</a>';
+  }).join('');
+  shelfNote.textContent = viewerWax
+    ? 'Showing ' + viewerWax + '’s pieces in colour.'
+    : 'Log in with your WAX wallet to see your pieces in colour.';
+  COLLECTIONS.forEach(function(c){
+    getSchemas(c.id).then(function(names){
+      var el = shelfEl.querySelector('[data-coll="' + c.id + '"]');
+      if (el) el.textContent = names.length + (names.length === 1 ? ' folder' : ' folders');
+    }).catch(function(){
+      var el2 = shelfEl.querySelector('[data-coll="' + c.id + '"]');
+      if (el2) el2.textContent = '';
+    });
+  });
+}
+var currentColl = null;
+var currentSchema = null;
+function showShelf(){
+  currentColl = null;
+  currentSchema = null;
+  insideView.hidden = true;
+  shelfView.hidden = false;
+  document.title = 'WAX Gallery';
+}
+async function openCollection(collId, schema){
+  var coll = null;
+  COLLECTIONS.forEach(function(c){ if (c.id === collId) coll = c; });
+  if (!coll) { showShelf(); return; }
+  currentColl = collId;
+  shelfView.hidden = true;
+  insideView.hidden = false;
+  insideTitle.textContent = coll.name;
+  insideNote.textContent = viewerWax
+    ? 'Yours show in colour. The grey ones link to the marketplace.'
+    : 'Log in with your WAX wallet to see your pieces in colour. The grey ones link to the marketplace.';
+  document.title = coll.name + ' · WAX Gallery';
+  tabsEl.innerHTML = '';
+  folderStatus.textContent = 'Loading folders…';
+  tgrid.innerHTML = '';
+  var names;
+  try { names = await getSchemas(collId); }
+  catch (e) { folderStatus.textContent = 'Could not load the folders just now. Try again.'; return; }
+  if (!names.length) { folderStatus.textContent = 'No folders in this collection yet.'; return; }
+  tabsEl.innerHTML = names.map(function(n){
+    return '<button class="tab" type="button" data-schema="' + esc(n) + '">' + esc(n) + '</button>';
+  }).join('');
+  tabsEl.querySelectorAll('.tab').forEach(function(b){
+    b.addEventListener('click', function(){ selectSchema(b.getAttribute('data-schema')); });
+  });
+  var want = schema && names.indexOf(schema) !== -1 ? schema : names[0];
+  selectSchema(want);
+}
+async function selectSchema(schema){
+  currentSchema = schema;
+  tabsEl.querySelectorAll('.tab').forEach(function(b){
+    if (b.getAttribute('data-schema') === schema) b.classList.add('on');
+    else b.classList.remove('on');
+  });
+  if (location.hash !== '#c=' + encodeURIComponent(currentColl) + '&s=' + encodeURIComponent(schema)) {
+    history.replaceState(null, '', '#c=' + encodeURIComponent(currentColl) + '&s=' + encodeURIComponent(schema));
+  }
+  folderStatus.textContent = 'Loading pieces…';
+  tgrid.innerHTML = '';
+  var templates = [];
+  var owned = null;
+  try {
+    templates = await fetchAll(AA + '/templates?collection_name=' + encodeURIComponent(currentColl) + '&schema_name=' + encodeURIComponent(schema) + '&order=asc&sort=created');
+    if (viewerWax) owned = await getOwned(currentColl);
+  } catch (e) {
+    folderStatus.textContent = 'Could not load this folder just now. Try again.';
+    return;
+  }
+  if (!templates.length) { folderStatus.textContent = 'Nothing in this folder yet.'; return; }
+  folderStatus.textContent = templates.length + (templates.length === 1 ? ' piece' : ' pieces') + ' in this folder' + (viewerWax ? '.' : ' · Log in with your WAX wallet to see yours in colour.');
+  tgrid.innerHTML = templates.map(function(t){
+    var id = String(t.template_id);
+    var data = t.immutable_data || {};
+    var name = data.name || ('Template ' + id);
+    var img = data.img || '';
+    var minted = (t.issued_supply != null ? t.issued_supply : '?') + ' / ' + (t.max_supply != null && t.max_supply !== '0' ? t.max_supply : '∞') + ' minted';
+    var isOwned = !!(owned && owned[id]);
+    var marketUrl = 'https://wax.atomichub.io/explorer/template/' + encodeURIComponent(currentColl) + '/' + encodeURIComponent(id);
+    if (isOwned) {
+      return '<div class="tcard owned">' + imgTag(img, name)
+        + '<div class="tname">' + esc(name) + '</div>'
+        + '<div class="tsub">' + esc(minted) + '</div>'
+        + '<span class="ttag">Yours</span></div>';
+    }
+    return '<a class="tcard missing" href="' + marketUrl + '" target="_blank" rel="noopener">' + imgTag(img, name)
+      + '<div class="tname">' + esc(name) + '</div>'
+      + '<div class="tsub">' + esc(minted) + '</div>'
+      + '<span class="ttag">Not held</span>'
+      + '<span class="mkt-link">Find it on the marketplace &rarr;</span></a>';
+  }).join('');
+}
+document.getElementById('back-link').addEventListener('click', function(e){
+  e.preventDefault();
+  history.replaceState(null, '', '#');
+  showShelf();
+});
+function route(){
+  var h = location.hash || '';
+  var m = h.match(/#c=([^&]+)(?:&s=(.+))?/);
+  if (!m) { showShelf(); return; }
+  var collId = decodeURIComponent(m[1]);
+  var schema = m[2] ? decodeURIComponent(m[2]) : null;
+  if (collId === currentColl && schema && schema === currentSchema) return;
+  if (collId === currentColl && !schema) return;
+  openCollection(collId, schema);
+}
+window.addEventListener('hashchange', route);
+renderShelf();
+route();
+</script>
+<script>
+(function(){
+  var w = null;
+  try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
+  if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
+  if (hasWallet) return;
+  document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
+  document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
+})();
+</script>
+<script data-goatcounter="https://artistbyron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
