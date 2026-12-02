@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=340">
+<link rel="stylesheet" href="style.css?v=341">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -60,14 +60,21 @@
 
 <p class="horde-intro">The Horde is my crew. Collectors, regulars, and anyone who shows up for the art.</p>
 
-<section class="card hero-card">
-  <a href="mogging.html" class="hero-drop-link"><img class="hero-drop-img" src="https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ" alt="Mogging, ink on paper"></a>
-  <h2>Mogging is live</h2>
-  <p>20 editions, ink on paper. Free for registered members, 1 free total, pick WAX, XRP or Base. Everyone else pays in the coin of their chain.</p>
-  <p class="crate-countdown" id="mogging-countdown">Free until tomorrow, 3 Dec, 2:00 PM</p>
-  <p id="mogging-count">20 editions · free for registered members</p>
-  <p class="btn-row"><a class="btn" href="mogging-free.html">Claim your free piece</a> <a class="btn ghost" href="mogging.html">See the drop</a></p>
-  <p class="small">Not registered yet? <a href="register.html">Register free</a>, then claim.</p>
+<section class="card hero-card" id="mogging-hero">
+  <div class="mg-grid">
+    <a href="mogging.html" class="hero-drop-link"><img class="hero-drop-img" src="https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ" alt="Mogging, ink on paper"></a>
+    <div class="mg-side">
+      <p class="mg-live">MINTING IS LIVE</p>
+      <p class="mg-free">FREE MINT</p>
+      <h2>Mogging</h2>
+      <p class="mg-words">20 editions, ink on paper. Free for registered members, 1 free total, pick WAX, XRP or Base.</p>
+      <div class="mg-timer" id="mogging-countdown" aria-live="off"><span class="mg-tbox"><b>21</b><i>hrs</i></span><span class="mg-tbox"><b>59</b><i>min</i></span><span class="mg-tbox"><b>59</b><i>sec</i></span></div>
+      <p class="mg-free-left" id="mogging-free-label">of free left</p>
+      <p class="mg-left" id="mogging-count"><b>15</b> LEFT &middot; 5 of 20 claimed</p>
+      <p class="btn-row"><a class="btn mg-claim" href="mogging-free.html">Claim your free piece</a> <a class="btn ghost" href="mogging.html">See the drop</a></p>
+      <p class="small">Not registered yet? <a href="register.html">Register free</a>, then claim.</p>
+    </div>
+  </div>
 </section>
 
 <section class="hero-bleed">
@@ -277,13 +284,16 @@
   var el = document.getElementById('mogging-countdown');
   if (el) {
     var end = new Date('2026-12-03T14:00:00-05:00').getTime();
+    var lab = document.getElementById('mogging-free-label');
     function tick(){
       var left = end - Date.now();
-      if (left <= 0) { el.textContent = 'Free window ended'; return; }
+      if (left <= 0) { el.innerHTML = 'Free window ended'; el.classList.add('mg-ended'); if (lab) lab.style.display = 'none'; return; }
       var s = Math.floor(left / 1000);
       var h = Math.floor(s / 3600); s -= h * 3600;
       var m = Math.floor(s / 60); s -= m * 60;
-      el.textContent = h + (h === 1 ? ' hr ' : ' hrs ') + m + ' min ' + s + ' sec of free left';
+      el.innerHTML = '<span class="mg-tbox"><b>' + h + '</b><i>' + (h === 1 ? 'hr' : 'hrs') + '</i></span>'
+        + '<span class="mg-tbox"><b>' + m + '</b><i>min</i></span>'
+        + '<span class="mg-tbox"><b>' + s + '</b><i>sec</i></span>';
     }
     tick();
     setInterval(tick, 1000);
@@ -295,7 +305,7 @@
       .then(function(d){
         var total = d.total || 0;
         var left = 20 - total;
-        c.textContent = total + ' of 20 claimed · ' + left + ' left · free for registered members';
+        c.innerHTML = '<b>' + left + '</b> LEFT &middot; ' + total + ' of 20 claimed';
       })
       .catch(function(){});
   }
