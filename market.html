@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=304">
+<link rel="stylesheet" href="style.css?v=311">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -212,7 +212,7 @@ function renderSales(){
   else if (salesSort === 'mint-asc') list.sort(function(a, b){ var ma = mintOf(a), mb = mintOf(b); if (ma === null && mb === null) return 0; if (ma === null) return 1; if (mb === null) return -1; return ma - mb; });
   else if (salesSort === 'mint-desc') list.sort(function(a, b){ var ma = mintOf(a), mb = mintOf(b); if (ma === null && mb === null) return 0; if (ma === null) return 1; if (mb === null) return -1; return mb - ma; });
   else list.sort(function(a, b){ return (b.sale_id || 0) - (a.sale_id || 0); });
-  st.textContent = list.length + ' of ' + allSales.length + ' Horde pieces for sale' + (salesColl ? ' in ' + (COLL_LABEL[salesColl] || salesColl) : '') + '.';
+  st.textContent = 'Horde pieces for sale' + (salesColl ? ' in ' + (COLL_LABEL[salesColl] || salesColl) : '') + '.';
   if (!list.length) { grid.innerHTML = '<p class="small">Nothing matches that filter right now.</p>'; return; }
   var cardNo = 0;
   list.slice(0, salesShown).forEach(function(s){
