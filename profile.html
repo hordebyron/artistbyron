@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=333">
+<link rel="stylesheet" href="style.css?v=335">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -153,6 +153,7 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
     <div class="eight-show" id="view-show-slots"></div>
     <p class="small" id="view-show-note"></p>
     <p id="view-fanart" hidden><a class="btn ghost" href="fan-art.html">Submit your fan art</a></p>
+    <p id="view-books"><a class="btn ghost" href="colouring-book.html" id="book-colouring-link">Colouring Book</a> <a class="btn ghost" href="stamp-book.html" id="book-stamp-link">Stamp Book</a></p>
     <p id="edit-row" hidden><button class="btn ghost" type="button" id="edit-toggle">Edit profile</button> <button class="btn ghost" type="button" id="pair-phone-btn">Connect your phone</button> <button class="btn ghost" type="button" id="session-logout">Log out of this device</button> <button class="btn ghost" type="button" id="unlock-edit" hidden>Unlock to edit this profile</button></p>
     <!-- horde-phone-pair: QR code that logs your phone in as this profile only -->
     <div id="pair-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
@@ -356,6 +357,7 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
   </div>
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<script src="horde-books.js"></script>
 <script>
 /* Horde profile, clean build (live 21 Nov 2026, replaced the old page).
    The model, decided 21 Nov 2026 after the old page's save saga, and
@@ -829,6 +831,7 @@ async function renderProfile(row){
     if (ht2) ht2.textContent = 'Piece count hidden.';
   }
   loadShowcaseLink(p);
+  loadBookLinks(p);
 }
 
 var profWallets = { xrp: '', wax: '' };
@@ -1512,6 +1515,23 @@ function showCoverUrl(cover){
   if (/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[0-9a-z]+)$/.test(cover)) return 'https://gateway.pinata.cloud/ipfs/' + cover;
   if (cover.indexOf('ipfs://') === 0) return 'https://gateway.pinata.cloud/ipfs/' + cover.slice(7);
   return cover;
+}
+/* Horde Books (Byron, 2 Dec 2026): the Colouring Book and Stamp Book links
+   sit on every profile view. Counts show only on your own profile — the
+   books live on this device until the server store lands, so another
+   member's counts are not visible from here yet. */
+function loadBookLinks(p){
+  var cLink = document.getElementById('book-colouring-link');
+  var sLink = document.getElementById('book-stamp-link');
+  if (!cLink && !sLink) return;
+  var counts = null;
+  try {
+    var s = JSON.parse(localStorage.getItem('horde_session') || 'null');
+    var mine = !!(s && p && s.profile_no && String(s.profile_no) === String(p.no));
+    if (mine && window.HordeBooks) counts = HordeBooks.counts();
+  } catch (e) {}
+  if (cLink) cLink.textContent = 'Colouring Book' + (counts ? ' (' + counts.pages + ')' : '');
+  if (sLink) sLink.textContent = 'Stamp Book' + (counts ? ' (' + counts.stamps + ')' : '');
 }
 async function loadShowcaseLink(p){
   var slots = document.getElementById('view-show-slots');
