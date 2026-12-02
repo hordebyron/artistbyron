@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Byron — Profile Eight (The Sketch)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#171614;color:#e6e1da;font-family:'Barlow',sans-serif}
+  .wrap{max-width:724px;margin:0 auto;padding:28px 18px 60px}
+  .demo-bar{background:#3a0d0d;border:1px dashed #a31621;border-radius:10px;padding:10px 14px;font-size:13px;color:#e6b7b7;margin-bottom:22px;line-height:1.6}
+  .demo-bar a{color:#e8b64c;text-decoration:none;font-weight:700}
+  .demo-bar a:hover{text-decoration:underline}
+  .what{color:#9a938b;font-size:13px;margin:0 0 24px;line-height:1.6}
+  .what b{color:#e6e1da}
+  /* header: shield + name */
+  .head{display:flex;gap:26px;align-items:flex-start}
+  .shield-col{display:flex;flex-direction:column;align-items:center;gap:10px;flex:0 0 auto}
+  .shield{width:150px;height:182px;background:#a31621;clip-path:polygon(0 0,100% 0,100% 68%,50% 100%,0 68%);padding:4px}
+  .shield-in{width:100%;height:100%;background:#221f1d;clip-path:polygon(0 0,100% 0,100% 68%,50% 100%,0 68%);position:relative;display:flex;justify-content:center}
+  .shield-in img{width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid #3a3633;margin-top:18px}
+  .lvl{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:#a31621;color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;border:2px solid #171614;z-index:2}
+  .chains{display:flex;gap:14px}
+  .chain{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#9a938b;letter-spacing:.08em}
+  .chain i{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:12px;color:#171614}
+  .chain.w i{background:#f89022}
+  .chain.x i{background:#4db2f5}
+  .name-col{padding-top:6px}
+  .name-col h1{font-family:'Special Elite',monospace;font-size:2.4rem;margin:0 0 8px;letter-spacing:.04em}
+  .rank{display:inline-block;border:1px solid #a31621;color:#e8b64c;border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;letter-spacing:.06em;margin-bottom:14px}
+  .about{color:#9a938b;font-style:italic;font-size:15px;line-height:1.55;margin:0}
+  /* badge strip: 10 across, no heading */
+  .strip{display:flex;gap:6px;margin:26px 0 6px}
+  .tile{width:36px;height:40px;border-radius:6px;border:2px solid;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;background:#221f1d;cursor:pointer;padding:0;font-family:inherit}
+  .tile.earned{border-color:var(--c);color:var(--c)}
+  .tile.locked{border-color:#55504b;color:#8a837c;opacity:.75}
+  .tile.empty{border:2px dashed #55504b;color:#55504b;cursor:pointer}
+  .strip-note{color:#9a938b;font-size:12px;margin:0 0 26px}
+  /* showcase */
+  h2{font-family:'Special Elite',monospace;font-size:1.3rem;margin:0 0 12px}
+  .show{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .show a{display:block;aspect-ratio:4/3;border:1px dashed #3a3633;border-radius:8px;background:#221f1d}
+  .show a:hover{border-color:#a31621}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .actions a{border:1px solid #a31621;color:#e6e1da;text-decoration:none;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px}
+  .actions a:hover{background:#a31621;color:#fff}
+  /* popup */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal{background:#221f1d;border:1px solid #3a3633;border-radius:12px;max-width:300px;width:100%;padding:20px;text-align:center;position:relative}
+  .modal h3{font-family:'Special Elite',monospace;margin:0 0 4px;font-size:1.3rem}
+  .modal .rar{font-size:12px;letter-spacing:.12em;font-weight:700;margin-bottom:10px}
+  .modal p{margin:0;color:#9a938b;font-size:14px;line-height:1.5}
+  .modal .x{position:absolute;top:8px;right:12px;background:none;border:none;color:#9a938b;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo-bar">DEMO — sample numbers, not live. Built from Byron's notebook sketch. <a href="profile-2.html">Two</a> · <a href="profile-3.html">Three</a> · <a href="profile-5.html">Five</a> · <a href="profile-6.html">Six</a> · <a href="profile-7.html">Seven</a> · <b>Eight</b> · <a href="profile.html">Real profile</a></div>
+  <p class="what"><b>Profile Eight — The Sketch.</b> Your picture inside a shield, level 6 on the shield, ten badge slots across, no “Badges” word, no profile number. Grey means not earned yet, colour means earned. Showcase slots below.</p>
+
+  <div class="head">
+    <div class="shield-col">
+      <div class="shield"><div class="shield-in">
+        <img src="art/horde-h-black.png" alt="Byron">
+        <div class="lvl">6</div>
+      </div></div>
+      <div class="chains">
+        <span class="chain w"><i>W</i>WAX</span>
+        <span class="chain x"><i>X</i>XRP</span>
+      </div>
+    </div>
+    <div class="name-col">
+      <h1>BYRON</h1>
+      <span class="rank">Legend of the Horde</span>
+      <p class="about">Horror artist. Ink, paint, zombies, skulls.<br>Building the Horde, one piece at a time.</p>
+    </div>
+  </div>
+
+  <div class="strip" id="strip"></div>
+  <p class="strip-note">8 of 10 earned · tap a slot to see what it is</p>
+
+  <h2>Showcase</h2>
+  <div class="show">
+    <a href="showcase.html" aria-label="Showcase slot 1"></a>
+    <a href="showcase.html" aria-label="Showcase slot 2"></a>
+    <a href="showcase.html" aria-label="Showcase slot 3"></a>
+    <a href="showcase.html" aria-label="Showcase slot 4"></a>
+  </div>
+
+  <div class="actions">
+    <a href="showcase.html">View showcase</a>
+    <a href="fan-art.html">Submit your fan art</a>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="x" id="modalX" aria-label="Close">×</button>
+    <h3 id="modalName"></h3>
+    <div class="rar" id="modalRar"></div>
+    <p id="modalInfo"></p>
+  </div>
+</div>
+
+<script>
+const BADGES=[
+ {l:'H',n:'HODL',r:'LEGENDARY',c:'#e8b64c',info:'Holds a Horde profile key.',earned:true},
+ {l:'F',n:'FACE',r:'LEGENDARY',c:'#e8b64c',info:'Set a profile picture, so the Horde can see your face.',earned:true},
+ {l:'V',n:'VRFYD',r:'RARE',c:'#c22a2a',info:'Email proven. The profile is really theirs.',earned:true},
+ {l:'W',n:'WAX',r:'CHAIN',c:'#f89022',info:'A WAX wallet is linked to this profile.',earned:true},
+ {l:'X',n:'XRP',r:'CHAIN',c:'#4db2f5',info:'An XRP wallet is linked to this profile.',earned:true},
+ {l:'B',n:'BASE',r:'CHAIN',c:'#6b8cff',info:'A Base wallet is linked to this profile.',earned:true},
+ {l:'S',n:'SOL',r:'CHAIN',c:'#b07cff',info:'A Solana wallet is linked to this profile.',earned:true},
+ {l:'D',n:'DISCORD',r:'COMMON',c:'#7b86f6',info:'Discord name on the profile.',earned:true},
+ {l:'C',n:'CATACOMBS',r:'LOCKED',c:'#8a837c',info:'Finish a week in the Catacombs to earn it.',earned:false},
+ {l:'',n:'OPEN',r:'EMPTY SLOT',c:'#8a837c',info:'Your next badge goes here.',earned:false,empty:true}
+];
+const strip=document.getElementById('strip');
+BADGES.forEach((b,i)=>{
+  const btn=document.createElement('button');
+  btn.className='tile '+(b.empty?'empty':(b.earned?'earned':'locked'));
+  if(b.earned) btn.style.setProperty('--c',b.c);
+  btn.textContent=b.l;
+  btn.setAttribute('aria-label',b.n);
+  btn.onclick=()=>openModal(b);
+  strip.appendChild(btn);
+});
+const bg=document.getElementById('modalBg');
+function openModal(b){
+  document.getElementById('modalName').textContent=b.n;
+  const r=document.getElementById('modalRar');
+  r.textContent=b.r; r.style.color=b.c;
+  document.getElementById('modalInfo').textContent=b.info;
+  bg.classList.add('open');
+}
+document.getElementById('modalX').onclick=()=>bg.classList.remove('open');
+bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')bg.classList.remove('open')});
+</script>
+</body>
+</html>
