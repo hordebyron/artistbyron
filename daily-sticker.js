@@ -1,6 +1,6 @@
 /* Daily sticker claim: the non-crypto door to each drop (Byron, 2 Dec 2026, sketch).
    Same picture as the crypto NFT. Free for the first 20 collectors only,
-   only ever 20 free of each one, then 50 cents CAD after 24 hours.
+   only ever 20 free of each one, then 50 cents CAD after 72 hours.
    Lives on sticker-drops.html (not the front page). The 20 and the 24 hours are
    enforced on the server (daily-sticker-claim edge function +
    daily_sticker_claims table), never here: this file shows the count and
@@ -50,7 +50,7 @@
   function setTimer(html) { var t = el('ds-timer'); if (t) t.innerHTML = html; }
   function albumLink() { return '<a class="btn ghost" href="#collection">My sticker album</a>'; }
 
-  /* The free window ends 24 hours after launch. The server is the authority
+  /* The free window ends 72 hours after launch. The server is the authority
      (st.free_ends_at); the config's launched_at is the fallback, so the
      timer still shows before the function is re-deployed with the gate. */
   function freeEndsAt() {
@@ -60,7 +60,7 @@
     }
     if (cfg && cfg.launched_at) {
       var t2 = Date.parse(cfg.launched_at);
-      if (!isNaN(t2)) return t2 + 24 * 3600 * 1000;
+      if (!isNaN(t2)) return t2 + 72 * 3600 * 1000;
     }
     return null;
   }
@@ -110,7 +110,7 @@
     if (st.sold_out || freeClosed) {
       stopTimer(); setTimer('');
       if (st.sold_out) setCount('All 20 free ones are gone');
-      else setCount('The free 24 hours are up');
+      else setCount('The free 72 hours are up');
       setNote('This sticker is 50\u00a2 now. A sticker hides somewhere on the site every day too. Find it once a day.');
       if (loggedIn()) {
         actions.innerHTML = '<button class="btn" type="button" id="ds-buy">Buy it for 50\u00a2</button> ' + albumLink();
@@ -122,7 +122,7 @@
       return;
     }
     setCount('<b>' + st.remaining + '</b> of 20 free left');
-    setNote('The sticker for this drop, same picture as the NFT. Free for the first 20, then 50\u00a2 after 24 hours. A sticker hides somewhere on the site every day too. Find it once a day.');
+    setNote('The sticker for this drop, same picture as the NFT. Free for the first 20, then 50\u00a2 after 72 hours. A sticker hides somewhere on the site every day too. Find it once a day.');
     startTimer();
     if (loggedIn()) {
       actions.innerHTML = '<button class="btn" type="button" id="ds-claim">Claim your free sticker</button> ' + albumLink();
