@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fan Art — Artist Byron</title>
 <meta name="description" content="Fan art made by the Horde, for the Horde. Post yours on X with #JoinTheHorde #ArtistByron #HordeFanArt and earn 25 Horde Points when it is approved.">
-<link rel="stylesheet" href="style.css?v=330">
+<link rel="stylesheet" href="style.css?v=331">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -100,7 +100,7 @@
       var imgHtml = src ? '<div class="nft-img"><a href="' + esc(src) + '" class="fan-zoom" data-full="' + esc(src) + '" aria-label="See a larger version"><img src="' + esc(src) + '" alt="' + esc(p.title || 'Fan art') + '" loading="lazy"></a></div>' : '';
       var artist = p.profile_no ? '<a href="profile.html?n=' + encodeURIComponent(p.profile_no) + '">' + esc(p.artist || 'A Horde member') + '</a>' : esc(p.artist || 'A Horde member');
       var handle = p.x_handle ? ' (' + esc(p.x_handle) + ')' : '';
-      var post = p.post_url ? '<a class="btn ghost" href="' + esc(p.post_url) + '">See the post</a>' : '';
+      var post = p.post_url ? '<a class="btn ghost" href="' + esc(p.post_url) + '" target="_blank" rel="noopener">See the post</a>' : '';
       card.innerHTML = imgHtml
         + '<p class="nft-name">' + esc(p.title || 'Fan art') + '</p>'
         + '<p class="nft-sub">by ' + artist + handle + '</p>'
