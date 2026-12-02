@@ -1,10 +1,12 @@
-/* Daily sticker: the non-crypto mirror of the crypto daily free drop (Byron, 2 Dec 2026).
-   A fresh sticker every day on the front page. Free for the first 20 collectors,
-   then 50 cents CAD to buy (Stripe). The 20 is enforced on the server
-   (daily-sticker-claim edge function + daily_sticker_claims table), never here:
-   this file only shows the count and asks the function to claim.
-   The sticker changes when a new crypto drop launches (data/daily-sticker.json).
-   The bonus hidden sticker is a different stamp, handled by hidden-finds.js.
+/* Daily sticker claim: the non-crypto door to each drop (Byron, 2 Dec 2026, sketch).
+   Same picture as the crypto NFT. Free for the first 20 collectors only,
+   only ever 20 free of each one, then 50 cents CAD after 24 hours.
+   Lives on sticker-drops.html (not the front page). The 20 and the 24 hours are
+   enforced on the server (daily-sticker-claim edge function +
+   daily_sticker_claims table), never here: this file shows the count and
+   the timer, and asks the function to claim. The sticker changes when a
+   new crypto drop launches (data/daily-sticker.json, same pic as the drop).
+   A sticker also hides somewhere on the site every day. Find it once a day.
    No points for claiming, ever — the sticker is the reward. */
 (function () {
   var FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/daily-sticker-claim';
@@ -38,19 +40,58 @@
     }).then(function (r) { return r.json(); }).catch(function () { return null; });
   }
 
-  var cfg = null;   /* { date, sticker_id, title, img } from data/daily-sticker.json */
+  var cfg = null;   /* { date, sticker_id, title, img, launched_at } from data/daily-sticker.json */
   var st = null;    /* status from the function */
   var busy = false;
+  var timerId = null;
 
   function setCount(html) { var c = el('ds-count'); if (c) c.innerHTML = html; }
   function setNote(html) { var n = el('ds-note'); if (n) n.innerHTML = html; }
-  function albumLink() { return '<a class="btn ghost" href="stamp-book.html">My sticker album</a>'; }
+  function setTimer(html) { var t = el('ds-timer'); if (t) t.innerHTML = html; }
+  function albumLink() { return '<a class="btn ghost" href="#collection">My sticker album</a>'; }
+
+  /* The free window ends 24 hours after launch. The server is the authority
+     (st.free_ends_at); the config's launched_at is the fallback, so the
+     timer still shows before the function is re-deployed with the gate. */
+  function freeEndsAt() {
+    if (st && st.free_ends_at) {
+      var t = Date.parse(st.free_ends_at);
+      if (!isNaN(t)) return t;
+    }
+    if (cfg && cfg.launched_at) {
+      var t2 = Date.parse(cfg.launched_at);
+      if (!isNaN(t2)) return t2 + 24 * 3600 * 1000;
+    }
+    return null;
+  }
+  function fmtLeft(ms) {
+    if (ms <= 0) return '0S';
+    var s = Math.floor(ms / 1000);
+    var h = Math.floor(s / 3600); s -= h * 3600;
+    var m = Math.floor(s / 60); s -= m * 60;
+    return h + 'H ' + m + 'M ' + s + 'S';
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  function startTimer() {
+    stopTimer();
+    var end = freeEndsAt();
+    if (!end) { setTimer(''); return; }
+    if (end <= Date.now()) { setTimer('FREE ENDED'); return; }
+    function tick() {
+      var left = end - Date.now();
+      if (left <= 0) { stopTimer(); setTimer('FREE ENDED'); return; }
+      setTimer('FREE ENDS IN ' + fmtLeft(left));
+    }
+    tick();
+    timerId = setInterval(tick, 1000);
+  }
 
   function render() {
     var actions = el('ds-actions');
     if (!actions) return;
     if (!st || !cfg) {
       setCount('Counting today\u2019s free ones\u2026');
+      setTimer('');
       actions.innerHTML = '<button class="btn" type="button" disabled>Checking\u2026</button> ' + albumLink();
       return;
     }
@@ -59,34 +100,40 @@
     var title = el('ds-title');
     if (title) title.textContent = cfg.title || st.title || 'Today\u2019s sticker';
     if (st.owned) {
-      setCount('You got today\u2019s sticker');
-      setNote('It\u2019s in your Stamp Book. A bonus sticker is hiding somewhere on the site today too — everyone who finds it gets one.');
-      actions.innerHTML = '<a class="btn" href="stamp-book.html">See it in your album</a>';
+      stopTimer(); setTimer('');
+      setCount('You got this sticker');
+      setNote('It\u2019s in your sticker album below. A sticker hides somewhere on the site every day too. Find it once a day.');
+      actions.innerHTML = '<a class="btn" href="#collection">See it in your album</a>';
       return;
     }
-    if (st.sold_out) {
-      setCount('All 20 free ones are gone');
-      setNote('Come back tomorrow for a fresh sticker. A bonus sticker is still hiding somewhere on the site today — everyone who finds it gets one.');
+    var freeClosed = (st.free_open === false);
+    if (st.sold_out || freeClosed) {
+      stopTimer(); setTimer('');
+      if (st.sold_out) setCount('All 20 free ones are gone');
+      else setCount('The free 24 hours are up');
+      setNote('This sticker is 50\u00a2 now. A sticker hides somewhere on the site every day too. Find it once a day.');
       if (loggedIn()) {
         actions.innerHTML = '<button class="btn" type="button" id="ds-buy">Buy it for 50\u00a2</button> ' + albumLink();
         var buy = el('ds-buy');
         if (buy) buy.addEventListener('click', onBuy);
       } else {
-        actions.innerHTML = '<a class="btn" href="login.html?next=index.html">Log in to buy it for 50\u00a2</a> ' + albumLink();
+        actions.innerHTML = '<a class="btn" href="login.html?next=sticker-drops.html">Log in to buy it for 50\u00a2</a> ' + albumLink();
       }
       return;
     }
     setCount('<b>' + st.remaining + '</b> of 20 free left');
-    setNote('A fresh sticker every day. Free for the first 20 collectors, then 50\u00a2. A bonus sticker is hiding somewhere on the site today too — everyone who finds it gets one.');
+    setNote('The sticker for this drop, same picture as the NFT. Free for the first 20, then 50\u00a2 after 24 hours. A sticker hides somewhere on the site every day too. Find it once a day.');
+    startTimer();
     if (loggedIn()) {
       actions.innerHTML = '<button class="btn" type="button" id="ds-claim">Claim your free sticker</button> ' + albumLink();
       var claim = el('ds-claim');
       if (claim) claim.addEventListener('click', onClaim);
     } else {
-      actions.innerHTML = '<a class="btn" href="login.html?next=index.html">Log in to claim</a> ' + albumLink();
+      actions.innerHTML = '<a class="btn" href="login.html?next=sticker-drops.html">Log in to claim</a> ' + albumLink();
     }
   }
   function renderError() {
+    stopTimer(); setTimer('');
     setCount('Counter is waking up');
     setNote('Couldn\u2019t reach the sticker counter just now. The sticker is still there — try again in a bit.');
     var actions = el('ds-actions');
@@ -105,7 +152,7 @@
     callFn({ action: 'claim', token: token() }).then(function (r) {
       busy = false;
       if (!r) { renderError(); return; }
-      if (r.error === 'sold_out') { load(); return; }
+      if (r.error === 'sold_out' || r.error === 'free_window_ended') { load(); return; }
       if (r.error) { setNote(esc(r.error)); if (btn) { btn.disabled = false; btn.textContent = 'Claim your free sticker'; } return; }
       if (window.HordeBooks) HordeBooks.collect('stamp', cfg.sticker_id, cfg.date);
       st.owned = true;
@@ -123,7 +170,7 @@
       if (!r) { renderError(); return; }
       if (r.already) { st.owned = true; render(); return; }
       if (r.error === 'payments_not_ready') {
-        setNote('The 50\u00a2 checkout isn\u2019t wired up yet — come back soon. The free ones are gone for today, but a bonus sticker is still hiding somewhere on the site.');
+        setNote('The 50\u00a2 checkout isn\u2019t wired up yet — come back soon.');
         if (btn) { btn.disabled = false; btn.textContent = 'Buy it for 50\u00a2'; }
         return;
       }
