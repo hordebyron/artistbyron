@@ -367,3 +367,24 @@ h1,h2,h3,.brand,.door-label b,.pick b{font-family:"Special Elite",Impact,"Arial 
 #hf-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;max-width:min(440px,calc(100vw - 32px));background:#221f1d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:#f2f2f2;box-shadow:0 10px 34px rgba(0,0,0,.55);font-size:.95rem}
 #hf-toast a{color:#e8b64c}
 #hf-toast-x{background:none;border:none;color:#b9b9c4;font-size:18px;cursor:pointer;float:right;margin-left:8px}
+
+/* Horde Books: YOU FOUND IT celebration overlay (Byron, 2 Dec 2026).
+   A win, not a notification: full-screen dim, card pops in, the found
+   item scales in, heading cheers, confetti bursts behind the card. All
+   CSS/JS, no sound, no external assets. Respects reduced motion. */
+.hf-celebrate{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,7,6,.78);overflow:hidden;animation:hf-fade-in .25s ease-out}
+.hf-celebrate-card{position:relative;z-index:2;width:100%;max-width:440px;background:var(--panel);border:2px solid var(--red);border-radius:var(--radius);padding:26px 22px 22px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.7);animation:hf-pop .45s cubic-bezier(.2,1.4,.4,1)}
+.hf-celebrate-card h2{font-family:"Special Elite","Courier New",serif;font-size:clamp(2rem,8vw,2.6rem);letter-spacing:.04em;color:var(--gold);margin:0 0 4px;border:0;padding:0;animation:hf-cheer .8s ease-in-out .3s infinite alternate}
+.hf-celebrate-img{width:min(220px,60vw);height:min(220px,60vw);margin:10px auto 6px;border-radius:12px;border:3px solid var(--gold);object-fit:cover;display:block;box-shadow:0 8px 26px rgba(0,0,0,.55);animation:hf-item-in .5s cubic-bezier(.2,1.5,.35,1) .12s backwards}
+.hf-celebrate-name{font-weight:700;font-size:1.15rem;margin:6px 0 2px}
+.hf-celebrate-book{color:var(--muted);margin:0 0 16px}
+.hf-celebrate .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hf-celebrate-x{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--muted);font-size:1.7rem;line-height:1;cursor:pointer;padding:4px 8px}
+.hf-confetti{position:absolute;left:50%;top:38%;width:10px;height:14px;display:block;z-index:1;pointer-events:none;animation:hf-burst var(--dur,.9s) ease-out var(--delay,0s) forwards}
+@keyframes hf-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes hf-pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.04);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes hf-item-in{0%{transform:scale(.4) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes hf-cheer{from{transform:scale(1)}to{transform:scale(1.05)}}
+@keyframes hf-burst{0%{transform:translate(0,0) rotate(0deg);opacity:1}100%{transform:translate(var(--dx,0),var(--dy,120px)) rotate(var(--rot,540deg));opacity:0}}
+@media(max-width:640px){.hf-celebrate-card{padding:22px 16px 18px}}
+@media(prefers-reduced-motion:reduce){.hf-celebrate,.hf-celebrate-card,.hf-celebrate-img,.hf-celebrate-card h2{animation:none}.hf-confetti{display:none}}

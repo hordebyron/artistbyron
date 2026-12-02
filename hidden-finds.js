@@ -36,14 +36,82 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function closeCelebration() {
+    var old = document.getElementById('hf-celebrate');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    document.removeEventListener('keydown', onCelebrateKey);
+    if (document.body) document.body.style.overflow = '';
+  }
+  function onCelebrateKey(e) {
+    if (e && e.key === 'Escape') closeCelebration();
+  }
+  function burstConfetti(overlay) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var colors = ['#a31621', '#c22a2a', '#e8b64c', '#e6e1da', '#ffffff'];
+    for (var i = 0; i < 42; i++) {
+      var p = document.createElement('span');
+      p.className = 'hf-confetti';
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--dx', (Math.random() * 90 - 45).toFixed(1) + 'vw');
+      p.style.setProperty('--dy', (Math.random() * 85 - 30).toFixed(1) + 'vh');
+      p.style.setProperty('--rot', (Math.random() * 1080 - 540).toFixed(0) + 'deg');
+      p.style.setProperty('--dur', (0.7 + Math.random() * 0.6).toFixed(2) + 's');
+      p.style.setProperty('--delay', (Math.random() * 0.15).toFixed(2) + 's');
+      if (Math.random() < 0.3) p.style.borderRadius = '50%';
+      overlay.appendChild(p);
+    }
+    setTimeout(function () {
+      var pcs = overlay.querySelectorAll('.hf-confetti');
+      for (var j = 0; j < pcs.length; j++) pcs[j].remove();
+    }, 1800);
+  }
+  /* Big centre-page win moment. Full-screen dim, card pops in, the item
+     scales in, heading cheers, confetti bursts behind the card. Dismiss
+     with the ×, "Keep looking", tapping the dim, or Escape. Focus lands
+     on "See my book". */
+  function showCelebration(find) {
+    closeCelebration();
+    var book = BOOK_PAGE[find.kind] || 'stamp-book.html';
+    var name = BOOK_NAME[find.kind] || 'book';
+    var overlay = document.createElement('div');
+    overlay.className = 'hf-celebrate';
+    overlay.id = 'hf-celebrate';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'You found it');
+    overlay.innerHTML =
+      '<div class="hf-celebrate-card">' +
+        '<button type="button" class="hf-celebrate-x" aria-label="Close">×</button>' +
+        '<h2>YOU FOUND IT!</h2>' +
+        '<img class="hf-celebrate-img" src="' + esc(find.img) + '" alt="' + esc(find.title) + '">' +
+        '<p class="hf-celebrate-name">' + esc(find.title) + '</p>' +
+        '<p class="hf-celebrate-book">Added to your ' + esc(name) + '.</p>' +
+        '<div class="btn-row">' +
+          '<a class="btn" href="' + book + '">See my book</a>' +
+          '<button type="button" class="btn ghost hf-celebrate-keep">Keep looking</button>' +
+        '</div>' +
+      '</div>';
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeCelebration();
+    });
+    var x = overlay.querySelector('.hf-celebrate-x');
+    if (x) x.addEventListener('click', closeCelebration);
+    var keep = overlay.querySelector('.hf-celebrate-keep');
+    if (keep) keep.addEventListener('click', closeCelebration);
+    document.body.appendChild(overlay);
+    if (document.body) document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onCelebrateKey);
+    burstConfetti(overlay);
+    var go = overlay.querySelector('.btn');
+    if (go && go.focus) go.focus();
+  }
   function collectFind(find) {
     if (!window.HordeBooks) return;
     var fresh = HordeBooks.collect(find.kind, find.id);
     var book = BOOK_PAGE[find.kind] || 'stamp-book.html';
     var name = BOOK_NAME[find.kind] || 'book';
     if (fresh) {
-      toast('You found <strong>' + esc(find.title) + '</strong>! It is in your ' +
-        '<a href="' + book + '">' + name + '</a>.');
+      showCelebration(find);
     } else {
       toast('<strong>' + esc(find.title) + '</strong> is already in your ' +
         '<a href="' + book + '">' + name + '</a>.');
