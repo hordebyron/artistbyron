@@ -13,13 +13,36 @@
 .pfp-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
 .pfp{width:128px;height:128px;border-radius:50%;object-fit:cover;border:2px solid var(--line);background:#0f0f14}
 .pfp-fields{flex:1;min-width:240px}
-.profile-view{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start}
-.char-card{text-align:center;border:1px solid var(--line);border-radius:16px;padding:18px 12px;background:#0f0f14}
-.char-card .pfp{width:170px;height:170px;border:3px solid var(--red);box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 22px rgba(200,30,40,.25)}
-.char-level{font-size:1.15rem;margin:12px 0 4px}
-.char-card .pbadge{font-size:.95rem;padding:4px 14px}
+.eight-head{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.eight-shield-col{display:flex;flex-direction:column;align-items:center;gap:10px;flex:0 0 auto}
+.eight-shield{width:150px;height:182px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 68%,50% 100%,0 68%);padding:4px}
+.eight-shield-in{width:100%;height:100%;background:#221f1d;clip-path:polygon(0 0,100% 0,100% 68%,50% 100%,0 68%);position:relative;display:flex;justify-content:center}
+.eight-shield-in .pfp{width:92px;height:92px;border:2px solid var(--line);margin-top:18px}
+.eight-lvl{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;border:2px solid #171614;z-index:2}
+.eight-chains{display:flex;gap:14px}
+.eight-chain{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--muted);letter-spacing:.08em}
+.eight-chain i{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:12px;color:#171614}
+.eight-name-col{padding-top:6px;min-width:200px;flex:1}
+.eight-name-col h1{font-family:'Special Elite',monospace;font-size:2.4rem;margin:0 10px 8px 0;letter-spacing:.04em;display:inline}
+.eight-rank{display:inline-block;border:1px solid var(--red);color:#e8b64c;border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;letter-spacing:.06em;margin-bottom:14px;vertical-align:6px}
+.eight-about{color:var(--muted);font-style:italic;font-size:15px;line-height:1.55;margin:0}
+.eight-strip{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0 6px}
+.eight-tile{width:36px;height:40px;border-radius:6px;border:2px solid;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;background:#221f1d;cursor:pointer;padding:0;font-family:inherit}
+.eight-tile.earned{border-color:var(--c);color:var(--c)}
+.eight-tile.locked{border-color:#55504b;color:#8a837c;opacity:.75}
+.eight-tile.empty{border:2px dashed #55504b;color:#55504b}
+.eight-strip-note{color:var(--muted);font-size:12px;margin:0 0 18px}
+.eight-show{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.eight-show a{display:block;aspect-ratio:4/3;border:1px dashed var(--line);border-radius:8px;background:#221f1d}
+.eight-show a:hover{border-color:var(--red)}
+.eight-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.eight-modal-bg.open{display:flex}
+.eight-modal{background:#221f1d;border:1px solid var(--line);border-radius:12px;max-width:300px;width:100%;padding:20px;text-align:center;position:relative}
+.eight-modal h3{font-family:'Special Elite',monospace;margin:0 0 4px;font-size:1.3rem}
+.eight-modal .rar{font-size:12px;letter-spacing:.12em;font-weight:700;margin-bottom:10px}
+.eight-modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.eight-modal .x{position:absolute;top:8px;right:12px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
 .more-badges{margin-top:12px;border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;color:var(--muted);font-size:.9rem}
-@media (max-width:720px){.profile-view{grid-template-columns:1fr}}
 .pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .pbadge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 11px;margin:0 6px 6px 0;font-size:.85rem;color:var(--muted);opacity:.45}
@@ -79,39 +102,55 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
   </section>
 
   <section class="card" id="profile-view-card" hidden>
-    <h2 id="view-heading">Horde profile</h2>
-    <div class="profile-view">
-      <div class="char-card">
-        <img class="pfp" id="view-pfp" src="art/horde-h-black.png" alt="Profile picture">
-        <p class="char-level" id="view-level"></p>
-        <p id="view-badges" style="margin:2px 0"></p>
-        <p id="view-buyer-badges" style="margin:2px 0" hidden></p>
-        <p id="view-points" style="margin:2px 0"></p>
+    <div class="eight-head">
+      <div class="eight-shield-col">
+        <div class="eight-shield"><div class="eight-shield-in">
+          <img class="pfp" id="view-pfp" src="art/horde-h-black.png" alt="Profile picture">
+          <div class="eight-lvl" id="view-level-num">0</div>
+        </div></div>
+        <div class="eight-chains" id="view-chains"></div>
+      </div>
+      <div class="eight-name-col">
+        <h1 id="view-name"></h1><span class="eight-rank" id="view-rank" hidden></span>
+        <p class="eight-about" id="view-about"></p>
+        <p id="view-points" style="margin:10px 0 2px"></p>
         <p class="small" id="view-points-note" hidden></p>
         <p><button class="btn" id="claim-points-btn" hidden>Claim your reward · +10 points</button></p>
       </div>
-      <div>
-        <p style="margin-top:0"><strong id="view-name" style="font-size:1.3rem"></strong></p>
-        <p id="view-about"></p>
-        <p id="view-holdings"><strong>Holdings:</strong> <span id="holdings-text">checking…</span></p>
-        <p id="view-balances"><strong>Balances:</strong> <span id="balances-text">checking…</span></p>
-        <p id="view-key"><strong>HODLer:</strong> <span id="key-text">checking…</span></p>
-        <p id="view-wallets" class="small"></p>
-        <p id="view-links" class="small"></p>
-        <p id="view-showcase" hidden><a id="view-showcase-link" href="showcase.html">View showcase</a></p>
-        <p id="view-fanart" hidden><a class="btn ghost" href="fan-art.html">Submit your fan art</a></p>
-        <p id="edit-row" hidden><button class="btn ghost" type="button" id="edit-toggle">Edit profile</button> <button class="btn ghost" type="button" id="pair-phone-btn">Connect your phone</button> <button class="btn ghost" type="button" id="session-logout">Log out of this device</button> <button class="btn ghost" type="button" id="unlock-edit" hidden>Unlock to edit this profile</button></p>
-        <!-- horde-phone-pair: QR code that logs your phone in as this profile only -->
-        <div id="pair-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
-          <p style="margin-top:0"><strong>Connect your phone</strong></p>
-          <p class="small">Point your phone camera at this code. It opens the login on your phone, and your phone becomes this profile, only this one. The code works once and stops working in 5 minutes.</p>
-          <div id="pair-qr" style="background:#fff;padding:10px;display:inline-block;border-radius:8px"></div>
-          <p class="small" id="pair-status" aria-live="polite"></p>
-          <p><button class="btn ghost" type="button" id="pair-new">Make a new code</button> <button class="btn ghost" type="button" id="pair-close">Close</button></p>
-        </div>
-      </div>
+    </div>
+    <div class="eight-strip" id="view-badges"></div>
+    <p class="eight-strip-note" id="view-strip-note"></p>
+    <p id="view-buyer-badges" class="small" hidden></p>
+    <div id="view-facts">
+      <p id="view-holdings"><strong>Holdings:</strong> <span id="holdings-text">checking…</span></p>
+      <p id="view-balances"><strong>Balances:</strong> <span id="balances-text">checking…</span></p>
+      <p id="view-key"><strong>HODLer:</strong> <span id="key-text">checking…</span></p>
+      <p id="view-wallets" class="small"></p>
+      <p id="view-links" class="small"></p>
+    </div>
+    <h2 style="margin-top:22px">Showcase</h2>
+    <div class="eight-show" id="view-show-slots"></div>
+    <p class="small" id="view-show-note"></p>
+    <p id="view-fanart" hidden><a class="btn ghost" href="fan-art.html">Submit your fan art</a></p>
+    <p id="edit-row" hidden><button class="btn ghost" type="button" id="edit-toggle">Edit profile</button> <button class="btn ghost" type="button" id="pair-phone-btn">Connect your phone</button> <button class="btn ghost" type="button" id="session-logout">Log out of this device</button> <button class="btn ghost" type="button" id="unlock-edit" hidden>Unlock to edit this profile</button></p>
+    <!-- horde-phone-pair: QR code that logs your phone in as this profile only -->
+    <div id="pair-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
+      <p style="margin-top:0"><strong>Connect your phone</strong></p>
+      <p class="small">Point your phone camera at this code. It opens the login on your phone, and your phone becomes this profile, only this one. The code works once and stops working in 5 minutes.</p>
+      <div id="pair-qr" style="background:#fff;padding:10px;display:inline-block;border-radius:8px"></div>
+      <p class="small" id="pair-status" aria-live="polite"></p>
+      <p><button class="btn ghost" type="button" id="pair-new">Make a new code</button> <button class="btn ghost" type="button" id="pair-close">Close</button></p>
     </div>
   </section>
+
+  <div class="eight-modal-bg" id="eight-modal-bg">
+    <div class="eight-modal" role="dialog" aria-modal="true">
+      <button class="x" id="eight-modal-x" aria-label="Close">×</button>
+      <h3 id="eight-modal-name"></h3>
+      <div class="rar" id="eight-modal-rar"></div>
+      <p id="eight-modal-info"></p>
+    </div>
+  </div>
 
   <section class="card" id="edit-card" hidden>
     <h2>Edit your profile</h2>
@@ -480,26 +519,84 @@ function hordeLevel(w, x){
 function setLevel(w, x){
   var l = hordeLevel(w, x);
   window.__levelSet = true;
-  var el = document.getElementById('view-level');
-  if (el) el.innerHTML = '<strong>Level ' + l + ' · ' + rankName(l) + '</strong>';
+  var num = document.getElementById('view-level-num');
+  if (num) { num.textContent = l; num.style.visibility = ''; }
+  var rk = document.getElementById('view-rank');
+  if (rk) { rk.textContent = rankName(l); rk.hidden = false; }
 }
+// Eight layout (Byron, 2 Dec 2026, from his notebook sketch): the badges
+// are ten square tiles in one row. Colour means earned, grey means not
+// yet. The tenth slot is empty until the next badge exists. Tap a tile
+// for its one-word name. The sketch rule overrules the old Face rule:
+// a badge with nothing earned shows grey, it is never left out.
+var EIGHT_BADGE_INFO = {
+  HODL: 'Holds a Horde profile key.',
+  FACE: 'Set a profile picture, so the Horde can see your face.',
+  VRFYD: 'Email proven. The profile is really theirs.',
+  WAX: 'A WAX wallet is linked to this profile.',
+  XRP: 'An XRP wallet is linked to this profile.',
+  BASE: 'A Base wallet is linked to this profile.',
+  SOL: 'A Solana wallet is linked to this profile.',
+  DISCORD: 'Discord name on the profile.',
+  CATACOMBS: 'Finish a week in the Catacombs to earn it.'
+};
 function renderBadges(p, hasKey){
   var defs = [
-    { label: 'WAX', on: !!p.wax || !!(p.has && p.has.wax) },
-    { label: 'XRP', on: !!p.xrp || !!(p.has && p.has.xrp) },
-    { label: 'Base', on: !!p.base || !!(p.has && p.has.base) },
-    { label: 'Solana', on: !!p.sol || !!(p.has && p.has.sol) },
-    { label: 'Verified', on: !!p.email_verified },
-    { label: 'Discord', on: !!p.discord },
-    { label: 'HODLer', on: !!hasKey }
+    { l: 'H', n: 'HODL', r: 'LEGENDARY', c: '#e8b64c', on: !!hasKey },
+    { l: 'F', n: 'FACE', r: 'LEGENDARY', c: '#e8b64c', on: !!p.pfp },
+    { l: 'V', n: 'VRFYD', r: 'RARE', c: '#c22a2a', on: !!p.email_verified },
+    { l: 'W', n: 'WAX', r: 'CHAIN', c: '#f89022', on: !!p.wax || !!(p.has && p.has.wax) },
+    { l: 'X', n: 'XRP', r: 'CHAIN', c: '#4db2f5', on: !!p.xrp || !!(p.has && p.has.xrp) },
+    { l: 'B', n: 'BASE', r: 'CHAIN', c: '#6b8cff', on: !!p.base || !!(p.has && p.has.base) },
+    { l: 'S', n: 'SOL', r: 'CHAIN', c: '#b07cff', on: !!p.sol || !!(p.has && p.has.sol) },
+    { l: 'D', n: 'DISCORD', r: 'COMMON', c: '#7b86f6', on: !!p.discord },
+    // CATACOMBS stays locked until there is a Catacombs-week data source
+    // to read (the catacombs_progress table does not exist yet).
+    { l: 'C', n: 'CATACOMBS', r: 'LOCKED', c: '#8a837c', on: false }
   ];
-  // Face of the Horde: a stamp for setting a profile picture (Byron,
-  // 27 Nov 2026). Only ever shown when earned, never dimmed: a member
-  // with no picture simply has no stamp.
-  if (p.pfp) defs.push({ label: 'Face of the Horde', on: true });
-  document.getElementById('view-badges').innerHTML = defs.map(function(d){ return '<span class="pbadge' + (d.on ? ' on' : '') + '">' + d.label + '</span>'; }).join('');
-  if (!window.__levelSet) document.getElementById('view-level').innerHTML = '<strong>Level 0 · Initiate</strong>';
+  var box = document.getElementById('view-badges');
+  if (box) {
+    box.innerHTML = defs.map(function(d, i){
+      var cls = d.on ? 'earned' : 'locked';
+      return '<button type="button" class="eight-tile ' + cls + '" data-i="' + i + '"' + (d.on ? ' style="--c:' + d.c + '"' : '') + ' aria-label="' + d.n + '">' + d.l + '</button>';
+    }).join('') + '<button type="button" class="eight-tile empty" data-i="9" aria-label="Open slot"></button>';
+    var btns = box.querySelectorAll('.eight-tile');
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var i = Number(btn.getAttribute('data-i'));
+        if (i === 9) { openEightModal('OPEN', 'EMPTY SLOT', '#8a837c', 'Your next badge goes here.'); return; }
+        var d = defs[i];
+        openEightModal(d.n, d.r, d.c, EIGHT_BADGE_INFO[d.n] || '');
+      });
+    });
+    var earned = defs.filter(function(d){ return d.on; }).length;
+    var note = document.getElementById('view-strip-note');
+    if (note) note.textContent = earned + ' of 10 earned · tap a slot to see what it is';
+  }
+  if (!window.__levelSet) {
+    var num = document.getElementById('view-level-num');
+    if (num) { num.textContent = '0'; num.style.visibility = ''; }
+    var rk = document.getElementById('view-rank');
+    if (rk) { rk.textContent = 'Initiate'; rk.hidden = false; }
+  }
 }
+function openEightModal(name, rar, color, info){
+  var bg = document.getElementById('eight-modal-bg');
+  if (!bg) return;
+  document.getElementById('eight-modal-name').textContent = name;
+  var r = document.getElementById('eight-modal-rar');
+  r.textContent = rar; r.style.color = color;
+  document.getElementById('eight-modal-info').textContent = info;
+  bg.classList.add('open');
+}
+(function(){
+  var bg = document.getElementById('eight-modal-bg');
+  if (!bg) return;
+  var x = document.getElementById('eight-modal-x');
+  if (x) x.addEventListener('click', function(){ bg.classList.remove('open'); });
+  bg.addEventListener('click', function(e){ if (e.target === bg) bg.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') bg.classList.remove('open'); });
+})();
 // Chain buyer badges (Byron, 27 Nov 2026): one badge per chain the
 // member has bought a site drop on. The flags are filled in by
 // loadPieces as each chain's holdings are read, and this re-renders
@@ -511,9 +608,9 @@ function renderBuyerBadges(){
   if (!el) return;
   var order = [['wax', 'WAX'], ['xrp', 'XRP'], ['base', 'Base'], ['sol', 'SOL']];
   var got = order.filter(function(pair){ return window.__chainBuyer[pair[0]]; });
-  if (!got.length) { el.hidden = true; el.innerHTML = ''; return; }
+  if (!got.length) { el.hidden = true; el.textContent = ''; return; }
   el.hidden = false;
-  el.innerHTML = '<span class="small" style="margin-right:4px">Bought on:</span>' + got.map(function(pair){ return '<span class="pbadge on">' + pair[1] + '</span>'; }).join('');
+  el.textContent = 'Bought on: ' + got.map(function(pair){ return pair[1]; }).join(' · ');
 }
 function fillForm(p){
   document.getElementById('pf-about').value = p.about || '';
@@ -539,7 +636,14 @@ async function renderProfile(row){
   window.__pfpPick = state.mine;
   document.getElementById('view-pfp').src = pfpSrc(p.pfp);
   document.getElementById('view-name').textContent = p.name;
-  document.getElementById('view-heading').textContent = state.mine ? ('Welcome back' + (p.name ? ', ' + p.name : '')) : (p.name ? p.name + "'s Horde profile" : 'Horde profile');
+  // Chain dots under the shield (Eight layout): one dot per linked wallet.
+  var chainsEl = document.getElementById('view-chains');
+  if (chainsEl) {
+    var chainDefs = [['wax', 'W', '#f89022', 'WAX'], ['xrp', 'X', '#4db2f5', 'XRP'], ['base', 'B', '#6b8cff', 'Base'], ['sol', 'S', '#b07cff', 'SOL']];
+    chainsEl.innerHTML = chainDefs.filter(function(cd){ return !!p[cd[0]] || !!(p.has && p.has[cd[0]]); }).map(function(cd){
+      return '<span class="eight-chain"><i style="background:' + cd[2] + '">' + cd[1] + '</i>' + cd[3] + '</span>';
+    }).join('');
+  }
   // The edit row always shows on a loaded profile. On your own unlocked
   // profile it carries Edit and Log out; on any other view it carries
   // the road to editing, an Unlock button, so the button is never
@@ -612,12 +716,15 @@ async function renderProfile(row){
      otherwise, so it never reads Level 0 for a member who simply
      keeps their count private. */
   if (!state.mine) {
-    var lvlEl = document.getElementById('view-level');
+    var numEl = document.getElementById('view-level-num');
+    var rkEl = document.getElementById('view-rank');
     if (p.show && p.show.pieces) {
       window.__levelSet = true;
-      if (lvlEl) lvlEl.innerHTML = '<strong>Level ' + (p.levelPub || 0) + ' · ' + rankName(p.levelPub || 0) + '</strong>';
-    } else if (lvlEl) {
-      lvlEl.hidden = true;
+      if (numEl) { numEl.textContent = (p.levelPub || 0); numEl.style.visibility = ''; }
+      if (rkEl) { rkEl.textContent = rankName(p.levelPub || 0); rkEl.hidden = false; }
+    } else {
+      if (numEl) numEl.style.visibility = 'hidden';
+      if (rkEl) rkEl.hidden = true;
     }
   }
   // Chain buyer badges start empty on every render; loadPieces fills
@@ -1374,21 +1481,21 @@ async function scReadWaxCollections(addr){
     return { collection: c.collection.collection_name, name: c.collection.name || c.collection.collection_name, total: Number(c.assets) || 0, img: c.collection.img || '' };
   });
 }
-/* On any profile view, show a "View showcase" link when this member has picks. */
+/* On any profile view, the Showcase slots link to this member's showcase
+   page. The slots are doorways for now: they do not carry the pick
+   covers yet. The note says how many collections they picked. */
 async function loadShowcaseLink(p){
-  var el = document.getElementById('view-showcase');
-  var a = document.getElementById('view-showcase-link');
-  if (!el || !a) return;
-  el.hidden = true;
-  if (!p || !p.no) return;
+  var slots = document.getElementById('view-show-slots');
+  var note = document.getElementById('view-show-note');
+  if (!slots) return;
+  var href = 'showcase.html' + (p && p.no ? '?member=' + encodeURIComponent(p.no) : '');
+  slots.innerHTML = [1, 2, 3, 4].map(function(){ return '<a href="' + href + '" aria-label="Showcase slot"></a>'; }).join('');
+  if (!p || !p.no) { if (note) note.textContent = ''; return; }
   try {
     var r = await fetch(SB_URL + '/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(p.no), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
     var rows = await r.json();
-    if (rows && rows.length) {
-      a.href = 'showcase.html?member=' + encodeURIComponent(p.no);
-      el.hidden = false;
-    }
-  } catch (e) {}
+    if (note) note.textContent = (rows && rows.length) ? rows.length + (rows.length === 1 ? ' collection picked' : ' collections picked') + ' · tap a slot to see them' : 'No showcase picks yet.';
+  } catch (e) { if (note) note.textContent = ''; }
 }
 /* The picker, inside Edit your profile. Same picks as the Showcase page.
    The list stays hidden until you tap Edit my showcase, then it opens as a grid.
