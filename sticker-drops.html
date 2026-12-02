@@ -76,7 +76,7 @@
 
   <section id="previous-section" hidden>
     <h2>Previous stickers</h2>
-    <p>Past stickers are 50 cents each.</p>
+    <p>Past stickers stay free until their 72 hours are up, then 50 cents each.</p>
     <div class="book-grid" id="previous-grid"></div>
   </section>
 
@@ -123,6 +123,27 @@
   var prevGrid = document.getElementById('previous-grid');
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function fetchJson(url){ return fetch(url).then(function(r){ return r.json(); }).catch(function(){ return null; }); }
+  var FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/daily-sticker-claim';
+  var APIKEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+  function token() {
+    try {
+      var s = JSON.parse(localStorage.getItem('horde_session') || 'null');
+      return (s && s.token) ? s.token : null;
+    } catch (e) { return null; }
+  }
+  function loggedIn() { return !!token(); }
+  function callFn(body) {
+    return fetch(FN, {
+      method: 'POST',
+      headers: {
+        apikey: APIKEY,
+        Authorization: 'Bearer ' + APIKEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).catch(function () { return null; });
+  }
+  var busyPrev = false;
   function openLb(item, count){
     document.getElementById('lb-name').textContent = item.title;
     var img = document.getElementById('lb-img');
@@ -145,11 +166,13 @@
   Promise.all([
     fetchJson('data/daily-sticker.json'),
     fetchJson('data/sticker-drops.json'),
-    fetchJson('data/stamps.json')
+    fetchJson('data/stamps.json'),
+    callFn({ action: 'status', token: token() || '' })
   ]).then(function (results) {
     var cfg = results[0] || {};
     var drops = results[1] || {};
     var stamps = ((results[2] || {}).stamps) || [];
+    var stPrev = results[3] || null;
     var previous = drops.previous || [];
     var rare = drops.rare || [];
     var rareById = {};
@@ -167,18 +190,105 @@
     if (cfg.title) document.getElementById('door-title').textContent = cfg.title;
     if (cfg.editions) document.getElementById('door-editions').textContent = cfg.editions + ' editions';
     if (cfg.drop_page) document.getElementById('door-link').href = cfg.drop_page;
-    /* Previous stickers: past drops, 50 cents each, no buy button yet —
-       the buy lands with the next drop. */
-    if (previous.length) {
-      prevSection.hidden = false;
-      previous.forEach(function (p) {
-        var d = document.createElement('div');
-        d.className = 'slot found';
-        d.innerHTML = '<img src="' + esc(p.img) + '" alt="' + esc(p.title) + '" loading="lazy"><span>' + esc(p.title) + '</span><span class="count-badge">50\u00a2</span>';
-        d.addEventListener('click', function(){ openLb({ title: p.title, img: p.img, kind: 'drop' }, 0); });
-        prevGrid.appendChild(d);
+    /* Previous stickers: past drops. They stay free until their 72 hours
+       are up even after the next drop launches (Byron, 2 Dec 2026), then
+       they are 50 cents. The live state (free left / sold out / owned)
+       comes from the function. Buttons only show when the function
+       answers with a previous[] list (the re-deployed version); until
+       then the cards show with no button, as before — a Buy tap must
+       never silently buy the current sticker instead of the past one. */
+    var prevLive = !!(stPrev && Array.isArray(stPrev.previous));
+    function prevStatus(id) {
+      if (!prevLive) return null;
+      for (var i = 0; i < stPrev.previous.length; i++) {
+        if (stPrev.previous[i].sticker_id === id) return stPrev.previous[i];
+      }
+      return null;
+    }
+    function refreshPrevious() {
+      callFn({ action: 'status', token: token() || '' }).then(function (r) {
+        if (r && Array.isArray(r.previous)) { stPrev = r; prevLive = true; renderPrevious(); }
       });
     }
+    function onPrevClaim(p, btn, note) {
+      if (busyPrev) return; busyPrev = true;
+      btn.disabled = true; btn.textContent = 'Claiming\u2026';
+      callFn({ action: 'claim', token: token(), sticker_id: p.sticker_id, claim_date: p.date }).then(function (r) {
+        busyPrev = false;
+        if (!r) { note.textContent = 'Couldn\u2019t reach the counter just now. Try again in a bit.'; btn.disabled = false; btn.textContent = 'Claim your free sticker'; return; }
+        if (r.error === 'sold_out' || r.error === 'free_window_ended') { refreshPrevious(); return; }
+        if (r.error) { note.textContent = r.error; btn.disabled = false; btn.textContent = 'Claim your free sticker'; return; }
+        if (window.HordeBooks) HordeBooks.collect('stamp', p.sticker_id, p.date);
+        refreshPrevious();
+      });
+    }
+    function onPrevBuy(p, btn, note) {
+      if (busyPrev) return; busyPrev = true;
+      btn.disabled = true; btn.textContent = 'Opening checkout\u2026';
+      callFn({ action: 'create-checkout', token: token(), sticker_id: p.sticker_id, claim_date: p.date }).then(function (r) {
+        busyPrev = false;
+        if (!r) { note.textContent = 'Couldn\u2019t open checkout just now. Try again in a bit.'; btn.disabled = false; btn.textContent = 'Buy it for 50\u00a2'; return; }
+        if (r.already) { refreshPrevious(); return; }
+        if (r.error === 'payments_not_ready') { note.textContent = 'The 50\u00a2 checkout isn\u2019t wired up yet — come back soon.'; btn.disabled = false; btn.textContent = 'Buy it for 50\u00a2'; return; }
+        if (r.error || !r.url) { note.textContent = 'Couldn\u2019t open checkout just now. Try again in a bit.'; btn.disabled = false; btn.textContent = 'Buy it for 50\u00a2'; return; }
+        location.href = r.url;
+      });
+    }
+    function renderPrevious() {
+      prevGrid.innerHTML = '';
+      if (!previous.length) { prevSection.hidden = true; return; }
+      prevSection.hidden = false;
+      previous.forEach(function (p) {
+        var s = prevStatus(p.sticker_id);
+        var owned = s ? !!s.owned : false;
+        var free = s ? (s.free_open && !s.sold_out) : false;
+        var n = 0;
+        try { n = Number((window.HordeBooks ? HordeBooks.load().stamps : {})[p.sticker_id]) || 0; } catch (e) {}
+        var d = document.createElement('div');
+        d.className = 'slot found';
+        var badge = '';
+        if (owned) badge = '<span class="count-badge">Yours</span>';
+        else if (s && free) badge = '<span class="count-badge">' + s.remaining + ' free</span>';
+        else badge = '<span class="count-badge">50\u00a2</span>';
+        d.innerHTML = '<img src="' + esc(p.img) + '" alt="' + esc(p.title) + '" loading="lazy"><span>' + esc(p.title) + '</span>' + badge;
+        d.addEventListener('click', function(){ openLb({ title: p.title, img: p.img, kind: 'drop' }, n); });
+        var wrap = document.createElement('div');
+        wrap.appendChild(d);
+        if (prevLive) {
+          var row = document.createElement('p');
+          row.className = 'small';
+          row.style.margin = '6px 0 0';
+          if (owned) {
+            row.textContent = 'You got this sticker.';
+          } else if (free) {
+            if (loggedIn()) {
+              var b = document.createElement('button');
+              b.className = 'btn'; b.type = 'button'; b.textContent = 'Claim your free sticker';
+              b.addEventListener('click', function(){ onPrevClaim(p, b, row); });
+              row.appendChild(b);
+            } else {
+              var a = document.createElement('a');
+              a.className = 'btn'; a.href = 'login.html?next=sticker-drops.html'; a.textContent = 'Log in to claim';
+              row.appendChild(a);
+            }
+          } else {
+            if (loggedIn()) {
+              var b2 = document.createElement('button');
+              b2.className = 'btn'; b2.type = 'button'; b2.textContent = 'Buy it for 50\u00a2';
+              b2.addEventListener('click', function(){ onPrevBuy(p, b2, row); });
+              row.appendChild(b2);
+            } else {
+              var a2 = document.createElement('a');
+              a2.className = 'btn'; a2.href = 'login.html?next=sticker-drops.html'; a2.textContent = 'Log in to buy it for 50\u00a2';
+              row.appendChild(a2);
+            }
+          }
+          wrap.appendChild(row);
+        }
+        prevGrid.appendChild(wrap);
+      });
+    }
+    renderPrevious();
     /* Album: the current drop sticker, then the rare ones, then the 27 stamps. */
     var have = window.HordeBooks ? HordeBooks.load().stamps : {};
     var items = [];

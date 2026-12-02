@@ -191,9 +191,18 @@
     callFn({ action: 'verify-checkout', token: token(), session_id: sid }).then(function (r) {
       if (!r) { renderError(); return; }
       if (r.error) { setNote(esc(r.error)); return; }
-      if (cfg && window.HordeBooks) HordeBooks.collect('stamp', cfg.sticker_id, cfg.date);
-      if (st) { st.owned = true; st.kind = r.kind || 'paid'; }
-      render();
+      /* The payment names its own sticker (current or past). Collect that
+         one, not today's. A past sticker lands in the album below, so the
+         page reloads to show it; the current one just flips the card. */
+      var gotId = r.sticker_id || (cfg && cfg.sticker_id);
+      var gotDate = r.claim_date || (cfg && cfg.date);
+      if (gotId && window.HordeBooks) HordeBooks.collect('stamp', gotId, gotDate);
+      if (cfg && gotId === cfg.sticker_id) {
+        if (st) { st.owned = true; st.kind = r.kind || 'paid'; }
+        render();
+      } else {
+        location.reload();
+      }
     });
   }
 
