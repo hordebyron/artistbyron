@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fan Art — Artist Byron</title>
 <meta name="description" content="Fan art made by the Horde, for the Horde. Post yours on X with #JoinTheHorde #ArtistByron #HordeFanArt and earn 25 Horde Points when it is approved.">
-<link rel="stylesheet" href="style.css?v=308">
+<link rel="stylesheet" href="style.css?v=330">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -68,10 +68,16 @@
 .nft-card .btn{margin-top:auto;width:100%}
 .fan-empty{color:#b9b9c4}
 .fan-pts{display:inline-block;background:#b91c1c;color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700;margin:0 0 .5em}
+.nft-img a{cursor:zoom-in;display:block}
+#fan-lightbox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box;cursor:pointer}
+#fan-lightbox:not([hidden]){display:flex}
+#fan-lightbox img{max-width:94vw;max-height:86vh;border-radius:8px}
+.fan-lb-note{color:#b9b9c4;font-size:.88rem;margin:0}
 #submit label{display:block;font-weight:600;margin:.6em 0 .25em}
 #submit input[type=text]{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #33333f;background:#0f0f14;color:#f2f2f2;font-family:inherit}
 #fan-status{min-height:1.2em}
 </style>
+<div id="fan-lightbox" hidden><img id="fan-lightbox-img" alt=""><p class="fan-lb-note">Tap anywhere to close</p></div>
 <script>
 (function(){
   var grid = document.getElementById('fan-grid');
@@ -83,7 +89,7 @@
     if (im.indexOf('ipfs://') === 0) return 'https://gateway.pinata.cloud/ipfs/' + im.slice(7);
     return im;
   }
-  fetch('data/fan-art.json?v=307').then(function(r){ return r.json(); }).then(function(d){
+  fetch('data/fan-art.json?v=330').then(function(r){ return r.json(); }).then(function(d){
     var pieces = (d && d.pieces) || [];
     if (!pieces.length) { empty.hidden = false; return; }
     empty.hidden = true;
@@ -91,9 +97,9 @@
       var card = document.createElement('div');
       card.className = 'nft-card';
       var src = imgSrc(p);
-      var imgHtml = src ? '<div class="nft-img">' + (p.post_url ? '<a href="' + esc(p.post_url) + '">' : '') + '<img src="' + esc(src) + '" alt="' + esc(p.title || 'Fan art') + '" loading="lazy">' + (p.post_url ? '</a>' : '') + '</div>' : '';
-      var artist = esc(p.artist || 'A Horde member');
-      var handle = p.x_handle ? ' (<a href="https://x.com/' + esc(String(p.x_handle).replace(/^@/, '')) + '">' + esc(p.x_handle) + '</a>)' : '';
+      var imgHtml = src ? '<div class="nft-img"><a href="' + esc(src) + '" class="fan-zoom" data-full="' + esc(src) + '" aria-label="See a larger version"><img src="' + esc(src) + '" alt="' + esc(p.title || 'Fan art') + '" loading="lazy"></a></div>' : '';
+      var artist = p.profile_no ? '<a href="profile.html?n=' + encodeURIComponent(p.profile_no) + '">' + esc(p.artist || 'A Horde member') + '</a>' : esc(p.artist || 'A Horde member');
+      var handle = p.x_handle ? ' (' + esc(p.x_handle) + ')' : '';
       var post = p.post_url ? '<a class="btn ghost" href="' + esc(p.post_url) + '">See the post</a>' : '';
       card.innerHTML = imgHtml
         + '<p class="nft-name">' + esc(p.title || 'Fan art') + '</p>'
@@ -103,6 +109,21 @@
       grid.appendChild(card);
     });
   }).catch(function(){ empty.hidden = false; });
+  /* Tap a wall image to see it larger; tap anywhere (or Esc) to close. */
+  var lb = document.getElementById('fan-lightbox');
+  var lbImg = document.getElementById('fan-lightbox-img');
+  if (lb && lbImg) {
+    grid.addEventListener('click', function(e){
+      var z = e.target.closest ? e.target.closest('.fan-zoom') : null;
+      if (!z) return;
+      e.preventDefault();
+      lbImg.src = z.getAttribute('data-full');
+      lbImg.alt = z.querySelector('img') ? z.querySelector('img').alt : 'Fan art';
+      lb.hidden = false;
+    });
+    lb.addEventListener('click', function(){ lb.hidden = true; lbImg.src = ''; });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !lb.hidden) { lb.hidden = true; lbImg.src = ''; } });
+  }
 })();
 </script>
 <script>
