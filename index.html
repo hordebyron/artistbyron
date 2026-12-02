@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=333">
+<link rel="stylesheet" href="style.css?v=334">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -61,12 +61,12 @@
 <p class="horde-intro">The Horde is my crew. Collectors, regulars, and anyone who shows up for the art.</p>
 
 <section class="card hero-card">
-  <a href="nattering-natterers.html" class="hero-drop-link"><img class="hero-drop-img" src="https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR" alt="The Nattering Natterers, ink on paper"></a>
-  <h2>The Nattering Natterers is live</h2>
+  <a href="mogging.html" class="hero-drop-link"><img class="hero-drop-img" src="https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ" alt="Mogging, ink on paper"></a>
+  <h2>Mogging is live</h2>
   <p>20 editions, ink on paper. Free for registered members, 1 free total, pick WAX, XRP or Base. Everyone else pays in the coin of their chain.</p>
-  <p class="crate-countdown" id="natterers-countdown">Free until tomorrow, 2 Dec, 4:00 PM</p>
-  <p id="natterers-count">20 editions · free for registered members</p>
-  <p class="btn-row"><a class="btn" href="nattering-natterers-free.html">Claim your free piece</a> <a class="btn ghost" href="nattering-natterers.html">See the drop</a></p>
+  <p class="crate-countdown" id="mogging-countdown">Free until tomorrow, 3 Dec, 2:00 PM</p>
+  <p id="mogging-count">20 editions · free for registered members</p>
+  <p class="btn-row"><a class="btn" href="mogging-free.html">Claim your free piece</a> <a class="btn ghost" href="mogging.html">See the drop</a></p>
   <p class="small">Not registered yet? <a href="register.html">Register free</a>, then claim.</p>
 </section>
 
@@ -270,13 +270,13 @@
 </script>
 
 <script>
-/* Natterers free window: free claims end Wed 2 Dec 2026, 4:00 PM Byron's
+/* Mogging free window: free claims end Thu 3 Dec 2026, 2:00 PM Byron's
    clock (UTC-5). Ticks every second; at zero it says the free window ended.
-   The claimed count paints from data/nattering-natterers-counter.json. */
+   The claimed count paints from data/mogging-counter.json. */
 (function(){
-  var el = document.getElementById('natterers-countdown');
+  var el = document.getElementById('mogging-countdown');
   if (el) {
-    var end = new Date('2026-12-02T16:00:00-05:00').getTime();
+    var end = new Date('2026-12-03T14:00:00-05:00').getTime();
     function tick(){
       var left = end - Date.now();
       if (left <= 0) { el.textContent = 'Free window ended'; return; }
@@ -288,9 +288,9 @@
     tick();
     setInterval(tick, 1000);
   }
-  var c = document.getElementById('natterers-count');
+  var c = document.getElementById('mogging-count');
   if (c) {
-    fetch('data/nattering-natterers-counter.json?v=' + Date.now())
+    fetch('data/mogging-counter.json?v=' + Date.now())
       .then(function(r){ return r.json(); })
       .then(function(d){
         var total = d.total || 0;
