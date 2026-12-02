@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Artist Byron</title>
 <meta name="description" content="Log in to the Horde. One login, one profile, both chains.">
-<link rel="stylesheet" href="style.css?v=333">
+<link rel="stylesheet" href="style.css?v=337">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
 .door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
@@ -19,6 +19,29 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" class="active" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1>Log in to the Horde</h1>
+
+  <div class="card" id="pending-find-note" style="border-left:4px solid var(--gold)" hidden></div>
+  <script>
+  /* Hidden find waiting: a visitor tapped something hiding on the site and
+     was sent here to log in first. Say so up front, so they know their
+     find is safe and waiting. Reads the pending find only; hidden-finds.js
+     on the return page is what actually collects it. */
+  (function () {
+    var raw = null;
+    try { raw = sessionStorage.getItem('horde_pending_find'); } catch (e) {}
+    if (!raw) return;
+    var find = null;
+    try { find = JSON.parse(raw); } catch (e) {}
+    if (!find || !find.id || !find.kind || !find.title) return;
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var book = find.kind === 'colouring' ? 'Colouring Book' : 'Stamp Book';
+    var what = find.kind === 'colouring' ? 'colouring page' : 'stamp';
+    var note = document.getElementById('pending-find-note');
+    if (!note) return;
+    note.innerHTML = '<strong>You found the ' + esc(find.title) + ' ' + what + '!</strong> Log in and it goes straight into your ' + esc(book) + '.';
+    note.hidden = false;
+  })();
+  </script>
 
   <section class="card" id="known-card" hidden>
     <h2 id="known-title">Welcome back</h2>
