@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile Two — The Trophy Shelf (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#171614;color:#e6e1da;font-family:Barlow,system-ui,sans-serif}
+  a{color:#e8b64c}
+  .demo-bar{background:#000;color:#9a938b;font-size:.85rem;padding:8px 16px;text-align:center;border-bottom:1px solid #3a3633}
+  .demo-bar a{color:#e8b64c;margin:0 6px}
+  .demo-bar b{color:#c22a2a}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  .what{color:#9a938b;font-size:.95rem;border-left:3px solid #a31621;padding:2px 0 2px 12px;margin:0 0 26px}
+  .what b{color:#e6e1da}
+  /* header: H mark + name + rank ribbon */
+  .head{display:flex;gap:18px;align-items:center}
+  .head img{width:92px;height:92px;border-radius:50%;border:3px solid #a31621;object-fit:cover;background:#000}
+  .head h1{font-family:"Special Elite",serif;font-size:2.6rem;margin:0;line-height:1}
+  .head .no{color:#9a938b;margin:6px 0 0}
+  .ribbon{display:inline-block;background:#a31621;color:#fff;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;padding:6px 14px;margin-top:10px;border-radius:3px}
+  .about{margin:18px 0 0;color:#cfc8bf;font-size:1.05rem}
+  /* level */
+  .level{margin:26px 0 6px;display:flex;align-items:baseline;gap:12px}
+  .level .num{font-family:"Special Elite",serif;font-size:2.2rem;color:#e8b64c}
+  .level .rank{font-weight:700;letter-spacing:.06em}
+  .level .to{margin-left:auto;color:#9a938b;font-size:.9rem}
+  .bar{height:12px;background:#2a2521;border:1px solid #3a3633;border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;width:79%;background:linear-gradient(90deg,#a31621,#c22a2a 60%,#e8b64c)}
+  /* stats */
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:26px 0}
+  .stat{background:#221f1d;border:1px solid #3a3633;border-radius:12px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:1.5rem;color:#e6e1da}
+  .stat span{color:#9a938b;font-size:.85rem}
+  /* the shelf */
+  h2{font-family:"Special Elite",serif;font-size:1.4rem;border-bottom:2px solid #a31621;padding-bottom:.3em;margin:30px 0 4px}
+  .shelf-note{color:#9a938b;font-size:.9rem;margin:0 0 14px}
+  .shelf{display:flex;flex-wrap:wrap;gap:10px;background:#221f1d;border:1px solid #3a3633;border-radius:12px;padding:16px}
+  .badge{display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;padding:12px 6px 10px;border-radius:10px;border:1.5px solid #3a3633;background:#171614;text-align:center}
+  .badge svg{width:30px;height:30px}
+  .badge .lbl{font-weight:700;font-size:.9rem}
+  .badge .rar{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#9a938b}
+  .badge.gold{border-color:#e8b64c;box-shadow:0 0 14px rgba(232,182,76,.25)}
+  .badge.gold .rar{color:#e8b64c}
+  .badge.rare{border-color:#c22a2a}
+  .badge.rare .rar{color:#c22a2a}
+  .badge.locked{opacity:.45;border-style:dashed}
+  .badge.locked .rar{color:#9a938b}
+  /* bought on */
+  .bought{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .bought span{color:#9a938b;font-size:.9rem;margin-right:4px}
+  .chip{border:1px solid #c22a2a;border-radius:999px;padding:4px 14px;font-weight:700;font-size:.9rem}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-block;background:#a31621;color:#fff;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:8px}
+  .btn.ghost{background:transparent;border:1px solid #3a3633;color:#e6e1da}
+  .foot{color:#9a938b;font-size:.85rem;margin-top:36px;text-align:center}
+  @media (max-width:560px){ .head h1{font-size:2rem} .stats{grid-template-columns:1fr 1fr} .badge{width:calc(33% - 7px)} }
+</style>
+</head>
+<body>
+<div class="demo-bar"><b>DEMO</b> — sample numbers, not live · <a href="profile-2.html">Profile Two</a> · <a href="profile-3.html">Profile Three</a> · <a href="profile-4.html">Profile Four</a> · <a href="profile.html">Real profile</a></div>
+<div class="wrap">
+  <p class="what"><b>Profile Two — The Trophy Shelf.</b> Same Horde colours as the site, black, blood red and bone. Badges sit on a shelf like trophies: gold border and glow for the legendary ones, red for rare, and the one not earned yet is a faint dashed outline.</p>
+
+  <div class="head">
+    <img src="art/horde-h-black.png" alt="Byron's profile picture">
+    <div>
+      <h1>Byron</h1>
+      <p class="no">Horde profile #1</p>
+      <span class="ribbon">Legend of the Horde</span>
+    </div>
+  </div>
+  <p class="about">Horror artist. Ink, paint, zombies, skulls. Twenty years of finished work, now living in the Horde.</p>
+
+  <div class="level"><span class="num">6</span><span class="rank">LEVEL 6</span><span class="to">310 pieces to Level 7 · Horde Lord</span></div>
+  <div class="bar"><i></i></div>
+
+  <div class="stats">
+    <div class="stat"><b>1,190</b><span>pieces held<br>1,169 WAX · 21 XRP</span></div>
+    <div class="stat"><b>120</b><span>Horde Points</span></div>
+    <div class="stat"><b>8</b><span>badges earned</span></div>
+  </div>
+
+  <h2>Badges</h2>
+  <p class="shelf-note">Earned badges shine. The next one waits on the shelf.</p>
+  <div class="shelf">
+    <div class="badge gold">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><path d="M12 3a7 7 0 0 0-7 7c0 2.6 1.3 4.3 3 5.3V19a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3.7c1.7-1 3-2.7 3-5.3a7 7 0 0 0-7-7z"/><circle cx="9.2" cy="11" r="1.4" fill="#e8b64c" stroke="none"/><circle cx="14.8" cy="11" r="1.4" fill="#e8b64c" stroke="none"/></svg>
+      <span class="lbl">HODLer</span><span class="rar">Legendary</span>
+    </div>
+    <div class="badge gold">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="lbl">Face of the Horde</span><span class="rar">Legendary</span>
+    </div>
+    <div class="badge rare">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#c22a2a" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="lbl">Verified</span><span class="rar">Rare</span>
+    </div>
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="2"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/></svg>
+      <span class="lbl">WAX</span><span class="rar">Chain</span>
+    </div>
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+      <span class="lbl">XRP</span><span class="rar">Chain</span>
+    </div>
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="2"><circle cx="12" cy="12" r="9"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#e6e1da" stroke="none">B</text></svg>
+      <span class="lbl">Base</span><span class="rar">Chain</span>
+    </div>
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="2.4" stroke-linecap="round"><path d="M7 8l10-3M7 12l10-3M7 16l10-3"/></svg>
+      <span class="lbl">Solana</span><span class="rar">Chain</span>
+    </div>
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="1.8"><path d="M4 5h16v10H9l-5 4V5z" stroke-linejoin="round"/></svg>
+      <span class="lbl">Discord</span><span class="rar">Common</span>
+    </div>
+    <div class="badge locked">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#9a938b" stroke-width="1.8"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
+      <span class="lbl">Catacombs Week</span><span class="rar">Locked</span>
+    </div>
+  </div>
+
+  <div class="bought"><span>Bought on:</span><span class="chip">WAX</span><span class="chip">XRP</span><span class="chip">Base</span></div>
+
+  <div class="actions">
+    <a class="btn" href="showcase.html">View showcase</a>
+    <a class="btn ghost" href="fan-art.html">Submit your fan art</a>
+  </div>
+  <p class="foot">Demo only. The badges, level and numbers here are samples to judge the look.</p>
+</div>
+</body>
+</html>
