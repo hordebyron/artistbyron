@@ -1,17 +1,13 @@
 /* Hidden finds: things hiding around the site for the Colouring Book and
-   the Stamp Book (Byron, 2 Dec 2026). The daily sticker moved to the front
-   page on 2 Dec (daily-sticker.js): it shows plainly, free for the first 20,
-   then 50 cents. What hides here now is the BONUS sticker, once a day, a
-   different stamp from the daily one, and everyone who finds it gets one.
-   The colouring page still hides here too, one every three days. The same
-   find for everyone that day, on Byron's day (UTC-5 fixed). Day 1 is
-   2 Dec 2026: Derp Cat Patch on shop.html, Colour Me on colour-me.html.
-   The bonus cycles through data/stamps.json in order (27 days); the page
-   cycles through data/colouring-pages.json (3 days each, 9-day cycle).
-   Duplicates stack: finding the same item again on a later day adds a
-   second copy and celebrates again. One find per day per item: an item
-   already found today does not show again until tomorrow. No points for
-   finding, ever.
+   the Stamp Book (Byron, 2 Dec 2026). Rotation (Byron, 2 Dec): one sticker
+   hidden per day, one colouring page every three days, the same find for
+   everyone that day, on Byron's day (UTC-5 fixed). Day 1 is 2 Dec 2026:
+   Derp Cat Patch on shop.html, Colour Me on colour-me.html. The sticker
+   cycles through data/stamps.json in order (27 days), the page cycles
+   through data/colouring-pages.json (3 days each, 9-day cycle). Duplicates
+   stack: finding the same item again on a later day adds a second copy and
+   celebrates again. One find per day: an item already found today does not
+   show again until tomorrow. No points for finding, ever.
    Any page that loads this script shows today's finds listed for it in
    data/hidden-finds.json. Tapping a find adds it to the member's book.
    Not logged in yet? The find is saved and the member goes to log in
@@ -167,17 +163,14 @@
     try { sessionStorage.removeItem(PENDING_KEY); } catch (e) {}
     collectFind(find);
   }
-  /* Today's item for a slot kind. The shop stamp slot is the BONUS sticker
-     now (Byron, 2 Dec): 13 ahead of the daily one in the cycle, so it is
-     always a different stamp; if it ever lands on the daily one, step one
-     further. Pages change every 3 days, starting with Colour Me. If a
-     catalog fails to load, fall back to the slot's embedded day-1 item. */
-  function todaysItem(kind, catalog, fallback, dayIndex, dailyId) {
+  /* Today's item for a slot kind. Stamps rotate daily through the catalog
+     in order, starting at the day-1 item (Derp Cat Patch, index 8);
+     pages change every 3 days, starting with Colour Me. If a catalog
+     fails to load, fall back to the slot's embedded day-1 item. */
+  function todaysItem(kind, catalog, fallback, dayIndex) {
     if (catalog && catalog.length) {
       if (kind === 'stamp') {
-        var i = (dayIndex + 8 + 13) % catalog.length;
-        var s = catalog[i];
-        if (s && s.id === dailyId) s = catalog[(i + 1) % catalog.length];
+        var s = catalog[(dayIndex + 8) % catalog.length];
         if (s && s.id) return { id: s.id, img: s.img, title: s.title, kind: 'stamp' };
       } else {
         var p = catalog[Math.floor(dayIndex / 3) % catalog.length];
@@ -199,19 +192,17 @@
     Promise.all([
       fetchJson('data/hidden-finds.json'),
       fetchJson('data/stamps.json'),
-      fetchJson('data/colouring-pages.json'),
-      fetchJson('data/daily-sticker.json')
+      fetchJson('data/colouring-pages.json')
     ]).then(function (results) {
       var cfg = results[0];
       var stamps = (results[1] && results[1].stamps) || [];
       var pages = (results[2] && results[2].pages) || [];
-      var dailyId = (results[3] && results[3].sticker_id) || null;
       if (!cfg || !Array.isArray(cfg.slots)) return;
       var page = thisPage();
       cfg.slots.forEach(function (slot) {
         if (!slot || slot.page !== page || !slot.kind) return;
         var catalog = (slot.kind === 'stamp') ? stamps : pages;
-        var find = todaysItem(slot.kind, catalog, slot.fallback, day.dayIndex, dailyId);
+        var find = todaysItem(slot.kind, catalog, slot.fallback, day.dayIndex);
         if (!find || !find.id) return;
         find.page = slot.page;
         find.pos = slot.pos || 'bottom-left';
