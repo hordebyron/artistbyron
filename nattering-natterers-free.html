@@ -12,8 +12,8 @@
      XRP arrives as a free offer to accept in Xaman, WAX and Base mint
      straight to the wallet. Solana has no free leg yet. -->
 <title>the Nattering Natterers - claim your free one</title>
-<meta name="description" content="Registered Horde members get one free Nattering Natterers, their pick of XRP, WAX or Base. One per member, from the same 20 editions.">
-<link rel="stylesheet" href="style.css?v=333">
+<meta name="description" content="the Nattering Natterers, ink on paper. The free window has ended; 20 editions, paid now.">
+<link rel="stylesheet" href="style.css?v=340">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -22,25 +22,25 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1 id="pay-name">the Nattering Natterers</h1>
-  <p id="pay-blurb">Your free one, as a registered Horde member. One per member, your pick of chain. Once you pick one, that is your free one.</p>
+  <p id="pay-blurb">The free window for this piece has ended. It ran 1 Dec to 2 Dec, and 8 members claimed theirs.</p>
 
   <section class="card">
     <a href="nattering-natterers.html"><img src="https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR" data-cid="Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR" data-step="0" alt="the Nattering Natterers, overlapping chattering skull faces, ink on paper" style="width:100%;max-width:520px;display:block;margin:0 auto;" onerror="imgFallback(this)"></a>
     <p id="pay-info"><strong>Chain:</strong> <span id="info-chain"></span><br>
-    <strong>Price:</strong> Free, for registered members<br>
+    <strong>Price:</strong> Free, for registered members, window ended 2 Dec 2026<br>
     <strong>Limit:</strong> 1 free per member, 20 total across all chains<br>
-    <strong>Opens:</strong> 4:00 PM, Tuesday 1 December 2026</p>
+    <strong>Free window:</strong> 1 Dec 4:00 PM to 2 Dec 4:00 PM 2026</p>
     <p class="small" id="chain-note"></p>
   </section>
 
   <section class="card" id="claim-card">
-    <h2>Claim your free one</h2>
-    <p class="small">Your piece goes straight to the wallet on your profile. Nothing to type. Not logged in yet? Tap Claim and you will sign in first, then your free one goes in right away.</p>
+    <h2>The free window has ended</h2>
+    <p class="small">The free one for registered members ran 1 Dec to 2 Dec. The piece is still for sale at the paid price until 4 Dec 4 PM, then the price doubles until it sells out. <a href="nattering-natterers.html">See the piece</a></p>
     <p id="addr-line" hidden>Going to your <span id="addr-label2">wallet</span> account: <b id="addr-shown"></b></p>
     <p id="addr-edit"><label for="buyer-addr">Your <span id="addr-label">wallet</span> address</label><br>
     <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="" style="width:100%;max-width:520px;"></p>
-    <p><button class="btn" type="button" id="claim-btn">Claim my free one</button></p>
-    <p class="small" id="claim-status">Ready.</p>
+    <p><button class="btn" type="button" id="claim-btn" disabled>Free window ended</button></p>
+    <p class="small" id="claim-status">The free window has ended.</p>
   </section>
 
   <section class="card" id="done-card" hidden>
@@ -184,6 +184,11 @@ function startPolling(){
   }, 30000);
 }
 async function claim(){
+  // Free window ended 2 Dec 2026. No new claims go in, ever.
+  claimStatus.textContent = 'The free window has ended. The piece is still for sale at the paid price until 4 Dec 4 PM, then the price doubles.';
+  claimBtn.disabled = true;
+  claimBtn.textContent = 'Free window ended';
+  return;
   if (!profileNo) {
     // Not logged in yet. Remember this claim, go sign in, and the page
     // claims it the moment they come back. Works for every sign-in on
@@ -263,36 +268,28 @@ claimBtn.addEventListener('click', claim);
   var pendingWallet = (pending && pending.chain === CHAIN) ? (pending.wallet || '') : '';
   var p = loadProfile();
   if (!p) {
-    // Not logged in. The Claim button stays live: tapping it signs them
-    // in first and claims right after they come back.
+    // Not logged in. The free window has ended, so there is nothing to
+    // sign in for here; the piece is still for sale on the drop page.
     showEdit(pendingWallet);
-    claimStatus.textContent = 'Tap Claim to sign in first, then your free one goes in right away. One free per registered member.';
+    claimStatus.textContent = 'The free window has ended. The piece is still for sale at the paid price until 4 Dec 4 PM, then the price doubles.';
+    claimBtn.disabled = true;
+    claimBtn.textContent = 'Free window ended';
     return;
   }
   if (p[C.walletKey]) showAuto(String(p[C.walletKey]).trim());
   else showEdit(pendingWallet);
-  if (Date.now() < LAUNCH) {
-    claimStatus.textContent = 'The free drop opens at 4:00 PM, Tuesday 1 December 2026. Come back then.';
-    claimBtn.disabled = true;
-    claimBtn.textContent = 'Opens at 4:00 PM';
-    return;
-  }
-  // Back from sign-in with a claim waiting: fire it straight away.
-  if (pending && pending.chain === CHAIN) {
-    try { sessionStorage.removeItem('nattering_natterers_pending_claim'); } catch (e) {}
-    if (resolvedAddr || validAddr(CHAIN, (buyerInput.value || '').trim())) {
-      claimStatus.textContent = 'Signed in. Claiming your free one now.';
-      claim();
-    } else {
-      claimStatus.textContent = 'Signed in. Type your ' + C.label + ' address below, then tap Claim.';
-      buyerInput.focus();
-    }
-    return;
-  }
-  claimStatus.textContent = 'Ready. One free per member, and this is yours if you have not claimed one yet.';
+  // Free window ended 2 Dec 2026. No new claims go in. Clear any pending
+  // claim from before the end so it never fires, and fall through to the
+  // registry read below, which still shows members who already claimed
+  // their done card.
+  try { sessionStorage.removeItem('nattering_natterers_pending_claim'); } catch (e) {}
+  pending = null;
+  claimStatus.textContent = 'The free window has ended. The piece is still for sale at the paid price until 4 Dec 4 PM, then the price doubles.';
+  claimBtn.disabled = true;
+  claimBtn.textContent = 'Free window ended';
   readClaim().then(function(row){
     if (row) showClaimed(row);
-  }).catch(function(){ /* the claim button still works; the registry check runs again on tap */ });
+  }).catch(function(){ /* the claim button is disabled; the registry check ran again on load */ });
 })();
 </script>
 <script>

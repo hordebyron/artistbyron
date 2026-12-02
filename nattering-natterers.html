@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>the Nattering Natterers - Artist Byron</title>
-<meta name="description" content="the Nattering Natterers, ink on paper. 20 editions across WAX, XRP, Base and Solana. One free for registered members, your pick of chain.">
+<meta name="description" content="the Nattering Natterers, ink on paper. The free window has ended; 20 editions, paid now.">
 <style>
 .nat-art{display:block;width:100%;max-width:520px;height:auto;border-radius:var(--radius);border:1px solid var(--line);margin:0 auto 14px}
 .nat-sub{font-size:1.05rem;color:var(--muted);margin-top:-8px}
@@ -70,7 +70,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=333">
+<link rel="stylesheet" href="style.css?v=340">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -86,22 +86,16 @@
       <p class="mint-count" id="nat-count">0 of 20 minted</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="nat-bar-fill" style="width:0%"></div></div>
       <p class="small" id="nat-breakdown">0 on WAX &middot; 0 on XRP &middot; 0 on Base &middot; 0 on Solana</p>
-      <div class="badges"><span class="badge">20 editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span><span class="badge">One free for members</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
+      <div class="badges"><span class="badge">20 editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
       <p class="small" id="nat-note"><strong>Opens today at 4:00 PM.</strong> The buttons below go live then.</p>
       <div class="nat-timer" id="nat-timer"><div class="nat-timer-label" id="nat-timer-label">Opens in</div><div class="nat-timer-digits" id="nat-timer-digits"><span id="nat-t-h">0</span><em>h</em><span id="nat-t-m">00</span><em>m</em><span id="nat-t-s">00</span><em>s</em></div></div>
     </div>
   </div>
 
   <section class="card buy-section" id="free-section">
-    <h2>Free for registered members</h2>
-    <p class="small">One free piece per member, and it is your pick of chain: XRP, WAX or Base. Once you pick one, that is your free one, the other chains stay paid. Free is not possible on Solana yet.</p>
-    <div class="chain-btns">
-      <button class="btn free-btn" type="button" data-free="xrp">Free on XRP</button>
-      <button class="btn free-btn" type="button" data-free="wax">Free on WAX</button>
-      <button class="btn free-btn" type="button" data-free="base">Free on Base</button>
-    </div>
-    <p class="small" id="free-status">Log in with your Horde profile to claim your free one.</p>
-    <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
+    <h2>The free window has ended</h2>
+    <p class="small">The free one for registered members ran 1 Dec to 2 Dec, and 8 members claimed theirs. The piece is still for sale below at the paid price until 4 Dec 4 PM, then the price doubles until it sells out.</p>
+    <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list for the next free drop.</p>
   </section>
 
   <section class="card buy-section" id="paid-section">
@@ -172,14 +166,13 @@ function imgFallback(im){
 }
 </script>
 <script>
-/* the Nattering Natterers: free for registered members (one per member,
-   their pick of XRP, WAX or Base), paid for anyone on WAX, DHC, XRP,
-   $HORDE, Solana and Base. One shared pool of 20. WAX paid legs claim
-   drops 26 (300 WAX) and 27 (1,900 DHC) in one transaction, right here.
-   XRP paid goes to the pay page (1.05 XRP, memo NATTERING-NATTERERS, auto mint);
-   $HORDE paid goes to the offer page (28,000,000 $HORDE, accept in
-   Xaman); Solana and Base paid go to the pay page. Free claims go to
-   the free page, which checks the shared registry first. */
+/* the Nattering Natterers: free window ended 2 Dec 2026 (8 members claimed),
+   paid for anyone on WAX, DHC, XRP, $HORDE, Solana and Base. One shared
+   pool of 20. WAX paid legs claim drops 26 (300 WAX) and 27 (1,900 DHC) in
+   one transaction, right here. XRP paid goes to the pay page (1.05 XRP,
+   memo NATTERING-NATTERERS, auto mint); $HORDE paid goes to the offer page
+   (28,000,000 $HORDE, accept in Xaman); Solana and Base paid go to the
+   pay page. */
 (function(){
   var LAUNCH_AT = 1796158800; // Tue 1 Dec 2026, 4:00 PM Byron time
   var TEMPLATE_ID = 912806;
@@ -219,7 +212,7 @@ function imgFallback(im){
   function renderButtons(){
     var soldOut = totalMinted >= MAX_SUPPLY;
     var live = isLive();
-    if (note) note.innerHTML = soldOut ? '<strong>Sold out.</strong> All 20 Nattering Natterers pieces are minted.' : (live ? '<strong>Live now.</strong> Tap your chain to buy, or claim your free one below.' : '<strong>Opens today at 4:00 PM.</strong> The buttons below go live then.');
+    if (note) note.innerHTML = soldOut ? '<strong>Sold out.</strong> All 20 Nattering Natterers pieces are minted.' : (live ? '<strong>Live now.</strong> Tap your chain to buy.' : '<strong>Opens today at 4:00 PM.</strong> The buttons below go live then.');
     document.querySelectorAll('.chain-btn[data-chain]').forEach(function(btn){
       var chain = btn.getAttribute('data-chain');
       if (soldOut) { btn.disabled = true; setBtnLabel(btn, 'Sold out'); }
@@ -228,19 +221,16 @@ function imgFallback(im){
       else { btn.disabled = false; setBtnLabel(btn, PAY_LABEL[chain]); }
     });
     var member = loggedIn();
+    // Free window ended 2 Dec 2026: the free buttons are gone from the
+    // page, so this loop runs over nothing. Kept so the sold-out path
+    // still has one place to look.
     document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){
-      // Free buttons are NEVER dead before launch: tapping one takes the
-      // visitor to the free page, which shows the launch time and the
-      // sign-in prompt. No claim can post early, the free page gates the
-      // claim itself behind LAUNCH. Only sold out disables them.
       if (soldOut) { btn.disabled = true; btn.textContent = 'Sold out'; }
       else { btn.disabled = false; }
     });
     if (freeStatus) {
       if (soldOut) freeStatus.textContent = 'Sold out. All 20 are minted.';
-      else if (!live) freeStatus.textContent = 'Opens today at 4:00 PM. Log in with your Horde profile to claim your free one.';
-      else if (!member) freeStatus.textContent = 'Tap your chain for your free one. If you are not logged in yet, you will sign in first, then your claim goes in right away.';
-      else freeStatus.textContent = 'You are logged in. Pick your chain for your free one, one per member.';
+      else freeStatus.textContent = 'The free window has ended. The piece is still for sale at the paid price until 4 Dec 4 PM, then the price doubles.';
     }
   }
   async function refreshCount(){
