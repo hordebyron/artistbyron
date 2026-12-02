@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile Seven — The Shield Wall (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#171614;color:#e6e1da;font-family:Barlow,system-ui,sans-serif}
+  a{color:#e8b64c}
+  .demo-bar{background:#000;color:#9a938b;font-size:.85rem;padding:8px 16px;text-align:center;border-bottom:1px solid #3a3633}
+  .demo-bar a{color:#e8b64c;margin:0 6px}
+  .demo-bar b{color:#c22a2a}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  .what{color:#9a938b;font-size:.95rem;border-left:3px solid #a31621;padding:2px 0 2px 12px;margin:0 0 26px}
+  .what b{color:#e6e1da}
+  /* header: H mark + name + rank ribbon, shields in the empty space */
+  .head{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .head img{width:92px;height:92px;border-radius:50%;border:3px solid #a31621;object-fit:cover;background:#000;flex:0 0 auto}
+  .who{flex:1 1 170px;min-width:170px}
+  .head h1{font-family:"Special Elite",serif;font-size:2.6rem;margin:0;line-height:1}
+  .head .no{color:#9a938b;margin:6px 0 0}
+  .ribbon{display:inline-block;background:#a31621;color:#fff;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;padding:6px 14px;margin-top:10px;border-radius:3px}
+  .head-badges{margin-left:auto;text-align:right;flex:0 0 268px}
+  .head-badges .shield-row{display:flex;flex-wrap:wrap;gap:0;justify-content:flex-end}
+  .head-badges .shield + .shield{margin-left:-8px}
+  .head-badges .shield:nth-child(even){transform:translateY(8px)}
+  .head-badges .mini-note{color:#9a938b;font-size:.8rem;margin-top:8px}
+  .about{margin:18px 0 0;color:#cfc8bf;font-size:1.05rem}
+  /* level */
+  .level{margin:26px 0 6px;display:flex;align-items:baseline;gap:12px}
+  .level .num{font-family:"Special Elite",serif;font-size:2.2rem;color:#e8b64c}
+  .level .rank{font-weight:700;letter-spacing:.06em}
+  .level .to{margin-left:auto;color:#9a938b;font-size:.9rem}
+  .bar{height:12px;background:#2a2521;border:1px solid #3a3633;border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;width:79%;background:linear-gradient(90deg,#a31621,#c22a2a 60%,#e8b64c)}
+  /* stats */
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:26px 0}
+  .stat{background:#221f1d;border:1px solid #3a3633;border-radius:12px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:1.5rem;color:#e6e1da}
+  .stat b.gold{color:#e8b64c}
+  .stat span{color:#9a938b;font-size:.85rem}
+  /* mini letter shields */
+  .shield{width:36px;height:44px;padding:1px;background:#3a3633;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);flex:0 0 auto;cursor:pointer}
+  .shield:focus-visible{outline:2px solid #e8b64c;outline-offset:2px}
+  .shield.gold{background:#e8b64c;filter:drop-shadow(0 0 6px rgba(232,182,76,.35))}
+  .shield.rare{background:#c22a2a}
+  .shield.wax{background:#f89022}
+  .shield.xrp{background:#4db2f5}
+  .shield.base{background:#6b8cff}
+  .shield.sol{background:#b07cff}
+  .shield.discord{background:#7b86f6}
+  .shield.locked{opacity:.45}
+  .shield .in{width:100%;height:100%;background:#171614;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);display:flex;align-items:flex-start;justify-content:center;padding-top:9px}
+  .shield .in span{font-weight:800;font-size:.85rem;line-height:1}
+  .shield.gold .in span{color:#e8b64c}
+  .shield.rare .in span{color:#c22a2a}
+  .shield.wax .in span{color:#f89022}
+  .shield.xrp .in span{color:#4db2f5}
+  .shield.base .in span{color:#6b8cff}
+  .shield.sol .in span{color:#b07cff}
+  .shield.discord .in span{color:#7b86f6}
+  .shield.locked .in span{color:#9a938b}
+  /* bought on */
+  .bought{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .bought span{color:#9a938b;font-size:.9rem;margin-right:4px}
+  .chip{border:1px solid #c22a2a;border-radius:999px;padding:4px 14px;font-weight:700;font-size:.9rem}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-block;background:#a31621;color:#fff;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:8px}
+  .btn.ghost{background:transparent;border:1px solid #3a3633;color:#e6e1da}
+  .foot{color:#9a938b;font-size:.85rem;margin-top:36px;text-align:center}
+  /* badge popup */
+  .pop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .pop[hidden]{display:none}
+  .pop-card{background:#221f1d;border:1px solid #a31621;border-radius:12px;max-width:300px;width:100%;padding:24px 20px 20px;text-align:center;position:relative}
+  .pop-card .x{position:absolute;top:6px;right:12px;background:none;border:0;color:#9a938b;font-size:1.5rem;line-height:1;cursor:pointer;padding:4px}
+  .pop-card h3{font-family:"Special Elite",serif;font-size:1.9rem;letter-spacing:.06em;margin:10px 0 2px}
+  .pop-card .rar{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#9a938b}
+  .pop-card p{color:#cfc8bf;margin:12px 0 0;font-size:.98rem}
+  @media (max-width:560px){ .head h1{font-size:2rem} .stats{grid-template-columns:1fr 1fr} .head-badges{text-align:left} .head-badges .shield-row{justify-content:flex-start;max-width:none} }
+</style>
+</head>
+<body>
+<div class="demo-bar"><b>DEMO</b> — sample numbers, not live · <a href="profile-2.html">Profile Two</a> · <a href="profile-3.html">Profile Three</a> · <a href="profile-5.html">Profile Five</a> · <a href="profile-6.html">Profile Six</a> · <a href="profile-7.html">Profile Seven</a> · <a href="profile.html">Real profile</a></div>
+<div class="wrap">
+  <p class="what"><b>Profile Seven — The Shield Wall.</b> Same header strip as Six, but the badges are shields instead of hexagons: one letter each, coloured by chain, staggered so they nest. Tap a shield and a small window says what the badge is.</p>
+
+  <div class="head">
+    <img src="art/horde-h-black.png" alt="Byron's profile picture">
+    <div class="who">
+      <h1>Byron</h1>
+      <p class="no">Horde profile #1</p>
+      <span class="ribbon">Legend of the Horde</span>
+    </div>
+    <div class="head-badges">
+      <div class="shield-row">
+        <div class="shield gold" role="button" tabindex="0" data-word="HODL" data-rar="Legendary" data-info="Holds a Horde profile key."><div class="in"><span>H</span></div></div>
+        <div class="shield gold" role="button" tabindex="0" data-word="FACE" data-rar="Legendary" data-info="Set a profile picture, so the Horde can see your face."><div class="in"><span>F</span></div></div>
+        <div class="shield rare" role="button" tabindex="0" data-word="VRFYD" data-rar="Rare" data-info="Email proven. The profile is really theirs."><div class="in"><span>V</span></div></div>
+        <div class="shield wax" role="button" tabindex="0" data-word="WAX" data-rar="Chain" data-info="A WAX wallet is linked to this profile."><div class="in"><span>W</span></div></div>
+        <div class="shield xrp" role="button" tabindex="0" data-word="XRP" data-rar="Chain" data-info="An XRP wallet is linked to this profile."><div class="in"><span>X</span></div></div>
+        <div class="shield base" role="button" tabindex="0" data-word="BASE" data-rar="Chain" data-info="A Base wallet is linked to this profile."><div class="in"><span>B</span></div></div>
+        <div class="shield sol" role="button" tabindex="0" data-word="SOL" data-rar="Chain" data-info="A Solana wallet is linked to this profile."><div class="in"><span>S</span></div></div>
+        <div class="shield discord" role="button" tabindex="0" data-word="DISCORD" data-rar="Common" data-info="Discord name on the profile."><div class="in"><span>D</span></div></div>
+        <div class="shield locked" role="button" tabindex="0" data-word="CATACOMBS" data-rar="Locked" data-info="Finish a week in the Catacombs to earn it."><div class="in"><span>C</span></div></div>
+      </div>
+      <div class="mini-note">9 badges · tap a shield</div>
+    </div>
+  </div>
+  <p class="about">Horror artist. Ink, paint, zombies, skulls. Twenty years of finished work, now living in the Horde.</p>
+
+  <div class="level"><span class="num">6</span><span class="rank">LEVEL 6</span><span class="to">310 pieces to Level 7 · Horde Lord</span></div>
+  <div class="bar"><i></i></div>
+
+  <div class="stats">
+    <div class="stat"><b>1,190</b><span>pieces held<br>1,169 WAX · 21 XRP</span></div>
+    <div class="stat"><b>120</b><span>Horde Points</span></div>
+    <div class="stat"><b class="gold">8</b><span>badges earned</span></div>
+  </div>
+
+  <div class="bought"><span>Bought on:</span><span class="chip">WAX</span><span class="chip">XRP</span><span class="chip">Base</span></div>
+
+  <div class="actions">
+    <a class="btn" href="showcase.html">View showcase</a>
+    <a class="btn ghost" href="fan-art.html">Submit your fan art</a>
+  </div>
+  <p class="foot">Demo only. The badges, level and numbers here are samples to judge the look.</p>
+</div>
+
+<div class="pop" id="pop" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true">
+    <button class="x" id="pop-x" aria-label="Close">×</button>
+    <h3 id="pop-word"></h3>
+    <div class="rar" id="pop-rar"></div>
+    <p id="pop-info"></p>
+  </div>
+</div>
+<script>
+(function(){
+  var pop=document.getElementById('pop');
+  function open(w){
+    document.getElementById('pop-word').textContent=w.dataset.word;
+    document.getElementById('pop-rar').textContent=w.dataset.rar;
+    document.getElementById('pop-info').textContent=w.dataset.info;
+    pop.hidden=false;
+  }
+  function close(){pop.hidden=true;}
+  document.querySelectorAll('.shield').forEach(function(w){
+    w.addEventListener('click',function(){open(w);});
+    w.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(w);}});
+  });
+  document.getElementById('pop-x').addEventListener('click',close);
+  pop.addEventListener('click',function(e){if(e.target===pop)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script>
+</body>
+</html>
