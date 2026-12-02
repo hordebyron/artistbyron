@@ -56,6 +56,13 @@
   .eight-strip{gap:5px}
   .eight-tile{width:32px;height:36px;font-size:14px}
 }
+/* Save my showcase floats (Byron, 2 Dec 2026): the picker is a long
+   scroll, so the save button stays put at the bottom left while you
+   pick. It only shows while the picker is open (the picker toggles
+   the hidden attribute, and :not([hidden]) keeps that working). Bottom
+   left on purpose: the bug-report button already lives bottom right. */
+#sc-save-row:not([hidden]){position:fixed;left:16px;bottom:16px;z-index:40;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+@media (max-width:480px){#sc-save-row:not([hidden]){left:12px;bottom:12px;padding:8px 12px}#sc-save-row a{display:none}}
 .more-badges{margin-top:12px;border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;color:var(--muted);font-size:.9rem}
 .pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:18px}
