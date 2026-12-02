@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=301">
+<link rel="stylesheet" href="style.css?v=303">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -177,11 +177,11 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
         if (!profileNo) { msg.textContent = 'Log in first, then submit.'; return; }
         send.disabled = true; msg.textContent = 'Sending…';
         try {
-          var r = await fetch('https://tuzzavnacfzveucwhdeq.supabase.co/rest/v1/fan_art_submissions', {
+          var r = await fetch('https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/fan-art-submit', {
             method: 'POST',
-            headers: { apikey: 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', Authorization: 'Bearer sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            headers: { apikey: 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', Authorization: 'Bearer sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              profile_no: profileNo,
+              token: (sess && sess.token) || '',
               artist: document.getElementById('pf-fan-artist').value.trim() || null,
               x_handle: document.getElementById('pf-fan-x').value.trim() || null,
               post_url: url,
@@ -189,13 +189,14 @@ details summary{cursor:pointer;color:var(--muted);margin-top:10px}
               image_url: document.getElementById('pf-fan-img').value.trim() || null
             })
           });
-          if (!r.ok) throw new Error('bad');
+          var dj = null; try { dj = await r.json(); } catch (e) {}
+          if (!r.ok) throw new Error((dj && dj.error) || 'bad');
           msg.textContent = 'Thanks, it is in. Byron approves every piece before it hangs, and you get 25 Horde Points when it is approved.';
           document.getElementById('pf-fan-post-url').value = '';
           document.getElementById('pf-fan-title').value = '';
           document.getElementById('pf-fan-img').value = '';
         } catch (err) {
-          msg.textContent = 'Could not send just now. Try again in a bit.';
+          msg.textContent = (err && err.message && err.message !== 'bad') ? err.message : 'Could not send just now. Try again in a bit.';
         }
         send.disabled = false;
       });
