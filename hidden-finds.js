@@ -1,9 +1,18 @@
 /* Hidden finds: things hiding around the site for the Colouring Book and
-   the Stamp Book (Byron, 2 Dec 2026). Any page that loads this script shows
-   the finds listed for it in data/hidden-finds.json. Tapping a find adds it
-   to the member's book. Not logged in yet? The find is saved and the member
-   goes to log in first, then comes back and the find goes straight in —
-   never a dead button. */
+   the Stamp Book (Byron, 2 Dec 2026). Rotation (Byron, 2 Dec): one sticker
+   hidden per day, one colouring page every three days, the same find for
+   everyone that day, on Byron's day (UTC-5 fixed). Day 1 is 2 Dec 2026:
+   Derp Cat Patch on shop.html, Colour Me on colour-me.html. The sticker
+   cycles through data/stamps.json in order (27 days), the page cycles
+   through data/colouring-pages.json (3 days each, 9-day cycle). Duplicates
+   stack: finding the same item again on a later day adds a second copy and
+   celebrates again. One find per day: an item already found today does not
+   show again until tomorrow. No points for finding, ever.
+   Any page that loads this script shows today's finds listed for it in
+   data/hidden-finds.json. Tapping a find adds it to the member's book.
+   Not logged in yet? The find is saved and the member goes to log in
+   first, then comes back and the find goes straight in — never a dead
+   button. */
 (function () {
   var BOOK_PAGE = { stamp: 'stamp-book.html', colouring: 'colouring-book.html' };
   var BOOK_NAME = { stamp: 'Stamp Book', colouring: 'Colouring Book' };
@@ -68,8 +77,9 @@
   /* Big centre-page win moment. Full-screen dim, card pops in, the item
      scales in, heading cheers, confetti bursts behind the card. Dismiss
      with the ×, "Keep looking", tapping the dim, or Escape. Focus lands
-     on "See my book". */
-  function showCelebration(find) {
+     on "See my book". count is how many copies the member now has of
+     this item; a repeat find says so out loud. */
+  function showCelebration(find, count) {
     closeCelebration();
     var book = BOOK_PAGE[find.kind] || 'stamp-book.html';
     var name = BOOK_NAME[find.kind] || 'book';
@@ -79,6 +89,8 @@
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'You found it');
+    var again = (count && count > 1)
+      ? '<p class="hf-celebrate-again">You now have ' + count + ' of these.</p>' : '';
     overlay.innerHTML =
       '<div class="hf-celebrate-card">' +
         '<button type="button" class="hf-celebrate-x" aria-label="Close">×</button>' +
@@ -86,6 +98,7 @@
         '<img class="hf-celebrate-img" src="' + esc(find.img) + '" alt="' + esc(find.title) + '">' +
         '<p class="hf-celebrate-name">' + esc(find.title) + '</p>' +
         '<p class="hf-celebrate-book">Added to your ' + esc(name) + '.</p>' +
+        again +
         '<div class="btn-row">' +
           '<a class="btn" href="' + book + '">See my book</a>' +
           '<button type="button" class="btn ghost hf-celebrate-keep">Keep looking</button>' +
@@ -107,15 +120,16 @@
   }
   function collectFind(find) {
     if (!window.HordeBooks) return;
-    var fresh = HordeBooks.collect(find.kind, find.id);
-    var book = BOOK_PAGE[find.kind] || 'stamp-book.html';
-    var name = BOOK_NAME[find.kind] || 'book';
-    if (fresh) {
-      showCelebration(find);
-    } else {
-      toast('<strong>' + esc(find.title) + '</strong> is already in your ' +
-        '<a href="' + book + '">' + name + '</a>.');
+    var today = HordeBooks.byronDay().dateStr;
+    if (HordeBooks.collectedOn(find.kind, find.id, today)) {
+      var book = BOOK_PAGE[find.kind] || 'stamp-book.html';
+      var name = BOOK_NAME[find.kind] || 'book';
+      toast('<strong>' + esc(find.title) + '</strong> is already found today. ' +
+        'Come back tomorrow for a new one — or check your <a href="' + book + '">' + name + '</a>.');
+      return;
     }
+    var count = HordeBooks.collect(find.kind, find.id, today);
+    showCelebration(find, count);
   }
   function onFindTap(find, btn) {
     if (loggedIn()) {
@@ -149,18 +163,54 @@
     try { sessionStorage.removeItem(PENDING_KEY); } catch (e) {}
     collectFind(find);
   }
+  /* Today's item for a slot kind. Stamps rotate daily through the catalog
+     in order, starting at the day-1 item (Derp Cat Patch, index 8);
+     pages change every 3 days, starting with Colour Me. If a catalog
+     fails to load, fall back to the slot's embedded day-1 item. */
+  function todaysItem(kind, catalog, fallback, dayIndex) {
+    if (catalog && catalog.length) {
+      if (kind === 'stamp') {
+        var s = catalog[(dayIndex + 8) % catalog.length];
+        if (s && s.id) return { id: s.id, img: s.img, title: s.title, kind: 'stamp' };
+      } else {
+        var p = catalog[Math.floor(dayIndex / 3) % catalog.length];
+        if (p && p.id) return { id: p.id, img: p.img, title: p.title, kind: 'colouring' };
+      }
+    }
+    return fallback;
+  }
+  function fetchJson(url) {
+    return fetch(url).then(function (r) { return r.json(); }).catch(function () { return null; });
+  }
   function init() {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', init);
       return;
     }
     takePending();
-    fetch('data/hidden-finds.json').then(function (r) { return r.json(); }).then(function (cfg) {
-      if (!cfg || !Array.isArray(cfg.finds)) return;
+    var day = window.HordeBooks ? HordeBooks.byronDay() : { dateStr: '', dayIndex: 0 };
+    Promise.all([
+      fetchJson('data/hidden-finds.json'),
+      fetchJson('data/stamps.json'),
+      fetchJson('data/colouring-pages.json')
+    ]).then(function (results) {
+      var cfg = results[0];
+      var stamps = (results[1] && results[1].stamps) || [];
+      var pages = (results[2] && results[2].pages) || [];
+      if (!cfg || !Array.isArray(cfg.slots)) return;
       var page = thisPage();
-      cfg.finds.forEach(function (find) {
-        if (!find || find.page !== page || !find.id || !find.kind) return;
-        if (window.HordeBooks && HordeBooks.has(find.kind, find.id)) return;
+      cfg.slots.forEach(function (slot) {
+        if (!slot || slot.page !== page || !slot.kind) return;
+        var catalog = (slot.kind === 'stamp') ? stamps : pages;
+        var find = todaysItem(slot.kind, catalog, slot.fallback, day.dayIndex);
+        if (!find || !find.id) return;
+        find.page = slot.page;
+        find.pos = slot.pos || 'bottom-left';
+        /* One find per day: already found today's, it stays hidden until
+           tomorrow. Logged-out visitors always see it (they cannot have
+           found it yet on this device as a member). */
+        if (loggedIn() && window.HordeBooks &&
+            HordeBooks.collectedOn(find.kind, find.id, day.dateStr)) return;
         showFind(find);
       });
     }).catch(function () {});

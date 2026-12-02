@@ -13,7 +13,8 @@
 .book-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
 @media (max-width:820px){.book-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.book-grid{grid-template-columns:1fr}}
-.page-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column}
+.page-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;position:relative}
+.count-badge{position:absolute;top:10px;right:10px;background:var(--gold,#e8b64c);color:#221f1d;font-weight:700;font-size:.8rem;line-height:1;padding:4px 7px;border-radius:999px}
 .page-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px;display:block}
 .page-card h3{margin:.6em 0 .2em}
 .page-card p{margin:.2em 0 .5em}
@@ -54,11 +55,12 @@
     <h3 id="lb-name" style="margin-top:0"></h3>
     <a id="lb-full" href="#" target="_blank" rel="noopener"><img id="lb-img" alt=""></a>
     <p class="small lb-note">Colouring on the page itself is coming. For now, print it and colour it by hand — or tap the picture to open the full image.</p>
+    <p class="small" id="lb-count" hidden></p>
     <p class="lb-btns"><button class="btn" type="button" id="lb-print">Print this page</button> <button class="btn ghost" type="button" id="lb-close">Close</button></p>
   </div>
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
-<script src="horde-books.js"></script>
+<script src="horde-books.js?v=338"></script>
 <script>
 (function(){
   var grid = document.getElementById('book-grid');
@@ -67,11 +69,14 @@
   var loginBox = document.getElementById('book-login');
   if (window.HordeBooks && !HordeBooks.profileNo()) loginBox.hidden = false;
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function openLb(page){
+  function openLb(page, count){
     document.getElementById('lb-name').textContent = page.title;
     var img = document.getElementById('lb-img');
     img.src = page.img; img.alt = page.title;
     document.getElementById('lb-full').href = page.img;
+    var c = document.getElementById('lb-count');
+    if (count && count > 1) { c.textContent = 'You have ' + count + ' copies of this page.'; c.hidden = false; }
+    else c.hidden = true;
     document.getElementById('lb').classList.add('open');
   }
   document.getElementById('lb-close').addEventListener('click', function(){
@@ -83,17 +88,23 @@
   });
   fetch('data/colouring-pages.json').then(function(r){ return r.json(); }).then(function(cfg){
     var pages = (cfg && cfg.pages) || [];
-    var have = window.HordeBooks ? HordeBooks.load().pages : [];
-    var found = pages.filter(function(p){ return have.indexOf(p.id) !== -1; }).length;
-    progress.textContent = 'You have ' + found + ' of ' + pages.length + ' pages.';
-    if (!found) empty.hidden = false;
+    var have = window.HordeBooks ? HordeBooks.load().pages : {};
+    var distinct = Object.keys(have).length;
+    var total = 0;
+    Object.keys(have).forEach(function (k) { total += Number(have[k]) || 0; });
+    progress.textContent = total === distinct
+      ? 'You have ' + distinct + ' of ' + pages.length + ' pages.'
+      : 'You have ' + total + ' pages (' + distinct + ' different ones of ' + pages.length + ').';
+    if (!distinct) empty.hidden = false;
     pages.forEach(function(p){
-      var got = have.indexOf(p.id) !== -1;
+      var n = Number(have[p.id]) || 0;
       var d = document.createElement('div');
-      if (got) {
+      if (n > 0) {
         d.className = 'page-card';
-        d.innerHTML = '<img src="' + esc(p.img) + '" alt="' + esc(p.title) + '" loading="lazy"><h3>' + esc(p.title) + '</h3><p class="small">' + esc(p.blurb || '') + '</p><p class="open-row"><button class="btn" type="button">Open &amp; print</button></p>';
-        d.querySelector('button').addEventListener('click', function(){ openLb(p); });
+        d.innerHTML = '<img src="' + esc(p.img) + '" alt="' + esc(p.title) + '" loading="lazy"><h3>' + esc(p.title) + '</h3><p class="small">' + esc(p.blurb || '') + '</p>' +
+          (n > 1 ? '<p class="small"><span class="count-badge" style="position:static">×' + n + ' copies</span></p>' : '') +
+          '<p class="open-row"><button class="btn" type="button">Open &amp; print</button></p>';
+        d.querySelector('button').addEventListener('click', function(){ openLb(p, n); });
       } else {
         d.className = 'page-card missing';
         d.innerHTML = '<div class="ph"><div class="q">?</div><span>Not found yet</span></div><h3>' + esc(p.title) + '</h3><p class="small">Keep looking around the site.</p>';
