@@ -23,7 +23,7 @@
 .eight-chain{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--muted);letter-spacing:.08em}
 .eight-chain i{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:12px;color:#171614}
 .eight-name-col{padding-top:6px;min-width:200px;flex:1}
-.eight-name-col h1{font-family:'Special Elite',monospace;font-size:2.4rem;margin:0 10px 8px 0;letter-spacing:.04em;display:inline}
+.eight-name-col h1{font-family:'Special Elite',monospace;font-size:2.4rem;margin:0 10px 8px 0;letter-spacing:.04em;display:inline;text-transform:uppercase}
 .eight-rank{display:inline-block;border:1px solid var(--red);color:#e8b64c;border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;letter-spacing:.06em;margin-bottom:14px;vertical-align:6px}
 .eight-about{color:var(--muted);font-style:italic;font-size:15px;line-height:1.55;margin:0}
 .eight-strip{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0 6px}
@@ -33,8 +33,12 @@
 .eight-tile.empty{border:2px dashed #55504b;color:#55504b}
 .eight-strip-note{color:var(--muted);font-size:12px;margin:0 0 18px}
 .eight-show{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.eight-show a{display:block;aspect-ratio:4/3;border:1px dashed var(--line);border-radius:8px;background:#221f1d}
+.eight-show a{position:relative;overflow:hidden;display:block;aspect-ratio:4/3;border:1px dashed var(--line);border-radius:8px;background:#221f1d}
 .eight-show a:hover{border-color:var(--red)}
+.eight-show a.eight-slot{border-style:solid}
+.eight-show a img{width:100%;height:100%;object-fit:cover;display:block}
+.eight-slot-label{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#e6e1da;font-size:11px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eight-slot-name{display:flex;align-items:center;justify-content:center;height:100%;padding:8px;font-size:13px;color:var(--muted);text-align:center}
 .eight-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .eight-modal-bg.open{display:flex}
 .eight-modal{background:#221f1d;border:1px solid var(--line);border-radius:12px;max-width:300px;width:100%;padding:20px;text-align:center;position:relative}
@@ -692,7 +696,7 @@ async function renderProfile(row){
     note.textContent = 'You are unlocked as Horde profile #' + state.session.profile_no + '. This page is #' + row.profile_no + ', so it is view only here.';
   } else if (!state.session) {
     note.hidden = false;
-    note.textContent = 'You are looking at Horde profile #' + row.profile_no + ', ' + (p.name || '') + '. Viewing needs no login, and viewing is not editing. If this is you, unlock below and it becomes yours on this device.';
+    note.textContent = 'You are looking at ' + (p.name || 'this member') + '\'s profile. Viewing needs no login, and viewing is not editing. If this is you, unlock below and it becomes yours on this device.';
   } else {
     note.hidden = true;
   }
@@ -1482,20 +1486,42 @@ async function scReadWaxCollections(addr){
   });
 }
 /* On any profile view, the Showcase slots link to this member's showcase
-   page. The slots are doorways for now: they do not carry the pick
-   covers yet. The note says how many collections they picked. */
+   page and carry the pick covers the Showcase page already serves, so a
+   slot is never a blank box. Empty slots stay dashed until the member
+   picks more. The lookup runs in the background and never blocks the
+   rest of the page: the slots start empty and fill when it answers. */
+function showCoverUrl(cover){
+  if (!cover || typeof cover !== 'string') return '';
+  if (/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[0-9a-z]+)$/.test(cover)) return 'https://gateway.pinata.cloud/ipfs/' + cover;
+  if (cover.indexOf('ipfs://') === 0) return 'https://gateway.pinata.cloud/ipfs/' + cover.slice(7);
+  return cover;
+}
 async function loadShowcaseLink(p){
   var slots = document.getElementById('view-show-slots');
   var note = document.getElementById('view-show-note');
   if (!slots) return;
   var href = 'showcase.html' + (p && p.no ? '?member=' + encodeURIComponent(p.no) : '');
-  slots.innerHTML = [1, 2, 3, 4].map(function(){ return '<a href="' + href + '" aria-label="Showcase slot"></a>'; }).join('');
+  function emptySlot(){ return '<a href="' + href + '" aria-label="Showcase slot"></a>'; }
+  slots.innerHTML = [1, 2, 3, 4].map(emptySlot).join('');
   if (!p || !p.no) { if (note) note.textContent = ''; return; }
+  var picks = [];
   try {
-    var r = await fetch(SB_URL + '/rest/v1/showcase_picks?select=issuer,taxon&profile_no=eq.' + encodeURIComponent(p.no), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
-    var rows = await r.json();
-    if (note) note.textContent = (rows && rows.length) ? rows.length + (rows.length === 1 ? ' collection picked' : ' collections picked') + ' · tap a slot to see them' : 'No showcase picks yet.';
-  } catch (e) { if (note) note.textContent = ''; }
+    var wj = await lookupPost({ action: 'showcase' });
+    var ms = (wj && wj.members) || [];
+    var m = null;
+    for (var i = 0; i < ms.length; i++) { if (Number(ms[i].profile_no) === Number(p.no)) { m = ms[i]; break; } }
+    picks = (m && m.collections) || [];
+  } catch (e) { picks = []; }
+  var html = picks.slice(0, 4).map(function(c){
+    var cover = showCoverUrl(c.cover);
+    var img = cover
+      ? '<img src="' + esc(cover) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace(\'gateway.pinata.cloud\',\'ipfs.filebase.io\')">'
+      : '<span class="eight-slot-name">' + esc(c.name || 'Collection') + '</span>';
+    return '<a href="' + href + '" class="eight-slot" aria-label="' + esc(c.name || 'Showcase collection') + '">' + img + '<span class="eight-slot-label">' + esc(c.name || '') + '</span></a>';
+  }).join('');
+  for (var j = picks.length; j < 4; j++) html += emptySlot();
+  slots.innerHTML = html;
+  if (note) note.textContent = picks.length ? picks.length + (picks.length === 1 ? ' collection picked' : ' collections picked') + ' · tap a slot to see them' : 'No showcase picks yet.';
 }
 /* The picker, inside Edit your profile. Same picks as the Showcase page.
    The list stays hidden until you tap Edit my showcase, then it opens as a grid.
