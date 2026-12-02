@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=301">
+<link rel="stylesheet" href="style.css?v=304">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -220,6 +220,7 @@ function renderSales(){
     var a = (s.assets || [])[0] || {};
     var img = (a.data && a.data.img) || '';
     var sym = (s.price && s.price.token_symbol) || 'WAX';
+    var priceTxt = (sym === 'WAX' ? fmtWax(s.price.amount) : esc(((parseInt(s.price.amount, 10) / Math.pow(10, s.price.token_precision || 8)) || 0).toString())) + ' ' + esc(sym);
     var card = document.createElement('div');
     card.className = 'mkt-card';
     var html = (a.asset_id ? '<p class="mkt-asset">#' + esc(a.asset_id) + '</p>' : '')
@@ -227,8 +228,8 @@ function renderSales(){
       + '<p class="mkt-name">' + esc(a.name || 'Horde piece') + '</p>'
       + '<p class="mkt-meta">' + esc(COLL_LABEL[s.collection_name] || s.collection_name || '') + '</p>'
       + '<p class="mkt-meta">Seller: ' + esc(s.seller || '') + '</p>'
-      + '<div class="mkt-foot"><p class="mkt-price">' + (sym === 'WAX' ? fmtWax(s.price.amount) : esc(((parseInt(s.price.amount, 10) / Math.pow(10, s.price.token_precision || 8)) || 0).toString())) + ' ' + esc(sym) + '</p>';
-    if (sym === 'WAX') html += '<button class="btn" type="button" data-buy="' + s.sale_id + '">Buy</button>' + '<button class="btn ghost" type="button" data-cart="' + s.sale_id + '">' + (cartHas(s.sale_id) ? 'In basket' : 'Add to basket') + '</button>';
+      + '<div class="mkt-foot"><p class="mkt-price">' + priceTxt + '</p>';
+    if (sym === 'WAX') html += '<button class="btn" type="button" data-buy="' + s.sale_id + '">Buy \u2014 ' + priceTxt + '</button>' + '<button class="btn ghost" type="button" data-cart="' + s.sale_id + '">' + (cartHas(s.sale_id) ? 'In basket' : 'Add to basket') + '</button>';
     else html += '<a class="btn ghost" href="https://wax.atomichub.io/market/sale/' + s.sale_id + '" target="_blank" rel="noopener">AtomicHub</a>';
     html += '</div>';
     card.innerHTML = html;
@@ -606,7 +607,7 @@ function detailHtml(o){
     + (o.seller ? '<p class="mkt-meta">Seller: ' + esc(o.seller) + '</p>' : '')
     + (o.priceText ? '<p class="mkt-price" style="font-size:1.2rem">' + esc(o.priceText) + '</p>' : '')
     + '<p class="btn-row">';
-  if (o.showBuy && o.saleId) h += '<button class="btn" type="button" data-modal-buy="' + o.saleId + '">Buy</button>' + '<button class="btn ghost" type="button" data-modal-cart="' + o.saleId + '">' + (cartHas(o.saleId) ? 'In basket' : 'Add to basket') + '</button>';
+  if (o.showBuy && o.saleId) h += '<button class="btn" type="button" data-modal-buy="' + o.saleId + '">Buy \u2014 ' + esc(o.priceText || '') + '</button>' + '<button class="btn ghost" type="button" data-modal-cart="' + o.saleId + '">' + (cartHas(o.saleId) ? 'In basket' : 'Add to basket') + '</button>';
   if (o.assetId) h += '<a class="btn ghost" href="https://wax.atomichub.io/explorer/asset/' + esc(o.assetId) + '" target="_blank" rel="noopener">View on AtomicHub</a>';
   h += '</p><p class="small">Sales history lives on AtomicHub, since the market here only shows what is for sale right now.</p>';
   return h;
