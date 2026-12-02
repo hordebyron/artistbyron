@@ -6,11 +6,14 @@
    that table exists and the read/write is wired up, this file is where the
    swap happens: same collect/has/counts calls, different store.
 
-   Rotation (Byron, 2 Dec): one sticker hidden per day, one colouring page
-   every three days, the same find for everyone that day. Duplicates stack:
-   finding the same item again on a later day adds a second copy, and the
-   book shows the count. One find per day: an item already found today does
-   not show again until tomorrow. No points for finding, ever. */
+   Rotation (Byron, 2 Dec): the daily sticker shows on the front page and
+   changes when a new crypto drop launches (data/daily-sticker.json); the
+   BONUS sticker hides once a day (hidden-finds.js, rotation + 13); one
+   colouring page every three days. The same find for everyone that day.
+   Duplicates stack: finding the same item again on a later day adds a
+   second copy, and the book shows the count. One find per day per item:
+   an item already found today does not show again until tomorrow. No
+   points for finding, ever. */
 var HordeBooks = (function () {
   var ROTATION_START = '2026-12-02'; /* day 1: Derp Cat Patch + Colour Me */
   function session() {

@@ -413,3 +413,17 @@ h1,h2,h3,.brand,.door-label b,.pick b{font-family:"Special Elite",Impact,"Arial 
   #mogging-hero .mg-grid{grid-template-columns:1fr;gap:14px}
   #mogging-hero .mg-tbox{flex:1;min-width:0}
 }
+
+/* Daily sticker card (Byron, 2 Dec 2026): the non-crypto daily free sticker, front page under the drop hero. Art left, text right on laptop; stacked on phone. */
+#daily-sticker{padding:22px}
+#daily-sticker .ds-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:22px;align-items:center}
+#daily-sticker #ds-img{display:block;width:100%;height:auto;border-radius:10px}
+#daily-sticker .ds-kicker{margin:0;font-weight:800;font-size:.85rem;letter-spacing:.18em;color:var(--gold)}
+#daily-sticker h2{border-bottom:0;margin:.2em 0 .3em;font-size:clamp(1.6rem,4vw,2.2rem)}
+#daily-sticker .ds-words{margin:.2em 0 .7em;font-size:1.05rem}
+#daily-sticker .ds-left{margin:.2em 0;font-size:1.05rem;color:var(--ink)}
+#daily-sticker .ds-left b{font-size:clamp(2rem,5.5vw,2.6rem);line-height:1;color:#fff}
+@media (max-width:640px){
+  #daily-sticker{padding:16px}
+  #daily-sticker .ds-grid{grid-template-columns:1fr;gap:14px}
+}
