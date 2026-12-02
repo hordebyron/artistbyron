@@ -404,7 +404,7 @@ h1,h2,h3,.brand,.door-label b,.pick b{font-family:"Special Elite",Impact,"Arial 
 #mogging-hero .mg-tbox b{display:block;font-size:clamp(1.7rem,4.5vw,2.3rem);line-height:1;font-weight:900}
 #mogging-hero .mg-tbox i{display:block;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#555;margin-top:2px}
 #mogging-hero .mg-timer.mg-ended{display:block;font-size:1.3rem;font-weight:800;color:#fff}
-#mogging-hero .mg-free-left{color:var(--muted);font-size:.95rem;margin:4px 0 8px}
+#mogging-hero .mg-free-left{color:var(--muted);font-size:.85rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin:0 0 8px}
 #mogging-hero .mg-left{margin:.3em 0 .2em;font-size:1.05rem;color:var(--ink)}
 #mogging-hero .mg-left b{font-size:clamp(2.2rem,6vw,3rem);line-height:1;color:#fff}
 #mogging-hero .mg-claim{font-size:1.05rem;padding:12px 20px}
