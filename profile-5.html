@@ -35,23 +35,27 @@
   .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:26px 0}
   .stat{background:#221f1d;border:1px solid #3a3633;border-radius:12px;padding:14px;text-align:center}
   .stat b{display:block;font-size:1.5rem;color:#e6e1da}
+  .stat b.gold{color:#e8b64c}
   .stat span{color:#9a938b;font-size:.85rem}
   /* the shelf, hex badges */
   h2{font-family:"Special Elite",serif;font-size:1.4rem;border-bottom:2px solid #a31621;padding-bottom:.3em;margin:30px 0 4px}
   .shelf-note{color:#9a938b;font-size:.9rem;margin:0 0 14px}
-  .shelf{background:#221f1d;border:1px solid #3a3633;border-radius:12px;padding:18px 16px}
-  .hex-row{display:flex;flex-wrap:wrap;gap:12px}
-  @media (min-width:640px){ .hex-row.offset{margin-left:62px;margin-top:-28px} }
-  .hex-wrap{width:112px;height:128px;padding:2px;background:#3a3633;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
-  .hex-wrap.gold{background:#e8b64c;filter:drop-shadow(0 0 10px rgba(232,182,76,.35))}
+  .shelf{background:#221f1d;border:1px solid #3a3633;border-radius:12px;padding:20px 16px 34px;overflow-x:auto}
+  .hex-row{display:flex;flex-wrap:nowrap}
+  .hex-wrap{width:56px;height:64px;padding:1.5px;background:#3a3633;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:0 0 auto;cursor:pointer}
+  .hex-wrap + .hex-wrap{margin-left:-10px}
+  .hex-wrap:nth-child(even){transform:translateY(12px)}
+  .hex-wrap:focus-visible{outline:2px solid #e8b64c;outline-offset:2px}
+  .hex-wrap.gold{background:#e8b64c;filter:drop-shadow(0 0 8px rgba(232,182,76,.35))}
   .hex-wrap.rare{background:#c22a2a}
+  .hex-wrap.wax{background:#f89022}
+  .hex-wrap.xrp{background:#4db2f5}
+  .hex-wrap.base{background:#6b8cff}
+  .hex-wrap.sol{background:#b07cff}
+  .hex-wrap.discord{background:#7b86f6}
   .hex-wrap.locked{opacity:.45}
-  .hex{width:100%;height:100%;background:#171614;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
-  .hex svg{width:16px;height:16px}
-  .hex .lbl{font-weight:700;font-size:.82rem;line-height:1.15;padding:0 10px}
-  .hex .rar{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#9a938b}
-  .hex-wrap.gold .rar{color:#e8b64c}
-  .hex-wrap.rare .rar{color:#c22a2a}
+  .hex{width:100%;height:100%;background:#171614;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:flex;align-items:center;justify-content:center}
+  .hex svg{width:14px;height:14px}
   /* bought on */
   .bought{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
   .bought span{color:#9a938b;font-size:.9rem;margin-right:4px}
@@ -60,13 +64,22 @@
   .btn{display:inline-block;background:#a31621;color:#fff;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:8px}
   .btn.ghost{background:transparent;border:1px solid #3a3633;color:#e6e1da}
   .foot{color:#9a938b;font-size:.85rem;margin-top:36px;text-align:center}
-  @media (max-width:560px){ .head h1{font-size:2rem} .stats{grid-template-columns:1fr 1fr} .hex-wrap{width:100px;height:116px} }
+  /* badge popup */
+  .pop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .pop[hidden]{display:none}
+  .pop-card{background:#221f1d;border:1px solid #a31621;border-radius:12px;max-width:300px;width:100%;padding:24px 20px 20px;text-align:center;position:relative}
+  .pop-card .x{position:absolute;top:6px;right:12px;background:none;border:0;color:#9a938b;font-size:1.5rem;line-height:1;cursor:pointer;padding:4px}
+  .pop-card .picon{display:flex;justify-content:center}
+  .pop-card h3{font-family:"Special Elite",serif;font-size:1.9rem;letter-spacing:.06em;margin:10px 0 2px}
+  .pop-card .rar{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#9a938b}
+  .pop-card p{color:#cfc8bf;margin:12px 0 0;font-size:.98rem}
+  @media (max-width:560px){ .head h1{font-size:2rem} .stats{grid-template-columns:1fr 1fr} }
 </style>
 </head>
 <body>
 <div class="demo-bar"><b>DEMO</b> — sample numbers, not live · <a href="profile-2.html">Profile Two</a> · <a href="profile-3.html">Profile Three</a> · <a href="profile-5.html">Profile Five</a> · <a href="profile.html">Real profile</a></div>
 <div class="wrap">
-  <p class="what"><b>Profile Five — The Hex Shelf.</b> Your favourite, Profile Two, remade: same shelf and colours, badges drawn like Profile Three's little cards, but cut as hexagons, with the icons much smaller than before. The rows are staggered now, so the hexagons nest together like a honeycomb.</p>
+  <p class="what"><b>Profile Five — The Hex Shelf.</b> Your favourite, Profile Two, remade: same shelf and colours, badges drawn like Profile Three's little cards, but cut as hexagons, much smaller than before. The badges sit in one line, slightly stacked so they nest like a honeycomb, and each chain has its own colour so the row pops. Tap a badge and a small window says what it is.</p>
 
   <div class="head">
     <img src="art/horde-h-black.png" alt="Byron's profile picture">
@@ -84,50 +97,39 @@
   <div class="stats">
     <div class="stat"><b>1,190</b><span>pieces held<br>1,169 WAX · 21 XRP</span></div>
     <div class="stat"><b>120</b><span>Horde Points</span></div>
-    <div class="stat"><b>8</b><span>badges earned</span></div>
+    <div class="stat"><b class="gold">8</b><span>badges earned</span></div>
   </div>
 
   <h2>Badges</h2>
-  <p class="shelf-note">Earned badges shine. The next one waits on the shelf.</p>
+  <p class="shelf-note">Tap a badge to see what it is.</p>
   <div class="shelf">
     <div class="hex-row">
-    <div class="hex-wrap gold"><div class="hex">
+    <div class="hex-wrap gold" role="button" tabindex="0" data-word="HODL" data-rar="Legendary" data-info="Holds a Horde profile key."><div class="hex">
       <svg viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="2"><path d="M12 3a7 7 0 0 0-7 7c0 2.6 1.3 4.3 3 5.3V19a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3.7c1.7-1 3-2.7 3-5.3a7 7 0 0 0-7-7z"/><circle cx="9.2" cy="11" r="1.4" fill="#e8b64c" stroke="none"/><circle cx="14.8" cy="11" r="1.4" fill="#e8b64c" stroke="none"/></svg>
-      <span class="lbl">HODLer</span><span class="rar">Legendary</span>
     </div></div>
-    <div class="hex-wrap gold"><div class="hex">
+    <div class="hex-wrap gold" role="button" tabindex="0" data-word="FACE" data-rar="Legendary" data-info="Set a profile picture, so the Horde can see your face."><div class="hex">
       <svg viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="lbl">Face of the Horde</span><span class="rar">Legendary</span>
     </div></div>
-    <div class="hex-wrap rare"><div class="hex">
+    <div class="hex-wrap rare" role="button" tabindex="0" data-word="VRFYD" data-rar="Rare" data-info="Email proven. The profile is really theirs."><div class="hex">
       <svg viewBox="0 0 24 24" fill="none" stroke="#c22a2a" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="lbl">Verified</span><span class="rar">Rare</span>
     </div></div>
-    <div class="hex-wrap"><div class="hex">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="2.2"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/></svg>
-      <span class="lbl">WAX</span><span class="rar">Chain</span>
+    <div class="hex-wrap wax" role="button" tabindex="0" data-word="WAX" data-rar="Chain" data-info="A WAX wallet is linked to this profile."><div class="hex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f89022" stroke-width="2.2"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/></svg>
     </div></div>
-    <div class="hex-wrap"><div class="hex">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
-      <span class="lbl">XRP</span><span class="rar">Chain</span>
+    <div class="hex-wrap xrp" role="button" tabindex="0" data-word="XRP" data-rar="Chain" data-info="An XRP wallet is linked to this profile."><div class="hex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4db2f5" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
     </div></div>
-    </div>
-    <div class="hex-row offset">
-    <div class="hex-wrap"><div class="hex">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#e6e1da" stroke="none">B</text></svg>
-      <span class="lbl">Base</span><span class="rar">Chain</span>
+    <div class="hex-wrap base" role="button" tabindex="0" data-word="BASE" data-rar="Chain" data-info="A Base wallet is linked to this profile."><div class="hex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#6b8cff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#6b8cff" stroke="none">B</text></svg>
     </div></div>
-    <div class="hex-wrap"><div class="hex">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="2.6" stroke-linecap="round"><path d="M7 8l10-3M7 12l10-3M7 16l10-3"/></svg>
-      <span class="lbl">Solana</span><span class="rar">Chain</span>
+    <div class="hex-wrap sol" role="button" tabindex="0" data-word="SOL" data-rar="Chain" data-info="A Solana wallet is linked to this profile."><div class="hex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#b07cff" stroke-width="2.6" stroke-linecap="round"><path d="M7 8l10-3M7 12l10-3M7 16l10-3"/></svg>
     </div></div>
-    <div class="hex-wrap"><div class="hex">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#e6e1da" stroke-width="2"><path d="M4 5h16v10H9l-5 4V5z" stroke-linejoin="round"/></svg>
-      <span class="lbl">Discord</span><span class="rar">Common</span>
+    <div class="hex-wrap discord" role="button" tabindex="0" data-word="DISCORD" data-rar="Common" data-info="Discord name on the profile."><div class="hex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7b86f6" stroke-width="2"><path d="M4 5h16v10H9l-5 4V5z" stroke-linejoin="round"/></svg>
     </div></div>
-    <div class="hex-wrap locked"><div class="hex">
+    <div class="hex-wrap locked" role="button" tabindex="0" data-word="CATACOMBS" data-rar="Locked" data-info="Finish a week in the Catacombs to earn it."><div class="hex">
       <svg viewBox="0 0 24 24" fill="none" stroke="#9a938b" stroke-width="2"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
-      <span class="lbl">Catacombs Week</span><span class="rar">Locked</span>
     </div></div>
     </div>
   </div>
@@ -140,5 +142,39 @@
   </div>
   <p class="foot">Demo only. The badges, level and numbers here are samples to judge the look.</p>
 </div>
+
+<div class="pop" id="pop" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true">
+    <button class="x" id="pop-x" aria-label="Close">×</button>
+    <div class="picon" id="pop-icon"></div>
+    <h3 id="pop-word"></h3>
+    <div class="rar" id="pop-rar"></div>
+    <p id="pop-info"></p>
+  </div>
+</div>
+<script>
+(function(){
+  var pop=document.getElementById('pop');
+  function open(w){
+    document.getElementById('pop-word').textContent=w.dataset.word;
+    document.getElementById('pop-rar').textContent=w.dataset.rar;
+    document.getElementById('pop-info').textContent=w.dataset.info;
+    var ic=document.getElementById('pop-icon');
+    ic.innerHTML='';
+    var svg=w.querySelector('svg').cloneNode(true);
+    svg.setAttribute('width','28');svg.setAttribute('height','28');
+    ic.appendChild(svg);
+    pop.hidden=false;
+  }
+  function close(){pop.hidden=true;}
+  document.querySelectorAll('.hex-wrap').forEach(function(w){
+    w.addEventListener('click',function(){open(w);});
+    w.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(w);}});
+  });
+  document.getElementById('pop-x').addEventListener('click',close);
+  pop.addEventListener('click',function(e){if(e.target===pop)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script>
 </body>
 </html>
