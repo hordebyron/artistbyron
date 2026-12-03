@@ -4,26 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Book - Artist Byron</title>
-<meta name="description" content="Your sticker book, pulled live from your wallet. Hold the NFT and the sticker is yours. Don't have one and it shows an ugly mark, tap it to buy the floor piece and cover it up.">
-<link rel="stylesheet" href="style.css?v=353">
+<meta name="description" content="Your sticker book, pulled live from your wallet. A dashboard of chapters and rarities with progress bars, tap one to open its binder, nine stickers a page. Hold the NFT and the sticker is yours. Miss one and the slot shows its number and a link to buy the floor piece.">
+<link rel="stylesheet" href="style.css?v=354">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-.book-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
-@media (max-width:820px){.book-grid{grid-template-columns:repeat(4,1fr)}}
-@media (max-width:520px){.book-grid{grid-template-columns:repeat(3,1fr)}}
+/* Dashboard cards: one per rarity / chapter, with a progress bar. */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+@media (max-width:820px){.dash-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.dash-grid{grid-template-columns:repeat(2,1fr)}}
+.dash-card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.dash-card:hover{border-color:var(--gold)}
+.dash-card h3{margin:0 0 4px;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-card .dash-count{font-size:.9rem;color:var(--muted)}
+.dash-card .dash-count b{color:var(--gold)}
+.bar{height:8px;border-radius:999px;background:#221f1d;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:999px}
+.dash-card.done{border-color:var(--gold)}
+.dash-card.done h3::after{content:" \2713";color:var(--gold)}
+/* Binder: nine stickers a page. */
+.book-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media (max-width:520px){.book-grid{grid-template-columns:repeat(3,1fr);gap:8px}}
 .slot{border-radius:12px;overflow:hidden;text-align:center}
 .slot.found{border:1px solid var(--line);background:var(--panel);cursor:pointer;position:relative}
 .count-badge{position:absolute;top:6px;right:6px;background:var(--gold,#e8b64c);color:#221f1d;font-weight:700;font-size:.8rem;line-height:1;padding:4px 7px;border-radius:999px}
 .sparkle-badge{position:absolute;top:6px;left:6px;background:#e8b64c;color:#221f1d;font-weight:800;font-size:.75rem;letter-spacing:.08em;line-height:1;padding:4px 7px;border-radius:999px}
 .slot.found img{width:100%;aspect-ratio:1;object-fit:contain;background:#e9e1cf;display:block}
 .slot.found span{display:block;font-size:.85rem;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slot.missing{border:1px dashed var(--line);background:#221f1d;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;padding:8px;text-decoration:none}
+/* Missing slot: a numbered grey slot, not an ugly mark. The number tells
+   you which one is missing, the name tells you what it is, tap it to buy
+   the floor piece. */
+.slot.missing{border:1px solid var(--line);background:#221f1d;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;padding:8px;text-decoration:none}
 .slot.missing:hover{border-color:var(--gold)}
-.slot.missing .q{font-size:2rem;line-height:1}
+.slot.missing .num{font-size:1.6rem;font-weight:800;line-height:1;color:#8a7f76}
 .slot.missing span{font-size:.8rem;margin-top:6px}
-.slot.missing .miss{font-weight:800;letter-spacing:.12em;color:#a33}
+.slot.missing .buy{font-weight:700;color:var(--gold)}
 #cta-card{margin-top:14px}
 #view-status{margin-top:10px;font-weight:600}
 #book section{margin-top:26px}
@@ -33,20 +49,21 @@
 #lb.open{display:flex}
 #lb .lb-box{background:#221f1d;border:1px solid var(--line);border-radius:12px;max-width:520px;width:100%;padding:18px;text-align:center}
 #lb img{max-width:100%;border-radius:10px;background:#e9e1cf;display:block}
-.chapter-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer;color:inherit;font:inherit}
-.chapter-row:hover{border-color:var(--gold)}
-.chapter-row .ch-name{font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chapter-row .ch-count{color:var(--muted);font-size:.9rem;white-space:nowrap}
-.chapter-row .ch-held{color:var(--gold);font-weight:700}
-.chapter-body{margin-top:10px}
-.chapter-body .book-grid{margin-top:0}
+.pager{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:16px}
+.pager .btn{padding:8px 14px}
+.pager .page-ind{font-weight:600;color:var(--muted)}
+.dash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.dash-tools input[type="search"]{flex:1;min-width:180px;padding:10px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit}
+.dash-tools select{padding:10px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit}
+.dash-tools label{font-weight:600;font-size:.9rem}
+.dash-tools input[type="checkbox"]{width:18px;height:18px;accent-color:var(--gold)}
 </style>
 </head>
 <body>
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1>Sticker Book</h1>
-  <p>Your sticker book, pulled live from your wallet. Hold the NFT and the sticker is yours. Don't have one and it shows an ugly mark. Tap the ugly mark to buy the floor piece and cover it up. XRP first, then the WAX book, byronartset1, one chapter per category.</p>
+  <p>Your sticker book, pulled live from your wallet. The home page is a dashboard: every rarity and every chapter as a card with a progress bar. Tap one to open its binder, nine stickers a page. Hold the NFT and the sticker is yours. Miss one and the slot shows its number and a link to buy the floor piece and cover it up.</p>
 
   <section class="card" id="cta-card">
     <h2 style="margin-top:0">View my sticker book</h2>
@@ -62,21 +79,22 @@
 <div id="lb" role="dialog" aria-modal="true"><div class="lb-box"><img id="lb-img" src="" alt=""><p id="lb-cap" style="margin:10px 0 0"></p><p><button class="btn" id="lb-close">Close</button></p></div></div>
 <script src="horde-books.js?v=338"></script>
 <script>
-/* Sticker Book view (Byron, 2 Dec 2026). The book is a VIEW, not a record:
-   tap "View my sticker book", the page pulls the member's linked XRP
-   wallet, reads its holdings from the chain (account_nfts, grouped by
-   issuer + taxon), and renders the book from data/sticker-book.json.
-   Hold the NFT and the sticker shows. Don't hold it and the slot shows an
-   ugly mark that links to the floor, so you can buy the piece and cover
-   it up. Hold 10 of a collection and the sticker sparkles. The sticker
-   follows the NFT: sell the NFT and it leaves your book, buy it and it
-   appears in yours. The WAX book (byronartset1, 3 Dec 2026) reads the
-   member's linked WAX account from AtomicAssets: the book is the
-   collection, each chapter is a category/schema inside it. */
+/* Sticker Book — dashboard + paged binder (Byron, 3 Dec 2026, v354).
+   The book is a VIEW, not a record. Tap "View my sticker book", the page
+   pulls the member's linked XRP and WAX wallets, reads their holdings
+   from the chain, and shows a dashboard: every XRP rarity and every WAX
+   chapter (byronartset1 schemas with 10+ templates; the tiny ones are
+   ignored for now) as a card with a progress bar. Tap a card to open its
+   binder, nine stickers a page, flip instead of scroll. A missing sticker
+   is a numbered grey slot with its name and a floor link — the slot is
+   the design, not an ugly mark. The sticker follows the NFT: sell it and
+   it leaves your book, buy it and it appears in yours. Hold 10 of a
+   collection and the sticker sparkles. */
 var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
 var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
 var RPC = 'https://xrplcluster.com/';
 var MAX_NFTS = 2000;
+var PAGE_SIZE = 9;
 
 function session(){
   try { return JSON.parse(localStorage.getItem('horde_session') || 'null'); }
@@ -96,8 +114,6 @@ function hexToAscii(hex){
     return out;
   } catch (e) { return ''; }
 }
-/* Fetch one token's image from its metadata (for the Ultimate 1-of-1s and
-   for stickers with no config image). Returns a URL or null. */
 async function tokenImage(nft){
   try {
     var uri = hexToAscii(nft.URI || '');
@@ -113,8 +129,6 @@ async function lookupOwn(token){
   var r = await fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'read-own', token: token }) });
   return r.json();
 }
-/* Read every NFT the wallet holds, paging through the marker. A wallet can
-   hold more than 400, so one page is not enough. */
 async function accountNfts(addr){
   var all = [];
   var marker = null;
@@ -130,13 +144,7 @@ async function accountNfts(addr){
   }
   return all;
 }
-/* WAX book — byronartset1 (Byron, 3 Dec 2026). The book is the
-   collection, each chapter is a category/schema inside it. The page pulls
-   the member's linked WAX account, reads its byronartset1 holdings from
-   AtomicAssets, and lists the chapters. Tap a chapter to open it: the
-   templates you hold show as found slots, the ones you don't show an ugly
-   mark that links to the AtomicHub market for that template, so you can
-   buy the floor piece and cover it up. */
+/* WAX — byronartset1 (AtomicAssets). */
 var WAX_AA = 'https://wax.api.atomicassets.io/atomicassets/v1';
 async function waxAssets(wax){
   var all = [];
@@ -148,11 +156,6 @@ async function waxAssets(wax){
     if (list.length < 1000) break;
   }
   return all;
-}
-async function waxSchemas(){
-  var r = await fetch(WAX_AA + '/schemas?collection_name=byronartset1&limit=1000');
-  var j = await r.json();
-  return (j && j.data) || [];
 }
 async function waxTemplates(schema){
   var all = [];
@@ -171,100 +174,8 @@ function waxImg(cid){
   if (cid.indexOf('http') === 0) return cid;
   return 'https://gateway.pinata.cloud/ipfs/' + cid;
 }
-async function renderWaxBook(wax, book, sparkleAt){
-  var sec = document.createElement('section');
-  var h = document.createElement('h2');
-  h.textContent = 'WAX Book — byronartset1';
-  sec.appendChild(h);
-  var blurb = document.createElement('p');
-  blurb.className = 'rarity-blurb';
-  blurb.textContent = 'The book is the collection. Each chapter is a category inside it. Tap a chapter to open it. Hold the sticker and it shows, miss it and it shows an ugly mark that links to the market.';
-  sec.appendChild(blurb);
-  book.appendChild(sec);
-  var list = document.createElement('div');
-  sec.appendChild(list);
-  try {
-    var schemas = await waxSchemas();
-    var assets = await waxAssets(wax);
-    /* Group the member's holdings by chapter (schema) and by template. */
-    var heldByTemplate = {};
-    var heldByChapter = {};
-    assets.forEach(function(a){
-      var tid = a.template && a.template.template_id;
-      if (!tid) return;
-      heldByTemplate[tid] = (heldByTemplate[tid] || 0) + 1;
-      var sch = (a.schema && a.schema.schema_name) || '';
-      if (sch) heldByChapter[sch] = (heldByChapter[sch] || 0) + 1;
-    });
-    var names = schemas.map(function(s){ return s.schema_name; }).filter(Boolean);
-    names.sort(function(a, b){
-      var ha = heldByChapter[a] || 0, hb = heldByChapter[b] || 0;
-      if (hb !== ha) return hb - ha;
-      return a.localeCompare(b);
-    });
-    if (!names.length) {
-      var p = document.createElement('p');
-      p.className = 'rarity-blurb';
-      p.textContent = 'No chapters found.';
-      list.appendChild(p);
-      return;
-    }
-    names.forEach(function(name){
-      var held = heldByChapter[name] || 0;
-      var row = document.createElement('button');
-      row.className = 'chapter-row';
-      row.type = 'button';
-      row.innerHTML = '<span class="ch-name">' + esc(name) + '</span><span class="ch-count">' + (held ? '<span class="ch-held">' + held + ' held</span>' : 'not started') + '</span>';
-      var body = null;
-      var opened = false;
-      row.addEventListener('click', async function(){
-        if (opened) { if (body) body.remove(); body = null; opened = false; return; }
-        opened = true;
-        body = document.createElement('div');
-        body.className = 'chapter-body';
-        body.innerHTML = '<p class="rarity-blurb">Opening the chapter…</p>';
-        row.after(body);
-        try {
-          var templates = await waxTemplates(name);
-          body.innerHTML = '';
-          var grid = document.createElement('div');
-          grid.className = 'book-grid';
-          body.appendChild(grid);
-          templates.sort(function(a, b){
-            var ha = heldByTemplate[a.template_id] ? 1 : 0, hb = heldByTemplate[b.template_id] ? 1 : 0;
-            if (hb !== ha) return hb - ha;
-            return String((a.immutable_data || {}).name || '').localeCompare(String((b.immutable_data || {}).name || ''));
-          });
-          templates.forEach(function(t){
-            var data = t.immutable_data || {};
-            var nm = data.name || ('Template ' + t.template_id);
-            var n = heldByTemplate[t.template_id] || 0;
-            if (n > 0) grid.appendChild(slotFound(waxImg(data.img), nm, n, n >= sparkleAt));
-            else {
-              var a = document.createElement('a');
-              a.className = 'slot missing';
-              a.href = 'https://wax.atomichub.io/market?collection_name=byronartset1&template_id=' + t.template_id;
-              a.innerHTML = '<span class="q">?</span><span class="miss">MISSING</span><span>' + esc(nm) + '</span>';
-              grid.appendChild(a);
-            }
-          });
-          var cnt = document.createElement('p');
-          cnt.className = 'rarity-blurb';
-          cnt.textContent = held + ' held of ' + templates.length + ' in this chapter.';
-          body.appendChild(cnt);
-        } catch (e) {
-          body.innerHTML = '<p class="rarity-blurb">Could not open this chapter. Try again.</p>';
-        }
-      });
-      list.appendChild(row);
-    });
-  } catch (e) {
-    var err = document.createElement('p');
-    err.className = 'rarity-blurb';
-    err.textContent = 'Could not pull your WAX wallet. Check your connection and try again.';
-    list.appendChild(err);
-  }
-}
+/* One binder slot. Found = the sticker with its image. Missing = a numbered
+   grey slot with the name and a floor link. */
 function slotFound(img, name, count, sparkle){
   var d = document.createElement('div');
   d.className = 'slot found';
@@ -283,19 +194,76 @@ function slotFound(img, name, count, sparkle){
   }
   return d;
 }
-function slotMissing(name, floorUrl){
+function slotMissing(num, name, floorUrl){
   var a = document.createElement('a');
   a.className = 'slot missing';
   a.href = floorUrl || 'xrp-market.html';
-  a.innerHTML = '<span class="q">?</span><span class="miss">MISSING</span><span>' + esc(name) + '</span>';
+  a.innerHTML = '<span class="num">#' + num + '</span><span>' + esc(name) + '</span><span class="buy">Buy the floor &nearr;</span>';
   return a;
 }
+/* Paged binder: 9 slots a page, prev/next, missing-only toggle. */
+function renderBinder(host, title, blurb, slots, onBack){
+  host.innerHTML = '';
+  var sec = document.createElement('section');
+  var back = document.createElement('p');
+  back.innerHTML = '<button class="btn ghost" id="binder-back">&larr; Back to the dashboard</button>';
+  sec.appendChild(back);
+  var h = document.createElement('h2');
+  h.textContent = title;
+  sec.appendChild(h);
+  var bl = document.createElement('p');
+  bl.className = 'rarity-blurb';
+  bl.textContent = blurb || '';
+  sec.appendChild(bl);
+  var tools = document.createElement('div');
+  tools.className = 'dash-tools';
+  tools.innerHTML = '<label><input type="checkbox" id="miss-only"> Missing only</label>';
+  sec.appendChild(tools);
+  var grid = document.createElement('div');
+  grid.className = 'book-grid';
+  sec.appendChild(grid);
+  var pager = document.createElement('div');
+  pager.className = 'pager';
+  pager.innerHTML = '<button class="btn ghost" id="pg-prev">&larr; Prev</button><span class="page-ind" id="pg-ind"></span><button class="btn ghost" id="pg-next">Next &rarr;</button>';
+  sec.appendChild(pager);
+  host.appendChild(sec);
+  var page = 0;
+  var missOnly = false;
+  function draw(){
+    var list = missOnly ? slots.filter(function(s){ return s.missing; }) : slots;
+    var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (page >= pages) page = pages - 1;
+    if (page < 0) page = 0;
+    grid.innerHTML = '';
+    list.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE).forEach(function(s){
+      grid.appendChild(s.missing ? slotMissing(s.num, s.name, s.floor) : slotFound(s.img, s.name, s.count, s.sparkle));
+    });
+    document.getElementById('pg-ind').textContent = 'Page ' + (page + 1) + ' of ' + pages + (missOnly ? ' — missing only' : '');
+    document.getElementById('pg-prev').disabled = page <= 0;
+    document.getElementById('pg-next').disabled = page >= pages - 1;
+  }
+  document.getElementById('pg-prev').addEventListener('click', function(){ page--; draw(); });
+  document.getElementById('pg-next').addEventListener('click', function(){ page++; draw(); });
+  document.getElementById('miss-only').addEventListener('change', function(e){ missOnly = e.target.checked; page = 0; draw(); });
+  document.getElementById('binder-back').addEventListener('click', onBack);
+  draw();
+}
+function dashCard(title, owned, total, onOpen){
+  var b = document.createElement('button');
+  b.className = 'dash-card' + (total > 0 && owned >= total ? ' done' : '');
+  b.type = 'button';
+  var pct = total > 0 ? Math.round(100 * owned / total) : 0;
+  b.innerHTML = '<h3>' + esc(title) + '</h3><span class="dash-count"><b>' + owned + '</b> of ' + total + ' &middot; ' + pct + '%</span><span class="bar"><i style="width:' + pct + '%"></i></span>';
+  b.addEventListener('click', onOpen);
+  return b;
+}
+var state = null;
 async function renderBook(){
   var btn = document.getElementById('view-btn');
   var refresh = document.getElementById('refresh-btn');
   var book = document.getElementById('book');
   btn.disabled = true;
-  setStatus('Pulling your wallet…');
+  setStatus('Pulling your wallets…');
   try {
     var s = session();
     if (!s || !s.token) { setStatus('Log in to view your book.'); btn.disabled = false; return; }
@@ -303,108 +271,233 @@ async function renderBook(){
     if (!me || !me.ok || !me.profile) { setStatus('Could not read your profile. Try again.'); btn.disabled = false; return; }
     var xrp = me.profile.xrp || (me.wallets || []).filter(function(w){ return w && w.chain === 'xrp'; })[0];
     if (typeof xrp === 'object' && xrp) xrp = xrp.address || xrp.account || null;
-    if (!xrp) { setStatus('No XRP wallet linked yet. Link one on your profile first.'); btn.disabled = false; return; }
-    var cfgR = await fetch('data/sticker-book.json');
-    var cfg = await cfgR.json();
-    var sparkleAt = cfg.sparkle_at || 10;
-    setStatus('Reading your wallet on the chain…');
-    var nfts = await accountNfts(xrp);
-    /* Group by issuer:taxon. */
-    var byKey = {};
-    nfts.forEach(function(n){
-      var k = (n.Issuer || n.issuer) + ':' + (n.NFTokenTaxon != null ? n.NFTokenTaxon : n.nftoken_taxon);
-      (byKey[k] = byKey[k] || []).push(n);
-    });
-    book.innerHTML = '';
-    book.hidden = false;
-    for (var ri = 0; ri < cfg.rarities.length; ri++) {
-      var rar = cfg.rarities[ri];
-      var sec = document.createElement('section');
-      var h = document.createElement('h2');
-      h.textContent = rar.title;
-      sec.appendChild(h);
-      var blurb = document.createElement('p');
-      blurb.className = 'rarity-blurb';
-      blurb.textContent = rar.blurb || '';
-      sec.appendChild(blurb);
-      var grid = document.createElement('div');
-      grid.className = 'book-grid';
-      sec.appendChild(grid);
-      book.appendChild(sec);
-      if (rar.id === 'common') {
-        /* Common lives on this device for now (HordeBooks). The drop
-           stickers live on the Stickers page. */
-        var stampsR = await fetch('data/stamps.json');
-        var stamps = (await stampsR.json()).stamps || [];
-        var have = {};
-        try { have = (window.HordeBooks ? HordeBooks.load().stamps : {}) || {}; } catch (e) { have = {}; }
-        stamps.forEach(function(st){
-          var n = Number(have[st.id]) || 0;
-          if (n > 0) grid.appendChild(slotFound(st.img, st.title, n, n >= sparkleAt));
-          else grid.appendChild(slotMissing(st.title, 'sticker-drops.html'));
-        });
-        var note = document.createElement('p');
-        note.className = 'rarity-blurb';
-        note.innerHTML = 'Drop stickers live on the <a href="sticker-drops.html">Stickers</a> page.';
-        sec.appendChild(note);
-        continue;
-      }
-      for (var si = 0; si < (rar.stickers || []).length; si++) {
-        var st = rar.stickers[si];
-        var key = st.issuer + ':' + st.taxon;
-        var held = byKey[key] || [];
-        if (st.kind === 'per-token') {
-          /* Ultimate: one slot per 1-of-1 held, each with its own image. */
-          if (!held.length) { grid.appendChild(slotMissing(st.name, st.floor_url)); continue; }
-          var show = held.slice(0, 12);
-          for (var ti = 0; ti < show.length; ti++) {
-            var img = await tokenImage(show[ti]);
-            var nm = st.name;
-            grid.appendChild(slotFound(img, nm, 1, false));
-          }
-          if (held.length > show.length) {
-            var more = document.createElement('div');
-            more.className = 'slot missing';
-            more.innerHTML = '<span class="q">+' + (held.length - show.length) + '</span><span>more held</span>';
-            grid.appendChild(more);
-          }
-          continue;
-        }
-        if (!held.length) { grid.appendChild(slotMissing(st.name, st.floor_url)); continue; }
-        var img2 = st.img || null;
-        if (!img2) img2 = await tokenImage(held[0]);
-        grid.appendChild(slotFound(img2, st.name, held.length, held.length >= sparkleAt));
-      }
-    }
-    if (cfg.coming_soon && cfg.coming_soon.length) {
-      var cs = document.createElement('section');
-      var ch = document.createElement('h2');
-      ch.textContent = 'Coming soon';
-      cs.appendChild(ch);
-      cfg.coming_soon.forEach(function(c){
-        var p = document.createElement('p');
-        p.className = 'rarity-blurb';
-        p.textContent = c.name + ' — ' + (c.note || '');
-        cs.appendChild(p);
-      });
-      book.appendChild(cs);
-    }
-    /* WAX book. The WAX account lives on the same profile. If none is
-       linked, the book just says so and the XRP book still stands. */
     var wax = me.profile.wax || (me.wallets || []).filter(function(w){ return w && w.chain === 'wax'; })[0];
     if (typeof wax === 'object' && wax) wax = wax.address || wax.account || null;
+    if (!xrp && !wax) { setStatus('No wallet linked yet. Link an XRP or WAX wallet on your profile first.'); btn.disabled = false; return; }
+    var cfgR = await fetch('data/sticker-book.json');
+    var cfg = await cfgR.json();
+    var waxChR = await fetch('data/wax-chapters.json');
+    var waxCh = await waxChR.json();
+    var sparkleAt = cfg.sparkle_at || 10;
+    var byKey = {};
+    var nfts = [];
+    if (xrp) {
+      setStatus('Reading your XRP wallet on the chain…');
+      nfts = await accountNfts(xrp);
+      nfts.forEach(function(n){
+        var k = (n.Issuer || n.issuer) + ':' + (n.NFTokenTaxon != null ? n.NFTokenTaxon : n.nftoken_taxon);
+        (byKey[k] = byKey[k] || []).push(n);
+      });
+    }
+    var waxHeld = {};
+    var waxHeldByChapter = {};
+    var waxAssets = [];
     if (wax) {
       setStatus('Reading your WAX wallet…');
-      await renderWaxBook(wax, book, sparkleAt);
-      setStatus('Pulled from ' + xrp + ' — ' + nfts.length + ' XRP NFTs held. WAX wallet ' + wax + '.');
-    } else {
-      setStatus('Pulled from ' + xrp + ' — ' + nfts.length + ' NFTs held. No WAX wallet linked yet, link one on your profile to open the WAX book.');
+      waxAssets = await waxAssets(wax);
+      waxAssets.forEach(function(a){
+        var tid = a.template && a.template.template_id;
+        if (!tid) return;
+        waxHeld[tid] = (waxHeld[tid] || 0) + 1;
+        var sch = (a.schema && a.schema.schema_name) || '';
+        if (sch) {
+          if (!waxHeldByChapter[sch]) waxHeldByChapter[sch] = {};
+          waxHeldByChapter[sch][tid] = (waxHeldByChapter[sch][tid] || 0) + 1;
+        }
+      });
     }
+    state = { cfg: cfg, waxCh: waxCh, sparkleAt: sparkleAt, byKey: byKey, nfts: nfts, xrp: xrp, wax: wax, waxHeld: waxHeld, waxHeldByChapter: waxHeldByChapter };
+    renderDashboard();
+    book.hidden = false;
+    var bits = [];
+    if (xrp) bits.push(nfts.length + ' XRP NFTs');
+    if (wax) bits.push(waxAssets.length + ' WAX stickers');
+    setStatus('Pulled from your wallets — ' + bits.join(' and ') + '.');
     refresh.hidden = false;
   } catch (e) {
-    setStatus('Could not pull your wallet. Check your connection and try again.');
+    setStatus('Could not pull your wallets. Check your connection and try again.');
   }
   btn.disabled = false;
+}
+function renderDashboard(){
+  var book = document.getElementById('book');
+  book.innerHTML = '';
+  var cfg = state.cfg;
+  /* Overall header. */
+  var head = document.createElement('section');
+  var hh = document.createElement('h2');
+  hh.textContent = 'Your book';
+  head.appendChild(hh);
+  var hb = document.createElement('p');
+  hb.className = 'rarity-blurb';
+  var waxTotal = state.waxCh.total_templates || 0;
+  var waxOwned = 0;
+  Object.keys(state.waxHeldByChapter).forEach(function(sch){
+    if ((state.waxCh.chapters || {})[sch] != null) waxOwned += Object.keys(state.waxHeldByChapter[sch]).length;
+  });
+  hb.textContent = 'WAX book (byronartset1): ' + waxOwned + ' of ' + waxTotal + ' stickers across ' + (state.waxCh.chapter_count || 0) + ' chapters. Chapters with fewer than 10 stickers are set aside for now.';
+  head.appendChild(hb);
+  book.appendChild(head);
+  /* XRP rarity cards. */
+  var xrps = document.createElement('section');
+  var xh = document.createElement('h2');
+  xh.textContent = 'XRP rarities';
+  xrps.appendChild(xh);
+  var xgrid = document.createElement('div');
+  xgrid.className = 'dash-grid';
+  xrps.appendChild(xgrid);
+  book.appendChild(xrps);
+  cfg.rarities.forEach(function(rar){
+    var owned = 0, total = 0;
+    if (rar.id === 'common') {
+      try {
+        var stamps = (window.HordeBooks ? HordeBooks.load().stamps : {}) || {};
+        total = 27;
+        Object.keys(stamps).forEach(function(k){ if (Number(stamps[k]) > 0) owned++; });
+      } catch (e) { owned = 0; total = 27; }
+    } else {
+      (rar.stickers || []).forEach(function(st){
+        var key = st.issuer + ':' + st.taxon;
+        var held = state.byKey[key] || [];
+        if (st.kind === 'per-token') { total += Math.max(held.length, 1); owned += held.length; }
+        else { total += 1; if (held.length) owned += 1; }
+      });
+    }
+    xgrid.appendChild(dashCard(rar.title, owned, total, function(){ openXrpBinder(rar); }));
+  });
+  /* WAX chapter cards, with search + sort. */
+  var waxs = document.createElement('section');
+  var wh = document.createElement('h2');
+  wh.textContent = 'WAX book — byronartset1';
+  waxs.appendChild(wh);
+  var wb = document.createElement('p');
+  wb.className = 'rarity-blurb';
+  wb.textContent = 'Each chapter is a category inside the collection. Tap one to open its binder. Sorted by closest to complete first, so your next finish is at the top.';
+  waxs.appendChild(wb);
+  var tools = document.createElement('div');
+  tools.className = 'dash-tools';
+  tools.innerHTML = '<input type="search" id="wax-search" placeholder="Find a chapter…" aria-label="Find a chapter"><select id="wax-sort" aria-label="Sort chapters"><option value="pct">Closest to complete</option><option value="alpha">A to Z</option><option value="owned">Most owned</option></select><label><input type="checkbox" id="wax-miss"> Has missing</label>';
+  waxs.appendChild(tools);
+  var wgrid = document.createElement('div');
+  wgrid.className = 'dash-grid';
+  waxs.appendChild(wgrid);
+  book.appendChild(waxs);
+  var chapters = Object.keys(state.waxCh.chapters || {}).map(function(name){
+    var total = state.waxCh.chapters[name];
+    var held = state.waxHeldByChapter[name] || {};
+    return { name: name, total: total, owned: Object.keys(held).length };
+  });
+  function drawChapters(){
+    var q = (document.getElementById('wax-search').value || '').toLowerCase();
+    var sort = document.getElementById('wax-sort').value;
+    var missOnly = document.getElementById('wax-miss').checked;
+    var list = chapters.filter(function(c){
+      if (q && c.name.toLowerCase().indexOf(q) === -1) return false;
+      if (missOnly && c.owned >= c.total) return false;
+      return true;
+    });
+    list.sort(function(a, b){
+      if (sort === 'alpha') return a.name.localeCompare(b.name);
+      if (sort === 'owned') return b.owned - a.owned || a.name.localeCompare(b.name);
+      var pa = a.total ? a.owned / a.total : 0, pb = b.total ? b.owned / b.total : 0;
+      if (pb !== pa) return pb - pa;
+      return b.owned - a.owned || a.name.localeCompare(b.name);
+    });
+    wgrid.innerHTML = '';
+    if (!list.length) {
+      var none = document.createElement('p');
+      none.className = 'rarity-blurb';
+      none.textContent = 'No chapters match.';
+      wgrid.appendChild(none);
+      return;
+    }
+    list.forEach(function(c){
+      wgrid.appendChild(dashCard(c.name, c.owned, c.total, function(){ openWaxBinder(c.name); }));
+    });
+  }
+  document.getElementById('wax-search').addEventListener('input', drawChapters);
+  document.getElementById('wax-sort').addEventListener('change', drawChapters);
+  document.getElementById('wax-miss').addEventListener('change', drawChapters);
+  drawChapters();
+  /* Coming soon. */
+  if (cfg.coming_soon && cfg.coming_soon.length) {
+    var cs = document.createElement('section');
+    var ch = document.createElement('h2');
+    ch.textContent = 'Coming soon';
+    cs.appendChild(ch);
+    cfg.coming_soon.forEach(function(c){
+      var p = document.createElement('p');
+      p.className = 'rarity-blurb';
+      p.textContent = c.name + ' — ' + (c.note || '');
+      cs.appendChild(p);
+    });
+    book.appendChild(cs);
+  }
+}
+async function openXrpBinder(rar){
+  var book = document.getElementById('book');
+  var slots = [];
+  if (rar.id === 'common') {
+    var stampsR = await fetch('data/stamps.json');
+    var stamps = (await stampsR.json()).stamps || [];
+    var have = {};
+    try { have = (window.HordeBooks ? HordeBooks.load().stamps : {}) || {}; } catch (e) { have = {}; }
+    stamps.forEach(function(st, i){
+      var n = Number(have[st.id]) || 0;
+      if (n > 0) slots.push({ missing: false, img: st.img, name: st.title, count: n, sparkle: n >= state.sparkleAt });
+      else slots.push({ missing: true, num: i + 1, name: st.title, floor: 'sticker-drops.html' });
+    });
+    renderBinder(book, rar.title, rar.blurb || '', slots, renderDashboard);
+    return;
+  }
+  var idx = 0;
+  for (var si = 0; si < (rar.stickers || []).length; si++) {
+    var st = rar.stickers[si];
+    idx++;
+    var key = st.issuer + ':' + st.taxon;
+    var held = state.byKey[key] || [];
+    if (st.kind === 'per-token') {
+      if (!held.length) { slots.push({ missing: true, num: idx, name: st.name, floor: st.floor_url }); continue; }
+      for (var ti = 0; ti < held.length; ti++) {
+        var img = await tokenImage(held[ti]);
+        slots.push({ missing: false, img: img, name: st.name, count: 1, sparkle: false });
+      }
+      continue;
+    }
+    if (!held.length) { slots.push({ missing: true, num: idx, name: st.name, floor: st.floor_url }); continue; }
+    var img2 = st.img || await tokenImage(held[0]);
+    slots.push({ missing: false, img: img2, name: st.name, count: held.length, sparkle: held.length >= state.sparkleAt });
+  }
+  renderBinder(book, rar.title, rar.blurb || '', slots, renderDashboard);
+}
+async function openWaxBinder(name){
+  var book = document.getElementById('book');
+  var host = document.createElement('div');
+  book.innerHTML = '';
+  book.appendChild(host);
+  var loading = document.createElement('p');
+  loading.className = 'rarity-blurb';
+  loading.textContent = 'Opening ' + name + '…';
+  host.appendChild(loading);
+  try {
+    var templates = await waxTemplates(name);
+    templates.sort(function(a, b){
+      return String((a.immutable_data || {}).name || '').localeCompare(String((b.immutable_data || {}).name || ''));
+    });
+    var slots = templates.map(function(t, i){
+      var data = t.immutable_data || {};
+      var nm = data.name || ('Template ' + t.template_id);
+      var n = state.waxHeld[t.template_id] || 0;
+      if (n > 0) return { missing: false, img: waxImg(data.img), name: nm, count: n, sparkle: n >= state.sparkleAt };
+      return { missing: true, num: i + 1, name: nm, floor: 'https://wax.atomichub.io/market?collection_name=byronartset1&template_id=' + t.template_id };
+    });
+    var total = templates.length;
+    var owned = slots.filter(function(s){ return !s.missing; }).length;
+    renderBinder(book, name, owned + ' of ' + total + ' held. Tap a numbered slot to buy the floor piece.', slots, renderDashboard);
+  } catch (e) {
+    host.innerHTML = '<p class="rarity-blurb">Could not open this chapter. Try again.</p><p><button class="btn ghost" onclick="void(0)" id="wax-back">Back to the dashboard</button></p>';
+    document.getElementById('wax-back').addEventListener('click', renderDashboard);
+  }
 }
 document.getElementById('view-btn').addEventListener('click', renderBook);
 document.getElementById('refresh-btn').addEventListener('click', renderBook);
