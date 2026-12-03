@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Book - Artist Byron</title>
 <meta name="description" content="Your sticker book, pulled live from your wallet. Hold the NFT and the sticker is yours. Don't have one and it shows an ugly mark, tap it to buy the floor piece and cover it up.">
-<link rel="stylesheet" href="style.css?v=351">
+<link rel="stylesheet" href="style.css?v=352">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -33,17 +33,24 @@
 #lb.open{display:flex}
 #lb .lb-box{background:#221f1d;border:1px solid var(--line);border-radius:12px;max-width:520px;width:100%;padding:18px;text-align:center}
 #lb img{max-width:100%;border-radius:10px;background:#e9e1cf;display:block}
+.chapter-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer;color:inherit;font:inherit}
+.chapter-row:hover{border-color:var(--gold)}
+.chapter-row .ch-name{font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chapter-row .ch-count{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.chapter-row .ch-held{color:var(--gold);font-weight:700}
+.chapter-body{margin-top:10px}
+.chapter-body .book-grid{margin-top:0}
 </style>
 </head>
 <body>
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="minion-001.html" class="crypto-only">Minion 001</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><span class="nav-drop"><a href="profile.html">Profile</a><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1>Sticker Book</h1>
-  <p>Your sticker book, pulled live from your wallet. Hold the NFT and the sticker is yours. Don't have one and it shows an ugly mark. Tap the ugly mark to buy the floor piece and cover it up. XRP first, WAX coming.</p>
+  <p>Your sticker book, pulled live from your wallet. Hold the NFT and the sticker is yours. Don't have one and it shows an ugly mark. Tap the ugly mark to buy the floor piece and cover it up. XRP first, then the WAX book, byronartset1, one chapter per category.</p>
 
   <section class="card" id="cta-card">
     <h2 style="margin-top:0">View my sticker book</h2>
-    <p style="margin:.2em 0 .8em">Tap the button and the page pulls your linked XRP wallet, reads what you hold from the chain, and shows your book. Nothing is saved, it reads fresh every time.</p>
+    <p style="margin:.2em 0 .8em">Tap the button and the page pulls your linked XRP and WAX wallets, reads what you hold from the chain, and shows your book. Nothing is saved, it reads fresh every time.</p>
     <p><button class="btn" id="view-btn">View my sticker book</button> <button class="btn ghost" id="refresh-btn" hidden>Refresh</button></p>
     <p id="view-status"></p>
   </section>
@@ -63,7 +70,9 @@
    ugly mark that links to the floor, so you can buy the piece and cover
    it up. Hold 10 of a collection and the sticker sparkles. The sticker
    follows the NFT: sell the NFT and it leaves your book, buy it and it
-   appears in yours. WAX comes later; this view is XRP first. */
+   appears in yours. The WAX book (byronartset1, 3 Dec 2026) reads the
+   member's linked WAX account from AtomicAssets: the book is the
+   collection, each chapter is a category/schema inside it. */
 var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
 var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
 var RPC = 'https://xrplcluster.com/';
@@ -120,6 +129,141 @@ async function accountNfts(addr){
     if (!marker) break;
   }
   return all;
+}
+/* WAX book — byronartset1 (Byron, 3 Dec 2026). The book is the
+   collection, each chapter is a category/schema inside it. The page pulls
+   the member's linked WAX account, reads its byronartset1 holdings from
+   AtomicAssets, and lists the chapters. Tap a chapter to open it: the
+   templates you hold show as found slots, the ones you don't show an ugly
+   mark that links to the AtomicHub market for that template, so you can
+   buy the floor piece and cover it up. */
+var WAX_AA = 'https://wax.api.atomicassets.io/atomicassets/v1';
+async function waxAssets(wax){
+  var all = [];
+  for (var page = 1; page <= 5; page++) {
+    var r = await fetch(WAX_AA + '/assets?owner=' + encodeURIComponent(wax) + '&collection_name=byronartset1&limit=1000&page=' + page);
+    var j = await r.json();
+    var list = (j && j.data) || [];
+    all = all.concat(list);
+    if (list.length < 1000) break;
+  }
+  return all;
+}
+async function waxSchemas(){
+  var r = await fetch(WAX_AA + '/schemas?collection_name=byronartset1&limit=1000');
+  var j = await r.json();
+  return (j && j.data) || [];
+}
+async function waxTemplates(schema){
+  var all = [];
+  for (var page = 1; page <= 3; page++) {
+    var r = await fetch(WAX_AA + '/templates?collection_name=byronartset1&schema_name=' + encodeURIComponent(schema) + '&limit=1000&page=' + page);
+    var j = await r.json();
+    var list = (j && j.data) || [];
+    all = all.concat(list);
+    if (list.length < 1000) break;
+  }
+  return all;
+}
+function waxImg(cid){
+  if (!cid) return null;
+  if (cid.indexOf('ipfs://') === 0) return 'https://gateway.pinata.cloud/ipfs/' + cid.slice(7);
+  if (cid.indexOf('http') === 0) return cid;
+  return 'https://gateway.pinata.cloud/ipfs/' + cid;
+}
+async function renderWaxBook(wax, book, sparkleAt){
+  var sec = document.createElement('section');
+  var h = document.createElement('h2');
+  h.textContent = 'WAX Book — byronartset1';
+  sec.appendChild(h);
+  var blurb = document.createElement('p');
+  blurb.className = 'rarity-blurb';
+  blurb.textContent = 'The book is the collection. Each chapter is a category inside it. Tap a chapter to open it. Hold the sticker and it shows, miss it and it shows an ugly mark that links to the market.';
+  sec.appendChild(blurb);
+  book.appendChild(sec);
+  var list = document.createElement('div');
+  sec.appendChild(list);
+  try {
+    var schemas = await waxSchemas();
+    var assets = await waxAssets(wax);
+    /* Group the member's holdings by chapter (schema) and by template. */
+    var heldByTemplate = {};
+    var heldByChapter = {};
+    assets.forEach(function(a){
+      var tid = a.template && a.template.template_id;
+      if (!tid) return;
+      heldByTemplate[tid] = (heldByTemplate[tid] || 0) + 1;
+      var sch = (a.schema && a.schema.schema_name) || '';
+      if (sch) heldByChapter[sch] = (heldByChapter[sch] || 0) + 1;
+    });
+    var names = schemas.map(function(s){ return s.schema_name; }).filter(Boolean);
+    names.sort(function(a, b){
+      var ha = heldByChapter[a] || 0, hb = heldByChapter[b] || 0;
+      if (hb !== ha) return hb - ha;
+      return a.localeCompare(b);
+    });
+    if (!names.length) {
+      var p = document.createElement('p');
+      p.className = 'rarity-blurb';
+      p.textContent = 'No chapters found.';
+      list.appendChild(p);
+      return;
+    }
+    names.forEach(function(name){
+      var held = heldByChapter[name] || 0;
+      var row = document.createElement('button');
+      row.className = 'chapter-row';
+      row.type = 'button';
+      row.innerHTML = '<span class="ch-name">' + esc(name) + '</span><span class="ch-count">' + (held ? '<span class="ch-held">' + held + ' held</span>' : 'not started') + '</span>';
+      var body = null;
+      var opened = false;
+      row.addEventListener('click', async function(){
+        if (opened) { if (body) body.remove(); body = null; opened = false; return; }
+        opened = true;
+        body = document.createElement('div');
+        body.className = 'chapter-body';
+        body.innerHTML = '<p class="rarity-blurb">Opening the chapter…</p>';
+        row.after(body);
+        try {
+          var templates = await waxTemplates(name);
+          body.innerHTML = '';
+          var grid = document.createElement('div');
+          grid.className = 'book-grid';
+          body.appendChild(grid);
+          templates.sort(function(a, b){
+            var ha = heldByTemplate[a.template_id] ? 1 : 0, hb = heldByTemplate[b.template_id] ? 1 : 0;
+            if (hb !== ha) return hb - ha;
+            return String((a.immutable_data || {}).name || '').localeCompare(String((b.immutable_data || {}).name || ''));
+          });
+          templates.forEach(function(t){
+            var data = t.immutable_data || {};
+            var nm = data.name || ('Template ' + t.template_id);
+            var n = heldByTemplate[t.template_id] || 0;
+            if (n > 0) grid.appendChild(slotFound(waxImg(data.img), nm, n, n >= sparkleAt));
+            else {
+              var a = document.createElement('a');
+              a.className = 'slot missing';
+              a.href = 'https://wax.atomichub.io/market?collection_name=byronartset1&template_id=' + t.template_id;
+              a.innerHTML = '<span class="q">?</span><span class="miss">MISSING</span><span>' + esc(nm) + '</span>';
+              grid.appendChild(a);
+            }
+          });
+          var cnt = document.createElement('p');
+          cnt.className = 'rarity-blurb';
+          cnt.textContent = held + ' held of ' + templates.length + ' in this chapter.';
+          body.appendChild(cnt);
+        } catch (e) {
+          body.innerHTML = '<p class="rarity-blurb">Could not open this chapter. Try again.</p>';
+        }
+      });
+      list.appendChild(row);
+    });
+  } catch (e) {
+    var err = document.createElement('p');
+    err.className = 'rarity-blurb';
+    err.textContent = 'Could not pull your WAX wallet. Check your connection and try again.';
+    list.appendChild(err);
+  }
 }
 function slotFound(img, name, count, sparkle){
   var d = document.createElement('div');
@@ -245,7 +389,17 @@ async function renderBook(){
       });
       book.appendChild(cs);
     }
-    setStatus('Pulled from ' + xrp + ' — ' + nfts.length + ' NFTs held. WAX coming.');
+    /* WAX book. The WAX account lives on the same profile. If none is
+       linked, the book just says so and the XRP book still stands. */
+    var wax = me.profile.wax || (me.wallets || []).filter(function(w){ return w && w.chain === 'wax'; })[0];
+    if (typeof wax === 'object' && wax) wax = wax.address || wax.account || null;
+    if (wax) {
+      setStatus('Reading your WAX wallet…');
+      await renderWaxBook(wax, book, sparkleAt);
+      setStatus('Pulled from ' + xrp + ' — ' + nfts.length + ' XRP NFTs held. WAX wallet ' + wax + '.');
+    } else {
+      setStatus('Pulled from ' + xrp + ' — ' + nfts.length + ' NFTs held. No WAX wallet linked yet, link one on your profile to open the WAX book.');
+    }
     refresh.hidden = false;
   } catch (e) {
     setStatus('Could not pull your wallet. Check your connection and try again.');
