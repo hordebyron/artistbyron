@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=358">
+<link rel="stylesheet" href="style.css?v=359">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -59,6 +59,23 @@
 </script>
 
 <p class="horde-intro">The Horde is my crew. Collectors, regulars, and anyone who shows up for the art.</p>
+
+<section class="card hero-card crypto-gated" id="drop-hero" hidden>
+  <div class="mg-grid">
+    <a href="conqueror.html" class="hero-drop-link"><img class="hero-drop-img" src="https://gateway.pinata.cloud/ipfs/QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF" alt="Conqueror, ink on paper"></a>
+    <div class="mg-side">
+      <p class="mg-live">NEW DROP</p>
+      <p class="mg-free">FREE MINT</p>
+      <h2>Conqueror</h2>
+      <p class="mg-words">When giants fall we stand on their skulls. Free for registered members, one free total, pick WAX, XRP or Base.</p>
+      <p class="mg-free-left" id="drop-free-label">FREE ENDS IN</p>
+      <div class="mg-timer" id="drop-countdown" aria-live="off"><span class="mg-tbox"><b>23</b><i>hrs</i></span><span class="mg-tbox"><b>59</b><i>min</i></span><span class="mg-tbox"><b>59</b><i>sec</i></span></div>
+      <p class="mg-left" id="drop-count"><b>0</b> of 20 minted</p>
+      <p class="btn-row"><a class="btn mg-claim" href="conqueror.html">Mint the Conqueror</a></p>
+      <p class="small">Free until 4 Dec, 2:00 PM. Then paid until 6 Dec, when the price doubles.</p>
+    </div>
+  </div>
+</section>
 
 <section class="card hero-card" id="sticker-hero">
   <div class="mg-grid">
@@ -231,6 +248,8 @@
   var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
   if (!hasWallet) return;
   document.querySelectorAll('.crypto-gated').forEach(function (el) { el.hidden = false; });
+  var sh = document.getElementById('sticker-hero');
+  if (sh) sh.hidden = true;
   var locked = document.getElementById('crypto-locked');
   if (locked) locked.hidden = true;
 })();
@@ -315,6 +334,44 @@
         if (d && typeof d.claimed === 'number') {
           var left = Math.max(0, 20 - d.claimed);
           c.innerHTML = '<b>' + left + '</b> FREE LEFT &middot; ' + d.claimed + ' of 20 claimed';
+        }
+      })
+      .catch(function(){});
+  }
+})();
+</script>
+
+<script>
+/* Conqueror drop free window: free mints end Fri 4 Dec 2026, 2:00 PM Byron's
+   clock (UTC-5), 24 hours from the 3 Dec launch. Ticks every second; at zero
+   it says the free window ended. The minted count paints from
+   data/conqueror-counter.json. Only runs for the drop hero, which the
+   crypto gate shows to wallet visitors. */
+(function(){
+  var el = document.getElementById('drop-countdown');
+  if (el) {
+    var end = new Date('2026-12-04T14:00:00-05:00').getTime();
+    var lab = document.getElementById('drop-free-label');
+    function tick(){
+      var left = end - Date.now();
+      if (left <= 0) { el.innerHTML = 'Free window ended'; el.classList.add('mg-ended'); if (lab) lab.style.display = 'none'; return; }
+      var s = Math.floor(left / 1000);
+      var h = Math.floor(s / 3600); s -= h * 3600;
+      var m = Math.floor(s / 60); s -= m * 60;
+      el.innerHTML = '<span class="mg-tbox"><b>' + h + '</b><i>' + (h === 1 ? 'hr' : 'hrs') + '</i></span>'
+        + '<span class="mg-tbox"><b>' + m + '</b><i>min</i></span>'
+        + '<span class="mg-tbox"><b>' + s + '</b><i>sec</i></span>';
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+  var c = document.getElementById('drop-count');
+  if (c) {
+    fetch('data/conqueror-counter.json?t=' + Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && typeof d.total === 'number') {
+          c.innerHTML = '<b>' + d.total + '</b> of 20 minted';
         }
       })
       .catch(function(){});
