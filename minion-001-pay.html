@@ -6,7 +6,7 @@
 <!-- Minion 001 NoName (Axe Ready) pay page for XRP, Base and Solana: the buyer pays the Horde, then the minions mint the Minion to them. The chain and tier come from ?chain= and ?tier= in the address. Prices are fixed at setup from the live rate (27 Nov 2026), the same as the WAX drops. -->
 <title>Axe Ready - Minion 001 - pay</title>
 <meta name="description" content="Mint Minion 001 NoName, Axe Ready, with XRP, ETH or SOL. Members pay 0.53 XRP, 0.00029927 ETH or 0.0069 SOL, everyone else pays double. You pay, the minions mint your Minion to you.">
-<link rel="stylesheet" href="style.css?v=357">
+<link rel="stylesheet" href="style.css?v=367">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -71,12 +71,14 @@ var PAY_CONFIGS = {
   base: {
     label: 'Base (ETH)', symbol: 'ETH',
     payTo: '0xa0a290233b72232687055Cf9A01C0A30Ec42950D',
+    memo: 'MINION-001',
     member: { amount: '0.00029927', wei: '299265005147358', blurb: 'Registered Horde member price, 0.00029927 ETH.' },
     public: { amount: '0.00059853', wei: '598530010294716', blurb: 'Everyone price, 0.00059853 ETH.' }
   },
   sol: {
     label: 'Solana', symbol: 'SOL',
     payTo: 'JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9',
+    memo: 'MINION-001',
     member: { amount: '0.0069', lamports: 6900000, blurb: 'Registered Horde member price, 0.0069 SOL.' },
     public: { amount: '0.0139', lamports: 13900000, blurb: 'Everyone price, 0.0139 SOL.' }
   }
@@ -98,12 +100,22 @@ var tellMinions = document.getElementById('tell-minions');
 var manualNote = document.getElementById('manual-note');
 var xrpOfferNote = document.getElementById('xrp-offer-note');
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function isMember(){
-  try {
-    var p = JSON.parse(localStorage.getItem('horde_profile') || 'null');
-    var r = JSON.parse(localStorage.getItem('horde_registration') || 'null');
-    return !!(p || r);
-  } catch (e) { return false; }
+/* H9 fix (3 Dec 2026): the member price is DISPLAYED only when the
+   visitor holds a session the server verifies (member-lookup read-own
+   checks the token against profile_sessions). The old check — a
+   localStorage key anyone can set in the console — is gone. This is
+   display only: the watcher and the mint script re-derive the tier
+   server-side from the payer's wallet, so even a forged page cannot buy
+   the member price. No verified session = the everyone price is shown. */
+var MEMBER_LOOKUP_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/member-lookup';
+function verifyMemberSession(){
+  var tok = null;
+  try { var s = JSON.parse(localStorage.getItem('horde_session') || 'null'); tok = s && s.token; } catch (e) {}
+  if (!tok) return Promise.resolve(null);
+  return fetch(MEMBER_LOOKUP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY }, body: JSON.stringify({ action: 'read-own', token: tok }) })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ return (j && j.ok && j.profile && j.profile.profile_no) ? j.profile.profile_no : null; })
+    .catch(function(){ return null; });
 }
 var xrpKit = null;
 var qrLibPromise = null;
@@ -276,7 +288,7 @@ async function payBase(){
   var accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
   var from = accounts && accounts[0];
   if (!from) throw new Error('no account was shared');
-  var txHash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: from, to: C.payTo, value: '0x' + BigInt(T.wei).toString(16) }] });
+  var txHash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: from, to: C.payTo, value: '0x' + BigInt(T.wei).toString(16), data: '0x' + hexEncode(C.memo) }] });
   showPaid(txHash, from);
 }
 function solPayUri(){
@@ -362,7 +374,12 @@ async function paySol(){
      request"). Rebuilding from the address string keeps every key in the
      transaction an instance of the page's PublicKey class. */
   var from = new solanaWeb3.PublicKey(provider.publicKey.toBase58());
-  var tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: from, toPubkey: new solanaWeb3.PublicKey(C.payTo), lamports: T.lamports }));
+  /* H10 fix (3 Dec 2026): the in-page Phantom flow now carries the same
+     Memo instruction the QR path already sends (memo=MINION-001), so the
+     payment is identifiable on chain. Without it, amount + destination
+     alone cannot say which drop a SOL payment was for. */
+  var tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: from, toPubkey: new solanaWeb3.PublicKey(C.payTo), lamports: T.lamports }))
+    .add(new solanaWeb3.TransactionInstruction({ keys: [{ pubkey: from, isSigner: true, isWritable: false }], programId: new solanaWeb3.PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'), data: Buffer.from(C.memo, 'utf8') }));
   tx.feePayer = from;
   tx.recentBlockhash = bh.blockhash;
   if (bh.lastValidBlockHeight) tx.lastValidBlockHeight = bh.lastValidBlockHeight;
@@ -378,6 +395,32 @@ function init(){
     payBtn.disabled = true;
     return;
   }
+  /* Member price: shown only after the server verifies the session
+     (see verifyMemberSession). While that check runs, Pay stays
+     disabled and the member price is not offered. If the session is
+     missing, expired, or rejected, the page falls back to the everyone
+     price instead of blocking — the member can log in and come back,
+     or just pay the everyone price. */
+  if (TIER === 'member') {
+    payBlurb.textContent = 'Checking your membership…';
+    setStatus('Checking your membership…');
+    payBtn.disabled = true;
+    verifyMemberSession().then(function(profileNo){
+      if (profileNo) {
+        finishInit();
+      } else {
+        TIER = 'public';
+        T = C.public;
+        payBlurb.textContent = T.blurb + ' Your Minion 001 mints after you pay. Five per wallet, 100 total across all chains.';
+        setStatus('The member price is for logged-in registered members only — log in and come back for it, or pay the everyone price of ' + C.public.amount + ' ' + C.symbol + ' here.');
+        finishInit();
+      }
+    });
+    return;
+  }
+  finishInit();
+}
+function finishInit(){
   payBlurb.textContent = T.blurb + ' Your Minion 001 mints after you pay. Five per wallet, 100 total across all chains.';
   document.getElementById('info-chain').textContent = C.label;
   document.getElementById('info-price').textContent = T.amount + ' ' + C.symbol + (TIER === 'member' ? ' (member)' : ' (everyone)');
@@ -385,12 +428,6 @@ function init(){
   var walletName = CHAIN === 'xrp' ? 'Xaman or Joey' : CHAIN === 'base' ? 'your Base wallet (MetaMask, Phantom, or any EVM wallet)' : 'Phantom';
   payHow.textContent = 'Tap Pay and approve it in ' + walletName + '. ' + (CHAIN === 'xrp' ? 'The amount, the address, and the note MINION-001 are already filled in. After you pay, your Minion is minted automatically within a few minutes, then accept the free offer in your wallet.' : 'After you pay, copy the payment details below and paste them in #general on the Horde Discord so your Minion gets minted to your address.');
   if (CHAIN === 'xrp') manualNote.textContent = 'No wallet on this device? Send the exact amount above to the address above yourself, with the note MINION-001. Your Minion is minted automatically within a few minutes, then accept the free offer in your wallet.';
-  if (TIER === 'member' && !isMember()) {
-    setStatus('The member price is for registered Horde members only. Register first, then come back, or pay the everyone price of ' + C.public.amount + ' ' + C.symbol + '.');
-    payBtn.disabled = true;
-    payBtn.textContent = 'Members only';
-    return;
-  }
   if (Date.now() < LAUNCH) {
     setStatus('The mint opens at 1:00 PM, Friday 27 November 2026. Come back then.');
     payBtn.disabled = true;

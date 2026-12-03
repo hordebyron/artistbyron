@@ -48,7 +48,7 @@
   .prod.feature{grid-template-columns:220px 1fr;gap:22px}
 }
 </style>
-<link rel="stylesheet" href="style.css?v=357">
+<link rel="stylesheet" href="style.css?v=367">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -684,7 +684,7 @@
     if (result._attempt !== my) return;
     var from = accounts && accounts[0];
     if (!from) throw new Error('no account was shared');
-    var txHash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: from, to: o.wallet, value: '0x' + BigInt(ethToWei(o.amount)).toString(16) }] });
+    var txHash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: from, to: o.wallet, value: '0x' + BigInt(ethToWei(o.amount)).toString(16), data: '0x' + hexEncode(o.memo) }] });
     setR(result, paidHtml(o, txHash), my);
   }
   /* ---------- SOL: injected Solana provider, else Solana Pay QR ---------- */
@@ -749,7 +749,11 @@
        request"). Rebuilding from the address string keeps every key in the
        transaction an instance of the page's PublicKey class. */
     var fromKey = new solanaWeb3.PublicKey(from.toBase58());
-    var tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: fromKey, toPubkey: new solanaWeb3.PublicKey(o.wallet), lamports: solToLamports(o.amount) }));
+    /* H10 fix (3 Dec 2026): the in-page Phantom flow now carries the same
+       Memo instruction the QR path already sends, so the payment is
+       identifiable on chain. */
+    var tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: fromKey, toPubkey: new solanaWeb3.PublicKey(o.wallet), lamports: solToLamports(o.amount) }))
+      .add(new solanaWeb3.TransactionInstruction({ keys: [{ pubkey: fromKey, isSigner: true, isWritable: false }], programId: new solanaWeb3.PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'), data: Buffer.from(o.memo, 'utf8') }));
     tx.feePayer = fromKey;
     tx.recentBlockhash = bh.blockhash;
     if (bh.lastValidBlockHeight) tx.lastValidBlockHeight = bh.lastValidBlockHeight;

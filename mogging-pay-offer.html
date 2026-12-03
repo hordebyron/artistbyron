@@ -10,7 +10,7 @@
      atomically, paying the 28M $HORDE as the offer price. Price is fixed at setup, 28,000,000 $HORDE (Byron, 2 Dec 2026). -->
 <title>Mogging - get it with $HORDE</title>
 <meta name="description" content="Get Mogging, ink on paper, with $HORDE on XRP. 28,000,000 $HORDE. Reserve your piece, then accept the offer in Xaman - no payment to send.">
-<link rel="stylesheet" href="style.css?v=357">
+<link rel="stylesheet" href="style.css?v=367">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -84,8 +84,11 @@ var HORDE_ISSUER = 'rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR';
 var AMOUNT_VALUE = '28000000';
 var AMOUNT_LABEL = '28,000,000 $HORDE';
 var XRPL_RPC = 'https://xrplcluster.com';
-var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/rest/v1/mogging_claims';
-var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+// Reservations go through the claim-drop Edge Function now (C1 fix,
+// 3 Dec 2026) -- see reserve() below. The claims tables no longer
+// accept any direct write from the browser.
+var CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+var DROP = 'mogging';
 var buyerInput = document.getElementById('buyer-addr');
 var reserveBtn = document.getElementById('reserve-btn');
 var reserveStatus = document.getElementById('reserve-status');
@@ -216,24 +219,29 @@ async function reserve(){
     // Already have a live offer? Skip straight to it.
     var existing = await findOffer(buyerAddr);
     if (existing) { showOffer(existing); reserveBtn.disabled = false; reserveBtn.textContent = 'Reserve my piece'; return; }
-    var profileNo = null;
-    try {
-      var p = JSON.parse(localStorage.getItem('horde_profile') || 'null');
-      if (p && p.profile_no) profileNo = p.profile_no;
-    } catch (e) {}
-    var r = await fetch(SB_URL, {
+    // Reservations go through the claim-drop Edge Function now (C1 fix,
+    // 3 Dec 2026): it checks supply and one-live-per-wallet server-side,
+    // and when you are logged in it checks the wallet sits on your
+    // profile. Paid drops stay open to buyers without a login: no
+    // session token just means an anonymous reservation, as before.
+    var token = '';
+    try { var s = JSON.parse(localStorage.getItem('horde_session') || 'null'); token = (s && s.token) || ''; } catch (e) {}
+    var reqBody = { action: 'reserve', drop: DROP, wallet: buyerAddr };
+    if (token) reqBody.token = token;
+    var r = await fetch(CLAIM_FN, {
       method: 'POST',
-      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ wallet: buyerAddr, profile_no: profileNo })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reqBody)
     });
-    if (r.status === 409) {
+    var rj = await r.json().catch(function(){ return null; });
+    if (r.status === 409 && rj && rj.error === 'already_reserved') {
       // One live reservation per wallet: you already have one. Poll for it.
-      reserveStatus.textContent = 'You already have a piece reserved. Looking for your offer…';
+      reserveStatus.textContent = rj.message || 'You already have a piece reserved. Looking for your offer…';
       startPolling();
       reserveBtn.disabled = false; reserveBtn.textContent = 'Reserve my piece';
       return;
     }
-    if (!r.ok) throw new Error('the reservation did not go through (status ' + r.status + ')');
+    if (!r.ok) throw new Error((rj && (rj.message || rj.error)) ? (rj.message || rj.error) : ('the reservation did not go through (status ' + r.status + ')'));
     reserveStatus.textContent = 'Reserved. Your piece is being minted and offered - usually a few minutes. Checking…';
     offerCard.hidden = false;
     offerInfo.textContent = 'Looking for your offer…';

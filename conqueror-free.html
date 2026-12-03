@@ -13,7 +13,7 @@
      straight to the wallet. Solana has no free leg yet. -->
 <title>Conqueror - claim your free one</title>
 <meta name="description" content="Registered Horde members get one free Conqueror, their pick of XRP, WAX or Base. One per member, from the same 20 editions.">
-<link rel="stylesheet" href="style.css?v=358">
+<link rel="stylesheet" href="style.css?v=367">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -84,8 +84,13 @@ var CHAINS = {
   wax: { label: 'WAX', note: 'On WAX your piece mints straight to your WAX account.', walletKey: 'wax', placeholder: 'yourname.wam' },
   base: { label: 'Base (ETH)', note: 'On Base your piece mints straight to your Base wallet.', walletKey: 'base', placeholder: '0x...' }
 };
-var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/rest/v1/conqueror_free_claims';
-var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+// Claims go through the claim-drop Edge Function now (C1 fix, 3 Dec
+// 2026): the function checks the login token, takes the profile
+// number from it, verifies the wallet sits on that profile, and
+// checks the free window and the 20 supply server-side. The claim
+// tables no longer accept any direct write from the browser.
+var CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+var DROP = 'conqueror';
 var params = new URLSearchParams(location.search);
 var CHAIN = (params.get('chain') || '').toLowerCase();
 var C = CHAINS[CHAIN] || null;
@@ -109,6 +114,12 @@ function validAddr(chain, a){
 function readLocal(key){
   try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v || null; } catch (e) { return null; }
 }
+function sessionToken(){
+  // The login token, from the session the login page saved. The claim
+  // function checks it and takes the profile number from it -- the page
+  // never sends a profile number of its own any more.
+  try { var s = JSON.parse(localStorage.getItem('horde_session') || 'null'); return (s && s.token) || ''; } catch (e) { return ''; }
+}
 function loadProfile(){
   // Login lives in three keys on this site and each page used to check a
   // different one, so a member could be logged in on their profile and
@@ -131,12 +142,19 @@ function loadProfile(){
   };
 }
 async function readClaim(){
-  var r = await fetch(SB_URL + '?profile_no=eq.' + profileNo + '&select=profile_no,chain,wallet,status,mint,token_id,asset_id', {
-    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+  // The claim tables no longer answer the browser key at all (C1 fix,
+  // 3 Dec 2026). Ask the claim-drop function, which answers with the
+  // caller's own row only -- the profile comes from the login token.
+  var token = sessionToken();
+  if (!token) return null;
+  var r = await fetch(CLAIM_FN, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'status', drop: DROP, token: token })
   });
   if (!r.ok) throw new Error('the registry did not answer (status ' + r.status + ')');
-  var rows = await r.json();
-  return rows && rows.length ? rows[0] : null;
+  var j = await r.json();
+  return (j && j.claimed && j.row) ? j.row : null;
 }
 function showXrpAccept(tokenId){
   var panel = document.getElementById('xrp-accept');
@@ -204,18 +222,14 @@ async function claim(){
   try {
     var existing = await readClaim();
     if (existing) { showClaimed(existing); return; }
-    var r = await fetch(SB_URL, {
+    var r = await fetch(CLAIM_FN, {
       method: 'POST',
-      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ profile_no: profileNo, chain: CHAIN, wallet: addr })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'claim', drop: DROP, chain: CHAIN, wallet: addr, token: sessionToken() })
     });
-    if (r.status === 409) {
-      // Another claim from this member landed first. Read it back.
-      var row = await readClaim();
-      if (row) { showClaimed(row); return; }
-      throw new Error('a claim already exists for this profile');
-    }
-    if (!r.ok) throw new Error('the claim did not go through (status ' + r.status + ')');
+    var j = await r.json().catch(function(){ return null; });
+    if (!r.ok) throw new Error((j && (j.message || j.error)) ? (j.message || j.error) : ('the claim did not go through (status ' + r.status + ')'));
+    if (j && j.already && j.row) { showClaimed(j.row); return; }
     claimStatus.textContent = 'Claimed. The minions are minting your free piece now, usually a few minutes. ' + C.note;
     document.getElementById('claim-card').hidden = true;
     doneCard.hidden = false;
