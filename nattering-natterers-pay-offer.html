@@ -10,7 +10,7 @@
      atomically, paying the 28M $HORDE as the offer price. Price is fixed at setup, 28,000,000 $HORDE (Byron, 1 Dec 2026). -->
 <title>the Nattering Natterers - get it with $HORDE</title>
 <meta name="description" content="Get the Nattering Natterers, ink on paper, with $HORDE on XRP. 28,000,000 $HORDE. Reserve your piece, then accept the offer in Xaman - no payment to send.">
-<link rel="stylesheet" href="style.css?v=367">
+<link rel="stylesheet" href="style.css?v=382">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -88,6 +88,7 @@ var XRPL_RPC = 'https://xrplcluster.com';
 // 3 Dec 2026) -- see reserve() below. The claims tables no longer
 // accept any direct write from the browser.
 var CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+  var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-'; /* Supabase gateway needs this header; same public key as wallet-login.js */
 var DROP = 'nattering-natterers';
 var buyerInput = document.getElementById('buyer-addr');
 var reserveBtn = document.getElementById('reserve-btn');
@@ -230,7 +231,7 @@ async function reserve(){
     if (token) reqBody.token = token;
     var r = await fetch(CLAIM_FN, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify(reqBody)
     });
     var rj = await r.json().catch(function(){ return null; });

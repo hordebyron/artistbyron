@@ -58,6 +58,10 @@
   var PENDING_KEY = CFG.pendingKey || (DROP + '_pending_claim');
 
   var CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+  /* The Supabase gateway rejects calls without an auth header (401
+     before the function runs). The publishable key is the same one
+     wallet-login.js already uses; it is public by design. */
+  var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
   var CHAINS = {
     xrp: { label: 'XRP', note: 'On XRP your piece arrives as a free offer. Watch for it in Xaman and accept it, that is how it lands.', walletKey: 'xrp', placeholder: 'r...' },
     wax: { label: 'WAX', note: 'On WAX your piece mints straight to your WAX account.', walletKey: 'wax', placeholder: 'yourname.wam' },
@@ -182,7 +186,7 @@
   async function statusCheck(token) {
     var r = await fetch(CLAIM_FN, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'status', drop: DROP, token: token })
     });
     if (r.status === 401) { var e = new Error('Sign in has gone stale.'); e.status = 401; throw e; }
@@ -193,7 +197,7 @@
   async function claimPost(token, wallet) {
     var r = await fetch(CLAIM_FN, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'claim', drop: DROP, chain: CHAIN, wallet: wallet, token: token })
     });
     var j = await r.json().catch(function () { return null; });
