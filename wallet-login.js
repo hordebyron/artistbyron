@@ -132,6 +132,22 @@
     });
     return waxKit;
   }
+  /* Restore a WharfKit session on page load, with no wallet prompt.
+     On iOS, Anchor returns to Safari in a fresh tab, and the old
+     tab's login promise never resolves. The wallet session itself
+     survives in storage (SessionKit persists it), so a fresh tab
+     recovers it here, silently, and a pending claim can resume.
+     Returns { actor } or null. Never opens the wallet, never
+     navigates. Safe to call on load. */
+  async function restoreWax() {
+    try {
+      var kit = await loadWaxKit();
+      var s = null;
+      try { s = await kit.restore(); } catch (e) { s = null; }
+      if (s && s.actor) return { actor: String(s.actor) };
+      return null;
+    } catch (e) { return null; }
+  }
   async function waxSession() {
     var kit = await loadWaxKit();
     var s = null;
@@ -176,7 +192,13 @@
       st('Signing you in…');
       var j = await walletLoginCall({ action: 'login', chain: 'wax', wallet: actor, nonce: ch.nonce });
       if (!j || !j.ok) throw new Error((j && j.error) || 'Sign in did not go through. Try again.');
-      return { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: actor, chain: 'wax' };
+      var out = { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: actor, chain: 'wax' };
+      /* Persist the token the moment the server returns it, before
+         the caller runs anything. On iOS the tab can die between
+         here and the claim, and a fresh tab can only resume from
+         what is already in localStorage. */
+      saveSession(out);
+      return out;
     } finally {
       hidePopup();
     }
@@ -202,7 +224,11 @@
       st('Signing you in…');
       var j = await walletLoginCall({ action: 'login', chain: 'xrp', wallet: addr, nonce: ch.nonce });
       if (!j || !j.ok) throw new Error((j && j.error) || 'Sign in did not go through. Try again.');
-      return { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: addr, chain: 'xrp' };
+      var outx = { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: addr, chain: 'xrp' };
+      /* Persist the token the moment the server returns it, before
+         the caller runs anything (same reason as loginWax). */
+      saveSession(outx);
+      return outx;
     } finally {
       hidePopup();
     }
@@ -213,7 +239,11 @@
      Best effort only: the caller already holds the session as a
      value, so a storage failure never blocks the claim. */
   function saveSession(sess) {
-    try { localStorage.setItem('horde_session', JSON.stringify({ token: sess.token, profile_no: sess.profile_no, name: sess.name || '' })); } catch (e) {}
+    /* The wallet rides with the session now: a reloaded claim page
+       has the token but no profile copy on that device, and without
+       the wallet it stalls asking the member to type an address the
+       page already proved. Old readers ignore the extra field. */
+    try { localStorage.setItem('horde_session', JSON.stringify({ token: sess.token, profile_no: sess.profile_no, name: sess.name || '', wallet: sess.wallet || '' })); } catch (e) {}
     try { localStorage.setItem('horde_proven', sess.wallet || ''); } catch (e) {}
     if (sess.profile) {
       try { localStorage.setItem('horde_profile', JSON.stringify(sess.profile)); } catch (e) {}
@@ -224,6 +254,7 @@
     walletLoginCall: walletLoginCall,
     loginWax: loginWax,
     loginXrp: loginXrp,
+    restoreWax: restoreWax,
     saveSession: saveSession,
     showPopup: showPopup,
     hidePopup: hidePopup

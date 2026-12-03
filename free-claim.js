@@ -14,6 +14,18 @@
    If the claim 401s, the page signs in once more and retries once.
    After that it says so plainly and leaves the button live.
 
+   iOS (v6): the fresh-tab return. WharfKit's own docs say to call
+   sessionKit.restore() on every load, because Anchor returns to
+   Safari in a fresh tab and the old tab's login promise never
+   resolves. This page now does that: on load, if a pending marker
+   says a tap was cut off, it restores the wallet session silently
+   (no prompt, no navigation) and finishes the login and the claim.
+   The login helper also saves horde_session the moment the Edge
+   Function returns the token, and the marker itself carries the
+   token once minted, so a fresh tab can resume from either one.
+   The proof still asks the member to approve in Anchor, so no
+   payment goes out unapproved.
+
    XRP uses the same single-button path with the same loginXrp
    helper (1 drop in Xaman). Base has no wallet login on this page,
    so it keeps its existing redirect to login.html; the pending
@@ -29,12 +41,12 @@
    after you push the changes to GitHub." Pages also sends
    Cache-Control: max-age=600, so a browser may reuse a file for
    another 10 minutes. Pages offers no custom headers and no purge.
-   So: this file is loaded with a version query (?v=4). When the
+   So: this file is loaded with a version query (?v=6). When the
    new HTML loads, the browser treats the new query as a new URL
    and fetches the new JS at once. But the HTML itself is cached
    the same way, so after a push, confirm the deploy is live
    (raw.githubusercontent.com) and give the member a fresh link
-   with a new query (e.g. ?chain=wax&v=4) before asking them to
+   with a new query (e.g. ?chain=wax&v=6) before asking them to
    test. Do not ask a member to test one minute after a push. */
 
 (function () {
@@ -97,13 +109,72 @@
     if (!s || !s.token) return null;
     var p = readLocal('horde_profile');
     var r = readLocal('horde_registration');
+    var proven = '';
+    try { proven = localStorage.getItem('horde_proven') || ''; } catch (e) {}
     var wallet = '';
-    if (C) wallet = (p && p[C.walletKey]) || (r && r[C.walletKey]) || '';
+    if (C) {
+      wallet = (s && s.wallet) || (p && p[C.walletKey]) || (r && r[C.walletKey]) || '';
+      /* horde_proven is the last wallet that signed in, any chain,
+         so only take it when it is shaped like this chain's address.
+         Without this, a reloaded page has the token but no wallet,
+         and the claim stalls asking the member to type an address
+         the page already proved. */
+      if (!wallet && proven && validAddr(CHAIN, proven)) wallet = proven;
+    }
     return { token: s.token, wallet: wallet, profile_no: s.profile_no || (p && p.profile_no) || null };
   }
   function clearStoredSession() {
     try { localStorage.removeItem('horde_session'); } catch (e) {}
     sess = null;
+  }
+
+  /* --- Pending claim, in localStorage. On iOS the tab reloads
+     when Anchor hands back to Safari, and that reload kills the
+     tap's in-memory run: the login already minted a session on the
+     server, but the claim never went in. So the tap writes a marker
+     BEFORE any wallet jump, and a fresh page load finishes the
+     claim from the marker plus the saved session. localStorage, not
+     sessionStorage: the v374 sessionStorage flag was already proven
+     lost on a mobile reload. The marker is per drop and chain,
+     expires after 15 minutes, and is cleared when the claim lands
+     or is already done. Base keeps its own redirect path and never
+     writes one. --- */
+  var PENDING_LS_KEY = 'horde_pending_claim_' + DROP + '_' + CHAIN;
+  var PENDING_TTL_MS = 15 * 60 * 1000;
+  function readPending() {
+    try {
+      var v = JSON.parse(localStorage.getItem(PENDING_LS_KEY) || 'null');
+      if (!v || v.drop !== DROP || v.chain !== CHAIN) return null;
+      if (!v.ts || (Date.now() - v.ts) > PENDING_TTL_MS) { try { localStorage.removeItem(PENDING_LS_KEY); } catch (e) {} return null; }
+      return v;
+    } catch (e) { return null; }
+  }
+  function writePending(s) {
+    if (CHAIN === 'base') return;
+    try {
+      var v = { drop: DROP, chain: CHAIN, ts: Date.now() };
+      /* Once the login returns, the marker carries the session too,
+         so a fresh tab can resume from the marker alone even if the
+         old tab died before anything else was saved. */
+      if (s) {
+        if (s.profile_no) v.profile_no = s.profile_no;
+        if (s.wallet) v.wallet = s.wallet;
+        if (s.token) v.token = s.token;
+      }
+      localStorage.setItem(PENDING_LS_KEY, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function clearPending() {
+    try { localStorage.removeItem(PENDING_LS_KEY); } catch (e) {}
+  }
+  /* A session rebuilt from the marker, for a fresh tab whose old
+     tab died after the login minted a token but before the claim.
+     The token is checked by statusCheck before any claim goes in,
+     so a stale one just 401s and is cleared. */
+  function sessionFromMarker() {
+    var pm = readPending();
+    if (!pm || !pm.token) return null;
+    return { token: pm.token, wallet: pm.wallet || '', profile_no: pm.profile_no || null };
   }
 
   /* --- Claim registry calls. Both throw an Error with status 401
@@ -153,6 +224,7 @@
   }
   function showClaimed(row) {
     claimedDone = true;
+    clearPending();
     document.getElementById('claim-card').hidden = true;
     doneCard.hidden = false;
     var chainLabel = (CHAINS[row.chain] || {}).label || row.chain;
@@ -170,6 +242,7 @@
   }
   function showClaimedNew() {
     claimedDone = true;
+    clearPending();
     document.getElementById('claim-card').hidden = true;
     doneCard.hidden = false;
     doneTitle.textContent = 'Claimed';
@@ -243,11 +316,86 @@
     showClaimedNew();
   }
 
+  /* --- Finish a login that died when the wallet app opened. The
+     old tab's login promise never resolved, so no horde token was
+     saved. But the wallet session itself survives in storage, so
+     restore it silently here, then run the login (nonce, proof,
+     poll) and submit the claim. The proof still asks the member to
+     approve in Anchor, so no payment goes out unapproved. Runs
+     once per load, only when a fresh marker says the member
+     tapped Claim. --- */
+  var resumeAttempted = false;
+  async function resumeInterruptedLogin() {
+    if (resumeAttempted || claimedDone || CHAIN === 'base') return;
+    resumeAttempted = true;
+    /* Lock the button from the start: the restore loads the wallet
+       kit, and a tap in that window would run a second login. */
+    busy = true;
+    claimBtn.disabled = true;
+    claimBtn.textContent = 'Claiming…';
+    var WL = window.HordeWalletLogin;
+    try {
+      if (!WL || !WL.restoreWax) {
+        setStatus('Your sign in was interrupted when the wallet app opened. Tap Claim to finish it.');
+        return;
+      }
+      setStatus('Your sign in was interrupted. Finishing it now…');
+      var restored = null;
+      try { restored = await WL.restoreWax(); } catch (e) { restored = null; }
+      if (!restored || !restored.actor) {
+        setStatus('Your sign in was interrupted when the wallet app opened. Tap Claim to finish it.');
+        return;
+      }
+      sess = await signInForChain();
+      saveSession(sess);
+      writePending(sess);
+      showWallet(sess.wallet);
+      await submitClaim(sess);
+    } catch (e) {
+      setStatus('Nothing was claimed. ' + plainErr(e));
+    } finally {
+      busy = false;
+      if (!claimedDone) {
+        claimBtn.disabled = false;
+        claimBtn.textContent = 'Claim my free one';
+      }
+    }
+  }
+
+  /* --- Resume after an interrupted tap. Called on load when a
+     pending marker and a saved session are both present. It only
+     finishes the claim fetch: no sign-in, no payment, no app
+     switch. If the sign-in itself was cut off (no session saved),
+     it says so and waits for a tap. --- */
+  function maybeResumeClaim() {
+    if (CHAIN === 'base') return;
+    if (claimedDone) return;
+    var pm = readPending();
+    if (!pm) return;
+    if (!sess || !sess.token) {
+      setStatus('Your sign in was interrupted when the wallet app opened. Tap Claim to finish it.');
+      return;
+    }
+    if (!sess.wallet || !validAddr(CHAIN, sess.wallet)) {
+      var typed = typedAddr();
+      if (validAddr(CHAIN, typed)) { sess.wallet = typed; showWallet(sess.wallet); }
+      else {
+        setStatus('Your sign in was interrupted. Type your ' + C.label + ' address above, then tap Claim.');
+        return;
+      }
+    }
+    setStatus('Finishing your claim…');
+    setTimeout(function () { if (!claimedDone) onClaimTap(); }, 600);
+  }
+
   /* --- The one entry point: the Claim button. --- */
   async function onClaimTap() {
     if (busy || claimedDone) return;
     if (!C) { setStatus('Pick a chain on the drop page first.'); return; }
     if (!FREE_OPEN) { setStatus(ENDED_TEXT); return; }
+    /* Mark the claim as in progress before any wallet jump, so a
+       phone reload on the way back can finish it (see readPending). */
+    writePending();
     busy = true;
     claimBtn.disabled = true;
     claimBtn.textContent = 'Claiming…';
@@ -255,6 +403,7 @@
       if (!sess || !sess.token) {
         sess = await signInForChain();
         saveSession(sess);
+        writePending(sess);
         showWallet(sess.wallet);
       }
       /* The wallet the piece goes to: the one that just signed in,
@@ -280,6 +429,7 @@
           clearStoredSession();
           sess = await signInForChain();
           saveSession(sess);
+          writePending(sess);
           showWallet(sess.wallet);
           await submitClaim(sess);
         } else { throw e; }
@@ -312,13 +462,15 @@
     document.getElementById('chain-note').textContent = C.note;
     buyerInput.placeholder = C.placeholder;
 
-    sess = loadStoredSession();
+    sess = loadStoredSession() || sessionFromMarker();
     if (sess && sess.wallet) showWallet(sess.wallet);
 
     if (!FREE_OPEN) {
       /* Window ended. No new claims. The button stays dead, but a
          stored session still lets the page show the done card for
-         members who already claimed. */
+         members who already claimed. A pending marker from an
+         interrupted tap is moot now. */
+      clearPending();
       claimBtn.disabled = true;
       claimBtn.textContent = 'Free window ended';
       setStatus(ENDED_TEXT);
@@ -338,15 +490,23 @@
     }
 
     if (!sess || !sess.token) {
-      setStatus('Tap Claim to sign in with your ' + C.label + ' wallet, then your free one goes in right away. One free per registered member.');
+      if (readPending()) {
+        /* A tap was cut off before any token was saved. Restore the
+           wallet session and finish the login and the claim now. */
+        resumeInterruptedLogin();
+      } else {
+        setStatus('Tap Claim to sign in with your ' + C.label + ' wallet, then your free one goes in right away. One free per registered member.');
+      }
     } else {
       setStatus('Ready. One free per member, and this is yours if you have not claimed one yet.');
       statusCheck(sess.token).then(function (row) {
         if (row) showClaimed(row);
+        else maybeResumeClaim();
       }).catch(function (e) {
         /* Stale session on load: clear it quietly. The member has
            not tapped anything yet; the Claim button signs them in. */
-        if (is401(e)) clearStoredSession();
+        if (is401(e)) { clearStoredSession(); clearPending(); }
+        else maybeResumeClaim();
       });
     }
 
