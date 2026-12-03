@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Artist Byron</title>
 <meta name="description" content="Log in to the Horde. One login, one profile, both chains.">
-<link rel="stylesheet" href="style.css?v=370">
+<link rel="stylesheet" href="style.css?v=378">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
 .door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
@@ -210,13 +210,14 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   goNext();
 });
 </script>
-<script src="wallet-login.js?v=2"></script>
+<script src="wallet-login.js?v=4"></script>
 <script>
 /* Wallet login: sign in with a WAX or XRP wallet instead of an email
    code. The wallet proves itself with a speck of dust, the server
    mints a 30-day session, and this device is logged in the same way
    the email sign in does it. After this, the member stays logged in
-   and can claim the next drop at once, already signed in. */
+   and can claim the next drop at once, already signed in. Rebuilt
+   clean 3 Dec 2026 (v4): same helper as the free-claim pages. */
 (function(){
   var WL = window.HordeWalletLogin;
   function done(sess){
@@ -231,6 +232,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   document.getElementById('wallet-login-wax-btn').addEventListener('click', async function(){
     var st = document.getElementById('wallet-login-wax-status');
     var btn = document.getElementById('wallet-login-wax-btn');
+    if (!WL) { st.textContent = 'Wallet sign in could not load just now. Try again in a bit.'; return; }
     btn.disabled = true;
     try {
       var sess = await WL.loginWax(function(t){ st.textContent = t; });

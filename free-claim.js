@@ -1,0 +1,372 @@
+/* Horde free claim, shared by the four free-claim pages.
+   Rebuilt clean 3 Dec 2026 (v4). The page is a thin shell: it sets
+   window.HORDE_FREE_CLAIM = { drop, launch, freeOpen, endedText,
+   pendingKey } and loads this file, which does the rest. One copy of
+   the claim logic, not four copies that drift apart.
+
+   THE FLOW (WAX, the rebuilt path):
+   One button, one status line. Tapping Claim signs in with the WAX
+   wallet right here if there is no session, then submits the claim
+   with the session JUST returned, passed as an argument. The claim
+   never re-reads the session from storage or from a module variable
+   a 401 handler can null. There is no reload, no sessionStorage flag,
+   no second sign-in box, no double stale message.
+   If the claim 401s, the page signs in once more and retries once.
+   After that it says so plainly and leaves the button live.
+
+   XRP uses the same single-button path with the same loginXrp
+   helper (1 drop in Xaman). Base has no wallet login on this page,
+   so it keeps its existing redirect to login.html; the pending
+   claim flag is Base-only, because Base never leaves the browser
+   for an app switch (the failure that killed the WAX reload).
+
+   Claim contract (claim-drop function, unchanged):
+   { action: "status", drop, token } -> { ok, claimed, row }
+   { action: "claim", drop, chain, wallet, token }
+
+   Caching (docs.github.com, "Creating a GitHub Pages site"): "It
+   can take up to 10 minutes for changes to your site to publish
+   after you push the changes to GitHub." Pages also sends
+   Cache-Control: max-age=600, so a browser may reuse a file for
+   another 10 minutes. Pages offers no custom headers and no purge.
+   So: this file is loaded with a version query (?v=4). When the
+   new HTML loads, the browser treats the new query as a new URL
+   and fetches the new JS at once. But the HTML itself is cached
+   the same way, so after a push, confirm the deploy is live
+   (raw.githubusercontent.com) and give the member a fresh link
+   with a new query (e.g. ?chain=wax&v=4) before asking them to
+   test. Do not ask a member to test one minute after a push. */
+
+(function () {
+  var CFG = window.HORDE_FREE_CLAIM || {};
+  var DROP = CFG.drop || '';
+  var LAUNCH = CFG.launch ? new Date(CFG.launch).getTime() : 0;
+  var FREE_OPEN = !!CFG.freeOpen;
+  var ENDED_TEXT = CFG.endedText || 'The free window has ended.';
+  var PENDING_KEY = CFG.pendingKey || (DROP + '_pending_claim');
+
+  var CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+  var CHAINS = {
+    xrp: { label: 'XRP', note: 'On XRP your piece arrives as a free offer. Watch for it in Xaman and accept it, that is how it lands.', walletKey: 'xrp', placeholder: 'r...' },
+    wax: { label: 'WAX', note: 'On WAX your piece mints straight to your WAX account.', walletKey: 'wax', placeholder: 'yourname.wam' },
+    base: { label: 'Base (ETH)', note: 'On Base your piece mints straight to your Base wallet.', walletKey: 'base', placeholder: '0x...' }
+  };
+
+  var params = new URLSearchParams(location.search);
+  var CHAIN = (params.get('chain') || '').toLowerCase();
+  var C = CHAINS[CHAIN] || null;
+
+  var buyerInput = document.getElementById('buyer-addr');
+  var claimBtn = document.getElementById('claim-btn');
+  var claimStatus = document.getElementById('claim-status');
+  var doneCard = document.getElementById('done-card');
+  var doneTitle = document.getElementById('done-title');
+  var doneInfo = document.getElementById('done-info');
+
+  /* The session this page will claim with: { token, wallet }.
+     Set once, from storage at load or from the wallet login that
+     just succeeded. The claim functions take it as an argument and
+     never read storage or module state themselves. */
+  var sess = null;
+  var busy = false;
+  var claimedDone = false;
+  var pollTimer = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function validAddr(chain, a) {
+    if (chain === 'xrp') return /^r[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(a || '');
+    if (chain === 'wax') return /^[a-z1-5.]{1,12}$/.test(a || '');
+    if (chain === 'base') return /^0x[0-9a-fA-F]{40}$/.test(a || '');
+    return false;
+  }
+  function readLocal(key) {
+    try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v || null; } catch (e) { return null; }
+  }
+  function setStatus(t) { claimStatus.textContent = t; }
+  function is401(e) { return e && (e.status === 401 || String(e.message || '').indexOf('401') !== -1); }
+  function plainErr(e) {
+    var m = (e && e.message) || '';
+    if (m) return m;
+    return 'Try again in a bit.';
+  }
+
+  /* --- Session storage: best effort only. The claim never depends
+     on it; the session object passed to submitClaim is the truth. --- */
+  function loadStoredSession() {
+    var s = readLocal('horde_session');
+    if (!s || !s.token) return null;
+    var p = readLocal('horde_profile');
+    var r = readLocal('horde_registration');
+    var wallet = '';
+    if (C) wallet = (p && p[C.walletKey]) || (r && r[C.walletKey]) || '';
+    return { token: s.token, wallet: wallet, profile_no: s.profile_no || (p && p.profile_no) || null };
+  }
+  function clearStoredSession() {
+    try { localStorage.removeItem('horde_session'); } catch (e) {}
+    sess = null;
+  }
+
+  /* --- Claim registry calls. Both throw an Error with status 401
+     when the token is not accepted. --- */
+  async function statusCheck(token) {
+    var r = await fetch(CLAIM_FN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'status', drop: DROP, token: token })
+    });
+    if (r.status === 401) { var e = new Error('Sign in has gone stale.'); e.status = 401; throw e; }
+    if (!r.ok) throw new Error('The registry did not answer (status ' + r.status + ').');
+    var j = await r.json();
+    return (j && j.claimed && j.row) ? j.row : null;
+  }
+  async function claimPost(token, wallet) {
+    var r = await fetch(CLAIM_FN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'claim', drop: DROP, chain: CHAIN, wallet: wallet, token: token })
+    });
+    var j = await r.json().catch(function () { return null; });
+    if (r.status === 401) { var e = new Error('Sign in has gone stale.'); e.status = 401; throw e; }
+    if (!r.ok) throw new Error((j && (j.message || j.error)) || ('The claim did not go through (status ' + r.status + ').'));
+    return j;
+  }
+
+  /* --- Done states. --- */
+  function showXrpAccept(tokenId) {
+    var panel = document.getElementById('xrp-accept');
+    if (!panel || !tokenId) return;
+    document.getElementById('xrp-token-id').textContent = tokenId;
+    var link = document.getElementById('xrp-offers-link');
+    if (link) link.href = 'https://xrpscan.com/nft/' + tokenId + '/offers';
+    var copyBtn = document.getElementById('copy-token-btn');
+    var copyStatus = document.getElementById('copy-token-status');
+    if (copyBtn) copyBtn.onclick = function () {
+      var ta = document.createElement('textarea');
+      ta.value = tokenId; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (copyStatus) copyStatus.textContent = ok ? 'Copied. Paste it into Xaman search.' : 'Copy did not work. Select the token ID above and copy it by hand.';
+    };
+    panel.hidden = false;
+  }
+  function showClaimed(row) {
+    claimedDone = true;
+    document.getElementById('claim-card').hidden = true;
+    doneCard.hidden = false;
+    var chainLabel = (CHAINS[row.chain] || {}).label || row.chain;
+    var acceptPanel = document.getElementById('xrp-accept');
+    if (acceptPanel) acceptPanel.hidden = true;
+    if (row.status === 'minted') {
+      doneTitle.textContent = 'Your free one is minted';
+      doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + (row.mint ? ' - Mint ' + esc(row.mint) + ' of 20' : '') + '.</strong> One free per member, and that was yours.';
+      if (row.chain === 'xrp' && row.token_id) showXrpAccept(row.token_id);
+    } else {
+      doneTitle.textContent = 'Your free one is on its way';
+      doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + '.</strong> The minions are minting it now, usually a few minutes. One free per member, and that was yours.';
+      startPolling();
+    }
+  }
+  function showClaimedNew() {
+    claimedDone = true;
+    document.getElementById('claim-card').hidden = true;
+    doneCard.hidden = false;
+    doneTitle.textContent = 'Claimed';
+    doneInfo.innerHTML = '<strong>Your free one on ' + esc(C.label) + ' is being minted.</strong> ' + esc(C.note);
+    startPolling();
+  }
+  function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(async function () {
+      try {
+        if (!sess || !sess.token) { stopPolling(); return; }
+        var row = await statusCheck(sess.token);
+        if (row && row.status === 'minted') { stopPolling(); showClaimed(row); }
+      } catch (e) { /* keep polling */ }
+    }, 30000);
+  }
+
+  /* --- Wallet display: plain text when the profile has the wallet,
+     the input box when it does not. --- */
+  function showWallet(addr) {
+    var shown = document.getElementById('addr-shown');
+    var line = document.getElementById('addr-line');
+    var edit = document.getElementById('addr-edit');
+    if (addr) {
+      if (shown) shown.textContent = addr;
+      if (line) line.hidden = false;
+      if (edit) edit.hidden = true;
+    } else {
+      if (line) line.hidden = true;
+      if (edit) edit.hidden = false;
+    }
+  }
+  function typedAddr() { return (buyerInput.value || '').trim(); }
+
+  /* --- Sign in, on this page, on this chain. Returns the session.
+     WAX: one tap, WharfKit. XRP: the typed address, 1 drop in Xaman.
+     Base: no wallet login on this page; go to login.html and come
+     back (this navigates away and never returns). --- */
+  async function signInForChain() {
+    var WL = window.HordeWalletLogin;
+    if (!WL) throw new Error('Wallet sign in could not load just now. Try again in a bit.');
+    if (CHAIN === 'wax') {
+      var s = await WL.loginWax(setStatus);
+      return { token: s.token, wallet: s.wallet, profile_no: s.profile_no };
+    }
+    if (CHAIN === 'xrp') {
+      var addr = (sess && sess.wallet) || typedAddr();
+      if (!validAddr('xrp', addr)) throw new Error('Type your XRP address above first.');
+      var sx = await WL.loginXrp(addr, setStatus);
+      return { token: sx.token, wallet: sx.wallet, profile_no: sx.profile_no };
+    }
+    /* Base: keep the existing redirect. The pending flag is Base-only. */
+    try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ chain: CHAIN, wallet: typedAddr() })); } catch (e) {}
+    setStatus('Taking you to sign in first, then your free one goes in right away.');
+    location.href = 'login.html?next=' + encodeURIComponent(DROP + '-free.html?chain=' + CHAIN);
+    return new Promise(function () {}); /* never resolves; the page leaves */
+  }
+
+  /* --- The claim. Takes the session as an argument. No storage
+     read, no module state, no way to lose the session between the
+     sign-in and the submit. --- */
+  async function submitClaim(s) {
+    if (!s || !s.token) throw new Error('Sign in first.');
+    if (!s.wallet || !validAddr(CHAIN, s.wallet)) throw new Error('That does not look like a ' + C.label + ' address. Check it and try again.');
+    setStatus('Claiming your free one…');
+    var row = await statusCheck(s.token);
+    if (row) { showClaimed(row); return; }
+    var res = await claimPost(s.token, s.wallet);
+    if (res && res.already && res.row) { showClaimed(res.row); return; }
+    showClaimedNew();
+  }
+
+  /* --- The one entry point: the Claim button. --- */
+  async function onClaimTap() {
+    if (busy || claimedDone) return;
+    if (!C) { setStatus('Pick a chain on the drop page first.'); return; }
+    if (!FREE_OPEN) { setStatus(ENDED_TEXT); return; }
+    busy = true;
+    claimBtn.disabled = true;
+    claimBtn.textContent = 'Claiming…';
+    try {
+      if (!sess || !sess.token) {
+        sess = await signInForChain();
+        saveSession(sess);
+        showWallet(sess.wallet);
+      }
+      /* The wallet the piece goes to: the one that just signed in,
+         the one on the profile, or the one typed above. A session
+         without a wallet for this chain (signed in by email, no
+         profile copy on this device) still claims fine once the
+         member types the address that is on their profile. */
+      if (!sess.wallet || !validAddr(CHAIN, sess.wallet)) {
+        var typed = typedAddr();
+        if (!validAddr(CHAIN, typed)) {
+          setStatus('Type your ' + C.label + ' address above first.');
+          return;
+        }
+        sess.wallet = typed;
+        showWallet(sess.wallet);
+      }
+      try {
+        await submitClaim(sess);
+      } catch (e) {
+        if (is401(e)) {
+          /* The session went stale. Sign in once more, right here,
+             and retry once with the fresh session. */
+          clearStoredSession();
+          sess = await signInForChain();
+          saveSession(sess);
+          showWallet(sess.wallet);
+          await submitClaim(sess);
+        } else { throw e; }
+      }
+    } catch (e) {
+      setStatus('Nothing was claimed. ' + plainErr(e));
+    } finally {
+      busy = false;
+      if (!claimedDone) {
+        claimBtn.disabled = false;
+        claimBtn.textContent = 'Claim my free one';
+      }
+    }
+  }
+  function saveSession(s) {
+    var WL = window.HordeWalletLogin;
+    if (WL) WL.saveSession({ token: s.token, profile_no: s.profile_no, name: '', profile: null, wallet: s.wallet, chain: CHAIN });
+  }
+
+  /* --- Page setup. --- */
+  function init() {
+    if (!C) {
+      document.getElementById('pay-blurb').textContent = 'Pick a chain on the drop page first.';
+      claimBtn.disabled = true;
+      return;
+    }
+    document.getElementById('info-chain').textContent = C.label;
+    document.getElementById('addr-label').textContent = C.label;
+    document.getElementById('addr-label2').textContent = C.label;
+    document.getElementById('chain-note').textContent = C.note;
+    buyerInput.placeholder = C.placeholder;
+
+    sess = loadStoredSession();
+    if (sess && sess.wallet) showWallet(sess.wallet);
+
+    if (!FREE_OPEN) {
+      /* Window ended. No new claims. The button stays dead, but a
+         stored session still lets the page show the done card for
+         members who already claimed. */
+      claimBtn.disabled = true;
+      claimBtn.textContent = 'Free window ended';
+      setStatus(ENDED_TEXT);
+      if (sess && sess.token) {
+        statusCheck(sess.token).then(function (row) {
+          if (row) showClaimed(row);
+        }).catch(function () { /* ended; nothing to sign in for here */ });
+      }
+      return;
+    }
+
+    if (LAUNCH && Date.now() < LAUNCH) {
+      setStatus('The free drop opens at 2:00 PM. Come back then.');
+      claimBtn.disabled = true;
+      claimBtn.textContent = 'Opens at 2:00 PM';
+      return;
+    }
+
+    if (!sess || !sess.token) {
+      setStatus('Tap Claim to sign in with your ' + C.label + ' wallet, then your free one goes in right away. One free per registered member.');
+    } else {
+      setStatus('Ready. One free per member, and this is yours if you have not claimed one yet.');
+      statusCheck(sess.token).then(function (row) {
+        if (row) showClaimed(row);
+      }).catch(function (e) {
+        /* Stale session on load: clear it quietly. The member has
+           not tapped anything yet; the Claim button signs them in. */
+        if (is401(e)) clearStoredSession();
+      });
+    }
+
+    /* Base only: back from login.html with a claim waiting. The
+       pending flag is set by signInForChain above, never by WAX/XRP. */
+    var pending = null;
+    try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null'); } catch (e) {}
+    if (pending && pending.chain === CHAIN && CHAIN === 'base') {
+      try { sessionStorage.removeItem(PENDING_KEY); } catch (e) {}
+      if (sess && sess.token && (sess.wallet || validAddr(CHAIN, typedAddr()))) {
+        if (!sess.wallet) sess.wallet = typedAddr();
+        setStatus('Signed in. Claiming your free one now.');
+        onClaimTap();
+      } else {
+        setStatus('Signed in. Type your ' + C.label + ' address below, then tap Claim.');
+        buyerInput.focus();
+      }
+    }
+  }
+
+  claimBtn.addEventListener('click', onClaimTap);
+  init();
+})();
