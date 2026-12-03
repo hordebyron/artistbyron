@@ -6,11 +6,11 @@
 <!-- Horde of the Rising Sun pay page, PRICED-OFFER flow for $HORDE on XRP.
      The buyer NEVER sends a standalone Payment, so Xaman never shows its "send a payment to a stranger" warning.
      Flow: buyer reserves a piece with their XRP address -> the minions mint it and put a sell offer on it priced at
-     29,400,000 $HORDE, restricted to that buyer -> the buyer accepts the offer in Xaman and receives the NFT
-     atomically, paying the 29.4M $HORDE as the offer price. Price is fixed at setup, 29,400,000 $HORDE (Byron, 30 Nov 2026). -->
+     58,800,000 $HORDE, restricted to that buyer -> the buyer accepts the offer in Xaman and receives the NFT
+     atomically, paying the 58.8M $HORDE as the offer price. Price doubled 3 Dec 2026 from 29,400,000 (Byron, 30 Nov 2026). -->
 <title>Horde of the Rising Sun - get it with $HORDE</title>
-<meta name="description" content="Get Horde of the Rising Sun, ink on paper, with $HORDE on XRP. 29,400,000 $HORDE. Reserve your piece, then accept the offer in Xaman - no payment to send.">
-<link rel="stylesheet" href="style.css?v=357">
+<meta name="description" content="Get Horde of the Rising Sun, ink on paper, with $HORDE on XRP. 58,800,000 $HORDE. Reserve your piece, then accept the offer in Xaman - no payment to send.">
+<link rel="stylesheet" href="style.css?v=365">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 
   <section class="card">
     <img src="art/horde-of-the-rising-sun.jpg" alt="Horde of the Rising Sun, two zombies under a smiling sun, ink on paper" style="width:100%;max-width:520px;display:block;margin:0 auto;">
-    <p id="pay-info"><strong>Price:</strong> <span id="info-amount">29,400,000 $HORDE</span><br>
+    <p id="pay-info"><strong>Price:</strong> <span id="info-amount">58,800,000 $HORDE</span><br>
     <strong>Limit:</strong> 20 total across WAX, XRP, Base and Solana</p>
     <p class="small">This is a mint-on-demand piece. Nothing is pre-minted. You need $HORDE in your wallet (with a $HORDE trust line set) to accept the offer. Accepting costs only the tiny transaction fee on top of the 19,000,000 $HORDE price, and the offer is made only for your address, so nobody else can take your piece.</p>
   </section>
@@ -43,7 +43,7 @@
     <p><button class="btn" type="button" id="accept-btn">Accept in Xaman</button></p>
     <p class="small" id="accept-status"></p>
     <p class="small" id="offer-manual" hidden>Or accept it by hand in Xaman: open your NFTs, find Horde of the Rising Sun, and accept the offer there. Offer ID: <span id="offer-id-text" style="word-break:break-all"></span><br><a id="offer-bithomp" href="#" target="_blank" rel="noopener">See the offer on Bithomp</a></p>
-    <p class="small">Accepting pays 29,400,000 $HORDE and the piece lands in your wallet in the same transaction. That is the whole payment, there is nothing else to send.</p>
+    <p class="small">Accepting pays 58,800,000 $HORDE and the piece lands in your wallet in the same transaction. That is the whole payment, there is nothing else to send.</p>
   </section>
 
   <section class="card" id="done-card" hidden>
@@ -59,7 +59,7 @@
 <p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script>
 // ===== HORDE OF THE RISING SUN PRICED-OFFER PAY: $HORDE on XRP, no Payment tx.
-// Price is FIXED at setup (Byron, 30 Nov 2026): 29,400,000 $HORDE.
+// Price DOUBLED 3 Dec 2026 from 29,400,000 (set 30 Nov 2026): 58,800,000 $HORDE.
 // $HORDE is an issued currency: currency hex 24484F5244450000000000000000000000000000,
 // issuer rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR. The buyer must hold $HORDE.
 // The offer is found by polling the XRPL directly (xrplcluster.com allows
@@ -68,8 +68,8 @@ var ISSUER = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
 var TAXON = 66611;
 var HORDE_HEX = '24484F5244450000000000000000000000000000';
 var HORDE_ISSUER = 'rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR';
-var AMOUNT_VALUE = '29400000';
-var AMOUNT_LABEL = '29,400,000 $HORDE';
+var AMOUNT_VALUE = '58800000';
+var AMOUNT_LABEL = '58,800,000 $HORDE';
 var XRPL_RPC = 'https://xrplcluster.com';
 var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/rest/v1/rising_sun_claims';
 var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
