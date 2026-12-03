@@ -13,7 +13,7 @@
      straight to the wallet. Solana has no free leg yet. -->
 <title>Horde of the Rising Sun - claim your free one</title>
 <meta name="description" content="Horde of the Rising Sun, ink on paper. The free window has ended; 20 editions, paid now.">
-<link rel="stylesheet" href="style.css?v=374">
+<link rel="stylesheet" href="style.css?v=376">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -69,7 +69,7 @@
 <footer class="foot"><div class="wrap small">
   <p>Artist Byron · Morden, Manitoba · <a href="https://ko-fi.com/artistbyron" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord, The House of the Horde</a></p>
 <p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
-<script src="wallet-login.js?v=2"></script>
+<script src="wallet-login.js?v=3"></script>
 <script>
 // ===== HORDE OF THE RISING SUN FREE CLAIM: one per registered member.
 // Registry: public.rising_sun_free_claims, profile_no is the primary key.
@@ -96,6 +96,7 @@ var doneCard = document.getElementById('done-card');
 var doneTitle = document.getElementById('done-title');
 var doneInfo = document.getElementById('done-info');
 var profileNo = null;
+var freshToken = ''; // the token from a wallet sign-in just now, used before any reload
 var resolvedAddr = ''; // the wallet the piece goes to, from the profile when it has one; the typed box only when it does not
 var profileName = '';
 var pollTimer = null;
@@ -113,6 +114,7 @@ function sessionToken(){
   // The login token, from the session the login page saved. The claim
   // function checks it and takes the profile number from it -- the page
   // never sends a profile number of its own any more.
+  if (freshToken) return freshToken;
   try { var s = JSON.parse(localStorage.getItem('horde_session') || 'null'); return (s && s.token) || ''; } catch (e) { return ''; }
 }
 function loadProfile(){
@@ -325,12 +327,13 @@ async function doWalletLogin(){
     if (addrLine) addrLine.hidden = false;
     if (addrEdit) addrEdit.hidden = true;
     document.getElementById('wallet-login-box').hidden = true;
-    // Reload so the page starts clean with the fresh session. The
-    // in-place claim after sign-in stalled (the page kept the stale
-    // state), so the claim never went in. On reload, init() sees the
-    // pending claim and fires it straight away.
-    try { sessionStorage.setItem('rising_sun_pending_claim', JSON.stringify({ chain: CHAIN, wallet: sess.wallet })); } catch (e) {}
-    location.reload();
+    // Claim in place with the session just minted. The reload (v374)
+    // lost the pending flag on mobile, so the claim never fired there.
+    // Set the token and profile number outright instead of re-reading
+    // them from storage, then claim with that session.
+    freshToken = sess.token;
+    profileNo = sess.profile_no;
+    claim();
   } catch (e) {
     st.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again, or sign in with email instead.';
   }
