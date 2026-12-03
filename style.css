@@ -265,6 +265,11 @@ h1,h2,h3,.brand,.door-label b,.pick b{font-family:"Special Elite",Impact,"Arial 
 .nav-menu .nav-soon{display:block;padding:8px 12px;color:#a89f96;font-weight:600}
 .nav-toggle{display:none}
 .nav-burger{display:none;cursor:pointer;font-size:1.5rem;padding:6px 10px;margin-left:auto}
+/* Mobile dropdown toggles (Byron, 3 Dec 2026): each dropdown gets a tap
+   arrow on phones. The checkbox holds the open/closed state, the arrow
+   is the tap target. Hidden on desktop, where hover opens the menu. */
+.nav-sub-toggle{display:none}
+.nav-arrow{display:none}
 .wrap{max-width:1100px}
 .wrap.wide{max-width:1100px}
 .lede{font-size:1.2rem}
@@ -300,8 +305,16 @@ h1,h2,h3,.brand,.door-label b,.pick b{font-family:"Special Elite",Impact,"Arial 
   .nav-burger{display:block}
   .topnav-links{display:none;flex-basis:100%;flex-direction:column;align-items:stretch}
   .nav-toggle:checked ~ .topnav-links{display:flex}
-  .nav-drop{display:block}
-  .nav-menu{display:block;position:static;box-shadow:none;border:none;background:transparent;padding:0 0 0 14px;min-width:0}
+  /* Dropdowns are collapsed by default on phones (Byron, 3 Dec 2026):
+     tap the arrow to open one, so SHOP and Gallery stop pushing Profile
+     down the menu. The top link still goes to its page. */
+  .nav-drop{display:flex;flex-wrap:wrap;align-items:center}
+  .nav-drop>a{flex:1}
+  .nav-arrow{display:inline-block;cursor:pointer;padding:8px 12px;color:#f2ede6;font-size:1.1rem;line-height:1;border-radius:999px}
+  .nav-arrow:hover{background:var(--red);color:#fff}
+  .nav-menu{display:none;position:static;box-shadow:none;border:none;background:transparent;padding:0 0 0 14px;min-width:0;flex-basis:100%}
+  .nav-sub-toggle:checked ~ .nav-menu{display:block}
+  .nav-sub-toggle:checked ~ .nav-arrow{transform:rotate(180deg)}
   .doors,.chooser{grid-template-columns:1fr}
   .gallery-grid{grid-template-columns:repeat(3,1fr);gap:8px}
   .hero-bleed>img{max-height:340px}
