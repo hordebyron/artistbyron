@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Drops — Artist Byron</title>
-<meta name="description" content="New drops, newest first. Free for members where it says free, otherwise pay in the coin of your chain.">
-<link rel="stylesheet" href="style.css?v=361">
+<meta name="description" content="New drops, newest first. Free where it says so, otherwise pay in the coin of your chain.">
+<link rel="stylesheet" href="style.css?v=366">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html" class="active">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
 <h1>New Drops</h1>
-<p>New drops, newest first. Free for members where it says free, otherwise pay in the coin of your chain. One drop across up to 4 blockchains.</p>
+<p>New drops, newest first. Free where it says so, otherwise pay in the coin of your chain. One drop across up to 4 blockchains.</p>
 <div class="nft-grid" id="drops-grid"><p id="drops-status">Loading the newest drops&hellip;</p></div>
 <p id="drops-fallback" hidden>Could not load the drop list just now. The drops are also on the <a href="market.html">WAX Market</a> and the <a href="xrp-market.html">XRP Market</a>.</p>
 </main>
@@ -26,8 +26,12 @@
 .nft-card{background:#14141b;border:1px solid #33333f;border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column}
 .nft-card .btn{margin-top:auto;width:100%}
 .claim-btn{font-size:1.05rem;padding:13px 15px}
+.nft-img{position:relative;overflow:hidden;border-radius:8px}
 .nft-img img{width:100%;height:auto;display:block;border-radius:8px}
-.nft-name{font-weight:700;margin:10px 0 4px}
+.nft-name{font-weight:700;font-size:1.35rem;margin:2px 0 10px}
+.ribbon{position:absolute;top:16px;left:-38px;width:150px;padding:5px 0;text-align:center;font-weight:700;font-size:.85rem;letter-spacing:.04em;transform:rotate(-45deg);z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.ribbon-free{background:#c1272d;color:#fff}
+.ribbon-left{background:#ffd166;color:#1a1a1a}
 .nft-sub{color:#b9b9c4;margin:0 0 10px;font-size:.95em}
 .nft-badge{color:#ffd166;margin:0 0 6px;font-size:.85em;font-weight:600}
 </style>
@@ -54,9 +58,31 @@
     if (m > 0) return m + 'm ' + s + 's';
     return s + 's';
   }
+  /* Counter files (data/*-counter.json) hold the live claimed totals.
+     Growth From Death's site counter only tracks XRP ({"xrp":2} by design,
+     the buy page reads WAX live), so its total falls back to the claimed
+     figure in the drops JSONs. Drops with no counter file (darkside,
+     Bush Skull, fLies) also fall back to the JSON claimed figure. */
+  var COUNTERS = {
+    'conqueror.html': 'data/conqueror-counter.json',
+    'mogging.html': 'data/mogging-counter.json',
+    'nattering-natterers.html': 'data/nattering-natterers-counter.json',
+    'horde-of-the-rising-sun.html': 'data/rising-sun-counter.json',
+    'growth-from-death.html': 'data/growth-from-death-counter.json',
+    'minion-001.html': 'data/minion-001-counter.json'
+  };
+  function totalFromCounter(c){
+    if (!c) return null;
+    if (typeof c.total === 'number') return c.total;
+    if (c.minted && typeof c.minted.total === 'number') return c.minted.total;
+    if (typeof c.next_mint === 'number') return c.next_mint - 1;
+    return null;
+  }
   /* Re-paints every timer button each second. Before launch a drop says
      "Opens in ..."; once live it says "Ends in ..." until its free window
-     closes, then it falls back to a plain Claim link. No reload needed. */
+     closes, then it falls back to a plain Claim link. No reload needed.
+     Ribbons flip the same way: a FREE MINT ribbon becomes "N LEFT" when
+     its free window closes. */
   function tick(){
     var now = Math.floor(Date.now() / 1000);
     Array.prototype.forEach.call(grid.querySelectorAll('a[data-timer]'), function(btn){
@@ -66,6 +92,15 @@
       if (freeEnd && now < freeEnd) { btn.textContent = 'Ends in ' + fmtLeft(freeEnd - now); return; }
       btn.textContent = 'Claim';
       btn.removeAttribute('data-timer');
+    });
+    Array.prototype.forEach.call(grid.querySelectorAll('.ribbon[data-free-end]'), function(r){
+      var freeEnd = parseInt(r.getAttribute('data-free-end') || '0', 10);
+      if (freeEnd && now >= freeEnd) {
+        r.textContent = r.getAttribute('data-left') || 'CLAIM';
+        r.classList.remove('ribbon-free');
+        r.classList.add('ribbon-left');
+        r.removeAttribute('data-free-end');
+      }
     });
   }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -80,18 +115,21 @@
         if (!d || !d.claim_url) return;
         if (d.end_time && d.end_time <= now) return;
         var key = d.claim_url;
-        if (!byUrl[key]) { byUrl[key] = { claim_url: key, image: d.image || '', name: d.name || key, badge: d.badge || '' }; order.push(key); }
+        if (!byUrl[key]) { byUrl[key] = { claim_url: key, image: d.image || '', name: d.name || key, badge: d.badge || '', max_claimable: d.max_claimable, claimed: d.claimed }; order.push(key); }
         var m = byUrl[key];
         if (!m.image && d.image) m.image = d.image;
         if (!m.badge && d.badge) m.badge = d.badge;
+        if (m.max_claimable == null && d.max_claimable != null) m.max_claimable = d.max_claimable;
+        if (m.claimed == null && d.claimed != null) m.claimed = d.claimed;
       });
     }
     add(wax && wax.drops);
     add(xrp && xrp.drops);
     return order.map(function(k){ return byUrl[k]; });
   }
-  function render(drops){
+  function render(drops, counterByUrl){
     grid.innerHTML = '';
+    var now = Math.floor(Date.now() / 1000);
     drops.forEach(function(d){
       var card = document.createElement('div');
       card.className = 'nft-card';
@@ -100,10 +138,30 @@
       var t = TIMERS[d.claim_url];
       var timerAttrs = '';
       if (t && (t.launch || t.freeEnd)) timerAttrs = ' data-timer="1"' + (t.launch ? ' data-launch="' + t.launch + '"' : '') + (t.freeEnd ? ' data-free-end="' + t.freeEnd + '"' : '');
+      /* How many are left: counter file first, JSON claimed figure second. */
+      var total = null;
+      var c = counterByUrl[d.claim_url];
+      if (c) total = totalFromCounter(c);
+      if (total == null && typeof d.claimed === 'number') total = d.claimed;
+      var max = (typeof d.max_claimable === 'number') ? d.max_claimable : null;
+      var left = (max != null && total != null) ? (max - total) : null;
+      var leftText = (left != null) ? (left <= 0 ? 'SOLD OUT' : left + ' LEFT') : '';
+      /* Free ribbon only for the members free drops; the ribbon replaces the
+         "FREE for members" badge, so that badge is not rendered. Other
+         badges still show. A free ribbon flips to "N LEFT" when its free
+         window closes (see tick). */
+      var freeEnd = t && t.freeEnd ? t.freeEnd : 0;
+      var isFree = (d.badge === 'FREE for members') && (!freeEnd || now < freeEnd);
+      var ribbonText = isFree ? 'FREE MINT!' : leftText;
+      var ribbonClass = isFree ? 'ribbon-free' : 'ribbon-left';
+      var ribbonAttrs = '';
+      if (freeEnd && d.badge === 'FREE for members') ribbonAttrs = ' data-free-end="' + freeEnd + '" data-left="' + esc(leftText) + '"';
+      var ribbon = ribbonText ? '<span class="ribbon ' + ribbonClass + '"' + ribbonAttrs + '>' + esc(ribbonText) + '</span>' : '';
+      var showBadge = d.badge && d.badge !== 'FREE for members';
       card.innerHTML =
-        (d.image ? '<div class="nft-img"><a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
         '<p class="nft-name">' + esc(d.name) + '</p>' +
-        (d.badge ? '<p class="nft-badge">' + esc(d.badge) + '</p>' : '') +
+        (d.image ? '<div class="nft-img">' + ribbon + '<a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
+        (showBadge ? '<p class="nft-badge">' + esc(d.badge) + '</p>' : '') +
         '<a class="btn claim-btn" href="' + esc(d.claim_url) + '"' + btnAttrs + timerAttrs + '>Claim</a>';
       grid.appendChild(card);
     });
@@ -114,7 +172,12 @@
     var drops = mergeDrops(res[0], res[1]);
     if (!drops.length) { if (status) status.remove(); fallback.hidden = false; return; }
     if (status) status.remove();
-    render(drops);
+    var needed = drops.filter(function(d){ return COUNTERS[d.claim_url]; });
+    Promise.all(needed.map(function(d){ return loadJSON(COUNTERS[d.claim_url]); })).then(function(counts){
+      var counterByUrl = {};
+      needed.forEach(function(d, i){ counterByUrl[d.claim_url] = counts[i]; });
+      render(drops, counterByUrl);
+    });
   });
 })();
 </script>
