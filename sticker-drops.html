@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Drops - Artist Byron</title>
-<meta name="description" content="Every drop has two doors. Crypto folks mint the NFT. Everyone else claims the sticker, same picture. Free for the first 20, then 50 cents after 72 hours.">
-<link rel="stylesheet" href="style.css?v=357">
+<meta name="description" content="Every drop has two doors. One for crypto, one for everyone else. The sticker is the same picture. Free for the first 20, then 50 cents after 72 hours.">
+<link rel="stylesheet" href="style.css?v=358">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1>Stickers</h1>
-  <p>Every drop has two doors. Crypto folks mint the NFT. Everyone else claims the sticker, same picture. Free for the first 20, then 50 cents after 72 hours.</p>
+  <p>Every drop has two doors. One for crypto, one for everyone else. The sticker is the same picture. Free for the first 20, then 50 cents after 72 hours.</p>
 
   <section id="today-drop">
     <h2>Today's drop</h2>
@@ -63,7 +63,7 @@
           <div class="ds-side">
             <p class="ds-kicker">NO CRYPTO? CLAIM THE STICKER</p>
             <h2 id="ds-title">Mogging</h2>
-            <p class="ds-words">Same picture as the NFT. Free for the first 20, then 50&cent; after 72 hours.</p>
+            <p class="ds-words">Free for the first 20, then 50&cent; after 72 hours.</p>
             <p class="ds-timer" id="ds-timer"></p>
             <p class="ds-left" id="ds-count">20 free left</p>
             <p class="btn-row" id="ds-actions"><a class="btn" href="login.html?next=sticker-drops.html">Log in to claim</a> <a class="btn ghost" href="#collection">My sticker album</a></p>
@@ -149,7 +149,7 @@
     var img = document.getElementById('lb-img');
     img.src = item.img; img.alt = item.title;
     document.getElementById('lb-kind').textContent =
-      item.kind === 'drop' ? 'Claimed from the sticker page. Same picture as the NFT.' :
+      item.kind === 'drop' ? 'Claimed from the sticker page.' :
       item.kind === 'rare' ? 'A rare one. Paintings and 1-of-1s only.' :
       'Found hiding around the site. One of your stickers.';
     var c = document.getElementById('lb-count');

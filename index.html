@@ -62,12 +62,12 @@
 
 <section class="card hero-card" id="sticker-hero">
   <div class="mg-grid">
-    <a href="sticker-drops.html" class="hero-drop-link"><img class="hero-drop-img" src="https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ" alt="Mogging, ink on paper"></a>
+    <a href="sticker-drops.html" class="hero-drop-link"><img class="hero-drop-img" src="https://gateway.pinata.cloud/ipfs/QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF" alt="Conqueror, ink on paper"></a>
     <div class="mg-side">
       <p class="mg-live">CLAIM YOUR STICKER</p>
       <p class="mg-free">FREE STICKER</p>
-      <h2>Mogging</h2>
-      <p class="mg-words">Free for the first 20, then 50 cents after 72 hours.</p>
+      <h2>Conqueror</h2>
+      <p class="mg-words">Free for the first 20, then 50 cents after 72 hours &mdash; free until 6 Dec, 2:00 PM.</p>
       <p class="mg-free-left" id="sticker-free-label">FREE ENDS IN</p>
       <div class="mg-timer" id="sticker-countdown" aria-live="off"><span class="mg-tbox"><b>65</b><i>hrs</i></span><span class="mg-tbox"><b>29</b><i>min</i></span><span class="mg-tbox"><b>59</b><i>sec</i></span></div>
       <p class="mg-left" id="sticker-count"><b>20</b> FREE LEFT &middot; 0 of 20 claimed</p>
@@ -277,14 +277,14 @@
 </script>
 
 <script>
-/* Mogging sticker free window: free claims end Fri 5 Dec 2026, 2:00 PM Byron's
-   clock (UTC-5), 72 hours from the 2 Dec launch. Ticks every second; at zero
+/* Conqueror sticker free window: free claims end Sun 6 Dec 2026, 2:00 PM Byron's
+   clock (UTC-5), 72 hours from the 3 Dec launch. Ticks every second; at zero
    it says the free window ended. The free count paints from the sticker
    function (daily-sticker-claim status). */
 (function(){
   var el = document.getElementById('sticker-countdown');
   if (el) {
-    var end = new Date('2026-12-05T14:00:00-05:00').getTime();
+    var end = new Date('2026-12-06T14:00:00-05:00').getTime();
     var lab = document.getElementById('sticker-free-label');
     function tick(){
       var left = end - Date.now();
