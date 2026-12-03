@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=362">
+<link rel="stylesheet" href="style.css?v=380">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -96,6 +96,8 @@
     <h2>Unlock your profile on this device</h2>
     <p>Prove it is you once and this browser stays unlocked for 30 days. Each browser needs its own unlock, once. After that, saving just writes to the shared list. No code for every little edit, ever again.</p>
     <p class="small">New here? <a href="register.html">Register free</a> first, then unlock here.</p>
+    <p id="unlock-wallet-row" hidden><button class="btn" type="button" id="unlock-wallet-btn">Unlock with your WAX wallet</button></p>
+    <p class="small" id="unlock-wallet-status" hidden></p>
     <p id="unlock-email-row"><label for="unlock-email-addr">Unlock with your email</label><br><input id="unlock-email-addr" type="email" autocomplete="email" placeholder="you@example.com" style="width:min(320px,100%)"> <button class="btn" type="button" id="unlock-email-send">Email me a code</button></p>
     <p id="unlock-email-code-row" hidden><label for="unlock-email-code">Code from your inbox</label><br><input id="unlock-email-code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="6" style="width:120px"> <button class="btn" type="button" id="unlock-email-go">Unlock</button></p>
     <p class="small" id="unlock-email-status"></p>
@@ -141,7 +143,7 @@
     <p class="small" id="view-show-note"></p>
     <p id="view-fanart" hidden><a class="btn ghost" href="fan-art.html">Submit your fan art</a></p>
     <p id="view-books"><a class="btn ghost" href="colouring-book.html" id="book-colouring-link">Colouring Book</a> <a class="btn ghost" href="stamp-book.html" id="book-stamp-link">Stamp Book</a> <a class="btn ghost" href="sticker-drops.html" id="book-sticker-link">Stickers</a> <a class="btn ghost" href="sticker-book.html" id="book-stickerbook-link">Sticker Book</a></p>
-    <p id="edit-row" hidden><button class="btn ghost" type="button" id="edit-toggle">Edit profile</button> <button class="btn ghost" type="button" id="pair-phone-btn">Connect your phone</button> <button class="btn ghost" type="button" id="session-logout">Log out of this device</button> <button class="btn ghost" type="button" id="unlock-edit" hidden>Unlock to edit this profile</button></p>
+    <p id="edit-row" hidden><button class="btn ghost" type="button" id="edit-toggle">Edit profile</button> <button class="btn ghost" type="button" id="pair-phone-btn">Connect your phone</button> <button class="btn ghost" type="button" id="session-logout">Log out everywhere</button> <button class="btn ghost" type="button" id="unlock-edit" hidden>Unlock to edit this profile</button></p>
     <!-- horde-phone-pair: QR code that logs your phone in as this profile only -->
     <div id="pair-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
       <p style="margin-top:0"><strong>Connect your phone</strong></p>
@@ -308,6 +310,7 @@
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script src="horde-books.js?v=338"></script>
+<script src="wallet-login.js?v=4"></script>
 <script>
 /* Horde profile, clean build (live 21 Nov 2026, replaced the old page).
    The model, decided 21 Nov 2026 after the old page's save saga, and
@@ -333,6 +336,12 @@ function storeSession(s){ try { if (s) localStorage.setItem(SESSION_KEY, JSON.st
 async function checkerPost(payload){
   var r = await fetch(CHECKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(payload) });
   return r.json();
+}
+/* Wallet login/logout calls. The wallet-login function mints sessions
+   and deletes them: logout scope "all" deletes every session for the
+   profile, so logging out on one device logs out everywhere. */
+function walletLogoutCall(body){
+  return fetch(SB_URL + '/functions/v1/wallet-login', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
 }
 /* Profile reads go through the member-lookup Edge Function now (Phase 2,
    30 Nov 2026): the browser can no longer read wallet addresses. Your
@@ -668,6 +677,7 @@ async function renderProfile(row){
     note.hidden = true;
   }
   document.getElementById('unlock-card').hidden = !!state.session;
+  setupUnlockCard();
   if (state.mine) fillForm(p);
   /* Balances: yours are counted on the page; anyone else's come from
      the server only when they switched balances on. */
@@ -1215,10 +1225,14 @@ document.getElementById('unlock-edit').addEventListener('click', function(){
 });
 document.getElementById('session-logout').addEventListener('click', async function(){
   var s = state.session;
+  /* Log out everywhere first, while the token is still here: the
+     server deletes every session for this profile, so the token dies
+     on every browser and device at once. A token left in localStorage
+     somewhere else stops working. */
+  if (s && s.token) { try { await walletLogoutCall({ action: 'logout', token: s.token, scope: 'all' }); } catch (e) {} }
   state.session = null;
   storeSession(null);
   try { localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_profile'); } catch (e) {}
-  if (s && s.token) { try { await checkerPost({ action: 'logout', token: s.token }); } catch (e) {} }
   location.href = 'profile.html';
 });
 document.getElementById('find-go').addEventListener('click', function(){
@@ -1396,6 +1410,30 @@ document.getElementById('pfp-upload-btn').addEventListener('click', async functi
   var row = await sbByNo(state.session.profile_no);
   if (row) await renderProfile(row);
 });
+/* Unlock options: crypto members unlock with their wallet first,
+   email is the second door for people without a wallet. If the
+   profile being viewed has a wallet (WAX or XRP), the wallet button
+   shows first and the email unlock is labelled for people without
+   one. If it has no wallet at all, only the email unlock shows.
+   No profile loaded yet: offer both, the wallet login finds the
+   profile from the wallet. */
+function setupUnlockCard(){
+  var walletRow = document.getElementById('unlock-wallet-row');
+  var walletStatus = document.getElementById('unlock-wallet-status');
+  var emailRow = document.getElementById('unlock-email-row');
+  var p = state.row ? rowToP(state.row) : null;
+  var hasWallet;
+  if (p) {
+    hasWallet = !!(p.wax || p.xrp || p.base || p.sol || (p.has && (p.has.wax || p.has.xrp || p.has.base || p.has.sol)));
+  } else {
+    hasWallet = true;
+  }
+  if (walletRow) walletRow.hidden = !hasWallet;
+  if (walletStatus) walletStatus.hidden = !hasWallet;
+  var label = emailRow ? emailRow.querySelector('label') : null;
+  if (label) label.textContent = hasWallet ? 'No wallet? Unlock with your email' : 'Unlock with your email';
+}
+
 /* Email unlock: same code flow as the login page, mints the 30 day
    session in place. */
 function emailUnlockCall(body) {
@@ -1437,6 +1475,30 @@ document.getElementById('unlock-email-go').addEventListener('click', async funct
   if (vc) vc.scrollIntoView({ behavior: 'smooth' });
 });
 
+/* Wallet unlock: one tap with the WAX wallet on this profile, same
+   dust proof as the login page. Mints the 30 day session in place
+   and unlocks the profile on this device, no email, no reload. */
+document.getElementById('unlock-wallet-btn').addEventListener('click', async function(){
+  var st = document.getElementById('unlock-wallet-status');
+  var WL = window.HordeWalletLogin;
+  if (!WL) { st.textContent = 'Wallet sign in could not load just now. Try again in a bit.'; return; }
+  st.textContent = 'Opening your wallet…';
+  var sess;
+  try { sess = await WL.loginWax(function(t){ st.textContent = t; }); }
+  catch (e) { st.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again.'; return; }
+  state.session = { token: sess.token, profile_no: sess.profile_no, name: sess.name || '' };
+  storeSession(state.session);
+  WL.saveSession(sess);
+  st.textContent = 'Unlocked. Welcome back, ' + (sess.name || '') + '.';
+  var row = await sbByNo(sess.profile_no);
+  if (row) {
+    try { localStorage.setItem('horde_registration', JSON.stringify({ name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '' })); } catch (e) {}
+    await renderProfile(row);
+  }
+  var vc2 = document.getElementById('profile-view-card');
+  if (vc2) vc2.scrollIntoView({ behavior: 'smooth' });
+});
+
 /* Start: session first, then the number in the link, then your own. */
 (async function(){
   var saved = loadSession();
@@ -1462,6 +1524,7 @@ document.getElementById('unlock-email-go').addEventListener('click', async funct
     note2.textContent = 'No profile loaded yet. Put your number in above, or unlock with your email at the top of this page and your own profile loads itself.';
   }
   document.getElementById('unlock-card').hidden = !!state.session;
+  setupUnlockCard();
   if (state.session) {
     var own = await sbByNo(state.session.profile_no);
     if (own) await renderProfile(own);
@@ -1510,9 +1573,9 @@ document.getElementById('unlock-email-go').addEventListener('click', async funct
     e.preventDefault();
     try {
       var s = JSON.parse(localStorage.getItem('horde_session') || 'null');
+      if (s && s.token) fetch('https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/wallet-login', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', Authorization: 'Bearer sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-' }, body: JSON.stringify({ action: 'logout', token: s.token, scope: 'all' }) });
       localStorage.removeItem('horde_session');
       localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_profile');
-      if (s && s.token) fetch('https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/update-profile', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', Authorization: 'Bearer sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-' }, body: JSON.stringify({ action: 'logout', token: s.token }) });
     } catch (err) {}
     try { if (window.__waxKit) await window.__waxKit.logout(); } catch (err) {}
     location.href = 'index.html';

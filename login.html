@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Artist Byron</title>
 <meta name="description" content="Log in to the Horde. One login, one profile, both chains.">
-<link rel="stylesheet" href="style.css?v=378">
+<link rel="stylesheet" href="style.css?v=380">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
 .door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
@@ -118,22 +118,25 @@ function sbMirrorLocal(r){
 }
 (function(){
   try {
+    /* Welcome back only counts when there is a live session on this
+       device. Profile data alone is not a login: without a session
+       token, profile.html would still ask to unlock, which is the
+       mismatch Byron kept hitting. With a session, profile.html
+       unlocks on load, so take the member there on its own. */
+    var sess = null;
+    try { sess = JSON.parse(localStorage.getItem('horde_session') || 'null'); } catch (e) {}
+    if (!sess || !sess.token) return;
     var prof = JSON.parse(localStorage.getItem('horde_profile') || 'null');
     var reg = JSON.parse(localStorage.getItem('horde_registration') || 'null');
     var who = prof || reg;
-    var proven = '';
-    try { proven = localStorage.getItem('horde_proven') || ''; } catch (e) {}
-    var emailIn = '';
-    try { emailIn = localStorage.getItem('horde_email_login') || ''; } catch (e) {}
-    if (who && ((proven && (proven === (who.wax || '') || proven === (who.xrp || ''))) || emailIn)) {
-      var card = document.getElementById('known-card');
-      card.hidden = false;
-      document.getElementById('doors-card').hidden = true;
-      if (who.name) document.getElementById('known-title').textContent = 'Welcome back, ' + who.name;
-      /* No auto-redirect: profile.html only treats this device as yours
-         once it is unlocked there, so sending you straight over looks
-         like the login failed. The button above takes you there. */
-    }
+    var name = (sess && sess.name) || (who && who.name) || '';
+    var card = document.getElementById('known-card');
+    card.hidden = false;
+    document.getElementById('doors-card').hidden = true;
+    if (name) document.getElementById('known-title').textContent = 'Welcome back, ' + name;
+    window.__knownTimer = setTimeout(function(){
+      if (!goNext()) location.href = 'profile.html';
+    }, 800);
   } catch (e) {}
 })();
 document.getElementById('known-stay').addEventListener('click', function(e){
@@ -349,7 +352,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
     e.preventDefault();
     var tok = null;
     try { var s = JSON.parse(localStorage.getItem('horde_session') || 'null'); tok = s && s.token; } catch (err) {}
-    if (tok) fetch(SB_URL + '/functions/v1/update-profile', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout', token: tok }) }).catch(function(){});
+    if (tok) fetch(SB_URL + '/functions/v1/wallet-login', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout', token: tok, scope: 'all' }) }).catch(function(){});
     try { localStorage.removeItem('horde_profile'); localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_proven'); localStorage.removeItem('horde_session'); localStorage.removeItem('horde_email_login'); } catch (err) {}
     try { if (window.__waxKit) await window.__waxKit.logout(); } catch (err) {}
     try { if (window.__loginKit) await window.__loginKit.logout(); } catch (err) {}
