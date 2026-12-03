@@ -13,7 +13,7 @@
      straight to the wallet. Solana has no free leg yet. -->
 <title>Horde of the Rising Sun - claim your free one</title>
 <meta name="description" content="Horde of the Rising Sun, ink on paper. The free window has ended; 20 editions, paid now.">
-<link rel="stylesheet" href="style.css?v=367">
+<link rel="stylesheet" href="style.css?v=369">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -41,6 +41,13 @@
     <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="" style="width:100%;max-width:520px;"></p>
     <p><button class="btn" type="button" id="claim-btn" disabled>Free window ended</button></p>
     <p class="small" id="claim-status">The free window has ended.</p>
+    <div id="wallet-login-box" hidden>
+      <p><strong>Your sign in has gone stale.</strong> Sign in with your wallet on this chain and your free one goes in right away.</p>
+      <p id="wallet-login-wax-row" hidden><button class="btn" type="button" id="wallet-login-btn">Connect your WAX wallet</button></p>
+      <p id="wallet-login-xrp-row" hidden><button class="btn" type="button" id="wallet-login-xrp-btn">Send the proof from your XRP wallet</button></p>
+      <p class="small" id="wallet-login-status"></p>
+      <p class="small"><a id="wallet-login-email-link" href="login.html">Sign in with email instead</a></p>
+    </div>
   </section>
 
   <section class="card" id="done-card" hidden>
@@ -62,6 +69,7 @@
 <footer class="foot"><div class="wrap small">
   <p>Artist Byron · Morden, Manitoba · <a href="https://ko-fi.com/artistbyron" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord, The House of the Horde</a></p>
 <p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<script src="wallet-login.js?v=1"></script>
 <script>
 // ===== HORDE OF THE RISING SUN FREE CLAIM: one per registered member.
 // Registry: public.rising_sun_free_claims, profile_no is the primary key.
@@ -195,12 +203,22 @@ async function claim(){
   claimBtn.textContent = 'Free window ended';
   return;
   if (!profileNo) {
+    // On WAX and XRP, sign in with the wallet right here: it mints a
+    // fresh session and the claim goes in at once. On Base, and if the
+    // wallet sign in is not wanted, the old path below still works.
+    if (CHAIN === 'wax' || CHAIN === 'xrp') { showWalletLogin(); return; }
     // Not logged in yet. Remember this claim, go sign in, and the page
     // claims it the moment they come back. Works for every sign-in on
     // login.html: email code, WAX wallet, or phone pair.
     try { sessionStorage.setItem('rising_sun_pending_claim', JSON.stringify({ chain: CHAIN, wallet: (buyerInput.value || '').trim() })); } catch (e) {}
     claimStatus.textContent = 'Taking you to sign in first, then your free one goes in right away.';
     location.href = 'login.html?next=' + encodeURIComponent('rising-sun-free.html?chain=' + CHAIN);
+    return;
+  }
+  if (!sessionToken() && (CHAIN === 'wax' || CHAIN === 'xrp')) {
+    // The profile is known, but this device has no session token.
+    // Sign in with the wallet right here, then claim.
+    showWalletLogin();
     return;
   }
   var addr = resolvedAddr || (buyerInput.value || '').trim();
@@ -220,7 +238,20 @@ async function claim(){
       body: JSON.stringify({ action: 'claim', drop: DROP, chain: CHAIN, wallet: addr, token: sessionToken() })
     });
     var j = await r.json().catch(function(){ return null; });
-    if (!r.ok) throw new Error((j && (j.message || j.error)) ? (j.message || j.error) : ('the claim did not go through (status ' + r.status + ')'));
+    if (!r.ok) {
+      if (r.status === 401 && (CHAIN === 'wax' || CHAIN === 'xrp')) {
+        // The session is stale (the 401 Byron hit on the Conqueror
+        // test). Clear it, sign in again with the wallet right here,
+        // and the claim goes in with the fresh token.
+        try { localStorage.removeItem('horde_session'); } catch (e) {}
+        profileNo = null;
+        claimBtn.disabled = false;
+        claimBtn.textContent = 'Claim my free one';
+        showWalletLogin();
+        return;
+      }
+      throw new Error((j && (j.message || j.error)) ? (j.message || j.error) : ('the claim did not go through (status ' + r.status + ')'));
+    }
     if (j && j.already && j.row) { showClaimed(j.row); return; }
     claimStatus.textContent = 'Claimed. The minions are minting your free piece now, usually a few minutes. ' + C.note;
     document.getElementById('claim-card').hidden = true;
@@ -234,6 +265,61 @@ async function claim(){
     claimBtn.textContent = 'Claim my free one';
   }
 }
+/* Wallet login before claim (3 Dec 2026): when there is no valid
+   session, or the session has gone stale and the claim 401s, the
+   member signs in with the wallet on the claim chain, right here.
+   The wallet proves itself with a speck of dust, the server mints a
+   fresh 30-day session, and the claim goes in with that token. The
+   claim page only asks for this when there is no valid session: a
+   member who is already logged in claims straight through. */
+var walletLoginInProgress = false;
+function showWalletLogin(){
+  var box = document.getElementById('wallet-login-box');
+  if (!box) return;
+  box.hidden = false;
+  document.getElementById('wallet-login-wax-row').hidden = (CHAIN !== 'wax');
+  document.getElementById('wallet-login-xrp-row').hidden = (CHAIN !== 'xrp');
+  var link = document.getElementById('wallet-login-email-link');
+  if (link) link.href = 'login.html?next=' + encodeURIComponent(DROP + '-free.html?chain=' + CHAIN);
+  claimStatus.textContent = 'Your sign in has gone stale. Sign in with your ' + C.label + ' wallet below and your free one goes in right away.';
+}
+async function doWalletLogin(){
+  var WL = window.HordeWalletLogin;
+  var st = document.getElementById('wallet-login-status');
+  if (!WL) { st.textContent = 'Wallet sign in could not load just now. Sign in with email instead.'; return; }
+  if (walletLoginInProgress) return;
+  walletLoginInProgress = true;
+  try {
+    var sess;
+    if (CHAIN === 'wax') {
+      sess = await WL.loginWax(function(t){ st.textContent = t; });
+    } else if (CHAIN === 'xrp') {
+      var addr = resolvedAddr || (buyerInput.value || '').trim();
+      if (!validAddr('xrp', addr)) { st.textContent = 'Type your XRP address above first.'; walletLoginInProgress = false; return; }
+      sess = await WL.loginXrp(addr, function(t){ st.textContent = t; });
+    } else { walletLoginInProgress = false; return; }
+    WL.saveSession(sess);
+    st.textContent = 'Signed in. Claiming your free one now.';
+    // The claim goes to the wallet that just signed in. It is on the
+    // profile (the login only mints for a wallet the profile holds),
+    // so the claim registry accepts it.
+    resolvedAddr = sess.wallet;
+    var addrShown = document.getElementById('addr-shown');
+    var addrLine = document.getElementById('addr-line');
+    var addrEdit = document.getElementById('addr-edit');
+    if (addrShown) addrShown.textContent = resolvedAddr;
+    if (addrLine) addrLine.hidden = false;
+    if (addrEdit) addrEdit.hidden = true;
+    document.getElementById('wallet-login-box').hidden = true;
+    loadProfile();
+    claim();
+  } catch (e) {
+    st.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again, or sign in with email instead.';
+  }
+  walletLoginInProgress = false;
+}
+document.getElementById('wallet-login-btn').addEventListener('click', doWalletLogin);
+document.getElementById('wallet-login-xrp-btn').addEventListener('click', doWalletLogin);
 claimBtn.addEventListener('click', claim);
 (function init(){
   if (!C) {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Artist Byron</title>
 <meta name="description" content="Log in to the Horde. One login, one profile, both chains.">
-<link rel="stylesheet" href="style.css?v=357">
+<link rel="stylesheet" href="style.css?v=369">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
 .door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
@@ -59,8 +59,14 @@
     <p id="email-login-code-row" hidden><label for="email-login-code">Code from your inbox</label><br><input id="email-login-code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="6" style="width:120px"> <button class="btn" type="button" id="email-login-go">Sign in</button></p>
     <p class="small" id="email-login-status"></p>
     <p id="email-login-done" hidden><a class="btn" id="email-login-profile" href="profile.html">Go to my profile</a></p>
+    <p>Or log in with your wallet. No email needed. Once you are in, you stay in for 30 days, so the next drop is one tap.</p>
+    <p><button class="btn" type="button" id="wallet-login-wax-btn">Log in with WAX wallet</button></p>
+    <p class="small" id="wallet-login-wax-status"></p>
+    <p><label for="wallet-login-xrp">Your XRP address</label><br><input id="wallet-login-xrp" type="text" autocapitalize="off" autocomplete="off" placeholder="r…" style="width:min(320px,100%)"> <button class="btn" type="button" id="wallet-login-xrp-btn">Log in with XRP wallet</button></p>
+    <p class="small" id="wallet-login-xrp-status"></p>
+    <p id="wallet-login-done" hidden><a class="btn" id="wallet-login-profile" href="profile.html">Go to my profile</a></p>
     <p class="small">Your profile number only views a profile, it does not log you in. A code from your inbox is what makes this device yours.</p>
-    <p class="small">Note: email sign in only works if you registered with that email. New here counts as not registered, use the register button above first, then the email sign in will know you. Wallet login still lives on the WAX and XRP door pages.</p>
+    <p class="small">Note: email sign in only works if you registered with that email. New here counts as not registered, use the register button above first, then the email sign in will know you. Wallet login works the same way: the wallet has to be on your profile already.</p>
   </section>
 
   <section class="card" id="link-email-card">
@@ -203,6 +209,53 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   if (row) { sbMirrorLocal(row); try { localStorage.setItem('horde_profile', JSON.stringify(row)); } catch (e) {} }
   goNext();
 });
+</script>
+<script src="wallet-login.js?v=1"></script>
+<script>
+/* Wallet login: sign in with a WAX or XRP wallet instead of an email
+   code. The wallet proves itself with a speck of dust, the server
+   mints a 30-day session, and this device is logged in the same way
+   the email sign in does it. After this, the member stays logged in
+   and can claim the next drop at once, already signed in. */
+(function(){
+  var WL = window.HordeWalletLogin;
+  function done(sess){
+    WL.saveSession(sess);
+    document.getElementById('wallet-login-done').hidden = false;
+    if (!goNext()) {
+      /* No page waiting for this login: Byron's rule is that after
+         signing in, members go to their profile page. */
+      setTimeout(function(){ location.href = 'profile.html'; }, 800);
+    }
+  }
+  document.getElementById('wallet-login-wax-btn').addEventListener('click', async function(){
+    var st = document.getElementById('wallet-login-wax-status');
+    var btn = document.getElementById('wallet-login-wax-btn');
+    btn.disabled = true;
+    try {
+      var sess = await WL.loginWax(function(t){ st.textContent = t; });
+      st.textContent = 'Signed in. Welcome back, ' + (sess.name || '') + '.';
+      done(sess);
+    } catch (e) {
+      st.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again.';
+    }
+    btn.disabled = false;
+  });
+  document.getElementById('wallet-login-xrp-btn').addEventListener('click', async function(){
+    var st = document.getElementById('wallet-login-xrp-status');
+    var btn = document.getElementById('wallet-login-xrp-btn');
+    var addr = document.getElementById('wallet-login-xrp').value.trim();
+    btn.disabled = true;
+    try {
+      var sess = await WL.loginXrp(addr, function(t){ st.textContent = t; });
+      st.textContent = 'Signed in. Welcome back, ' + (sess.name || '') + '.';
+      done(sess);
+    } catch (e) {
+      st.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again.';
+    }
+    btn.disabled = false;
+  });
+})();
 </script>
 <script>
 /* Link an email to an existing profile that has none yet (members who
