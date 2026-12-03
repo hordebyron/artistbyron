@@ -13,7 +13,7 @@
      straight to the wallet. Solana has no free leg yet. -->
 <title>Conqueror - claim your free one</title>
 <meta name="description" content="Registered Horde members get one free Conqueror, their pick of XRP, WAX or Base. One per member, from the same 20 editions.">
-<link rel="stylesheet" href="style.css?v=370">
+<link rel="stylesheet" href="style.css?v=371">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -238,7 +238,21 @@ async function claim(){
   claimBtn.textContent = 'Claiming…';
   claimStatus.textContent = 'Checking the registry…';
   try {
-    var existing = await readClaim();
+    var existing = null;
+    try { existing = await readClaim(); } catch (e) {
+      // The status check 401s when the session is stale, same as the
+      // claim itself. Offer the wallet sign in here too, or the member
+      // hits a dead end instead of a way in.
+      if (String(e && e.message || '').indexOf('401') !== -1 && (CHAIN === 'wax' || CHAIN === 'xrp')) {
+        try { localStorage.removeItem('horde_session'); } catch (err) {}
+        profileNo = null;
+        claimBtn.disabled = false;
+        claimBtn.textContent = 'Claim my free one';
+        showWalletLogin();
+        return;
+      }
+      throw e;
+    }
     if (existing) { showClaimed(existing); return; }
     var r = await fetch(CLAIM_FN, {
       method: 'POST',
