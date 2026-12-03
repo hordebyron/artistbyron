@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Horde pieces</title>
+<meta name="description" content="Your Horde pieces, from Byron's own collections on WAX, XRP and Base, plus your Solana tokens. Your holdings, yours alone.">
+<link rel="stylesheet" href="style.css?v=362">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.collrow{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.collrow img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#0f0f14}
+.collrow .cname{font-weight:700}
+.collrow .ccount{color:var(--muted);font-size:.9rem}
+details summary{cursor:pointer;color:var(--muted);margin-top:10px}
+@media (max-width:720px){.sides{grid-template-columns:1fr}}
+.pieces figure{margin:0}
+.pieces img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#0f0f14}
+.pieces figcaption{font-size:.82rem;color:var(--muted);margin-top:4px;word-break:break-word}
+.pieces figure{cursor:pointer}
+.nopic{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.85rem;text-align:center;padding:8px}
+#holdings-filter-row button.on{border-color:var(--red);color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<main class="wrap">
+  <h1>My Horde pieces</h1>
+  <p>Your holdings, yours alone. Only you see this page, and only your own pieces are ever read.</p>
+  <p class="small" id="holdings-status">Loading your profile…</p>
+  <p><strong>Level <span id="view-level-num">0</span> · <span id="view-rank">Initiate</span></strong> &nbsp; <span id="holdings-text" class="small"></span></p>
+  <p id="view-buyer-badges" class="small" hidden></p>
+  <section class="card" id="pieces-card" hidden>
+    <h2>Your Horde pieces</h2>
+    <p class="small">Only Horde pieces show here, from Byron's own collections on WAX, XRP and Base. The Solana side lists every single-edition token in that wallet, as Horde pieces there have no collection marker yet. Nothing else from your wallets.</p>
+    <p class="small" id="pieces-status"></p>
+    <p class="small" id="holdings-filter-row">Show:
+      <button class="btn ghost" type="button" data-chain="all">All chains</button>
+      <button class="btn ghost" type="button" data-chain="wax">WAX</button>
+      <button class="btn ghost" type="button" data-chain="xrp">XRP</button>
+      <button class="btn ghost" type="button" data-chain="base">Base</button>
+      <button class="btn ghost" type="button" data-chain="sol">Solana</button>
+      &nbsp; Search: <input id="holdings-search" type="text" placeholder="Type part of a collection name" autocomplete="off" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:#0f0f14;color:#f2f2f2"></p>
+    <p class="small" id="holdings-filter-note" hidden></p>
+    <div class="sides">
+      <div id="col-wax"><h3>Your WAX side</h3><p class="small" id="side-wax-wallet"></p><div id="coll-wax"></div><details id="unheld-wax-wrap" hidden><summary id="unheld-wax-summary"></summary><div id="unheld-wax" class="small"></div></details></div>
+      <div id="col-xrp"><h3>Your XRP side</h3><p class="small" id="side-xrp-wallet"></p><div id="coll-xrp"></div><details id="unheld-xrp-wrap" hidden><summary id="unheld-xrp-summary"></summary><div id="unheld-xrp" class="small"></div></details></div>
+      <div id="side-base-wrap" hidden><h3>Your Base side</h3><p class="small" id="side-base-wallet"></p><div id="coll-base"></div></div>
+      <div id="side-sol-wrap" hidden><h3>Your Solana side</h3><p class="small" id="side-sol-wallet"></p><div id="coll-sol"></div></div>
+    </div>
+  </section>
+
+  <div id="piece-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:80;overflow:auto;padding:22px 12px">
+    <div class="card" style="max-width:880px;margin:24px auto">
+      <h3 id="modal-title">Collection</h3>
+      <p class="small" id="modal-status"></p>
+      <p class="small">Tap a piece to see it big. Pictures load from IPFS and can take a few seconds.</p>
+      <p class="small">Sort: <select id="modal-sort" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:#0f0f14;color:var(--ink)">
+        <option value="default">As found</option>
+        <option value="az">Name, A to Z</option>
+        <option value="za">Name, Z to A</option>
+        <option value="mint">Lowest mint first</option>
+      </select>
+      Search: <input id="modal-search" type="text" placeholder="Type part of a name" autocomplete="off" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:#0f0f14;color:var(--ink)"></p>
+      <div class="pieces" id="modal-grid"></div>
+      <p style="margin-top:12px"><button class="btn ghost" type="button" id="modal-more" hidden>Show more pieces</button></p>
+      <p style="margin-top:14px"><button class="btn" type="button" id="modal-close">Close</button></p>
+    </div>
+  </div>
+  <div id="piece-lightbox" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:90;overflow:auto;padding:22px 12px">
+    <div class="card" style="max-width:720px;margin:24px auto;text-align:center">
+      <h3 id="lb-name">Horde piece</h3>
+      <img id="lb-img" alt="" style="max-width:100%;border-radius:12px;border:1px solid var(--line);background:#0f0f14">
+      <p class="small" id="lb-status"></p>
+      <p style="margin-top:12px"><button class="btn ghost" type="button" id="lb-pick" hidden>Make this my picture</button> <button class="btn" type="button" id="lb-close">Close</button></p>
+    </div>
+  </div>
+  <p class="small"><a href="profile.html">Back to my profile</a></p>
+</main>
+<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<!-- horde-crypto-gate: crypto nav links and crypto-only elements stay hidden until the visitor is logged in with a wallet on their profile (Byron, 24 Nov 2026) -->
+<script>
+(function () {
+  var w = null;
+  try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
+  if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
+  if (hasWallet) return;
+  document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
+  document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
+})();
+</script>
+<script>
+/* My Horde pieces (3 Dec 2026, Byron: the profile was slow because
+   it read every chain on every load, so the pieces live here now.
+   This page reads the chains on demand when you open it. Your own
+   pieces only: the session token scopes the member-lookup read to
+   your own profile, and without a session nothing is read at all. */
+var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
+var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+var SESSION_KEY = 'horde_session';
+var state = { session: null, row: null };
+function loadSession(){ try { var r = localStorage.getItem(SESSION_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function lookupPost(body){
+  return fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+}
+async function sbOwn(token){
+  try {
+    var j = await lookupPost({ action: 'read-own', token: token });
+    if (!j || !j.ok) return null;
+    var row = j.profile;
+    row.__wallets = j.wallets || [];
+    return row;
+  } catch (e) { return null; }
+}
+function rowToP(row){
+  return { no: row.profile_no, name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '', email_verified: row.email_verified || false, x: row.x_handle || '', about: row.about || '', pfp: row.pfp || '', base: row.base || '', sol: row.sol || '', points: (typeof row.points === 'number' ? row.points : 0), last_daily_points: row.last_daily_points || '', has: row.__has || {}, show: row.__show || { wallet: !!row.show_wallet, pieces: !!row.show_pieces, balances: !!row.show_balances }, levelPub: row.__level || 0, piecesPub: row.__pieces || 0, collsPub: row.__collections || 0, hodlerPub: !!row.__hodler };
+}
+async function sbExtras(no){
+  var out = { xrp: [], wax: [], btc: [] };
+  try {
+    if (state.row && state.row.__wallets) {
+      state.row.__wallets.forEach(function(r){ if (r && out[r.chain]) out[r.chain].push({ address: r.address || '', visibility: r.visibility || 'public', isMain: !!r.is_main }); });
+      return out;
+    }
+  } catch (e) {}
+  return out;
+}
+var extrasCache = { no: 0, data: null };
+async function getExtras(no){
+  if (extrasCache.no === no && extrasCache.data) return extrasCache.data;
+  var d = await sbExtras(no);
+  extrasCache = { no: no, data: d };
+  return d;
+}
+var OUR_ISSUERS = { 'rnVwvg7GmJr2DJWXwWKTFHsox1FqcDwney': 1, 'rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf': 1, 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH': 1 };
+function ipfsUrl(u){
+  if (!u) return '';
+  if (u.indexOf('ipfs://') === 0) return 'https://gateway.pinata.cloud/ipfs/' + u.slice(7).replace('ipfs/', '');
+  if (u.indexOf('ipfs/') === 0) return 'https://gateway.pinata.cloud/' + u;
+  return u;
+}
+var RANKS = { 0: 'Initiate', 1: 'Wanderer', 2: 'Seeker', 3: 'Collector', 4: 'Keeper', 5: 'Guardian', 6: 'Elder', 7: 'Legend' };
+function rankName(l){ return RANKS[l] || 'Initiate'; }
+function hordeLevel(w, x){
+  var t = (w || 0) + (x || 0);
+  if (t >= 1500) return 7;
+  if (t >= 1000) return 6;
+  if (t >= 500) return 5;
+  if (t >= 100) return 4;
+  if (t >= 50) return 3;
+  if (t >= 20) return 2;
+  if ((w || 0) >= 1 && (x || 0) >= 1) return 1;
+  return 0;
+}
+function setLevel(w, x){
+  var l = hordeLevel(w, x);
+  window.__levelSet = true;
+  var num = document.getElementById('view-level-num');
+  if (num) { num.textContent = l; num.style.visibility = ''; }
+  var rk = document.getElementById('view-rank');
+  if (rk) { rk.textContent = rankName(l); rk.hidden = false; }
+}
+window.__chainBuyer = { wax: false, xrp: false, base: false, sol: false };
+function renderBuyerBadges(){
+  var el = document.getElementById('view-buyer-badges');
+  if (!el) return;
+  var order = [['wax', 'WAX'], ['xrp', 'XRP'], ['base', 'Base'], ['sol', 'SOL']];
+  var got = order.filter(function(pair){ return window.__chainBuyer[pair[0]]; });
+  if (!got.length) { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.textContent = 'Bought on: ' + got.map(function(pair){ return pair[1]; }).join(' · ');
+}
+var profWallets = { xrp: '', wax: '' };
+var xrpGroups = {};
+function cidOf(src){
+  var m = String(src || '').match(/ipfs\/([A-Za-z0-9]+)/) || String(src || '').match(/^(Qm[A-Za-z0-9]+|bafy[A-Za-z0-9]+)$/);
+  return m ? m[1] : '';
+}
+function ipfsCandidates(cid){
+  return [
+    'https://gateway.pinata.cloud/ipfs/' + cid,
+    'https://ipfs.filebase.io/ipfs/' + cid,
+    'https://ipfs.io/ipfs/' + cid
+  ];
+}
+// Race every gateway at once and show whichever answers first. The old
+// one-at-a-time ladder gave up on a slow gateway after 5 seconds and
+// walked into dead ends (the AtomicHub resizer is gone, ipfs.io stalls),
+// which is why pieces sat as black boxes (Byron, 21 Nov). One honest
+// wait, then a named tile instead of a black square.
+function raceImg(imgEl, src, onFail){
+  var cid = cidOf(src);
+  var urls = cid ? ipfsCandidates(cid) : [src];
+  var done = false, left = urls.length;
+  var timer = setTimeout(function(){ if (!done) { done = true; if (onFail) onFail(); } }, 25000);
+  urls.forEach(function(u){
+    var probe = new Image();
+    probe.onload = function(){ if (done) return; done = true; clearTimeout(timer); imgEl.src = u; if (imgEl.__raced) imgEl.__raced(); };
+    probe.onerror = function(){ left--; if (!done && left <= 0) { done = true; clearTimeout(timer); if (onFail) onFail(); } };
+    probe.src = u;
+  });
+}
+function thumbInto(imgEl, src){
+  raceImg(imgEl, src || 'art/horde-h-black.png', function(){ imgEl.style.visibility = 'hidden'; });
+}
+function collRow(name, count, icon, onclick){
+  var row = document.createElement('div');
+  row.className = 'collrow';
+  var im = document.createElement('img'); im.alt = ''; im.loading = 'lazy';
+  thumbInto(im, icon || 'art/horde-h-black.png');
+  var mid = document.createElement('div');
+  var n1 = document.createElement('div'); n1.className = 'cname'; n1.textContent = name;
+  var n2 = document.createElement('div'); n2.className = 'ccount'; n2.textContent = count + (count === 1 ? ' piece' : ' pieces') + ' · tap to see them';
+  mid.appendChild(n1); mid.appendChild(n2);
+  row.appendChild(im); row.appendChild(mid);
+  row.addEventListener('click', onclick);
+  return row;
+}
+function addPiece(box, img, name){
+  var f = document.createElement('figure');
+  var im = document.createElement('img');
+  im.loading = 'lazy'; im.alt = name || 'Horde piece';
+  var c = document.createElement('figcaption');
+  c.textContent = name || '';
+  f.appendChild(im); f.appendChild(c);
+  raceImg(im, img, function(){
+    im.style.display = 'none';
+    var d = document.createElement('div');
+    d.className = 'nopic';
+    d.textContent = 'Picture could not load';
+    f.insertBefore(d, c);
+  });
+  f.addEventListener('click', function(e){
+    if (e.target && e.target.tagName === 'BUTTON') return;
+    openLightbox(img, name);
+  });
+  if (window.__pfpPick) {
+    var b = document.createElement('button');
+    b.className = 'btn ghost'; b.type = 'button'; b.textContent = 'Make this my picture';
+    b.style.marginTop = '6px';
+    b.addEventListener('click', function(){ pickPfp(img); });
+    f.appendChild(b);
+  }
+  box.appendChild(f);
+}
+function openModal(title){
+  var m = document.getElementById('piece-modal');
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-grid').innerHTML = '';
+  document.getElementById('modal-status').textContent = 'Loading…';
+  document.getElementById('modal-sort').value = 'default';
+  modalFilter = '';
+  var ms = document.getElementById('modal-search'); if (ms) ms.value = '';
+  modalItems = []; modalShown = 0;
+  document.getElementById('modal-more').hidden = true;
+  m.hidden = false; m.style.display = 'block';
+}
+function closeModal(){ var m = document.getElementById('piece-modal'); m.hidden = true; m.style.display = 'none'; }
+function pickPfp(img){
+  var raw = img;
+  var mm = String(img).match(/ipfs\/([A-Za-z0-9]+)/);
+  if (mm) raw = mm[1];
+  try { sessionStorage.setItem('horde_pending_pfp', raw); } catch (e) {}
+  location.href = 'profile.html';
+}
+function openLightbox(img, name){
+  var lb = document.getElementById('piece-lightbox');
+  document.getElementById('lb-name').textContent = name || 'Horde piece';
+  var im = document.getElementById('lb-img');
+  var st = document.getElementById('lb-status');
+  im.style.display = ''; im.alt = name || ''; im.removeAttribute('src');
+  st.textContent = 'Loading the big picture…';
+  im.__raced = function(){ st.textContent = ''; };
+  raceImg(im, img, function(){ im.style.display = 'none'; st.textContent = 'That picture could not load from anywhere. The piece is still yours, the art file is just hard to reach right now.'; });
+  var pick = document.getElementById('lb-pick');
+  if (window.__pfpPick) { pick.hidden = false; pick.onclick = function(){ pickPfp(img); }; }
+  else pick.hidden = true;
+  lb.hidden = false; lb.style.display = 'block';
+}
+function closeLightbox(){ var lb = document.getElementById('piece-lightbox'); lb.hidden = true; lb.style.display = 'none'; }
+document.getElementById('lb-close').addEventListener('click', closeLightbox);
+document.getElementById('piece-lightbox').addEventListener('click', function(e){ if (e.target === this) closeLightbox(); });
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('piece-modal').addEventListener('click', function(e){ if (e.target === this) closeModal(); });
+var modalItems = [], modalShown = 0, modalFilter = '';
+var MODAL_PAGE = 20;
+function sortedModalItems(){
+  var mode = document.getElementById('modal-sort').value;
+  var list = modalItems.slice();
+  if (modalFilter) list = list.filter(function(it){ return String(it.name || '').toLowerCase().indexOf(modalFilter) >= 0; });
+  if (mode === 'az') list.sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+  if (mode === 'za') list.sort(function(a, b){ return String(b.name).localeCompare(String(a.name)); });
+  if (mode === 'mint') list.sort(function(a, b){ return (a.mint || 999999999) - (b.mint || 999999999); });
+  return list;
+}
+function renderModalMore(){
+  var grid = document.getElementById('modal-grid');
+  var list = sortedModalItems();
+  var end = Math.min(modalShown + MODAL_PAGE, list.length);
+  for (var i = modalShown; i < end; i++) addPiece(grid, list[i].img, list[i].name);
+  modalShown = end;
+  document.getElementById('modal-more').hidden = modalShown >= list.length;
+  document.getElementById('modal-status').textContent = modalFilter && !list.length ? 'No pieces match that search.' : list.length + ' pieces' + (modalFilter ? ' match your search' : '') + (modalShown < list.length ? ', showing ' + modalShown : '') + '.';
+}
+document.getElementById('modal-more').addEventListener('click', renderModalMore);
+document.getElementById('modal-search').addEventListener('input', function(){
+  modalFilter = this.value.trim().toLowerCase();
+  document.getElementById('modal-grid').innerHTML = '';
+  modalShown = 0;
+  renderModalMore();
+});
+document.getElementById('modal-sort').addEventListener('change', function(){
+  document.getElementById('modal-grid').innerHTML = '';
+  modalShown = 0;
+  renderModalMore();
+});
+async function openXrpCollection(key){
+  var g = xrpGroups[key]; if (!g) return;
+  openModal(g.name);
+  var list = g.nfts.slice(0, 100);
+  document.getElementById('modal-status').textContent = 'Loading ' + list.length + ' pieces…';
+  for (var i = 0; i < list.length; i += 12) {
+    var batch = list.slice(i, i + 6);
+    await Promise.all(batch.map(async function(n){
+      var name = g.name, img = '';
+      try {
+        var uriHex = n.URI || n.uri;
+        if (uriHex) {
+          var mu = ipfsUrl(uriHex.match(/.{2}/g).map(function(h){ return String.fromCharCode(parseInt(h, 16)); }).join(''));
+          var mr = await fetch(mu); var mj = await mr.json();
+          name = mj.name || name; img = ipfsUrl(mj.image || mj.image_url || '');
+        }
+      } catch (e) {}
+      if (img) modalItems.push({ img: img, name: name, mint: 0 });
+    }));
+    if (!modalShown) renderModalMore();
+  }
+  modalShown = 0;
+  document.getElementById('modal-grid').innerHTML = '';
+  renderModalMore();
+}
+async function openWaxCollection(collName, displayName){
+  openModal(displayName);
+  try {
+    var addrs = (profWallets && profWallets.waxList && profWallets.waxList.length) ? profWallets.waxList : [profWallets.wax];
+    var data = [];
+    for (var oi = 0; oi < addrs.length; oi++) {
+      var wr = await fetch('https://wax.api.atomicassets.io/atomicassets/v1/assets?owner=' + encodeURIComponent(addrs[oi]) + '&collection_name=' + collName + '&limit=100&order_desc=false');
+      var wj = await wr.json();
+      (wj.data || []).forEach(function(a){ data.push(a); });
+    }
+    data.forEach(function(a){
+      var cid = (a.data && a.data.img) || (a.template && a.template.immutable_data && a.template.immutable_data.img) || '';
+      var nm = (a.data && a.data.name) || (a.template && a.template.immutable_data && a.template.immutable_data.name) || displayName;
+      if (cid) modalItems.push({ img: 'https://gateway.pinata.cloud/ipfs/' + String(cid).replace(/^ipfs:\/\//, ''), name: nm, mint: parseInt(a.template_mint || '0', 10) || 999999999 });
+    });
+    if (!modalItems.length) { document.getElementById('modal-status').textContent = 'No pictures could load for this collection.'; return; }
+    renderModalMore();
+  } catch (e) { document.getElementById('modal-status').textContent = 'Could not load this collection just now.'; }
+}
+/* Base and Solana pieces. The HordeOnBase v2 contract has no
+   Enumerable, so there is no tokenOfOwnerByIndex: a wallet's tokens
+   are found by scanning Transfer events since the contract was
+   deployed (block 62649834). balanceOf is checked first, so wallets
+   with nothing skip the scan entirely. The scan remembers how far it
+   got in this browser, so repeat visits only read the new blocks. */
+var BASE_RPC = ['https://base.publicnode.com', 'https://mainnet.base.org'];
+var HORDE_BASE = '0x08C62d76fD4297715AEda1ef6EADf1A916978d11';
+var BASE_DEPLOY_BLOCK = 62649834;
+var BASE_TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+async function baseRpc(method, params){
+  var body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params });
+  for (var i = 0; i < BASE_RPC.length; i++) {
+    try {
+      var r = await fetch(BASE_RPC[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body });
+      var j = await r.json();
+      if (j && j.error) throw new Error(j.error.message || 'rpc error');
+      if (j && j.result !== undefined) return j.result;
+    } catch (e) {}
+  }
+  throw new Error('base rpc down');
+}
+async function solRpc(method, params){
+  var hosts = ['https://api.mainnet-beta.solana.com', 'https://solana.publicnode.com'];
+  var body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params });
+  for (var i = 0; i < hosts.length; i++) {
+    try {
+      var r = await fetch(hosts[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body });
+      var j = await r.json();
+      if (j && j.error) throw new Error(j.error.message || 'rpc error');
+      if (j && j.result !== undefined) return j.result;
+    } catch (e) {}
+  }
+  throw new Error('solana rpc down');
+}
+function padTopic(addr){ return '0x000000000000000000000000' + String(addr).toLowerCase().replace(/^0x/, ''); }
+function decodeEthString(hex){
+  if (!hex || hex === '0x') return '';
+  var h = hex.slice(2);
+  if (h.length < 128) return '';
+  var len = parseInt(h.slice(64, 128), 16);
+  var dataHex = h.slice(128, 128 + len * 2);
+  var bytes = new Uint8Array(len);
+  for (var i = 0; i < len; i++) bytes[i] = parseInt(dataHex.slice(i * 2, i * 2 + 2), 16);
+  try { return new TextDecoder().decode(bytes); } catch (e) { return ''; }
+}
+async function baseBalanceOf(wallet){
+  var data = '0x70a08231' + padTopic(wallet).slice(2);
+  var res = await baseRpc('eth_call', [{ to: HORDE_BASE, data: data }, 'latest']);
+  return parseInt(res, 16) || 0;
+}
+async function baseTokenUri(id){
+  var data = '0xc87b56dd' + Number(id).toString(16).padStart(64, '0');
+  var res = await baseRpc('eth_call', [{ to: HORDE_BASE, data: data }, 'latest']);
+  return decodeEthString(res);
+}
+async function scanBaseOwned(wallet){
+  var addr = String(wallet).toLowerCase();
+  var owned = {};
+  var latest = parseInt(await baseRpc('eth_blockNumber', []), 16);
+  var from = BASE_DEPLOY_BLOCK;
+  try {
+    var cache = JSON.parse(localStorage.getItem('horde_base_scan_' + addr) || 'null');
+    if (cache && cache.toBlock && cache.toBlock >= from) {
+      from = cache.toBlock + 1;
+      (cache.ids || []).forEach(function(id){ owned[id] = true; });
+    }
+  } catch (e) {}
+  var CHUNK = 45000;
+  while (from <= latest) {
+    var to = Math.min(from + CHUNK - 1, latest);
+    var range = { fromBlock: '0x' + from.toString(16), toBlock: '0x' + to.toString(16), address: HORDE_BASE };
+    var inLogs = await baseRpc('eth_getLogs', [Object.assign({}, range, { topics: [BASE_TRANSFER_TOPIC, null, padTopic(addr)] })]);
+    var outLogs = await baseRpc('eth_getLogs', [Object.assign({}, range, { topics: [BASE_TRANSFER_TOPIC, padTopic(addr), null] })]);
+    inLogs.forEach(function(l){ owned[parseInt(l.topics[3], 16)] = true; });
+    outLogs.forEach(function(l){ delete owned[parseInt(l.topics[3], 16)]; });
+    from = to + 1;
+  }
+  try { localStorage.setItem('horde_base_scan_' + addr, JSON.stringify({ toBlock: latest, ids: Object.keys(owned) })); } catch (e) {}
+  return Object.keys(owned).map(function(x){ return parseInt(x, 10); }).sort(function(a, b){ return a - b; });
+}
+async function openBaseCollection(ids){
+  openModal('the Horde on Base');
+  document.getElementById('modal-status').textContent = 'Loading ' + ids.length + ' pieces…';
+  for (var i = 0; i < ids.length; i++) {
+    var id = ids[i];
+    var name = 'Horde on Base #' + id, img = '';
+    try {
+      var uri = await baseTokenUri(id);
+      if (uri) {
+        var mr = await fetch(ipfsUrl(uri));
+        var mj = await mr.json();
+        name = mj.name || name;
+        img = ipfsUrl(mj.image || mj.image_url || '');
+      }
+    } catch (e) {}
+    if (img) modalItems.push({ img: img, name: name, mint: id });
+    if (!modalShown) renderModalMore();
+  }
+  modalShown = 0;
+  document.getElementById('modal-grid').innerHTML = '';
+  if (!modalItems.length) { document.getElementById('modal-status').textContent = 'No pictures could load for this collection.'; return; }
+  renderModalMore();
+}
+async function scanSolNfts(wallet){
+  var res = await solRpc('getTokenAccountsByOwner', [wallet, { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' }, { encoding: 'jsonParsed' }]);
+  var out = [];
+  ((res && res.value) || []).forEach(function(a){
+    var info = a.account && a.account.data && a.account.data.parsed && a.account.data.parsed.info;
+    if (!info) return;
+    var ta = info.tokenAmount;
+    if (ta && ta.amount === '1' && ta.decimals === 0) out.push(info.mint);
+  });
+  return out;
+}
+function openSolCollection(mints){
+  openModal('Solana NFTs');
+  var grid = document.getElementById('modal-grid');
+  grid.innerHTML = '';
+  document.getElementById('modal-status').textContent = mints.length + ' single-edition tokens. No pictures yet: Horde pieces on Solana do not carry a collection marker, so this lists every one the wallet holds. Tap a mint to see it on Solscan.';
+  mints.forEach(function(m){
+    var d = document.createElement('div');
+    d.className = 'small';
+    d.style.wordBreak = 'break-all';
+    var a = document.createElement('a');
+    a.href = 'https://solscan.io/token/' + m;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = m;
+    d.appendChild(a);
+    grid.appendChild(d);
+  });
+  modalShown = mints.length;
+}
+async function loadPieces(p){
+  var card = document.getElementById('pieces-card');
+  var status = document.getElementById('pieces-status');
+  var xbox = document.getElementById('coll-xrp');
+  var wbox = document.getElementById('coll-wax');
+  if (!p.xrp && !p.wax && !p.base && !p.sol) { var ht0 = document.getElementById('holdings-text'); if (ht0) ht0.textContent = 'No wallets on this profile yet.'; return; }
+  card.hidden = false;
+  profWallets = { xrp: p.xrp || '', wax: p.wax || '' };
+  var extras = await getExtras(p.no);
+  var xrpShow = [], xrpHide = [], waxShow = [], waxHide = [];
+  if (p.xrp) xrpShow.push(p.xrp);
+  if (p.wax) waxShow.push(p.wax);
+  extras.xrp.forEach(function(w){ if (w.address && w.address !== p.xrp) (w.visibility === 'private' ? xrpHide : xrpShow).push(w.address); });
+  extras.wax.forEach(function(w){ if (w.address && w.address !== p.wax) (w.visibility === 'private' ? waxHide : waxShow).push(w.address); });
+  profWallets.xrpList = xrpShow; profWallets.waxList = waxShow;
+  var mainX = extras.xrp.filter(function(w){ return w.isMain && w.address && w.address !== p.xrp; }).map(function(w){ return w.address; });
+  var mainW = extras.wax.filter(function(w){ return w.isMain && w.address && w.address !== p.wax; }).map(function(w){ return w.address; });
+  var sx = document.getElementById('side-xrp-wallet'); if (sx) sx.textContent = p.xrp ? (mainX.length ? 'Wallets: ' : 'Wallet: ') + [p.xrp].concat(mainX).join(' · ') : 'No XRP wallet on this profile.';
+  var sw = document.getElementById('side-wax-wallet'); if (sw) sw.textContent = p.wax ? (mainW.length ? 'Wallets: ' : 'Wallet: ') + [p.wax].concat(mainW).join(' · ') : 'No WAX wallet on this profile.';
+  var moreX = extras.xrp.length - mainX.length, moreW = extras.wax.length - mainW.length;
+  if (sx && moreX > 0) sx.textContent += ' (+' + moreX + (moreX === 1 ? ' more wallet' : ' more wallets') + ' on this profile)';
+  if (sw && moreW > 0) sw.textContent += ' (+' + moreW + (moreW === 1 ? ' more wallet' : ' more wallets') + ' on this profile)';
+  status.textContent = 'Counting your collections on every chain…';
+  var totals = [];
+  var piecesW = 0, piecesX = 0, piecesB = 0, piecesS = 0, hodler = false;
+  xrpGroups = {};
+  if (xrpShow.length || xrpHide.length) {
+    try {
+      var meta = {};
+      try {
+        var cj = await (await fetch('data/collections.json')).json();
+        (cj.collections || []).forEach(function(c){ meta[(cj.issuers[c.issuer] || '') + '|' + c.taxon] = c; });
+      } catch (e) {}
+      var mine = [];
+      var hideCountX = 0, hideKeysX = {};
+      async function scanXrp(addr){
+        var mk = null, pg = 0, got = [];
+        do {
+          var b = { method: 'account_nfts', params: [{ account: addr, limit: 400 }] };
+          if (mk) b.params[0].marker = mk;
+          var r = await fetch('https://xrplcluster.com/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+          var j = await r.json();
+          ((j.result && j.result.account_nfts) || []).forEach(function(n){ var iss = n.Issuer || n.issuer; if (iss && OUR_ISSUERS[iss]) got.push(n); });
+          mk = j.result && j.result.marker; pg++;
+        } while (mk && pg < 10);
+        return got;
+      }
+      for (var xi = 0; xi < xrpShow.length; xi++) { var gotShow = await scanXrp(xrpShow[xi]); gotShow.forEach(function(n){ mine.push(n); }); }
+      for (var xh = 0; xh < xrpHide.length; xh++) { var gotHide = await scanXrp(xrpHide[xh]); hideCountX += gotHide.length; gotHide.forEach(function(n){ var iss2 = n.Issuer || n.issuer, tax2 = (n.NFTokenTaxon !== undefined ? n.NFTokenTaxon : n.nftoken_taxon); hideKeysX[iss2 + '|' + tax2] = true; }); }
+      mine.forEach(function(n){
+        var iss = n.Issuer || n.issuer, tax = (n.NFTokenTaxon !== undefined ? n.NFTokenTaxon : n.nftoken_taxon);
+        var key = iss + '|' + tax;
+        if (!xrpGroups[key]) {
+          var mc = meta[key];
+          xrpGroups[key] = { name: mc ? mc.name : (iss === 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH' && tax === 66602 ? 'with the Horde' : 'Collection ' + tax), icon: mc ? mc.icon : '', nfts: [] };
+        }
+        xrpGroups[key].nfts.push(n);
+      });
+      var keys = Object.keys(xrpGroups).sort(function(a, b){ return xrpGroups[b].nfts.length - xrpGroups[a].nfts.length; });
+      xbox.innerHTML = '';
+      keys.forEach(function(key){ var g = xrpGroups[key]; xbox.appendChild(collRow(g.name, g.nfts.length, g.icon, function(){ openXrpCollection(key); })); });
+      if (!keys.length) xbox.innerHTML = '<p class="small">No Horde pieces found on XRP for this wallet.</p>';
+      var heldKeys = {}; keys.forEach(function(k){ heldKeys[k] = true; });
+      Object.keys(hideKeysX).forEach(function(k){ heldKeys[k] = true; });
+      var unheld = Object.keys(meta).filter(function(k){ return !heldKeys[k]; }).map(function(k){ return meta[k].name; }).sort();
+      if (unheld.length) {
+        document.getElementById('unheld-xrp-wrap').hidden = false;
+        document.getElementById('unheld-xrp-summary').textContent = 'Collections you do not hold yet (' + unheld.length + ')';
+        document.getElementById('unheld-xrp').textContent = unheld.join(' · ');
+      }
+      piecesX = mine.length + hideCountX;
+      // Chain buyer badge: a site drop on XRP is a token from the minions'
+      // wallet in the Bush Skull (66608) or Minion
+      // 001 (66609) taxon. The HODLer taxon 66602 is sent by hand, not
+      // bought, so it does not count. Private wallets count too: their
+      // issuer|taxon keys are in hideKeysX.
+      var SITE_XRP_TAXONS = { 66603: 1, 66608: 1, 66609: 1 };
+      var xrpBought = mine.some(function(n){ var iss = n.Issuer || n.issuer, tax = (n.NFTokenTaxon !== undefined ? n.NFTokenTaxon : n.nftoken_taxon); return iss === 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH' && SITE_XRP_TAXONS[tax]; });
+      if (!xrpBought) Object.keys(hideKeysX).forEach(function(k){ var parts = k.split('|'); if (parts[0] === 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH' && SITE_XRP_TAXONS[parts[1]]) xrpBought = true; });
+      if (xrpBought) { window.__chainBuyer.xrp = true; renderBuyerBadges(); }
+      var MUSE_XRP = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+      if (mine.some(function(n){ var iss = n.Issuer || n.issuer, tax = (n.NFTokenTaxon !== undefined ? n.NFTokenTaxon : n.nftoken_taxon); return iss === MUSE_XRP && tax === 66602; })) hodler = true;
+      Object.keys(hideKeysX).forEach(function(k){ var parts = k.split('|'); if (parts[0] === MUSE_XRP && Number(parts[1]) === 66602) hodler = true; });
+      totals.push(piecesX + ' pieces on XRP in ' + keys.length + (keys.length === 1 ? ' collection' : ' collections'));
+    } catch (e) { xbox.innerHTML = '<p class="small">XRP collections could not load just now.</p>'; }
+  }
+  if (p.wax || waxShow.length || waxHide.length) {
+    try {
+      var ours = { byronartset1: 'Art of Byron', myhordeonwax: 'HORDE on WAX', myzicklearmy: 'My Zickle Army', myzombiecats: 'My Zombie Cat Collection' };
+      var heldW = {};
+      var totalW = 0, hideW = 0;
+      var aggW = {};
+      async function scanWax(addr){
+        var ar2 = await fetch('https://wax.api.atomicassets.io/atomicassets/v1/accounts/' + encodeURIComponent(addr));
+        var aj2 = await ar2.json();
+        var out = {};
+        ((aj2.data && aj2.data.collections) || []).forEach(function(c){
+          var cn = c.collection && c.collection.collection_name;
+          if (!ours[cn]) return;
+          out[cn] = { count: parseInt(c.assets, 10) || 0, name: (c.collection && c.collection.name) || ours[cn], img: (c.collection && c.collection.img) || '' };
+        });
+        return out;
+      }
+      for (var wi = 0; wi < waxShow.length; wi++) { var gw = await scanWax(waxShow[wi]); Object.keys(gw).forEach(function(cn){ if (!aggW[cn]) aggW[cn] = gw[cn]; else aggW[cn].count += gw[cn].count; }); }
+      for (var wh = 0; wh < waxHide.length; wh++) { var gh = await scanWax(waxHide[wh]); Object.keys(gh).forEach(function(cn){ hideW += gh[cn].count; heldW[cn] = true; }); }
+      wbox.innerHTML = '';
+      Object.keys(aggW).forEach(function(cn){
+        var g2 = aggW[cn];
+        heldW[cn] = true; totalW += g2.count;
+        wbox.appendChild(collRow(g2.name, g2.count, g2.img, function(){ openWaxCollection(cn, g2.name); }));
+      });
+      if (!Object.keys(aggW).length) wbox.innerHTML = '<p class="small">No Horde pieces found on WAX for this wallet.</p>';
+      var unheldW = Object.keys(ours).filter(function(k){ return !heldW[k]; }).map(function(k){ return ours[k]; });
+      if (unheldW.length) {
+        document.getElementById('unheld-wax-wrap').hidden = false;
+        document.getElementById('unheld-wax-summary').textContent = 'Collections you do not hold yet (' + unheldW.length + ')';
+        document.getElementById('unheld-wax').textContent = unheldW.join(' · ');
+      }
+      piecesW = totalW + hideW;
+      // Chain buyer badge: a site drop on WAX is one of the site
+      // templates: Minion 001 (912505), darkside (912479), the four
+      // subscription templates (912399-912402), Bush Skull (912410).
+      // The HODLer key (912283) is sent by hand, not bought.
+      var SITE_WAX_TEMPLATES = [912505, 912479, 912399, 912400, 912401, 912402, 912410];
+      var waxBought = false;
+      var waxAddrs = waxShow.concat(waxHide);
+      for (var wi2 = 0; wi2 < waxAddrs.length && !waxBought; wi2++) {
+        try {
+          var wFound = await Promise.all(SITE_WAX_TEMPLATES.map(function(tid){
+            return fetch('https://wax.api.atomicassets.io/atomicassets/v1/assets?owner=' + encodeURIComponent(waxAddrs[wi2]) + '&template_id=' + tid + '&limit=1').then(function(r){ return r.json(); }).then(function(j){ return !!(j.data && j.data.length); }).catch(function(){ return false; });
+          }));
+          if (wFound.some(function(x){ return x; })) waxBought = true;
+        } catch (e) {}
+      }
+      if (waxBought) { window.__chainBuyer.wax = true; renderBuyerBadges(); }
+      try {
+        for (var wh2 = 0; wh2 < waxAddrs.length && !hodler; wh2++) {
+          var hr = await fetch('https://wax.api.atomicassets.io/atomicassets/v1/assets?owner=' + encodeURIComponent(waxAddrs[wh2]) + '&template_id=912283&limit=1');
+          var hj = await hr.json();
+          if (hj.data && hj.data.length) hodler = true;
+        }
+      } catch (e) {}
+      totals.push(piecesW + ' pieces on WAX in ' + Object.keys(aggW).length + (Object.keys(aggW).length === 1 ? ' collection' : ' collections'));
+    } catch (e) { wbox.innerHTML = '<p class="small">WAX collections could not load just now.</p>'; }
+  }
+  if (p.base) {
+    var bbox = document.getElementById('coll-base');
+    var bwrap = document.getElementById('side-base-wrap');
+    var sb = document.getElementById('side-base-wallet');
+    if (bwrap) bwrap.hidden = false;
+    if (sb) sb.textContent = 'Wallet: ' + p.base;
+    try {
+      var bal = await baseBalanceOf(p.base);
+      if (!bal) {
+        bbox.innerHTML = '<p class="small">No Horde pieces found on Base for this wallet.</p>';
+      } else {
+        var ids = await scanBaseOwned(p.base);
+        if (!ids.length) {
+          bbox.innerHTML = '<p class="small">No Horde pieces found on Base for this wallet.</p>';
+        } else {
+          bbox.innerHTML = '';
+          bbox.appendChild(collRow('the Horde on Base', ids.length, 'art/horde-h-black.png', function(){ openBaseCollection(ids); }));
+          totals.push(ids.length + ' pieces on Base in 1 collection');
+          piecesB = ids.length;
+          // Chain buyer badge: every token on the HordeOnBase v2
+          // contract is a site drop, so holding one means bought on Base.
+          window.__chainBuyer.base = true; renderBuyerBadges();
+        }
+      }
+    } catch (e) { bbox.innerHTML = '<p class="small">Base pieces could not load just now.</p>'; }
+  }
+  if (p.sol) {
+    var sobox = document.getElementById('coll-sol');
+    var sowrap = document.getElementById('side-sol-wrap');
+    var ss = document.getElementById('side-sol-wallet');
+    if (sowrap) sowrap.hidden = false;
+    if (ss) ss.textContent = 'Wallet: ' + p.sol;
+    try {
+      var mints = await scanSolNfts(p.sol);
+      if (!mints.length) {
+        sobox.innerHTML = '<p class="small">No single-edition tokens found on Solana for this wallet.</p>';
+      } else {
+        sobox.innerHTML = '';
+        sobox.appendChild(collRow('Solana NFTs', mints.length, 'art/horde-h-black.png', function(){ openSolCollection(mints); }));
+        totals.push(mints.length + ' tokens on Solana');
+        piecesS = mints.length;
+      }
+      // Chain buyer badge: the Minion 001 Solana pieces are Metaplex
+      // Core NFTs, invisible to the SPL-token read above, so ask the
+      // solana-collection-check function (Helius DAS) whether this
+      // wallet holds one from the Horde Art Gallery collection. Any
+      // failure just means no badge, never an error on the page.
+      try {
+        var sc = await fetch(SB_URL + '/functions/v1/solana-collection-check', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ wallet: p.sol, collection: 'HV9X2FGutfjj5iLtE51wApJND5SSxGB52RwZP7E6dQs8' }) });
+        var sj = await sc.json();
+        if (sj && sj.holds) { window.__chainBuyer.sol = true; renderBuyerBadges(); }
+      } catch (e2) {}
+    } catch (e) { sobox.innerHTML = '<p class="small">Solana pieces could not load just now.</p>'; }
+  }
+  status.textContent = totals.length ? totals.join(' · ') + '.' : '';
+  var ht = document.getElementById('holdings-text');
+  if (ht && totals.length) ht.textContent = totals.join(' · ') + '.';
+  setLevel(piecesW, piecesX);
+  /* Holdings cache: the profile reads only this, never the chains, so
+     it loads fast. Refreshed every time this page runs. */
+  try {
+    localStorage.setItem('horde_holdings_cache', JSON.stringify({
+      no: p.no, wax: piecesW, xrp: piecesX, base: piecesB, sol: piecesS,
+      waxColls: Object.keys(typeof aggW !== 'undefined' ? aggW : {}).length,
+      xrpColls: Object.keys(xrpGroups || {}).length,
+      totals: totals.join(' · '), level: hordeLevel(piecesW, piecesX), hodler: hodler,
+      buyer: { wax: !!window.__chainBuyer.wax, xrp: !!window.__chainBuyer.xrp, base: !!window.__chainBuyer.base, sol: !!window.__chainBuyer.sol },
+      at: Date.now()
+    }));
+  } catch (e) {}
+}
+
+/* Chain filter + collection search: pure DOM filtering on rows
+   already rendered, so it can never break a chain read. */
+var holdChain = 'all', holdQuery = '';
+function applyHoldingsFilter(){
+  var cols = { wax: ['col-wax', 'coll-wax'], xrp: ['col-xrp', 'coll-xrp'], base: ['side-base-wrap', 'coll-base'], sol: ['side-sol-wrap', 'coll-sol'] };
+  Object.keys(cols).forEach(function(k){
+    var col = document.getElementById(cols[k][0]); if (!col) return;
+    var box = document.getElementById(cols[k][1]);
+    var hasContent = !!(box && box.children.length);
+    col.hidden = (holdChain !== 'all' && holdChain !== k) || !hasContent;
+  });
+  var rows = document.querySelectorAll('#pieces-card .collrow');
+  var shown = 0;
+  rows.forEach(function(r){
+    var name = ((r.querySelector('.cname') || {}).textContent || '');
+    var ok = !holdQuery || name.toLowerCase().indexOf(holdQuery) >= 0;
+    r.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  });
+  var note = document.getElementById('holdings-filter-note');
+  if (note) {
+    if (holdQuery && !shown) { note.hidden = false; note.textContent = 'No collections match that search.'; }
+    else note.hidden = true;
+  }
+  document.querySelectorAll('#holdings-filter-row [data-chain]').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-chain') === holdChain);
+  });
+}
+document.querySelectorAll('#holdings-filter-row [data-chain]').forEach(function(b){
+  b.addEventListener('click', function(){ holdChain = b.getAttribute('data-chain'); applyHoldingsFilter(); });
+});
+document.getElementById('holdings-search').addEventListener('input', function(){ holdQuery = this.value.trim().toLowerCase(); applyHoldingsFilter(); });
+/* Start: session first. No session means no read at all. */
+(async function(){
+  var st = document.getElementById('holdings-status');
+  var sess = loadSession();
+  if (!sess || !sess.token) {
+    if (st) st.textContent = 'Log in first to see your pieces. Your holdings are yours alone — log in on the profile page, then come back here.';
+    return;
+  }
+  var row = await sbOwn(sess.token);
+  if (!row) { if (st) st.textContent = 'Your profile could not load just now. Try again in a bit.'; return; }
+  state.row = row;
+  var p = rowToP(row);
+  if (st) st.textContent = '';
+  await loadPieces(p);
+})();
+</script>
+<script data-goatcounter="https://artistbyron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
