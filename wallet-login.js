@@ -48,6 +48,7 @@
       if (j && j.status === 'used') throw new Error('That login code was already used. Start the login again.');
       if (j && j.status === 'unknown') throw new Error('That login code is unknown. Start the login again.');
       if (onStatus && i === 0) onStatus('Waiting for the chain to see your proof…');
+      if (onStatus && i === 3) onStatus('Still loading… it is a bit slow, blame the zombies.');
       await sleep(POLL_EVERY_MS);
     }
     throw new Error('The chain has not shown your proof yet. Check the payment went out, then try again.');
