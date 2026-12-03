@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Drops — Artist Byron</title>
 <meta name="description" content="New drops, newest first. Free for members where it says free, otherwise pay in the coin of your chain.">
-<link rel="stylesheet" href="style.css?v=358">
+<link rel="stylesheet" href="style.css?v=361">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -25,6 +25,7 @@
 @media(max-width:520px){.nft-grid{grid-template-columns:1fr}}
 .nft-card{background:#14141b;border:1px solid #33333f;border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column}
 .nft-card .btn{margin-top:auto;width:100%}
+.claim-btn{font-size:1.05rem;padding:13px 15px}
 .nft-img img{width:100%;height:auto;display:block;border-radius:8px}
 .nft-name{font-weight:700;margin:10px 0 4px}
 .nft-sub{color:#b9b9c4;margin:0 0 10px;font-size:.95em}
@@ -35,6 +36,38 @@
   var grid = document.getElementById('drops-grid');
   var status = document.getElementById('drops-status');
   var fallback = document.getElementById('drops-fallback');
+  /* Button timers, keyed by the drop's claim page. Real times from the drop
+     pages themselves: Conqueror launches Thu 3 Dec 2026 2:00 PM Byron time
+     (LAUNCH_AT 1796324400 in conqueror.html) and its free window ends Fri 4 Dec
+     2:00 PM (FREE_END_AT 1796410800). Mogging's free window ends Thu 3 Dec
+     2:00 PM (FREE_END_AT 1796324400 in mogging.html). Every other drop is a
+     plain claim link with no timer. */
+  var TIMERS = {
+    'conqueror.html': { launch: 1796324400, freeEnd: 1796410800 },
+    'mogging.html': { freeEnd: 1796324400 }
+  };
+  function fmtLeft(sec){
+    if (sec < 0) sec = 0;
+    var h = Math.floor(sec / 3600); sec -= h * 3600;
+    var m = Math.floor(sec / 60); var s = sec - m * 60;
+    if (h > 0) return h + 'h ' + m + 'm ' + s + 's';
+    if (m > 0) return m + 'm ' + s + 's';
+    return s + 's';
+  }
+  /* Re-paints every timer button each second. Before launch a drop says
+     "Opens in ..."; once live it says "Ends in ..." until its free window
+     closes, then it falls back to a plain Claim link. No reload needed. */
+  function tick(){
+    var now = Math.floor(Date.now() / 1000);
+    Array.prototype.forEach.call(grid.querySelectorAll('a[data-timer]'), function(btn){
+      var launch = parseInt(btn.getAttribute('data-launch') || '0', 10);
+      var freeEnd = parseInt(btn.getAttribute('data-free-end') || '0', 10);
+      if (launch && now < launch) { btn.textContent = 'Opens in ' + fmtLeft(launch - now); return; }
+      if (freeEnd && now < freeEnd) { btn.textContent = 'Ends in ' + fmtLeft(freeEnd - now); return; }
+      btn.textContent = 'Claim';
+      btn.removeAttribute('data-timer');
+    });
+  }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   async function loadJSON(url){
     try { var r = await fetch(url + '?t=' + Date.now()); if (!r.ok) return null; return await r.json(); }
@@ -42,40 +75,40 @@
   }
   function mergeDrops(wax, xrp){
     var byUrl = {}, order = [], now = Math.floor(Date.now() / 1000);
-    function add(list, chain){
+    function add(list){
       (list || []).forEach(function(d){
         if (!d || !d.claim_url) return;
         if (d.end_time && d.end_time <= now) return;
         var key = d.claim_url;
-        if (!byUrl[key]) { byUrl[key] = { claim_url: key, image: d.image || '', name: d.name || key, badge: d.badge || '', max_claimable: d.max_claimable || '', prices: {} }; order.push(key); }
+        if (!byUrl[key]) { byUrl[key] = { claim_url: key, image: d.image || '', name: d.name || key, badge: d.badge || '' }; order.push(key); }
         var m = byUrl[key];
         if (!m.image && d.image) m.image = d.image;
         if (!m.badge && d.badge) m.badge = d.badge;
-        if (d.price_text) m.prices[chain] = d.price_text;
       });
     }
-    add(wax && wax.drops, 'wax');
-    add(xrp && xrp.drops, 'xrp');
+    add(wax && wax.drops);
+    add(xrp && xrp.drops);
     return order.map(function(k){ return byUrl[k]; });
   }
   function render(drops){
     grid.innerHTML = '';
     drops.forEach(function(d){
-      var prices = [];
-      if (d.prices.wax) prices.push(esc(d.prices.wax));
-      if (d.prices.xrp) prices.push(esc(d.prices.xrp));
       var card = document.createElement('div');
       card.className = 'nft-card';
       var external = /^https?:\/\//.test(d.claim_url);
       var btnAttrs = external ? ' target="_blank" rel="noopener"' : '';
+      var t = TIMERS[d.claim_url];
+      var timerAttrs = '';
+      if (t && (t.launch || t.freeEnd)) timerAttrs = ' data-timer="1"' + (t.launch ? ' data-launch="' + t.launch + '"' : '') + (t.freeEnd ? ' data-free-end="' + t.freeEnd + '"' : '');
       card.innerHTML =
         (d.image ? '<div class="nft-img"><a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
         '<p class="nft-name">' + esc(d.name) + '</p>' +
         (d.badge ? '<p class="nft-badge">' + esc(d.badge) + '</p>' : '') +
-        (prices.length ? '<p class="nft-sub">' + prices.join(' &middot; ') + '</p>' : '') +
-        '<a class="btn ghost" href="' + esc(d.claim_url) + '"' + btnAttrs + '>See the drop</a>';
+        '<a class="btn claim-btn" href="' + esc(d.claim_url) + '"' + btnAttrs + timerAttrs + '>Claim</a>';
       grid.appendChild(card);
     });
+    tick();
+    setInterval(tick, 1000);
   }
   Promise.all([loadJSON('data/wax-drops.json'), loadJSON('data/xrp-drops.json')]).then(function(res){
     var drops = mergeDrops(res[0], res[1]);
