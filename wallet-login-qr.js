@@ -8,10 +8,14 @@
    2. They scan it in Anchor on their phone. Anchor opens, no app
       switch on the computer, no fresh tab, no resume code.
    3. Anchor asks them to approve one transfer: 0.0001 WAX from
-      their account TO their own account, memo = the login code.
-      No WAX leaves their wallet, it goes to themselves. The chain
-      just records that this account signed this code. It costs a
-      little CPU/NET and nothing else.
+      their account TO the minions' wallet (hordesmuse42), memo = the
+      login code. That is the same speck of dust the classic login
+      sends, once per login, and the login lasts 30 days. A transfer
+      to your own account is NOT possible: the WAX token contract
+      itself forbids it ("cannot transfer to self"), so the first
+      version of this file, which tried a self-transfer, failed in
+      Anchor with exactly that error (Byron hit it 3 Dec 2026).
+      The dust goes to the minions, not to yourself.
    4. The wallet hands back the transaction id at once, the server
       checks that one transaction, and the member is signed in with
       the same 30-day session the email and dust logins mint.
@@ -59,7 +63,7 @@
      after a proof is found, so retrying is safe. */
   var LOGIN_RETRIES = 3;
   var LOGIN_RETRY_MS = 3000;
-  /* Same speck as the dust proof, but to self. */
+  /* Same speck as the dust proof, to the minions' wallet. */
   var SELF_AMOUNT = '0.00010000 WAX';
 
   /* The classic helper underneath, when it loaded first. Its
@@ -154,9 +158,10 @@
     st('Getting your login code…');
     var ch = await walletLoginCallV2({ action: 'nonce', chain: 'wax', wallet: actor });
     if (!ch || !ch.ok) throw new Error((ch && ch.error) || 'Could not start the login just now. Try again in a bit.');
-    /* The proof is a transfer to yourself, memo = the nonce. No WAX
-       leaves the wallet; the chain just records that this account
-       signed this code. It costs a little CPU/NET, nothing else.
+    /* The proof is a transfer to the minions' wallet, memo = the
+       nonce. Same speck of dust as the classic login, 0.0001 WAX,
+       once per login. A transfer to your own account is impossible:
+       the WAX token contract forbids it ("cannot transfer to self").
        transact returns the transaction (with its id) the moment the
        member approves, so there is no 4-minute chain poll. */
     st('Approve the sign-in in Anchor…');
@@ -166,7 +171,7 @@
         action: {
           account: 'eosio.token', name: 'transfer',
           authorization: [{ actor: actor, permission: (auth.permission || 'active') }],
-          data: { from: actor, to: actor, quantity: SELF_AMOUNT, memo: ch.nonce }
+          data: { from: actor, to: 'hordesmuse42', quantity: SELF_AMOUNT, memo: ch.nonce }
         }
       });
       txId = (res && res.transaction && res.transaction.id) ||
