@@ -13,7 +13,11 @@
    Duplicates stack: finding the same item again on a later day adds a
    second copy, and the book shows the count. One find per day per item:
    an item already found today does not show again until tomorrow. No
-   points for finding, ever. */
+   points for finding, ever. Drop stickers also reconcile from the
+   server: after the daily-sticker-claim status call returns, the album
+   stamps what the server says this profile owns into the book via
+   ensure(), so the album follows the account, not this browser
+   (Byron, 4 Dec 2026). */
 var HordeBooks = (function () {
   var ROTATION_START = '2026-12-02'; /* day 1: Derp Cat Patch + Colour Me */
   function session() {
@@ -91,6 +95,22 @@ var HordeBooks = (function () {
     var b = load();
     return (Number(arrFor(b, kind)[id]) || 0) > 0;
   }
+  /* Set one copy of an item the server says this profile owns, but only
+     if the book does not already hold it. Never increments: a repeat
+     visit — or a claim made in another browser — cannot double-count.
+     dateStr is the claim day, 'YYYY-MM-DD'; recorded when given.
+     Returns the copies held after the call. */
+  function ensure(kind, id, dateStr) {
+    if (!id) return 0;
+    var b = load();
+    var arr = arrFor(b, kind);
+    var n = Number(arr[id]) || 0;
+    if (n > 0) return n;
+    arr[id] = 1;
+    if (dateStr) b.foundOn[kind + ':' + id] = dateStr;
+    save(b);
+    return 1;
+  }
   function countOf(kind, id) {
     var b = load();
     return Number(arrFor(b, kind)[id]) || 0;
@@ -117,6 +137,7 @@ var HordeBooks = (function () {
   }
   return {
     session: session, profileNo: profileNo, collect: collect, has: has,
+    ensure: ensure,
     countOf: countOf, collectedOn: collectedOn, counts: counts,
     distinct: distinct, load: load, byronDay: byronDay,
     rotationStart: ROTATION_START

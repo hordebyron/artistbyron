@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Drops - Artist Byron</title>
 <meta name="description" content="Every drop has two doors. One for crypto, one for everyone else. The sticker is the same picture. Free for the first 20, then 50 cents after 72 hours.">
-<link rel="stylesheet" href="style.css?v=401">
+<link rel="stylesheet" href="style.css?v=405">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -111,7 +111,7 @@
   </div>
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
-<script src="horde-books.js?v=345"></script>
+<script src="horde-books.js?v=405"></script>
 <script src="daily-sticker.js?v=399"></script>
 <script>
 /* Sticker page: today's drop (two doors, same pic), previous stickers,
@@ -240,9 +240,25 @@
       }
       return null;
     }
+    /* Server reconciliation (account-tied album, Byron 4 Dec 2026): the
+       server knows which drop stickers this profile owns, even when
+       they were claimed in another browser. Stamp what the server says
+       into the local book once — ensure() never increments, so repeat
+       visits cannot double-count. The current sticker's owned flag
+       comes back from the old function too; previous[] needs the
+       re-deployed one. */
+    function reconcileFromServer() {
+      if (!window.HordeBooks || !stPrev) return;
+      if (stPrev.owned && stPrev.sticker_id) HordeBooks.ensure('stamp', stPrev.sticker_id, stPrev.date);
+      if (Array.isArray(stPrev.previous)) {
+        stPrev.previous.forEach(function (s) {
+          if (s && s.owned && s.sticker_id) HordeBooks.ensure('stamp', s.sticker_id, s.date);
+        });
+      }
+    }
     function refreshPrevious() {
       callFn({ action: 'status', token: token() || '' }).then(function (r) {
-        if (r && Array.isArray(r.previous)) { stPrev = r; prevLive = true; renderPrevious(); }
+        if (r && Array.isArray(r.previous)) { stPrev = r; prevLive = true; reconcileFromServer(); renderPrevious(); }
       });
     }
     function onPrevClaim(p, btn, note) {
@@ -325,6 +341,7 @@
         prevGrid.appendChild(wrap);
       });
     }
+    reconcileFromServer();
     renderPrevious();
     /* Album: the current drop sticker, then the rare ones, then the 27 stamps. */
     var have = window.HordeBooks ? HordeBooks.load().stamps : {};
