@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=398">
+<link rel="stylesheet" href="style.css?v=402">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -168,6 +168,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js" integrity="sha384-acWZn6DZtTePbDtlGERnidyUR6W0HY2cFZdiAhoq7g6fbZyIxnk68BrGphU0hNbi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
+<script src="drops-shared.js?v=1"></script>
 <script>
 (function(){
   'use strict';
@@ -211,24 +212,42 @@
     else t = h + (mi === '00' ? '' : ':' + mi) + ' ' + ap;
     return get('weekday') + ' ' + get('day') + ' ' + get('month') + ', ' + t + ' ' + tz;
   }
-  /* The drop list lives here in the page, not in a fetch: paint from the
-     saved list first. Update it whenever a drop opens or closes. */
-  var XRP_DROPS = [
+  /* The strip is config drops (data/drops.json) + legacy drops (kept inline
+     below: they are not in drops.json by design). The list below is the
+     FALLBACK: the strip paints from it right away, then a background fetch
+     of drops.json rebuilds the config rows and repaints. A failed or stalled
+     fetch never blanks the strip: the fallback stays, with an 8s abort so a
+     stalled fetch gives up quietly. Update the LEGACY list only when a
+     legacy drop opens or closes; a new auto drop needs no edit here. */
+  var XRP_AUTO_FALLBACK = [
     { claim_url: 'sketchy-stickup.html', claimed: 0, image: 'https://gateway.pinata.cloud/ipfs/QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB', max_claimable: 20, name: 'Sketchy Stickup', price_text: '1.05 XRP / 28,000,000 $HORDE', badge: 'FREE for members', end_time: 0 },
     { claim_url: 'conqueror.html', claimed: 0, image: 'https://gateway.pinata.cloud/ipfs/QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF', max_claimable: 20, name: 'Conqueror', price_text: '1.05 XRP / 28,000,000 $HORDE', end_time: 0 },
     { claim_url: 'mogging.html', claimed: 0, image: 'https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ', max_claimable: 20, name: 'Mogging', price_text: '1.05 XRP / 28,000,000 $HORDE', end_time: 0 },
-    { claim_url: 'nattering-natterers.html', claimed: 0, image: 'https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR', max_claimable: 20, name: 'the Nattering Natterers', price_text: '1.05 XRP / 28,000,000 $HORDE', end_time: 0 },
-    { claim_url: 'horde-of-the-rising-sun.html', claimed: 0, image: 'art/horde-of-the-rising-sun.jpg', max_claimable: 20, name: 'Horde of the Rising Sun', price_text: '2.14 XRP / 58,800,000 $HORDE', end_time: 0 },
+    { claim_url: 'nattering-natterers.html', claimed: 0, image: 'https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR', max_claimable: 20, name: 'the Nattering Natterers', price_text: '2.10 XRP / 56,000,000 $HORDE', end_time: 0 },
+    { claim_url: 'horde-of-the-rising-sun.html', claimed: 0, image: 'art/horde-of-the-rising-sun.jpg', max_claimable: 20, name: 'Horde of the Rising Sun', price_text: '2.14 XRP / 58,800,000 $HORDE', end_time: 0 }
+  ];
+  var XRP_LEGACY = [
     { claim_url: 'growth-from-death.html', claimed: 0, image: 'art/growth-from-death.jpg', max_claimable: 20, name: 'Growth From Death', price_text: '19,000,000 $HORDE', badge: 'DHC and $HORDE only', end_time: 0 },
     { claim_url: 'minion-001.html', claimed: 0, image: 'art/minion-001-noname.jpg', max_claimable: 100, name: 'Minion 001 NoName', price_text: '0.53 XRP members / 1.05 XRP everyone', badge: 'HORDE HISTORY', end_time: 0 },
     { claim_url: 'bush-skull.html', claimed: 0, image: 'art/eye-2026-11-24-closeup-strip.jpg', max_claimable: 1, name: 'Bush Skull', price_text: '19 XRP', badge: '1 of 1, own the original', end_time: 0 }
   ];
-  function loadXrpDrops(){
+  /* The live list: config rows (or the fallback above) first, newest
+     first, then the legacy rows. Legacy rows are never filtered by
+     end_time: they stay until their entry is removed. */
+  var XRP_AUTO_ROWS = null;
+  function xrpStripList(){
+    var auto = XRP_AUTO_ROWS || XRP_AUTO_FALLBACK;
+    var now = Math.floor(Date.now() / 1000);
+    var live = auto.filter(function(d){ return !d.end_time || d.end_time > now; });
+    return live.concat(XRP_LEGACY);
+  }
+  var XRP_DROPS = xrpStripList();
+  function paintXrpDrops(){
     var box = document.getElementById('xrp-drops-strip');
     var st = document.getElementById('xrp-drops-status');
     if (!box) return;
-    var now = Math.floor(Date.now() / 1000);
-    var drops = XRP_DROPS.filter(function(d){ return !d.end_time || d.end_time > now; });
+    var drops = xrpStripList();
+    XRP_DROPS = drops;
     if (!drops.length) { if (st) st.textContent = 'No drops are open right now. Check back soon.'; box.innerHTML = ''; return; }
     try {
       box.innerHTML = '';
@@ -249,9 +268,31 @@
       if (st) st.textContent = '';
     } catch (e) { if (st) st.textContent = 'The newest drops could not load just now.'; }
   }
+  function loadXrpDrops(){
+    paintXrpDrops();
+    /* Config upgrade: once the fallback has painted, rebuild the auto rows
+       from data/drops.json and repaint. Only runs while the fallback is
+       still in use, so it never loops. Any failure leaves the fallback. */
+    if (!XRP_AUTO_ROWS && window.DropsShared) {
+      var ctl = null;
+      try { ctl = new AbortController(); } catch (e) {}
+      var to = null;
+      if (ctl) to = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 8000);
+      fetch('data/drops.json?t=' + Date.now(), ctl ? { signal: ctl.signal } : {})
+        .then(function(r){ if (!r.ok) throw new Error('drops.json not available'); return r.json(); })
+        .then(function(cfg){
+          if (to) clearTimeout(to);
+          var rows = ((cfg && cfg.drops) || []).filter(function(d){ return DropsShared.isLive(d); }).map(function(d){ return DropsShared.toXrpRow(d); });
+          if (!rows.length) return;
+          XRP_AUTO_ROWS = rows;
+          paintXrpDrops();
+          refreshMinionXrp();
+        })
+        .catch(function(){ if (to) clearTimeout(to); });
+    }
+  }
   loadXrpDrops();
-  // Minion 001 is a shared pool across chains: refresh its claimed count from the WAX template + the other chains' counter.
-  (function refreshMinionXrp(){
+  function refreshMinionXrp(){
     var m = null;
     for (var i = 0; i < XRP_DROPS.length; i++) { if (XRP_DROPS[i].name === 'Minion 001 NoName') { m = XRP_DROPS[i]; break; } }
     if (!m) return;
@@ -268,10 +309,12 @@
           .catch(function(){ return waxN; });
       })
       .then(function(total){
-        if (total != null && total !== m.claimed) { m.claimed = total; loadXrpDrops(); }
+        if (total != null && total !== m.claimed) { m.claimed = total; paintXrpDrops(); }
       })
       .catch(function(){});
-  })();
+  }
+  // Minion 001 is a shared pool across chains: refresh its claimed count from the WAX template + the other chains' counter.
+  refreshMinionXrp();
   var HORDE_HEX = '24484F5244450000000000000000000000000000';
   var HORDE_ISSUER = 'rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR';
   var XAMAN_API_KEY = '09e6660d-6fce-4f1c-991f-7b0497ef709d';

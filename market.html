@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=398">
+<link rel="stylesheet" href="style.css?v=402">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -125,6 +125,7 @@
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 
+<script src="drops-shared.js?v=1"></script>
 <script>
 var COLLS = [
   { id: 'byronartset1', label: 'Art of Byron' },
@@ -653,32 +654,55 @@ function fmtDropEnd(ts){
   else t = h + (mi === '00' ? '' : ':' + mi) + ' ' + ap;
   return get('weekday') + ' ' + get('day') + ' ' + get('month') + ', ' + t + ' ' + tz;
 }
-/* The drop list lives here in the page, not in a fetch: the strip's fetch of
-   data/wax-drops.json stalled in the browser even though the file itself loads
-   fine on its own, so the strip never painted. Update this list (and
-   data/wax-drops.json, the record copy) whenever a drop opens or closes. */
-var WAX_DROPS = [
+/* The strip is config drops (data/drops.json) + legacy drops (kept inline
+   below: they are not in drops.json by design). The list below is the
+   FALLBACK: the strip paints from it right away, then a background fetch
+   of drops.json rebuilds the config rows and repaints. A failed or stalled
+   fetch (the old wax-drops.json fetch once stalled in the browser even
+   though the file loads fine on its own) never blanks the strip: the
+   fallback stays, with an 8s abort so a stalled fetch gives up quietly.
+   Update the LEGACY list only when a legacy drop opens or closes; a new
+   auto drop needs no edit here at all. */
+var WAX_AUTO_FALLBACK = [
   { claim_url: 'sketchy-stickup.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 32, end_time: 2000000000, image: 'https://gateway.pinata.cloud/ipfs/QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB', max_claimable: 20, name: 'Sketchy Stickup', price_text: '300 WAX / 1,900 DHC', template_id: 912849, badge: 'FREE for members' },
   { claim_url: 'conqueror.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 30, end_time: 2000000000, image: 'https://gateway.pinata.cloud/ipfs/QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF', max_claimable: 20, name: 'Conqueror', price_text: '300 WAX / 1,900 DHC', template_id: 912821 },
   { claim_url: 'mogging.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 28, end_time: 2000000000, image: 'https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ', max_claimable: 20, name: 'Mogging', price_text: '300 WAX / 1,900 DHC', template_id: 912812 },
-  { claim_url: 'nattering-natterers.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 26, end_time: 2000000000, image: 'https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR', max_claimable: 20, name: 'the Nattering Natterers', price_text: '300 WAX / 1,900 DHC', template_id: 912806 },
-  { claim_url: 'horde-of-the-rising-sun.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 24, end_time: 2000000000, image: 'art/horde-of-the-rising-sun.jpg', max_claimable: 20, name: 'Horde of the Rising Sun', price_text: '602 WAX / 1,956 DHC', template_id: 912779 },
+  { claim_url: 'nattering-natterers.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 26, end_time: 2000000000, image: 'https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR', max_claimable: 20, name: 'the Nattering Natterers', price_text: '600 WAX / 3,800 DHC', template_id: 912806 },
+  { claim_url: 'horde-of-the-rising-sun.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 24, end_time: 2000000000, image: 'art/horde-of-the-rising-sun.jpg', max_claimable: 20, name: 'Horde of the Rising Sun', price_text: '602 WAX / 1,956 DHC', template_id: 912779 }
+];
+var WAX_LEGACY = [
   { claim_url: 'growth-from-death.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 23, end_time: 2000000000, image: 'art/growth-from-death.jpg', max_claimable: 20, name: 'Growth From Death', price_text: '1,000 DHC', template_id: 912620, badge: 'DHC and $HORDE only' },
   { claim_url: 'minion-001.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 19, end_time: 0, image: 'art/minion-001-noname.jpg', max_claimable: 100, name: 'Minion 001 NoName', price_text: '144.73 WAX / 289.45 WAX', template_id: 912505, badge: 'HORDE HISTORY' },
   { claim_url: 'darkside.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 12, end_time: 2000000000, image: 'art/emerging-from-the-dark-side-of-white-strip.jpg', max_claimable: 42, name: 'emerging from the dark side of white', price_text: 'Free for founders Thu 10 AM, then 666 DHC / 100 WAX', template_id: 912479, badge: 'FREE for Founders' },
   { claim_url: 'bush-skull.html', claimed: 0, collection: 'byronartset1', contract: 'hordedrop421', drop_id: 11, end_time: 2000000000, image: 'art/eye-2026-11-24-closeup-strip.jpg', max_claimable: 1, name: 'Bush Skull', price_text: '5,000 WAX', template_id: 912410, badge: '1 of 1, own the original' },
   { claim_url: 'https://wax.atomichub.io/drops/92668', claimed: 2, collection: 'myhordeonwax', contract: 'atomicdropsx', drop_id: 92668, end_time: 1795888800, image: 'https://gateway.pinata.cloud/ipfs/QmNcuR7f7SAV97bByEaEzJNWKhADGf4UBNqhSGh3ywmKoo', max_claimable: 100, name: 'Head Full of fLies', price_text: '66.6 WAX', template_id: 912375 }
 ];
+/* The live list: config rows (or the fallback above) first, newest first,
+   then the legacy rows. Legacy rows are never filtered by end_time: they
+   stay until their entry is removed (fLies' end_time is already past). */
+var WAX_AUTO_ROWS = null;
+var waxStripGen = 0;
+function waxStripList(){
+  var auto = WAX_AUTO_ROWS || WAX_AUTO_FALLBACK;
+  var now = Math.floor(Date.now() / 1000);
+  var live = auto.filter(function(d){ return !d.end_time || d.end_time > now; });
+  return live.concat(WAX_LEGACY);
+}
+var WAX_DROPS = waxStripList();
 function loadDrops(){
   var box = document.getElementById('drops-strip');
   var st = document.getElementById('drops-status');
   if (!box) return;
-  var now = Math.floor(Date.now() / 1000);
-  var drops = (window.WAX_DROPS || []).filter(function(d){ return !d.end_time || d.end_time > now; });
+  var drops = waxStripList();
+  WAX_DROPS = drops;
+  var gen = ++waxStripGen;
   if (!drops.length) { st.textContent = 'No drops are open right now. Check back soon.'; box.innerHTML = ''; return; }
   /* Paint right away from the list above. The claimed counts refresh in the
-     background afterwards; if they never arrive, the saved counts stand. */
+     background afterwards; if they never arrive, the saved counts stand.
+     The generation guard stops a late callback from an earlier paint
+     (fallback list) overwriting a newer one (config list). */
   function paint(){
+    if (gen !== waxStripGen) return;
     try {
       box.innerHTML = '';
       drops.forEach(function(d){
@@ -737,6 +761,25 @@ function loadDrops(){
         .catch(function(){ done(null); });
     }
   });
+  /* Config upgrade: once the fallback has painted, rebuild the auto rows
+     from data/drops.json and repaint. Only runs while the fallback is
+     still in use, so it never loops. Any failure leaves the fallback. */
+  if (!WAX_AUTO_ROWS && window.DropsShared) {
+    var ctl = null;
+    try { ctl = new AbortController(); } catch (e) {}
+    var to = null;
+    if (ctl) to = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 8000);
+    fetch('data/drops.json?t=' + Date.now(), ctl ? { signal: ctl.signal } : {})
+      .then(function(r){ if (!r.ok) throw new Error('drops.json not available'); return r.json(); })
+      .then(function(cfg){
+        if (to) clearTimeout(to);
+        var rows = ((cfg && cfg.drops) || []).filter(function(d){ return DropsShared.isLive(d); }).map(function(d){ return DropsShared.toWaxRow(d); });
+        if (!rows.length) return;
+        WAX_AUTO_ROWS = rows;
+        loadDrops();
+      })
+      .catch(function(){ if (to) clearTimeout(to); });
+  }
 }
 loadDrops();
 
