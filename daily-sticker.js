@@ -25,6 +25,13 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* Artwork description: Info + Medium, same as the crypto side. Punctuate
+     the join so an Info with no full stop still reads as two sentences. */
+  function descText(o) {
+    var info = (o && o.info) || '', med = (o && o.medium) || '';
+    if (info && med) return info + (/[.!?]$/.test(info) ? ' ' : '. ') + med + '.';
+    return info || med;
+  }
   function fetchJson(url) {
     return fetch(url).then(function (r) { return r.json(); }).catch(function () { return null; });
   }
@@ -40,7 +47,7 @@
     }).then(function (r) { return r.json(); }).catch(function () { return null; });
   }
 
-  var cfg = null;   /* { date, sticker_id, title, img, launched_at } from data/daily-sticker.json */
+  var cfg = null;   /* { date, sticker_id, title, img, launched_at, info, medium } from data/daily-sticker.json */
   var st = null;    /* status from the function */
   var busy = false;
   var timerId = null;
@@ -99,6 +106,13 @@
     if (img && cfg.img) { img.src = cfg.img; img.alt = (cfg.title || st.title || 'Today\u2019s sticker') + ' sticker'; }
     var title = el('ds-title');
     if (title) title.textContent = cfg.title || st.title || 'Today\u2019s sticker';
+    /* The card shows the artwork's description (Info + Medium, same as the
+       crypto side), not the pricing line. Pricing stays in the small note. */
+    var words = el('ds-words');
+    if (words) {
+      var desc = descText(cfg);
+      if (desc) words.textContent = desc;
+    }
     if (st.owned) {
       stopTimer(); setTimer('');
       setCount('You got this sticker');
@@ -122,7 +136,7 @@
       return;
     }
     setCount('<b>' + st.remaining + '</b> of 20 free left');
-    setNote('The sticker for this drop, same picture as the NFT. Free for the first 20, then 50\u00a2 after 72 hours. A sticker hides somewhere on the site every day too. Find it once a day.');
+    setNote('Free for the first 20, then 50\u00a2 after 72 hours. A sticker hides somewhere on the site every day too. Find it once a day.');
     startTimer();
     if (loggedIn()) {
       actions.innerHTML = '<button class="btn" type="button" id="ds-claim">Claim your free sticker</button> ' + albumLink();

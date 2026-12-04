@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Drops - Artist Byron</title>
 <meta name="description" content="Every drop has two doors. One for crypto, one for everyone else. The sticker is the same picture. Free for the first 20, then 50 cents after 72 hours.">
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=399">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -29,6 +29,7 @@
 .rare-badge{position:absolute;top:6px;left:6px;background:#a33;color:#fff;font-weight:800;font-size:.75rem;letter-spacing:.12em;line-height:1;padding:4px 7px;border-radius:999px}
 .slot.found img{width:100%;aspect-ratio:1;object-fit:contain;background:#e9e1cf;display:block}
 .slot.found span{display:block;font-size:.85rem;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.found .ds-prev-words{display:block;font-size:.78rem;color:var(--muted);padding:0 6px 8px;white-space:normal;line-height:1.35}
 .slot.missing{border:1px dashed var(--line);background:#221f1d;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;padding:8px}
 .slot.missing .q{font-size:2rem;line-height:1}
 .slot.missing span{font-size:.8rem;margin-top:6px}
@@ -63,11 +64,11 @@
           <div class="ds-side">
             <p class="ds-kicker">NO CRYPTO? CLAIM THE STICKER</p>
             <h2 id="ds-title">Mogging</h2>
-            <p class="ds-words">Free for the first 20, then 50&cent; after 72 hours.</p>
+            <p class="ds-words" id="ds-words">Stick 'em up - way up! Ink on paper.</p>
             <p class="ds-timer" id="ds-timer"></p>
             <p class="ds-left" id="ds-count">20 free left</p>
             <p class="btn-row" id="ds-actions"><a class="btn" href="login.html?next=sticker-drops.html">Log in to claim</a> <a class="btn ghost" href="#collection">My sticker album</a></p>
-            <p class="small" id="ds-note">A sticker hides somewhere on the site every day too. Find it once a day.</p>
+            <p class="small" id="ds-note">Free for the first 20, then 50&cent; after 72 hours. A sticker hides somewhere on the site every day too. Find it once a day.</p>
           </div>
         </div>
       </section>
@@ -102,13 +103,14 @@
     <h3 id="lb-name" style="margin-top:0"></h3>
     <img id="lb-img" alt="">
     <p class="small" id="lb-kind">One of your stickers.</p>
+    <p class="small" id="lb-desc" hidden></p>
     <p class="small" id="lb-count" hidden></p>
     <p><button class="btn" type="button" id="lb-close">Close</button></p>
   </div>
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script src="horde-books.js?v=345"></script>
-<script src="daily-sticker.js?v=345"></script>
+<script src="daily-sticker.js?v=399"></script>
 <script>
 /* Sticker page: today's drop (two doors, same pic), previous stickers,
    and the album — the drop stickers plus the 27 stamps, with RARE badges
@@ -122,6 +124,13 @@
   var prevSection = document.getElementById('previous-section');
   var prevGrid = document.getElementById('previous-grid');
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  /* Artwork description: Info + Medium, same as the crypto side. Punctuate
+     the join so an Info with no full stop still reads as two sentences. */
+  function descText(o) {
+    var info = (o && o.info) || '', med = (o && o.medium) || '';
+    if (info && med) return info + (/[.!?]$/.test(info) ? ' ' : '. ') + med + '.';
+    return info || med;
+  }
   function fetchJson(url){ return fetch(url).then(function(r){ return r.json(); }).catch(function(){ return null; }); }
   var FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/daily-sticker-claim';
   var APIKEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
@@ -152,6 +161,9 @@
       item.kind === 'drop' ? 'Claimed from the sticker page.' :
       item.kind === 'rare' ? 'A rare one. Paintings and 1-of-1s only.' :
       'Found hiding around the site. One of your stickers.';
+    var ld = document.getElementById('lb-desc');
+    if (item.desc) { ld.textContent = item.desc; ld.hidden = false; }
+    else ld.hidden = true;
     var c = document.getElementById('lb-count');
     if (count && count > 1) { c.textContent = 'You have ' + count + ' of these.'; c.hidden = false; }
     else c.hidden = true;
@@ -185,7 +197,7 @@
     /* Crypto door follows the same config as the claim card: same pic. */
     if (cfg.img) {
       var di = document.getElementById('door-img');
-      di.src = cfg.img; di.alt = (cfg.title || '') + ', ink on paper';
+      di.src = cfg.img; di.alt = (cfg.title || '') + ', ' + (cfg.medium || 'ink on paper');
     }
     if (cfg.title) document.getElementById('door-title').textContent = cfg.title;
     if (cfg.editions) document.getElementById('door-editions').textContent = cfg.editions + ' editions';
@@ -250,8 +262,10 @@
         if (owned) badge = '<span class="count-badge">Yours</span>';
         else if (s && free) badge = '<span class="count-badge">' + s.remaining + ' free</span>';
         else badge = '<span class="count-badge">50\u00a2</span>';
-        d.innerHTML = '<img src="' + esc(p.img) + '" alt="' + esc(p.title) + '" loading="lazy"><span>' + esc(p.title) + '</span>' + badge;
-        d.addEventListener('click', function(){ openLb({ title: p.title, img: p.img, kind: 'drop' }, n); });
+        var desc = descText(p);
+        d.innerHTML = '<img src="' + esc(p.img) + '" alt="' + esc(p.title) + '" loading="lazy"><span>' + esc(p.title) + '</span>' +
+          (desc ? '<span class="ds-prev-words">' + esc(desc) + '</span>' : '') + badge;
+        d.addEventListener('click', function(){ openLb({ title: p.title, img: p.img, kind: 'drop', desc: desc || null }, n); });
         var wrap = document.createElement('div');
         wrap.appendChild(d);
         if (prevLive) {
