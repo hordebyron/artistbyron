@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Drops — Artist Byron</title>
 <meta name="description" content="New drops, newest first. Free where it says so, otherwise pay in the coin of your chain.">
-<link rel="stylesheet" href="style.css?v=366">
+<link rel="stylesheet" href="style.css?v=397">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -41,12 +41,15 @@
   var status = document.getElementById('drops-status');
   var fallback = document.getElementById('drops-fallback');
   /* Button timers, keyed by the drop's claim page. Real times from the drop
-     pages themselves: Conqueror launches Thu 3 Dec 2026 2:00 PM Byron time
-     (LAUNCH_AT 1796324400 in conqueror.html) and its free window ends Fri 4 Dec
-     2:00 PM (FREE_END_AT 1796410800). Mogging's free window ends Thu 3 Dec
+     pages themselves: Sketchy Stickup launches Fri 4 Dec 2026 2:00 PM Byron time
+     (LAUNCH_AT 1796410800 in sketchy-stickup.html) and its free window ends Sat 5 Dec
+     2:00 PM (FREE_END_AT 1796497200). Conqueror launches Thu 3 Dec 2026 2:00 PM
+     (LAUNCH_AT 1796324400) and its free window ends Fri 4 Dec 2:00 PM
+     (FREE_END_AT 1796410800). Mogging's free window ends Thu 3 Dec
      2:00 PM (FREE_END_AT 1796324400 in mogging.html). Every other drop is a
      plain claim link with no timer. */
   var TIMERS = {
+    'sketchy-stickup.html': { launch: 1796410800, freeEnd: 1796497200 },
     'conqueror.html': { launch: 1796324400, freeEnd: 1796410800 },
     'mogging.html': { freeEnd: 1796324400 }
   };
@@ -64,6 +67,7 @@
      figure in the drops JSONs. Drops with no counter file (darkside,
      Bush Skull, fLies) also fall back to the JSON claimed figure. */
   var COUNTERS = {
+    'sketchy-stickup.html': 'data/sketchy-stickup-counter.json',
     'conqueror.html': 'data/conqueror-counter.json',
     'mogging.html': 'data/mogging-counter.json',
     'nattering-natterers.html': 'data/nattering-natterers-counter.json',

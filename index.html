@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=397">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -62,9 +62,9 @@
 
 <section class="card hero-card crypto-gated" id="drop-hero" hidden>
   <div class="conq-top">
-    <a href="conqueror.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF" alt="Conqueror, ink on paper"></a>
+    <a href="sketchy-stickup.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB" alt="Sketchy Stickup, ink on paper"></a>
     <div class="conq-copy">
-      <h2 class="conq-title">Conqueror</h2>
+      <h2 class="conq-title">Sketchy Stickup</h2>
       <p class="conq-sub">ink on paper</p>
       <p class="mint-count" id="drop-count">0 of 20 minted</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="drop-bar-fill" style="width:0%"></div></div>
@@ -72,16 +72,16 @@
       <div class="badges"><span class="badge">20 editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span><span class="badge">One free for members</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
       <p class="small" id="drop-note"><strong>Opens today at 2:00 PM.</strong> The button below goes live then.</p>
       <div class="conq-timer" id="drop-timer"><div class="conq-timer-label" id="drop-timer-label">Opens in</div><div class="conq-timer-digits" id="drop-timer-digits"><span id="drop-t-h">0</span><em>h</em><span id="drop-t-m">00</span><em>m</em><span id="drop-t-s">00</span><em>s</em></div></div>
-      <p class="btn-row"><a class="btn mg-claim" href="conqueror.html">Mint the Conqueror</a></p>
+      <p class="btn-row"><a class="btn mg-claim" href="sketchy-stickup.html">Mint the Sketchy Stickup</a></p>
     </div>
   </div>
 </section>
 
 <section class="card hero-card" id="sticker-hero">
   <div class="conq-top">
-    <a href="sticker-drops.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF" alt="Conqueror, ink on paper"></a>
+    <a href="sticker-drops.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB" alt="Sketchy Stickup, ink on paper"></a>
     <div class="conq-copy">
-      <h2 class="conq-title">Conqueror</h2>
+      <h2 class="conq-title">Sketchy Stickup</h2>
       <p class="conq-sub">ink on paper</p>
       <p class="mint-count" id="sticker-count"><b>20</b> FREE LEFT &middot; 0 of 20 claimed</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="sticker-bar-fill" style="width:0%"></div></div>
@@ -196,7 +196,7 @@
 .hero-card .btn.cardpay{font-size:1.15rem;padding:14px 22px}
 .hero-drop-img{width:100%;border-radius:10px;display:block}
 .hero-drop-link{display:block;max-width:520px;margin:0 auto 20px}
-/* Front page heroes in the Conqueror drop page style (Byron, 3 Dec 2026):
+/* Front page heroes in the Sketchy Stickup drop page style (Byron, 3 Dec 2026):
    art card left, info right, typewriter title, mint count + progress bar,
    gold pill badges, red-bordered countdown box with big gold digits. */
 .conq-top{display:flex;gap:24px;align-items:stretch;margin-bottom:18px}
@@ -317,14 +317,14 @@
 </script>
 
 <script>
-/* Conqueror sticker: two-phase countdown (Byron, 3 Dec 2026). Before the
+/* Sketchy Stickup sticker: two-phase countdown (Byron, 3 Dec 2026). Before the
    2:00 PM launch it says OPENS IN counting to launch; after launch it says
-   FREE ENDS IN counting to the end of the 72h free window (Sun 6 Dec 2026,
+   FREE ENDS IN counting to the end of the 72h free window (Mon 7 Dec 2026,
    2:00 PM Byron time). Ticks every second, switches automatically, no reload.
    The free count paints from the sticker function (daily-sticker-claim status). */
 (function(){
-  var launch = new Date('2026-12-03T14:00:00-05:00').getTime();
-  var end = new Date('2026-12-06T14:00:00-05:00').getTime();
+  var launch = new Date('2026-12-04T14:00:00-05:00').getTime();
+  var end = new Date('2026-12-07T14:00:00-05:00').getTime();
   var label = document.getElementById('sticker-timer-label');
   var digits = document.getElementById('sticker-timer-digits');
   var h = document.getElementById('sticker-t-h');
@@ -382,16 +382,16 @@
 </script>
 
 <script>
-/* Conqueror drop: two-phase countdown (Byron, 3 Dec 2026). Before the 2:00 PM
+/* Sketchy Stickup drop: two-phase countdown (Byron, 3 Dec 2026). Before the 2:00 PM
    launch it says OPENS IN counting to launch; after launch it says FREE ENDS
-   IN counting to the end of the 24h free window (Fri 4 Dec 2026, 2:00 PM Byron
+   IN counting to the end of the 24h free window (Sat 5 Dec 2026, 2:00 PM Byron
    time). Ticks every second, switches automatically, no reload. The minted
    count, chain breakdown and progress bar paint from
-   data/conqueror-counter.json. Only runs for the drop hero, which the
+   data/sketchy-stickup-counter.json. Only runs for the drop hero, which the
    crypto gate shows to wallet visitors. */
 (function(){
-  var launch = new Date('2026-12-03T14:00:00-05:00').getTime();
-  var end = new Date('2026-12-04T14:00:00-05:00').getTime();
+  var launch = new Date('2026-12-04T14:00:00-05:00').getTime();
+  var end = new Date('2026-12-05T14:00:00-05:00').getTime();
   var label = document.getElementById('drop-timer-label');
   var digits = document.getElementById('drop-timer-digits');
   var h = document.getElementById('drop-t-h');
@@ -429,7 +429,7 @@
   var bar = document.getElementById('drop-bar-fill');
   var br = document.getElementById('drop-breakdown');
   if (c) {
-    fetch('data/conqueror-counter.json?t=' + Date.now())
+    fetch('data/sketchy-stickup-counter.json?t=' + Date.now())
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (d && typeof d.total === 'number') {
