@@ -103,11 +103,15 @@ var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
 var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
 /* Registration goes through the member-lookup Edge Function now (Phase 2,
    30 Nov 2026): the dedupe by wallet used to read every profile from the
-   browser. The function checks and inserts on the server instead. */
+   browser. The function checks and inserts on the server instead.
+   C5 (3 Dec 2026): a duplicate signup gets a generic "already
+   registered" answer with no profile number, so the page cannot tell
+   whose profile it is — and must not guess. */
 async function sbSaveProfile(p){
   try {
     var j = await lookupPost({ action: 'register', name: p.name, email: p.email || '', discord: p.discord || '', kofi: p.kofi || '', wax: p.wax || '', xrp: p.xrp || '', base: p.base || '', sol: p.sol || '' });
     if (!j || !j.ok) return null;
+    if (j.existing) return { existing: true };
     return { profile_no: j.profile_no, name: j.name, email_verified: !!j.email_verified };
   } catch (e) { return null; }
 }
@@ -126,6 +130,22 @@ function validBase(v){ return !v || /^0x[0-9a-fA-F]{40}$/.test(v); }
 function validSol(v){ return !v || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v); }
 function showReg(r, saved){
   resultEl.hidden = false;
+  /* C5 (3 Dec 2026): the server answers a duplicate signup with a
+     generic "already registered" and no profile number. Send them to
+     email sign in instead of showing the welcome as if it worked. */
+  if (saved && saved.existing) {
+    resultEl.innerHTML = '<p><strong>You are already on the Horde list.</strong></p>'
+      + '<p>That name, email, wallet or Discord name is already registered. <a href="login.html">Sign in with your email on the login page</a> instead — if your profile has no email yet, the "Joined before email login?" box there links one.</p>';
+    return;
+  }
+  /* A null save means the server refused or could not be reached
+     (including the slow-down limit). Say so plainly; never show the
+     welcome as if it worked. (saved === undefined is the returning
+     visitor greeting from this device, not a failed save.) */
+  if (saved === null) {
+    resultEl.innerHTML = '<p><strong>Your registration could not be saved just now.</strong></p><p>Try again in a bit. If it keeps failing, tell Byron or Muse.</p>';
+    return;
+  }
   resultEl.innerHTML = '<p><strong>Registered. Hey ' + esc(r.name) + ', welcome to the Horde.</strong></p>'
     + ((r.wax || r.xrp)
       ? '<p><strong>Want your Horde HODLer NFTs?</strong> They are sent by hand for now. Message Byron on <a href="https://x.com/ArtistByron" target="_blank" rel="noopener">X (@ArtistByron)</a> or in <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">the Discord</a> and say you registered, and he will send your HODLers.</p>'

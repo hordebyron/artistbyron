@@ -73,14 +73,16 @@
 var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
 var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
 /* Wallet lookups go through the member-lookup Edge Function now (Phase 2,
-   30 Nov 2026): the browser can no longer read wallet addresses. The
-   looked-up address is the one this device just connected, so it rides
-   along on the returned row for the local mirror. */
+   30 Nov 2026): the browser can no longer read wallet addresses. C5
+   (3 Dec 2026): the lookup answers only whether ANY profile uses the
+   wallet — no profile number, no name — so the page takes the display
+   name from the registered-names list, and the profile number comes
+   from the dust-proof challenge only after the proof lands. */
 async function sbFind(wax, xrp){
   try {
     var j = await lookupPost({ action: 'lookup-wallet', chain: wax ? 'wax' : 'xrp', address: wax || xrp });
     if (!j || !j.ok) return null;
-    return { profile_no: j.profile_no, name: j.name, wax: wax || '', xrp: xrp || '' };
+    return { exists: !!j.exists, wax: wax || '', xrp: xrp || '' };
   } catch (e) { return null; }
 }
 function lookupPost(body){
@@ -97,7 +99,8 @@ function checkerPost(payload){
   return fetch(CHECKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(payload) }).then(function(r){ return r.json(); });
 }
 var proveAddr = null;
-var proveRow = null;
+var proveProfileNo = null;
+var proveName = null;
 var proveLoggedIn = false;
 var provePollTimer = null;
 function stopProvePoll(){ if (provePollTimer) { clearInterval(provePollTimer); provePollTimer = null; } }
@@ -112,7 +115,7 @@ function resetProveBox(){
   var tx = document.getElementById('prove-text'); if (tx) tx.textContent = 'Prove this wallet is yours and you are logged in, no email needed.';
   var btn = document.getElementById('prove-btn'); if (btn) { btn.disabled = false; btn.textContent = 'Prove this wallet and log in'; }
 }
-async function beginXrpProof(addr, sbRow){
+async function beginXrpProof(addr){
   var box = document.getElementById('prove-box');
   var txt = document.getElementById('prove-text');
   var code = document.getElementById('prove-code');
@@ -133,6 +136,12 @@ async function beginXrpProof(addr, sbRow){
     btn.disabled = false;
     return;
   }
+  /* C5 (3 Dec 2026): the lookup no longer hands back the profile
+     number, so it comes from the challenge instead — and is only
+     USED after the dust proof lands below. (The challenge endpoint
+     still returns it up front today; that is update-profile's
+     remaining oracle, flagged in the C5 README for the C2 follow-up.) */
+  if (ch.profile_no) proveProfileNo = ch.profile_no;
   code.textContent = ch.nonce;
   copy.hidden = false;
   txt.textContent = 'From your XRP wallet ' + addr + ', send 1 drop (0.000001 XRP) to ' + (ch.send_to || '') + ' with exactly this code as the memo. In Xaman the memo is called a tag or note on some screens, use the one labelled memo.';
@@ -151,7 +160,7 @@ async function beginXrpProof(addr, sbRow){
       lst.textContent = 'Proof seen. You are logged in.';
       try { localStorage.setItem('horde_proven', addr); } catch (e) {}
       proveLoggedIn = true;
-      txt.textContent = 'Logged in as ' + (sbRow && sbRow.name ? sbRow.name : addr) + '. No email needed.';
+      txt.textContent = 'Logged in as ' + (proveName || addr) + '. No email needed.';
       btn.disabled = false;
       btn.textContent = 'Go to your profile';
     } else if (res.status === 'expired' || res.status === 'used' || res.status === 'unknown') {
@@ -248,9 +257,9 @@ async function showHorde(addr) {
   welcomeText.textContent = 'Checking your XRP art…';
   inventoryEl.innerHTML = '';
   document.getElementById('switch-wallet-wrap').hidden = true;
-  var sbRow = await sbFind(null, addr);
-  if (sbRow) { sbMirrorLocal(sbRow); }
+  var sbFound = await sbFind(null, addr);
   var name = await getRegisteredName(addr);
+  if (sbFound && sbFound.exists && name) sbMirrorLocal({ name: name, xrp: addr });
   var data = await loadCollections();
   var holdings = await liveByronHoldings(addr);
   if (holdings === null) {
@@ -280,18 +289,21 @@ async function showHorde(addr) {
   var zeroRows = rows.filter(function(r){ return r.count === 0; });
   var html = '<ul class="collection-list">' + heldRows.map(rowHtml).join('') + '</ul>';
   if (zeroRows.length) html += '<details><summary>Collections you do not hold yet (' + zeroRows.length + ')</summary><ul class="collection-list">' + zeroRows.map(rowHtml).join('') + '</ul></details>';
-  if (sbRow) html += '<p><a class="btn" href="profile.html?n=' + sbRow.profile_no + '">Your Horde profile is loaded, view it here</a></p>';
+  /* C5 (3 Dec 2026): no pre-proof profile button any more — the
+     lookup no longer returns a number to link to. The prove box
+     below is the way in; after the dust proof lands it links to
+     your profile. */
   /* The button below takes you to your profile. Log in there with
      your email to unlock it on this device, or prove this wallet
      below and log in with it instead. */
   inventoryEl.innerHTML = html;
   document.getElementById('switch-wallet-wrap').hidden = false;
-  if (sbRow) { proveAddr = addr; proveRow = sbRow; resetProveBox(); document.getElementById('prove-box').hidden = false; }
+  if (sbFound && sbFound.exists) { proveAddr = addr; proveName = name || null; resetProveBox(); document.getElementById('prove-box').hidden = false; }
   else resetProveBox();
 }
 document.getElementById('prove-btn').addEventListener('click', function(){
-  if (proveLoggedIn && proveRow) { location.href = 'profile.html?n=' + proveRow.profile_no; return; }
-  if (proveAddr) beginXrpProof(proveAddr, proveRow);
+  if (proveLoggedIn && proveProfileNo) { location.href = 'profile.html?n=' + proveProfileNo; return; }
+  if (proveAddr) beginXrpProof(proveAddr);
 });
 document.getElementById('prove-copy').addEventListener('click', function(){
   var code = document.getElementById('prove-code').textContent;
@@ -311,7 +323,8 @@ document.getElementById('switch-wallet').addEventListener('click', function(e){
   e.preventDefault();
   resetProveBox();
   proveAddr = null;
-  proveRow = null;
+  proveProfileNo = null;
+  proveName = null;
   welcomeCard.hidden = true;
   loginCard.hidden = false;
   statusEl.textContent = 'Paste your XRPL address below to see your Horde.';

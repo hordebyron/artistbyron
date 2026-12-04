@@ -106,14 +106,17 @@
 var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
 var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
 /* Wallet lookups go through the member-lookup Edge Function now (Phase 2,
-   30 Nov 2026): the browser can no longer read wallet addresses. The
-   looked-up address is the one this device just connected, so it rides
-   along on the returned row for the local mirror. */
+   30 Nov 2026): the browser can no longer read wallet addresses. C5
+   (3 Dec 2026): the lookup answers only whether ANY profile uses the
+   wallet — no profile number, no name — so the page takes the display
+   name from the registered-names list and the profile button goes to
+   profile.html, which opens your own profile when you are signed in
+   with email, or asks for your number. */
 async function sbFind(wax, xrp){
   try {
     var j = await lookupPost({ action: 'lookup-wallet', chain: wax ? 'wax' : 'xrp', address: wax || xrp });
     if (!j || !j.ok) return null;
-    return { profile_no: j.profile_no, name: j.name, wax: wax || '', xrp: xrp || '' };
+    return { exists: !!j.exists, wax: wax || '', xrp: xrp || '' };
   } catch (e) { return null; }
 }
 function lookupPost(body){
@@ -181,9 +184,10 @@ async function showHorde(name) {
   welcomeText.textContent = 'Checking your WAX inventory…';
   inventoryEl.innerHTML = '';
   var sbRow = await sbFind(name, null);
-  if (sbRow) { sbMirrorLocal(sbRow); var pl = document.getElementById('wax-profile-link'); if (pl && sbRow.profile_no) pl.href = 'profile.html?n=' + sbRow.profile_no; }
   var displayName = await getRegisteredName(name);
   if (displayName) welcomeTitle.textContent = 'Welcome to the Horde, ' + displayName;
+  if (sbRow && sbRow.exists && displayName) sbMirrorLocal({ name: displayName, wax: name, xrp: '' });
+  var pl = document.getElementById('wax-profile-link'); if (pl) pl.href = 'profile.html';
   try {
     var results = await Promise.all(WAX_COLLECTIONS.map(function(c){ return checkCollection(name, c.id); }));
     var total = results.reduce(function(n, r){ return n + r.total; }, 0);
