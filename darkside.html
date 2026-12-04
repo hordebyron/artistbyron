@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>emerging from the dark side of white - Horde on WAX</title>
 <meta name="description" content="A new ink piece on WAX, 42 in total. Founders claim free for 24 hours, then 666 DHC or 100 WAX, claimed right here on artistbyron.ca.">
-<link rel="stylesheet" href="style.css?v=357">
+<link rel="stylesheet" href="style.css?v=383">
 <style>#pay-method{font:inherit;padding:9px 10px;border-radius:8px;border:1px solid #33333f;background:#0f0f14;color:#f2f2f2;max-width:100%}
 .drop-main{text-align:center}
 #drop-name{text-align:center}
@@ -333,6 +333,7 @@ function updateClaimBtn() {
 })();
 </script>
 
+<script src="horde-session.js"></script>
 <script>
 (function(){
   var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
@@ -344,9 +345,10 @@ function updateClaimBtn() {
   a.href = '#';
   a.addEventListener('click', async function(e){
     e.preventDefault();
-    try { localStorage.removeItem('horde_profile'); localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_proven'); } catch (err) {}
-    try { if (window.__waxKit) await window.__waxKit.logout(); } catch (err) {}
+    if (window.HordeSession && window.HordeSession.logout) { await window.HordeSession.logout(); return; }
+    try { localStorage.removeItem('horde_profile'); localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_proven'); localStorage.removeItem('horde_session'); localStorage.removeItem('horde_email_login'); } catch (err) {}
     try { if (window.__loginKit) await window.__loginKit.logout(); } catch (err) {}
+    try { if (window.__mktKit) await window.__mktKit.logout(); } catch (err) {}
     location.href = 'index.html';
   });
   });

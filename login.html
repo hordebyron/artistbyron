@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Artist Byron</title>
 <meta name="description" content="Log in to the Horde. One login, one profile, both chains.">
-<link rel="stylesheet" href="style.css?v=381">
+<link rel="stylesheet" href="style.css?v=383">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
 .door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
@@ -339,6 +339,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   });
 })();
 </script>
+<script src="horde-session.js"></script>
 <script>
 (function(){
   var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
@@ -350,12 +351,10 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   a.href = '#';
   a.addEventListener('click', async function(e){
     e.preventDefault();
-    var tok = null;
-    try { var s = JSON.parse(localStorage.getItem('horde_session') || 'null'); tok = s && s.token; } catch (err) {}
-    if (tok) fetch(SB_URL + '/functions/v1/wallet-login', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout', token: tok, scope: 'all' }) }).catch(function(){});
+    if (window.HordeSession && window.HordeSession.logout) { await window.HordeSession.logout(); return; }
     try { localStorage.removeItem('horde_profile'); localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_proven'); localStorage.removeItem('horde_session'); localStorage.removeItem('horde_email_login'); } catch (err) {}
-    try { if (window.__waxKit) await window.__waxKit.logout(); } catch (err) {}
     try { if (window.__loginKit) await window.__loginKit.logout(); } catch (err) {}
+    try { if (window.__mktKit) await window.__mktKit.logout(); } catch (err) {}
     location.href = 'index.html';
   });
   });

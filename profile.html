@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=381">
+<link rel="stylesheet" href="style.css?v=383">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -104,12 +104,7 @@
     <p class="small">Logging in is by email only.</p>
   </section>
 
-  <section class="card" id="find-card">
-    <h2>Look up a profile</h2>
-    <p>Every member has a number. Put a number in and go straight to that page. Viewing is public and needs no login.</p>
-    <p><input id="find-no" inputmode="numeric" placeholder="Profile number" style="max-width:220px"> <button class="btn" type="button" id="find-go">Show profile</button></p>
-    <p class="small" id="view-note" hidden></p>
-  </section>
+  <p class="small" id="view-note" hidden></p>
 
   <section class="card" id="profile-view-card" hidden>
     <div class="eight-head">
@@ -341,7 +336,11 @@ async function checkerPost(payload){
    and deletes them: logout scope "all" deletes every session for the
    profile, so logging out on one device logs out everywhere. */
 function walletLogoutCall(body){
-  return fetch(SB_URL + '/functions/v1/wallet-login', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+  /* Header note (verified live 3 Dec 2026): apikey header ONLY. The
+     gateway rejects `Authorization: Bearer <publishable key>` with
+     UNAUTHORIZED_INVALID_JWT_FORMAT, so the Bearer header must not be
+     sent here or the server logout silently 401s. */
+  return fetch(SB_URL + '/functions/v1/wallet-login', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
 }
 /* Profile reads go through the member-lookup Edge Function now (Phase 2,
    30 Nov 2026): the browser can no longer read wallet addresses. Your
@@ -635,12 +634,10 @@ async function renderProfile(row){
   document.getElementById('session-logout').hidden = !state.mine;
   document.getElementById('unlock-edit').hidden = state.mine;
   // On your own unlocked profile the welcome-back page drops the
-  // explainer text and the look-up card (Byron, 21 Nov: when we log
-  // in, lose the not needed stuff).
+  // explainer text (Byron, 21 Nov: when we log in, lose the not
+  // needed stuff). The look-up card was removed 3 Dec 2026.
   var introEl = document.getElementById('profile-intro');
   if (introEl) introEl.hidden = state.mine;
-  var findEl = document.getElementById('find-card');
-  if (findEl) findEl.hidden = state.mine;
   document.getElementById('edit-card').hidden = true;
   document.getElementById('view-about').textContent = p.about || '';
   var w = [];
@@ -1235,10 +1232,6 @@ document.getElementById('session-logout').addEventListener('click', async functi
   try { localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_profile'); } catch (e) {}
   location.href = 'profile.html';
 });
-document.getElementById('find-go').addEventListener('click', function(){
-  var v = document.getElementById('find-no').value.trim();
-  if (v) location.href = 'profile.html?n=' + encodeURIComponent(v);
-});
 document.getElementById('profile-form').addEventListener('submit', async function(e){
   e.preventDefault();
   var status = document.getElementById('pf-status');
@@ -1521,7 +1514,7 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   if (!target) {
     var note2 = document.getElementById('view-note');
     note2.hidden = false;
-    note2.textContent = 'No profile loaded yet. Put your number in above, or unlock with your email at the top of this page and your own profile loads itself.';
+    note2.textContent = 'No profile loaded yet. Unlock at the top of this page and your own profile loads itself.';
   }
   document.getElementById('unlock-card').hidden = !!state.session;
   setupUnlockCard();
@@ -1560,6 +1553,7 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   init();
 })();
 </script>
+<script src="horde-session.js"></script>
 <script>
 (function(){
   var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
@@ -1571,13 +1565,10 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   a.href = '#';
   a.addEventListener('click', async function(e){
     e.preventDefault();
-    try {
-      var s = JSON.parse(localStorage.getItem('horde_session') || 'null');
-      if (s && s.token) fetch('https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/wallet-login', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', Authorization: 'Bearer sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-' }, body: JSON.stringify({ action: 'logout', token: s.token, scope: 'all' }) });
-      localStorage.removeItem('horde_session');
-      localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_profile');
-    } catch (err) {}
-    try { if (window.__waxKit) await window.__waxKit.logout(); } catch (err) {}
+    if (window.HordeSession && window.HordeSession.logout) { await window.HordeSession.logout(); return; }
+    try { localStorage.removeItem('horde_profile'); localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_proven'); localStorage.removeItem('horde_session'); localStorage.removeItem('horde_email_login'); } catch (err) {}
+    try { if (window.__loginKit) await window.__loginKit.logout(); } catch (err) {}
+    try { if (window.__mktKit) await window.__mktKit.logout(); } catch (err) {}
     location.href = 'index.html';
   });
   });

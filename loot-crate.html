@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Holiday Loot Crate Token - Artist Byron</title>
 <meta name="description" content="The Horde Holiday Loot Crate as a token on WAX and XRP. Claim the physical crate, or hold the token as a credit for what you paid.">
-<link rel="stylesheet" href="style.css?v=357">
+<link rel="stylesheet" href="style.css?v=383">
 <style>
 main.wrap{max-width:900px}
 main.wrap h1{font-size:2rem}
@@ -238,6 +238,7 @@ main.wrap .card{padding:14px;margin:14px 0}
 })();
 </script>
 
+<script src="horde-session.js"></script>
 <script>
 (function(){
   var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
@@ -249,9 +250,10 @@ main.wrap .card{padding:14px;margin:14px 0}
   a.href = '#';
   a.addEventListener('click', async function(e){
     e.preventDefault();
-    try { localStorage.removeItem('horde_profile'); localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_proven'); } catch (err) {}
-    try { if (window.__waxKit) await window.__waxKit.logout(); } catch (err) {}
+    if (window.HordeSession && window.HordeSession.logout) { await window.HordeSession.logout(); return; }
+    try { localStorage.removeItem('horde_profile'); localStorage.removeItem('horde_registration'); localStorage.removeItem('horde_proven'); localStorage.removeItem('horde_session'); localStorage.removeItem('horde_email_login'); } catch (err) {}
     try { if (window.__loginKit) await window.__loginKit.logout(); } catch (err) {}
+    try { if (window.__mktKit) await window.__mktKit.logout(); } catch (err) {}
     location.href = 'index.html';
   });
   });
