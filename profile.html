@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=390">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -356,6 +356,12 @@ async function sbOwn(token){
     if (!j || !j.ok) return null;
     var row = j.profile;
     row.__wallets = j.wallets || [];
+    row.__has = j.has || {};
+    row.__show = j.show || {};
+    row.__level = j.level || 0;
+    row.__pieces = j.pieces || 0;
+    row.__collections = j.collections || 0;
+    row.__hodler = !!j.hodler;
     return row;
   } catch (e) { return null; }
 }
@@ -706,15 +712,17 @@ async function renderProfile(row){
     }
   }
   if (state.mine) {
-    /* Your own level comes from the holdings cache, not a live chain
-       read. Visit your holdings once and it refreshes. */
+    /* Your own level comes from the server when it knows it, and the
+       holdings cache otherwise. The cache alone left Level 0 on the
+       page for anyone who had not visited holdings lately. */
     var lc = readHoldingsCache();
-    if (lc && lc.no === p.no && lc.level > 0) {
+    var myLevel = (lc && lc.no === p.no && lc.level > 0) ? lc.level : (p.levelPub || 0);
+    if (myLevel > 0) {
       window.__levelSet = true;
       var numEl2 = document.getElementById('view-level-num');
       var rkEl2 = document.getElementById('view-rank');
-      if (numEl2) { numEl2.textContent = lc.level; numEl2.style.visibility = ''; }
-      if (rkEl2) { rkEl2.textContent = rankName(lc.level); rkEl2.hidden = false; }
+      if (numEl2) { numEl2.textContent = myLevel; numEl2.style.visibility = ''; }
+      if (rkEl2) { rkEl2.textContent = rankName(myLevel); rkEl2.hidden = false; }
     }
   }
   // Chain buyer badges come from the holdings cache: the profile no
