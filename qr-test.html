@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR login test</title>
+<link rel="stylesheet" href="style.css?v=384">
+</head>
+<body>
+  <main>
+  <section class="card">
+    <h2>QR login test</h2>
+    <p>This is a test page only. It is not linked from anywhere on the site.</p>
+    <p>Tap the button. A QR code pops up. Scan it in Anchor on your phone and approve the transfer from your account to your own account. No WAX leaves your wallet.</p>
+    <p class="small">We never hold your keys and we can't access your wallet. This site only triggers the mint. You stay in control.</p>
+    <p><button class="btn" type="button" id="qr-test-btn">Log in with WAX wallet (QR)</button></p>
+    <p class="small" id="qr-test-status">Ready.</p>
+    <p class="small" id="qr-test-result" hidden></p>
+  </section>
+  </main>
+<script src="wallet-login.js?v=6"></script>
+<script src="wallet-login-qr.js?v=1"></script>
+<script>
+(function(){
+  var st = document.getElementById('qr-test-status');
+  var res = document.getElementById('qr-test-result');
+  document.getElementById('qr-test-btn').addEventListener('click', async function(){
+    var WL = window.HordeWalletLogin;
+    if (!WL) { st.textContent = 'Login code did not load. Reload the page.'; return; }
+    st.textContent = 'Starting QR login...';
+    try {
+      var sess = await WL.loginWax(function(t){ st.textContent = t; });
+      if (sess && sess.token) {
+        st.textContent = 'Signed in.';
+        res.hidden = false;
+        res.textContent = 'Profile #' + sess.profile_no + ' (' + (sess.name || '') + '). Session saved, good for 30 days.';
+      } else {
+        st.textContent = 'No session came back. Try again.';
+      }
+    } catch (e) {
+      st.textContent = 'Login failed: ' + (e && e.message ? e.message : e);
+    }
+  });
+})();
+</script>
+</body>
+</html>
