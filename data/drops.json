@@ -223,6 +223,45 @@
    "wax_template": 912779,
    "xrp_memo": "RISING-SUN",
    "xrp_taxon": 66611
+  },
+  {
+   "art_cid": "QmcDJGqjMW3K2mvyi3iekYwP4W7zWS6Pbq8EcBjBzvhEL9",
+   "counter_file": "data/test-drop-counter.json",
+   "double_at": "2026-12-14T14:00:00-05:00",
+   "free_end": "2026-12-12T14:00:00-05:00",
+   "free_launch": "2026-12-05T14:00:00-05:00",
+   "info": "Test only. Not a real drop, nothing here is for sale, and nothing will ever mint from it except a test claim.",
+   "lifecycle": "manual",
+   "medium": "Ink on paper",
+   "notes": "TEST-ONLY entry for the auto-drop test page (drop.html?d=test-drop). No chain objects exist: wax_template 999999 and wax_drops 999998/999997 are placeholders so the validator passes, and the WAX leg will simply report not live. Art CID is Minion 001's art, reused, nothing new pinned. Taxon 69999 is a test-only number, NOT registered in xrp-taxons.json. ETH 0.000603 is the next distinct price step, used only so the page renders. regen-drop-strips.mjs skips test:true entries, and the lifecycle scheduler skips manual drops. REMOVE this entry before any deploy of drops.json.",
+   "prices": {
+    "dhc": 1900,
+    "eth": 0.000603,
+    "horde": 28000000,
+    "sol": 0.0136,
+    "wax": 300,
+    "xrp": 1.05
+   },
+   "prices_doubled": {
+    "dhc": 3800,
+    "eth": 0.001206,
+    "horde": 56000000,
+    "sol": 0.0272,
+    "wax": 600,
+    "xrp": 2.1
+   },
+   "slug": "test-drop",
+   "status": "free",
+   "supply": 20,
+   "test": true,
+   "title": "Test Drop",
+   "wax_drops": {
+    "dhc": 999997,
+    "wax": 999998
+   },
+   "wax_template": 999999,
+   "xrp_memo": "TEST-DROP",
+   "xrp_taxon": 69999
   }
  ],
  "version": 1
