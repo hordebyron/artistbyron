@@ -106,6 +106,7 @@ var DROP_SLUG = params.get('d') || '';
 var CHAIN = (params.get('chain') || '').toLowerCase();
 var TIER = 'public'; // One price per chain, no member tier.
 var DROP = null;
+var ALL_DROPS = []; // Every drop in the config, for the shared-taxon check below.
 var PAY_CONFIGS = null;
 var LAUNCH = 0;
 var C = null;
@@ -260,8 +261,44 @@ function showXrpAccept(tokenId){
 }
 var xrpAcceptTimer = null;
 var xrpAcceptTries = 0;
+/* Shared-taxon guard (DESIGN.md open item 3, fixed 5 Dec 2026): Mogging
+   and Natterers share XRP taxon 66612, so a taxon-only lookup can hand
+   back the sibling drop's token when a buyer holds both. When this
+   drop's taxon is shared with another drop in the config, a token must
+   ALSO carry this drop's name in its on-chain metadata before the page
+   shows it as the buyer's mint. The metadata name is the config title
+   ("Mogging", "the Nattering Natterers"). A token whose metadata cannot
+   be read is never claimed as a match; the poll just keeps looking. */
+function sameName(a, b){
+  return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+}
+function taxonIsShared(){
+  if (!ALL_DROPS || !DROP) return false;
+  for (var i = 0; i < ALL_DROPS.length; i++) {
+    if (ALL_DROPS[i].slug !== DROP.slug && ALL_DROPS[i].xrp_taxon === DROP.xrp_taxon) return true;
+  }
+  return false;
+}
+function hexToStr(hex){
+  var s = '';
+  hex = String(hex || '');
+  for (var i = 0; i + 1 < hex.length; i += 2) s += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+  return s;
+}
+async function tokenNameMatches(nft){
+  var uri = hexToStr(nft.URI || '');
+  var url = '';
+  if (uri.indexOf('ipfs://') === 0) url = 'https://gateway.pinata.cloud/ipfs/' + uri.slice(7);
+  else if (uri.indexOf('http') === 0) url = uri;
+  else return false;
+  var r = await fetch(url);
+  if (!r.ok) return false;
+  var meta = await r.json();
+  return sameName(meta && meta.name, DROP.title);
+}
 async function findDropToken(addr){
   var endpoints = ['https://xrplcluster.com/', 'https://s1.ripple.com:51234/'];
+  var shared = taxonIsShared();
   for (var i = 0; i < endpoints.length; i++) {
     try {
       var r = await fetch(endpoints[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: 'account_nfts', params: [{ account: addr, limit: 400 }] }) });
@@ -269,7 +306,11 @@ async function findDropToken(addr){
       var d = await r.json();
       var list = (d.result && d.result.account_nfts) || [];
       for (var j = 0; j < list.length; j++) {
-        if (list[j].NFTokenTaxon === DROP.xrp_taxon) return list[j].NFTokenID;
+        if (list[j].NFTokenTaxon !== DROP.xrp_taxon) continue;
+        if (!shared) return list[j].NFTokenID;
+        try {
+          if (await tokenNameMatches(list[j])) return list[j].NFTokenID;
+        } catch (e) { /* metadata unreadable: never claim it, keep looking */ }
       }
       return null;
     } catch (e) { /* try the next endpoint */ }
@@ -680,6 +721,7 @@ fetch('data/drops.json?t=' + Date.now()).then(function(r){
 }).then(function(cfg){
   var drops = (cfg && cfg.drops) || [];
   for (var i = 0; i < drops.length; i++) if (drops[i].slug === DROP_SLUG) DROP = drops[i];
+  ALL_DROPS = drops; /* for the shared-taxon check in findDropToken */
   if (!DROP) {
     payBlurb.textContent = 'No drop at this link. Each drop gets its own link.';
     setStatus('This drop is not in the list. Check the link and try again.');

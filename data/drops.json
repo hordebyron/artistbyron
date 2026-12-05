@@ -1,3 +1,229 @@
 {
-  "drops": []
+ "drops": [
+  {
+   "art_cid": "Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp",
+   "counter_file": "data/zombie-cat-cluster-counter.json",
+   "double_at": "2026-12-08T14:00:00-05:00",
+   "free_end": "2026-12-06T14:00:00-05:00",
+   "free_launch": "2026-12-05T14:00:00-05:00",
+   "info": "Which came first, the zombie or the cat",
+   "lifecycle": "manual",
+   "medium": "Ink on paper",
+   "prices": {
+    "dhc": 1900,
+    "eth": 0.0006,
+    "horde": 28000000,
+    "sol": 0.0136,
+    "wax": 300,
+    "xrp": 1.05
+   },
+   "prices_doubled": {
+    "dhc": 3800,
+    "eth": 0.0012,
+    "horde": 56000000,
+    "sol": 0.0272,
+    "wax": 600,
+    "xrp": 2.1
+   },
+   "slug": "zombie-cat-cluster",
+   "status": "free",
+   "supply": 20,
+   "title": "Zombie Cat Cluster",
+   "wax_drops": {
+    "dhc": 35,
+    "wax": 34
+   },
+   "wax_template": 912891,
+   "xrp_memo": "ZOMBIE-CAT-CLUSTER",
+   "xrp_taxon": 66615
+  },
+  {
+   "art_cid": "QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB",
+   "counter_file": "data/sketchy-stickup-counter.json",
+   "double_at": "2026-12-07T14:00:00-05:00",
+   "free_end": "2026-12-05T14:00:00-05:00",
+   "free_launch": "2026-12-04T14:00:00-05:00",
+   "info": "Stick 'em up - way up!",
+   "lifecycle": "manual",
+   "medium": "Ink on paper",
+   "prices": {
+    "dhc": 1900,
+    "eth": 0.0006,
+    "horde": 28000000,
+    "sol": 0.0136,
+    "wax": 300,
+    "xrp": 1.05
+   },
+   "prices_doubled": {
+    "dhc": 3800,
+    "eth": 0.0012,
+    "horde": 56000000,
+    "sol": 0.0272,
+    "wax": 600,
+    "xrp": 2.1
+   },
+   "slug": "sketchy-stickup",
+   "status": "free",
+   "supply": 20,
+   "title": "Sketchy Stickup",
+   "wax_drops": {
+    "dhc": 33,
+    "wax": 32
+   },
+   "wax_template": 912849,
+   "xrp_memo": "SKETCHY-STICKUP",
+   "xrp_taxon": 66614
+  },
+  {
+   "art_cid": "QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF",
+   "counter_file": "data/conqueror-counter.json",
+   "double_at": "2026-12-06T14:00:00-05:00",
+   "free_end": "2026-12-04T14:00:00-05:00",
+   "free_launch": "2026-12-03T14:00:00-05:00",
+   "info": "When giants fall we stand on their skulls",
+   "lifecycle": "manual",
+   "medium": "Ink on paper",
+   "prices": {
+    "dhc": 1900,
+    "eth": 0.0006,
+    "horde": 28000000,
+    "sol": 0.0136,
+    "wax": 300,
+    "xrp": 1.05
+   },
+   "prices_doubled": {
+    "dhc": 3800,
+    "eth": 0.0012,
+    "horde": 56000000,
+    "sol": 0.0272,
+    "wax": 600,
+    "xrp": 2.1
+   },
+   "slug": "conqueror",
+   "status": "paid",
+   "supply": 20,
+   "title": "Conqueror",
+   "wax_drops": {
+    "dhc": 31,
+    "wax": 30
+   },
+   "wax_template": 912821,
+   "xrp_memo": "CONQUEROR",
+   "xrp_taxon": 66613
+  },
+  {
+   "art_cid": "QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ",
+   "counter_file": "data/mogging-counter.json",
+   "double_at": "2026-12-05T14:00:00-05:00",
+   "free_end": "2026-12-03T14:00:00-05:00",
+   "free_launch": "2026-12-02T14:00:00-05:00",
+   "info": "It only takes a few simple lines to look this good",
+   "lifecycle": "manual",
+   "medium": "Ink on paper",
+   "notes": "Paid window and doubling assumed from the Natterers pattern, not re-confirmed by Byron in his own words. Taxon 66612 is shared with Natterers (grandfathered). Base price is 0.000601 ETH (audit fix, 3 Dec 2026), NOT 0.0006.",
+   "prices": {
+    "dhc": 1900,
+    "eth": 0.000601,
+    "horde": 28000000,
+    "sol": 0.0136,
+    "wax": 300,
+    "xrp": 1.05
+   },
+   "prices_doubled": {
+    "dhc": 3800,
+    "eth": 0.001202,
+    "horde": 56000000,
+    "sol": 0.0272,
+    "wax": 600,
+    "xrp": 2.1
+   },
+   "slug": "mogging",
+   "status": "paid",
+   "supply": 20,
+   "title": "Mogging",
+   "wax_drops": {
+    "dhc": 29,
+    "wax": 28
+   },
+   "wax_template": 912812,
+   "xrp_memo": "MOGGING",
+   "xrp_taxon": 66612
+  },
+  {
+   "art_cid": "Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR",
+   "counter_file": "data/nattering-natterers-counter.json",
+   "double_at": "2026-12-04T16:00:00-05:00",
+   "free_end": "2026-12-02T16:00:00-05:00",
+   "free_launch": "2026-12-01T16:00:00-05:00",
+   "info": "The are everywhere, constantly chattering and nattering in their non stop way. Sometimes it's you, usually it's them",
+   "lifecycle": "manual",
+   "medium": "Ink on paper",
+   "notes": "Taxon 66612 is shared with Mogging (grandfathered). Base price is 0.000602 ETH (audit fix, 3 Dec 2026), NOT 0.0006.",
+   "prices": {
+    "dhc": 1900,
+    "eth": 0.000602,
+    "horde": 28000000,
+    "sol": 0.0136,
+    "wax": 300,
+    "xrp": 1.05
+   },
+   "prices_doubled": {
+    "dhc": 3800,
+    "eth": 0.001204,
+    "horde": 56000000,
+    "sol": 0.0272,
+    "wax": 600,
+    "xrp": 2.1
+   },
+   "slug": "nattering-natterers",
+   "status": "paid",
+   "supply": 20,
+   "title": "the Nattering Natterers",
+   "wax_drops": {
+    "dhc": 27,
+    "wax": 26
+   },
+   "wax_template": 912806,
+   "xrp_memo": "NATTERING-NATTERERS",
+   "xrp_taxon": 66612
+  },
+  {
+   "art_cid": "QmX6QLZkRowkvradVDpAvY7akd9bxfQ49qu9kAkt4wHmCN",
+   "counter_file": "data/rising-sun-counter.json",
+   "double_at": "2026-12-03T14:00:00-05:00",
+   "free_end": "2026-12-01T13:00:00-05:00",
+   "free_launch": "2026-11-30T13:00:00-05:00",
+   "info": "The sun always smiles on the Horde",
+   "lifecycle": "manual",
+   "medium": "Ink on paper",
+   "prices": {
+    "dhc": 978,
+    "eth": 0.000609,
+    "horde": 29400000,
+    "sol": 0.0141,
+    "wax": 301,
+    "xrp": 1.07
+   },
+   "prices_doubled": {
+    "dhc": 1956,
+    "eth": 0.001218,
+    "horde": 58800000,
+    "sol": 0.0282,
+    "wax": 602,
+    "xrp": 2.14
+   },
+   "slug": "horde-of-the-rising-sun",
+   "status": "doubled",
+   "supply": 20,
+   "title": "Horde of the Rising Sun",
+   "wax_drops": {
+    "dhc": 25,
+    "wax": 24
+   },
+   "wax_template": 912779,
+   "xrp_memo": "RISING-SUN",
+   "xrp_taxon": 66611
+  }
+ ],
+ "version": 1
 }

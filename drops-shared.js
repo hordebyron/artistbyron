@@ -1,0 +1,229 @@
+/* drops-shared.js — one place that turns data/drops.json into what the
+   market strips, the front-page hero and new-drops.html show.
+   Pure functions only, no DOM and no fetch, so the same code runs in the
+   browser (window.DropsShared) and under node (module.exports) for tests.
+   Rule: every drop value comes from drops.json. The only hardcoded drop
+   values left on the pages are the LEGACY rows (Minion 001, Growth From
+   Death, darkside, Bush Skull, Head Full of fLies), which are not in
+   drops.json by design (DESIGN.md) and are kept inline on each page. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.DropsShared = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* The far-future sentinel the WAX strip has always used for "no end
+     date". Auto drops carry it so they keep showing until their status
+     flips to soldout, which is what removes them. */
+  var FAR_FUTURE = 2000000000;
+
+  function ipfsUrl(cid) {
+    return cid ? 'https://gateway.pinata.cloud/ipfs/' + cid : '';
+  }
+  function fmtInt(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return String(n == null ? '' : n);
+    return v.toLocaleString('en-US');
+  }
+  function fmtXrp(n) {
+    return String(n == null ? '' : n);
+  }
+  /* Current price set: free or paid -> prices, doubled -> prices_doubled. */
+  function currentPrices(d) {
+    if (d.status === 'doubled') return d.prices_doubled || d.prices || {};
+    return d.prices || {};
+  }
+  function isLive(d) {
+    // TEST-ONLY entries (test: true) are never live: they must not reach
+    // the strips, the hero, or new-drops, even though they sit in
+    // drops.json so the generic pages + claim function can render them.
+    return !!d && d.status !== 'soldout' && !d.test;
+  }
+  function waxPriceText(d) {
+    var p = currentPrices(d);
+    return fmtInt(p.wax) + ' WAX / ' + fmtInt(p.dhc) + ' DHC';
+  }
+  function xrpPriceText(d) {
+    var p = currentPrices(d);
+    return fmtXrp(p.xrp) + ' XRP / ' + fmtInt(p.horde) + ' $HORDE';
+  }
+  /* FREE badge from config status + dates: status free -> FREE badge;
+     paid / doubled -> no FREE badge. */
+  function badgeFor(d) {
+    return d.status === 'free' ? 'FREE for members' : '';
+  }
+  function claimUrl(d) {
+    return 'drop.html?d=' + d.slug;
+  }
+  function epoch(iso) {
+    if (!iso) return 0;
+    var t = Date.parse(iso);
+    return isNaN(t) ? 0 : Math.floor(t / 1000);
+  }
+
+  /* One config drop -> one WAX strip row, same shape as the old inline
+     entries, so the strip's paint + claimed-count refresh work unchanged. */
+  function toWaxRow(d) {
+    return {
+      claim_url: claimUrl(d),
+      claimed: 0,
+      collection: 'myhordeonwax',
+      contract: 'hordedrop421',
+      drop_id: d.wax_drops ? d.wax_drops.wax : null,
+      end_time: FAR_FUTURE,
+      image: ipfsUrl(d.art_cid),
+      max_claimable: d.supply,
+      name: d.title,
+      price_text: waxPriceText(d),
+      template_id: d.wax_template,
+      badge: badgeFor(d)
+    };
+  }
+  /* One config drop -> one XRP strip row, same shape as the old inline
+     entries (the XRP strip never carried collection/contract/template). */
+  function toXrpRow(d) {
+    return {
+      claim_url: claimUrl(d),
+      claimed: 0,
+      image: ipfsUrl(d.art_cid),
+      max_claimable: d.supply,
+      name: d.title,
+      price_text: xrpPriceText(d),
+      badge: badgeFor(d),
+      end_time: 0
+    };
+  }
+  /* One config drop -> one new-drops card. launch / freeEnd are epoch
+     seconds, the same units the old hardcoded TIMERS map used. */
+  function toNewDrop(d) {
+    return {
+      slug: d.slug,
+      claim_url: claimUrl(d),
+      image: ipfsUrl(d.art_cid),
+      name: d.title,
+      badge: badgeFor(d),
+      max_claimable: d.supply,
+      claimed: null,
+      launch: epoch(d.free_launch),
+      freeEnd: epoch(d.free_end),
+      counter_file: d.counter_file || ''
+    };
+  }
+
+  /* Newest live drop for the front-page hero: first config entry with
+     status free or paid. Soldout and doubled drops are not the hero.
+     Test-only entries never become the hero either. */
+  function pickHero(drops) {
+    var list = drops || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].test) continue;
+      if (list[i].status === 'free' || list[i].status === 'paid') return list[i];
+    }
+    return null;
+  }
+  /* Timer phase for a config drop: 'opens' before free_launch, 'free'
+     during the free window, 'ended' once free_end has passed. */
+  function timerPhase(d, nowMs) {
+    var launch = Date.parse(d.free_launch || '');
+    var end = Date.parse(d.free_end || '');
+    if (isNaN(launch) || isNaN(end)) return 'ended';
+    if (nowMs < launch) return 'opens';
+    if (nowMs < end) return 'free';
+    return 'ended';
+  }
+
+  /* Slug for a claim URL, so new-drops can tell a config drop from a
+     legacy one. 'drop.html?d=sketchy-stickup' -> 'sketchy-stickup',
+     'sketchy-stickup.html' -> 'sketchy-stickup', an external URL passes
+     through whole and never matches a config slug. */
+  function slugOf(url) {
+    if (!url) return '';
+    var m = /[?&]d=([^&#]+)/.exec(url);
+    if (m) return decodeURIComponent(m[1]);
+    var base = String(url).split('/').pop().split('?')[0].split('#')[0];
+    if (/\.html?$/.test(base)) return base.replace(/\.html?$/, '');
+    return url;
+  }
+
+  /* Counter files (data/*-counter.json) hold the live claimed totals.
+     Same shapes the old page already handled. */
+  function totalFromCounter(c) {
+    if (!c) return null;
+    if (typeof c.total === 'number') return c.total;
+    if (c.minted && typeof c.minted.total === 'number') return c.minted.total;
+    if (typeof c.next_mint === 'number') return c.next_mint - 1;
+    return null;
+  }
+
+  /* new-drops merge: config drops first (newest first, config order),
+     then legacy rows from data/wax-drops.json and data/xrp-drops.json.
+     A legacy row whose slug is a config drop is skipped: the config row
+     wins, with its generic claim URL and its timers. Legacy rows are
+     never filtered by end_time: they stay until their entry is removed
+     (Head Full of fLies' end_time is already past, and it still shows). */
+  function mergeDrops(cfgDrops, wax, xrp) {
+    var out = [], seen = {}, cfgSlugs = {};
+    (cfgDrops || []).forEach(function (d) {
+      if (!isLive(d)) return;
+      cfgSlugs[d.slug] = true;
+      var row = toNewDrop(d);
+      if (!seen[row.claim_url]) { seen[row.claim_url] = true; out.push(row); }
+    });
+    function addLegacy(list) {
+      (list || []).forEach(function (d) {
+        if (!d || !d.claim_url) return;
+        if (cfgSlugs[slugOf(d.claim_url)]) return;
+        if (seen[d.claim_url]) return;
+        seen[d.claim_url] = true;
+        out.push({
+          slug: slugOf(d.claim_url),
+          claim_url: d.claim_url,
+          image: d.image || '',
+          name: d.name || d.claim_url,
+          badge: d.badge || '',
+          max_claimable: d.max_claimable,
+          claimed: (typeof d.claimed === 'number') ? d.claimed : null,
+          launch: 0,
+          freeEnd: 0,
+          counter_file: ''
+        });
+      });
+    }
+    addLegacy(wax && wax.drops);
+    addLegacy(xrp && xrp.drops);
+    return out;
+  }
+
+  /* Counter file for a merged new-drops row: the config file for auto
+     drops, the per-drop convention for legacy rows with a plain slug.
+     Returns '' when there is no counter to fetch (external URLs). */
+  function counterFileFor(row) {
+    if (row.counter_file) return row.counter_file;
+    if (row.slug && /^[a-z0-9-]+$/.test(row.slug)) return 'data/' + row.slug + '-counter.json';
+    return '';
+  }
+
+  return {
+    FAR_FUTURE: FAR_FUTURE,
+    ipfsUrl: ipfsUrl,
+    fmtInt: fmtInt,
+    fmtXrp: fmtXrp,
+    currentPrices: currentPrices,
+    isLive: isLive,
+    waxPriceText: waxPriceText,
+    xrpPriceText: xrpPriceText,
+    badgeFor: badgeFor,
+    claimUrl: claimUrl,
+    epoch: epoch,
+    toWaxRow: toWaxRow,
+    toXrpRow: toXrpRow,
+    toNewDrop: toNewDrop,
+    pickHero: pickHero,
+    timerPhase: timerPhase,
+    slugOf: slugOf,
+    totalFromCounter: totalFromCounter,
+    mergeDrops: mergeDrops,
+    counterFileFor: counterFileFor
+  };
+});
