@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Book - Artist Byron</title>
 <meta name="description" content="Your sticker book, pulled live from your wallet. A dashboard of chapters and rarities with progress bars, tap one to open its binder, nine stickers a page. Hold the NFT and the sticker is yours. Miss one and the slot shows its number and a link to buy the floor piece.">
-<link rel="stylesheet" href="style.css?v=354">
+<link rel="stylesheet" href="style.css?v=414">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -77,7 +77,7 @@
   <p style="margin-top:26px"><a href="sticker-drops.html">Stickers</a> &middot; <a href="stamp-book.html">Stamp Book</a> &middot; <a href="colouring-book.html">Colouring Book</a></p>
 </main>
 <div id="lb" role="dialog" aria-modal="true"><div class="lb-box"><img id="lb-img" src="" alt=""><p id="lb-cap" style="margin:10px 0 0"></p><p><button class="btn" id="lb-close">Close</button></p></div></div>
-<script src="horde-books.js?v=338"></script>
+<script src="horde-books.js?v=345"></script>
 <script>
 /* Sticker Book — dashboard + paged binder (Byron, 3 Dec 2026, v354).
    The book is a VIEW, not a record. Tap "View my sticker book", the page
@@ -92,7 +92,7 @@
    collection and the sticker sparkles. */
 var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
 var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
-var RPC = 'https://xrplcluster.com/';
+var RPCS = ['https://xrplcluster.com/', 'https://s1.ripple.com:51234/'];
 var MAX_NFTS = 2000;
 var PAGE_SIZE = 9;
 
@@ -135,8 +135,16 @@ async function accountNfts(addr){
   for (var page = 0; page < 5 && all.length < MAX_NFTS; page++) {
     var params = { account: addr, limit: 400 };
     if (marker) params.marker = marker;
-    var r = await fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: 'account_nfts', params: [params] }) });
-    var j = await r.json();
+    var j = null;
+    for (var e = 0; e < RPCS.length; e++) {
+      try {
+        var r = await fetch(RPCS[e], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: 'account_nfts', params: [params] }) });
+        j = await r.json();
+        if (j.result && j.result.account_nfts) break;
+        j = null;
+      } catch (err) { j = null; }
+    }
+    if (!j) throw new Error('XRP read failed on every endpoint');
     var list = (j.result && j.result.account_nfts) || [];
     all = all.concat(list);
     marker = (j.result && j.result.marker) || null;
