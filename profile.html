@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=390">
+<link rel="stylesheet" href="style.css?v=407">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -46,6 +46,16 @@
 .eight-modal .rar{font-size:12px;letter-spacing:.12em;font-weight:700;margin-bottom:10px}
 .eight-modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 .eight-modal .x{position:absolute;top:8px;right:12px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+/* Stickers on a public profile (Byron, 4 Dec 2026): another member's
+   drop stickers, read-only. Same slots as the album. */
+.view-stickers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.view-stickers-grid .slot{border-radius:12px;overflow:hidden;text-align:center}
+.view-stickers-grid .slot.found{border:1px solid var(--line);background:var(--panel);cursor:pointer;position:relative}
+.view-stickers-grid .slot.found img{width:100%;aspect-ratio:1;object-fit:contain;background:#e9e1cf;display:block}
+.view-stickers-grid .slot.found span{display:block;font-size:.85rem;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.view-stickers-grid .slot.missing{border:1px dashed var(--line);background:#221f1d;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;padding:8px}
+.view-stickers-grid .slot.missing .q{font-size:2rem;line-height:1}
+.view-stickers-grid .slot.missing span{font-size:.8rem;margin-top:6px}
 @media (max-width:480px){
   .eight-head{gap:12px}
   .eight-shield{width:118px;height:143px}
@@ -138,6 +148,11 @@
     <p class="small" id="view-show-note"></p>
     <p id="view-fanart" hidden><a class="btn ghost" href="fan-art.html">Submit your fan art</a></p>
     <p id="view-books"><a class="btn ghost" href="colouring-book.html" id="book-colouring-link">Colouring Book</a> <a class="btn ghost" href="stamp-book.html" id="book-stamp-link">Stamp Book</a> <a class="btn ghost" href="sticker-drops.html" id="book-sticker-link">Stickers</a> <a class="btn ghost" href="sticker-book.html" id="book-stickerbook-link">Sticker Book</a></p>
+    <section id="view-stickers" hidden>
+      <h2 style="margin-top:22px">Stickers</h2>
+      <p class="small" id="view-stickers-note"></p>
+      <div class="view-stickers-grid" id="view-stickers-grid"></div>
+    </section>
     <p id="edit-row" hidden><button class="btn ghost" type="button" id="edit-toggle">Edit profile</button> <button class="btn ghost" type="button" id="pair-phone-btn">Connect your phone</button> <button class="btn ghost" type="button" id="session-logout">Log out everywhere</button> <button class="btn ghost" type="button" id="unlock-edit" hidden>Unlock to edit this profile</button></p>
     <!-- horde-phone-pair: QR code that logs your phone in as this profile only -->
     <div id="pair-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
@@ -808,6 +823,7 @@ async function renderProfile(row){
   }
   loadShowcaseLink(p);
   loadBookLinks(p);
+  loadStickerSection(p);
 }
 
 /* ---------- collector showcase (picker in edit, link on the view) ---------- */
@@ -988,6 +1004,70 @@ function loadBookLinks(p){
   } catch (e) {}
   if (cLink) cLink.textContent = 'Colouring Book' + (counts ? ' (' + counts.pages + ')' : '');
   if (sLink) sLink.textContent = 'Stamp Book' + (counts ? ' (' + counts.stamps + ')' : '');
+}
+/* Stickers on a public profile (Byron, 4 Dec 2026): when you open
+   someone else's profile you see their drop stickers, read-only —
+   owned ones shown, the rest as "Not claimed yet". No Claim or Buy
+   buttons anywhere; tapping an owned sticker shows its title and
+   description in the same modal as the badges. Only drop stickers:
+   the server knows those per member; finds live in each browser.
+   On your own profile the section stays hidden — your Stickers link
+   above already opens your album. */
+var STK_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/daily-sticker-claim';
+var STK_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+function stkDesc(o) {
+  var info = (o && o.info) || '', med = (o && o.medium) || '';
+  if (info && med) return info + (/[.!?]$/.test(info) ? ' ' : '. ') + med + '.';
+  return info || med;
+}
+async function loadStickerSection(p) {
+  var sec = document.getElementById('view-stickers');
+  if (!sec) return;
+  if (state.mine || !p || !p.no) { sec.hidden = true; return; }
+  var grid = document.getElementById('view-stickers-grid');
+  var note = document.getElementById('view-stickers-note');
+  var cfg = null, drops = null, member = null;
+  try {
+    var rs = await Promise.all([
+      fetch('data/daily-sticker.json').then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch('data/sticker-drops.json').then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(STK_FN, { method: 'POST', headers: { apikey: STK_KEY, Authorization: 'Bearer ' + STK_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'member-stickers', profile_no: p.no }) }).then(function(r){ return r.json(); }).catch(function(){ return null; })
+    ]);
+    cfg = rs[0] || {}; drops = rs[1] || {}; member = rs[2];
+  } catch (e) {}
+  if (!member || !member.ok) {
+    if (note) note.textContent = 'That member\u2019s stickers could not load just now.';
+    sec.hidden = false;
+    return;
+  }
+  var name = member.name || 'Member';
+  var ownedById = {};
+  (member.stickers || []).forEach(function (s) { if (s && s.sticker_id) ownedById[s.sticker_id] = !!s.owned; });
+  var items = [];
+  if (cfg.sticker_id) items.push({ id: cfg.sticker_id, title: cfg.title || cfg.sticker_id, img: cfg.img, desc: stkDesc(cfg) });
+  (drops.previous || []).forEach(function (pr) {
+    if (pr && pr.sticker_id) items.push({ id: pr.sticker_id, title: pr.title, img: pr.img, desc: stkDesc(pr) });
+  });
+  if (!items.length) { sec.hidden = true; return; }
+  var have = 0;
+  items.forEach(function (it) { if (ownedById[it.id]) have++; });
+  if (note) note.textContent = have === 0
+    ? name + ' hasn\u2019t claimed a drop sticker yet.'
+    : name + ' has ' + have + ' of ' + items.length + ' drop stickers.';
+  grid.innerHTML = '';
+  items.forEach(function (it) {
+    var d = document.createElement('div');
+    if (ownedById[it.id]) {
+      d.className = 'slot found';
+      d.innerHTML = '<img src="' + esc(it.img) + '" alt="' + esc(it.title) + '" loading="lazy"><span>' + esc(it.title) + '</span>';
+      d.addEventListener('click', function(){ openEightModal(it.title, 'STICKER', '#e8b64c', it.desc || ''); });
+    } else {
+      d.className = 'slot missing';
+      d.innerHTML = '<div class="q">?</div><span>Not claimed yet</span>';
+    }
+    grid.appendChild(d);
+  });
+  sec.hidden = false;
 }
 async function loadShowcaseLink(p){
   var slots = document.getElementById('view-show-slots');

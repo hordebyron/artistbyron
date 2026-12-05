@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Members</title>
 <meta name="description" content="Every member of the Horde, with levels, badges and the leaderboard.">
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=407">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -87,12 +87,17 @@ function lookupPost(body){
     rows.forEach(function(r){
       var card = document.createElement('div');
       card.className = 'mcard';
+      /* Face is clickable: opens that member's public profile page. */
+      var face = document.createElement('a');
+      face.href = 'profile.html?n=' + encodeURIComponent(r.profile_no);
+      face.title = 'See ' + (r.name || 'Member') + '\u2019s profile';
       var img = document.createElement('img');
       img.src = pfpSrc(r.pfp);
       img.alt = '';
       img.loading = 'lazy';
       img.addEventListener('error', function(){ img.src = 'art/horde-h-black.png'; });
-      card.appendChild(img);
+      face.appendChild(img);
+      card.appendChild(face);
       var h = document.createElement('h3');
       h.textContent = r.name || 'Member';
       card.appendChild(h);
@@ -113,12 +118,17 @@ function lookupPost(body){
     var rank = document.createElement('span');
     rank.className = 'mrank'; rank.hidden = true;
     card.appendChild(rank);
+    /* Face is clickable: opens that member's public profile page. */
+    var face = document.createElement('a');
+    face.href = 'profile.html?n=' + encodeURIComponent(r.profile_no);
+    face.title = 'See ' + (r.name || 'Member') + '\u2019s profile';
     var img = document.createElement('img');
     img.src = pfpSrc(r.pfp);
     img.alt = '';
     img.loading = 'lazy';
     img.addEventListener('error', function(){ img.src = 'art/horde-h-black.png'; });
-    card.appendChild(img);
+    face.appendChild(img);
+    card.appendChild(face);
     var h = document.createElement('h3');
     h.textContent = r.name || 'Member';
     card.appendChild(h);
