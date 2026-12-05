@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Book - Artist Byron</title>
 <meta name="description" content="Your sticker book, pulled live from your wallet. A dashboard of chapters and rarities with progress bars, tap one to open its binder, nine stickers a page. Hold the NFT and the sticker is yours. Miss one and the slot shows its number and a link to buy the floor piece.">
-<link rel="stylesheet" href="style.css?v=414">
+<link rel="stylesheet" href="style.css?v=415">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -157,8 +157,17 @@ var WAX_AA = 'https://wax.api.atomicassets.io/atomicassets/v1';
 async function waxAssets(wax){
   var all = [];
   for (var page = 1; page <= 5; page++) {
-    var r = await fetch(WAX_AA + '/assets?owner=' + encodeURIComponent(wax) + '&collection_name=byronartset1&limit=1000&page=' + page);
-    var j = await r.json();
+    var j = null;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        var r = await fetch(WAX_AA + '/assets?owner=' + encodeURIComponent(wax) + '&collection_name=byronartset1&limit=1000&page=' + page);
+        j = await r.json();
+        if (j && j.data) break;
+        j = null;
+      } catch (err) { j = null; }
+      if (attempt < 2) await new Promise(function(res){ setTimeout(res, 1000); });
+    }
+    if (!j) throw new Error('WAX read failed after 3 tries');
     var list = (j && j.data) || [];
     all = all.concat(list);
     if (list.length < 1000) break;
@@ -272,6 +281,7 @@ async function renderBook(){
   var book = document.getElementById('book');
   btn.disabled = true;
   setStatus('Pulling your wallets…');
+  var step = 'your profile';
   try {
     var s = session();
     if (!s || !s.token) { setStatus('Log in to view your book.'); btn.disabled = false; return; }
@@ -282,6 +292,7 @@ async function renderBook(){
     var wax = me.profile.wax || (me.wallets || []).filter(function(w){ return w && w.chain === 'wax'; })[0];
     if (typeof wax === 'object' && wax) wax = wax.address || wax.account || null;
     if (!xrp && !wax) { setStatus('No wallet linked yet. Link an XRP or WAX wallet on your profile first.'); btn.disabled = false; return; }
+    step = 'the book setup';
     var cfgR = await fetch('data/sticker-book.json');
     var cfg = await cfgR.json();
     var waxChR = await fetch('data/wax-chapters.json');
@@ -290,6 +301,7 @@ async function renderBook(){
     var byKey = {};
     var nfts = [];
     if (xrp) {
+      step = 'your XRP wallet';
       setStatus('Reading your XRP wallet on the chain…');
       nfts = await accountNfts(xrp);
       nfts.forEach(function(n){
@@ -301,6 +313,7 @@ async function renderBook(){
     var waxHeldByChapter = {};
     var waxAssets = [];
     if (wax) {
+      step = 'your WAX wallet';
       setStatus('Reading your WAX wallet…');
       waxAssets = await waxAssets(wax);
       waxAssets.forEach(function(a){
@@ -323,7 +336,7 @@ async function renderBook(){
     setStatus('Pulled from your wallets — ' + bits.join(' and ') + '.');
     refresh.hidden = false;
   } catch (e) {
-    setStatus('Could not pull your wallets. Check your connection and try again.');
+    setStatus('Could not pull your wallets — it stopped while reading ' + step + '. Check your connection and try again.');
   }
   btn.disabled = false;
 }
