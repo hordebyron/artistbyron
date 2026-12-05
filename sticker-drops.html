@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Drops - Artist Byron</title>
 <meta name="description" content="Every drop has two doors. One for crypto, one for everyone else. The sticker is the same picture. Free for the first 20, then 50 cents after 72 hours.">
-<link rel="stylesheet" href="style.css?v=409">
+<link rel="stylesheet" href="style.css?v=410">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -17,8 +17,9 @@
 .st-door .st-door-kicker{margin:10px 0 0;font-weight:800;font-size:.85rem;letter-spacing:.18em;color:var(--gold)}
 .st-door h3{margin:.2em 0 .3em;font-size:1.6rem}
 .st-door .st-door-words{margin:.2em 0 .8em;font-size:1.02rem}
-/* Door split (Byron, 4 Dec 2026): each visitor sees one door, so the
-   grid collapses to a single column when the other door is hidden. */
+/* Door split (Byron, 4 Dec 2026): the sticker door is a mirror. Wallet
+   members see two doors (crypto + book); everyone else sees one (the
+   claim card), so the grid collapses to a single column then. */
 .st-doors.st-single{grid-template-columns:1fr}
 /* The claim card sits in the right-hand door, so it stacks image-on-top here. */
 #daily-sticker .ds-grid{grid-template-columns:1fr;gap:12px}
@@ -76,6 +77,13 @@
           </div>
         </div>
       </section>
+      <div class="card st-door" id="door-book" hidden>
+        <img id="door-book-img" src="https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ" alt="Mogging, ink on paper">
+        <p class="st-door-kicker">YOUR STICKER BOOK</p>
+        <h3>Your stickers</h3>
+        <p class="st-door-words">Your free NFTs are stickers here. The same pictures, in your book.</p>
+        <p><a class="btn" id="door-book-link" href="sticker-book.html">Open my sticker book</a></p>
+      </div>
     </div>
   </section>
 
@@ -128,12 +136,14 @@
   var moreRow = document.getElementById('collection-more-row');
   var prevSection = document.getElementById('previous-section');
   var prevGrid = document.getElementById('previous-grid');
-  /* Door split (Byron, 4 Dec 2026): the sticker game is for non-crypto
-     people only. A logged-in member with a wallet on their profile sees
-     only the crypto door; everyone without a wallet sees only the
-     sticker door. Once you're in crypto there's no going back to the
-     sticker door. Same wallet check as the page's crypto-gate script:
-     wax or xrp non-empty on horde_profile / horde_registration.
+  /* Door split (Byron, 4 Dec 2026): the sticker door is a MIRROR. For
+     non-crypto people it is the claim card; for crypto people it is
+     their sticker book, where the free NFTs they were given are
+     stickers. A logged-in member with a wallet on their profile sees
+     the crypto door plus the book door; everyone without a wallet sees
+     only the claim door. Once you're in crypto there's no going back
+     to claiming stickers. Same wallet check as the page's crypto-gate
+     script: wax or xrp non-empty on horde_profile / horde_registration.
      Already-claimed stickers stay as a record; this only stops NEW
      sticker claims by crypto members. Runs on every render, not just
      on first load, so the page stays right if the session changes. */
@@ -146,16 +156,20 @@
   function applyDoorSplit() {
     var crypto = document.getElementById('door-crypto');
     var sticker = document.getElementById('daily-sticker');
+    var book = document.getElementById('door-book');
     var doors = document.getElementById('today-doors');
     var wallet = hasCryptoWallet();
     if (crypto) crypto.hidden = !wallet;
     if (sticker) sticker.hidden = wallet;
+    if (book) book.hidden = !wallet;
     if (doors) {
-      // The split always shows exactly one door, so the grid is always
-      // one column now. Toggle on the actual state, not the wallet flag,
-      // so a half-empty grid never comes back.
-      var oneDoor = (!!crypto && crypto.hidden) !== (!!sticker && sticker.hidden);
-      if (oneDoor) doors.classList.add('st-single');
+      // The grid is one column only when exactly one door shows.
+      // Wallet members see two doors (crypto + book); everyone else
+      // sees one (the claim card). Count what is actually visible,
+      // not the wallet flag, so a half-empty grid never comes back.
+      var visible = 0;
+      [crypto, sticker, book].forEach(function(d){ if (d && !d.hidden) visible++; });
+      if (visible <= 1) doors.classList.add('st-single');
       else doors.classList.remove('st-single');
     }
   }
@@ -252,10 +266,14 @@
       var r = rareById[id];
       return !!(r && r.became_nft && r.locked);
     }
-    /* Crypto door follows the same config as the claim card: same pic. */
+    /* Crypto door follows the same config as the claim card: same pic.
+       The book door mirrors it too, so the mirror always shows the
+       current drop. */
     if (cfg.img) {
       var di = document.getElementById('door-img');
       di.src = cfg.img; di.alt = (cfg.title || '') + ', ' + (cfg.medium || 'ink on paper');
+      var bi = document.getElementById('door-book-img');
+      if (bi) { bi.src = cfg.img; bi.alt = (cfg.title || '') + ', ' + (cfg.medium || 'ink on paper'); }
     }
     if (cfg.title) document.getElementById('door-title').textContent = cfg.title;
     if (cfg.editions) document.getElementById('door-editions').textContent = cfg.editions + ' editions';
