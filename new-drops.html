@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Drops — Artist Byron</title>
 <meta name="description" content="New drops, newest first. Free where it says so, otherwise pay in the coin of your chain.">
-<link rel="stylesheet" href="style.css?v=397">
+<link rel="stylesheet" href="style.css?v=430">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -35,24 +35,17 @@
 .nft-sub{color:#b9b9c4;margin:0 0 10px;font-size:.95em}
 .nft-badge{color:#ffd166;margin:0 0 6px;font-size:.85em;font-weight:600}
 </style>
+<script src="drops-shared.js?v=2"></script>
 <script>
 (function(){
   var grid = document.getElementById('drops-grid');
   var status = document.getElementById('drops-status');
   var fallback = document.getElementById('drops-fallback');
-  /* Button timers, keyed by the drop's claim page. Real times from the drop
-     pages themselves: Sketchy Stickup launches Fri 4 Dec 2026 2:00 PM Byron time
-     (LAUNCH_AT 1796410800 in sketchy-stickup.html) and its free window ends Sat 5 Dec
-     2:00 PM (FREE_END_AT 1796497200). Conqueror launches Thu 3 Dec 2026 2:00 PM
-     (LAUNCH_AT 1796324400) and its free window ends Fri 4 Dec 2:00 PM
-     (FREE_END_AT 1796410800). Mogging's free window ends Thu 3 Dec
-     2:00 PM (FREE_END_AT 1796324400 in mogging.html). Every other drop is a
-     plain claim link with no timer. */
-  var TIMERS = {
-    'sketchy-stickup.html': { launch: 1796410800, freeEnd: 1796497200 },
-    'conqueror.html': { launch: 1796324400, freeEnd: 1796410800 },
-    'mogging.html': { freeEnd: 1796324400 }
-  };
+  if (!window.DropsShared) { if (status) status.remove(); fallback.hidden = false; return; }
+  /* Button timers come from data/drops.json, not a hardcoded map: each
+     config drop carries its launch (free_launch) and its free-window end
+     (free_end) as epoch seconds on its row. Legacy drops are plain claim
+     links with no timer. */
   function fmtLeft(sec){
     if (sec < 0) sec = 0;
     var h = Math.floor(sec / 3600); sec -= h * 3600;
@@ -62,26 +55,13 @@
     return s + 's';
   }
   /* Counter files (data/*-counter.json) hold the live claimed totals.
-     Growth From Death's site counter only tracks XRP ({"xrp":2} by design,
-     the buy page reads WAX live), so its total falls back to the claimed
-     figure in the drops JSONs. Drops with no counter file (darkside,
-     Bush Skull, fLies) also fall back to the JSON claimed figure. */
-  var COUNTERS = {
-    'sketchy-stickup.html': 'data/sketchy-stickup-counter.json',
-    'conqueror.html': 'data/conqueror-counter.json',
-    'mogging.html': 'data/mogging-counter.json',
-    'nattering-natterers.html': 'data/nattering-natterers-counter.json',
-    'horde-of-the-rising-sun.html': 'data/rising-sun-counter.json',
-    'growth-from-death.html': 'data/growth-from-death-counter.json',
-    'minion-001.html': 'data/minion-001-counter.json'
-  };
-  function totalFromCounter(c){
-    if (!c) return null;
-    if (typeof c.total === 'number') return c.total;
-    if (c.minted && typeof c.minted.total === 'number') return c.minted.total;
-    if (typeof c.next_mint === 'number') return c.next_mint - 1;
-    return null;
-  }
+     Config drops carry their counter_file in drops.json; legacy rows use
+     the per-drop convention data/<slug>-counter.json (see
+     DropsShared.counterFileFor). Growth From Death's site counter only
+     tracks XRP ({"xrp":3} by design, the buy page reads WAX live), so its
+     total falls back to the claimed figure in the drops JSONs. Drops with
+     no counter file (darkside, Bush Skull, fLies) also fall back to the
+     JSON claimed figure. The total shape lives in drops-shared.js. */
   /* Re-paints every timer button each second. Before launch a drop says
      "Opens in ..."; once live it says "Ends in ..." until its free window
      closes, then it falls back to a plain Claim link. No reload needed.
@@ -112,25 +92,6 @@
     try { var r = await fetch(url + '?t=' + Date.now()); if (!r.ok) return null; return await r.json(); }
     catch (e) { return null; }
   }
-  function mergeDrops(wax, xrp){
-    var byUrl = {}, order = [], now = Math.floor(Date.now() / 1000);
-    function add(list){
-      (list || []).forEach(function(d){
-        if (!d || !d.claim_url) return;
-        if (d.end_time && d.end_time <= now) return;
-        var key = d.claim_url;
-        if (!byUrl[key]) { byUrl[key] = { claim_url: key, image: d.image || '', name: d.name || key, badge: d.badge || '', max_claimable: d.max_claimable, claimed: d.claimed }; order.push(key); }
-        var m = byUrl[key];
-        if (!m.image && d.image) m.image = d.image;
-        if (!m.badge && d.badge) m.badge = d.badge;
-        if (m.max_claimable == null && d.max_claimable != null) m.max_claimable = d.max_claimable;
-        if (m.claimed == null && d.claimed != null) m.claimed = d.claimed;
-      });
-    }
-    add(wax && wax.drops);
-    add(xrp && xrp.drops);
-    return order.map(function(k){ return byUrl[k]; });
-  }
   function render(drops, counterByUrl){
     grid.innerHTML = '';
     var now = Math.floor(Date.now() / 1000);
@@ -139,13 +100,12 @@
       card.className = 'nft-card';
       var external = /^https?:\/\//.test(d.claim_url);
       var btnAttrs = external ? ' target="_blank" rel="noopener"' : '';
-      var t = TIMERS[d.claim_url];
       var timerAttrs = '';
-      if (t && (t.launch || t.freeEnd)) timerAttrs = ' data-timer="1"' + (t.launch ? ' data-launch="' + t.launch + '"' : '') + (t.freeEnd ? ' data-free-end="' + t.freeEnd + '"' : '');
+      if (d.launch || d.freeEnd) timerAttrs = ' data-timer="1"' + (d.launch ? ' data-launch="' + d.launch + '"' : '') + (d.freeEnd ? ' data-free-end="' + d.freeEnd + '"' : '');
       /* How many are left: counter file first, JSON claimed figure second. */
       var total = null;
       var c = counterByUrl[d.claim_url];
-      if (c) total = totalFromCounter(c);
+      if (c) total = DropsShared.totalFromCounter(c);
       if (total == null && typeof d.claimed === 'number') total = d.claimed;
       var max = (typeof d.max_claimable === 'number') ? d.max_claimable : null;
       var left = (max != null && total != null) ? (max - total) : null;
@@ -154,7 +114,7 @@
          "FREE for members" badge, so that badge is not rendered. Other
          badges still show. A free ribbon flips to "N LEFT" when its free
          window closes (see tick). */
-      var freeEnd = t && t.freeEnd ? t.freeEnd : 0;
+      var freeEnd = d.freeEnd || 0;
       var isFree = (d.badge === 'FREE for members') && (!freeEnd || now < freeEnd);
       var ribbonText = isFree ? 'FREE MINT!' : leftText;
       var ribbonClass = isFree ? 'ribbon-free' : 'ribbon-left';
@@ -172,12 +132,17 @@
     tick();
     setInterval(tick, 1000);
   }
-  Promise.all([loadJSON('data/wax-drops.json'), loadJSON('data/xrp-drops.json')]).then(function(res){
-    var drops = mergeDrops(res[0], res[1]);
+  /* Drops come from data/drops.json (auto drops, newest first) merged with
+     data/wax-drops.json + data/xrp-drops.json (legacy drops only: a row
+     whose slug is in the config is skipped, the config row wins). If
+     drops.json fails to load, the page still renders the two JSONs the old
+     way, with plain Claim buttons and no timers. */
+  Promise.all([loadJSON('data/drops.json'), loadJSON('data/wax-drops.json'), loadJSON('data/xrp-drops.json')]).then(function(res){
+    var drops = DropsShared.mergeDrops(res[0] && res[0].drops, res[1], res[2]);
     if (!drops.length) { if (status) status.remove(); fallback.hidden = false; return; }
     if (status) status.remove();
-    var needed = drops.filter(function(d){ return COUNTERS[d.claim_url]; });
-    Promise.all(needed.map(function(d){ return loadJSON(COUNTERS[d.claim_url]); })).then(function(counts){
+    var needed = drops.filter(function(d){ return DropsShared.counterFileFor(d); });
+    Promise.all(needed.map(function(d){ return loadJSON(DropsShared.counterFileFor(d)); })).then(function(counts){
       var counterByUrl = {};
       needed.forEach(function(d, i){ counterByUrl[d.claim_url] = counts[i]; });
       render(drops, counterByUrl);

@@ -34,11 +34,28 @@
     if (d.status === 'doubled') return d.prices_doubled || d.prices || {};
     return d.prices || {};
   }
-  function isLive(d) {
+  /* 10-hour display gate (Byron, 5 Dec 2026): a drop that has not
+     launched yet stays hidden from every listing — marketplace strips,
+     new-drops, front-page hero — until 10 hours before it goes live.
+     In the daily cadence that is 10 hours before the current free drop
+     ends (next launch = current free end). The direct drop.html?d=
+     link is NOT gated: the rehearsal and Byron need direct access
+     before launch. Drops with no parseable launch date are
+     displayable, as before, so old rows never vanish on a bad date. */
+  var DISPLAY_GATE_MS = 10 * 3600 * 1000;
+  function isDisplayable(d, nowMs) {
+    if (!d) return false;
+    var launch = Date.parse(d.free_launch || '');
+    if (isNaN(launch)) return true;
+    var now = (typeof nowMs === 'number') ? nowMs : Date.now();
+    if (now >= launch) return true;
+    return (launch - now) <= DISPLAY_GATE_MS;
+  }
+  function isLive(d, nowMs) {
     // TEST-ONLY entries (test: true) are never live: they must not reach
     // the strips, the hero, or new-drops, even though they sit in
     // drops.json so the generic pages + claim function can render them.
-    return !!d && d.status !== 'soldout' && !d.test;
+    return !!d && d.status !== 'soldout' && !d.test && isDisplayable(d, nowMs);
   }
   function waxPriceText(d) {
     var p = currentPrices(d);
@@ -113,11 +130,13 @@
 
   /* Newest live drop for the front-page hero: first config entry with
      status free or paid. Soldout and doubled drops are not the hero.
-     Test-only entries never become the hero either. */
-  function pickHero(drops) {
+     Test-only entries never become the hero either. Queued drops are
+     not the hero until the 10-hour display gate opens for them. */
+  function pickHero(drops, nowMs) {
     var list = drops || [];
     for (var i = 0; i < list.length; i++) {
       if (list[i].test) continue;
+      if (!isDisplayable(list[i], nowMs)) continue;
       if (list[i].status === 'free' || list[i].status === 'paid') return list[i];
     }
     return null;
@@ -162,10 +181,10 @@
      wins, with its generic claim URL and its timers. Legacy rows are
      never filtered by end_time: they stay until their entry is removed
      (Head Full of fLies' end_time is already past, and it still shows). */
-  function mergeDrops(cfgDrops, wax, xrp) {
+  function mergeDrops(cfgDrops, wax, xrp, nowMs) {
     var out = [], seen = {}, cfgSlugs = {};
     (cfgDrops || []).forEach(function (d) {
-      if (!isLive(d)) return;
+      if (!isLive(d, nowMs)) return;
       cfgSlugs[d.slug] = true;
       var row = toNewDrop(d);
       if (!seen[row.claim_url]) { seen[row.claim_url] = true; out.push(row); }
@@ -206,6 +225,8 @@
 
   return {
     FAR_FUTURE: FAR_FUTURE,
+    DISPLAY_GATE_MS: DISPLAY_GATE_MS,
+    isDisplayable: isDisplayable,
     ipfsUrl: ipfsUrl,
     fmtInt: fmtInt,
     fmtXrp: fmtXrp,
