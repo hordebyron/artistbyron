@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Sketchy Stickup FREE claim page (v1).
+<!-- Sketchy Stickup FREE claim page (v1, free window ended 5 Dec 2026).
      One free piece per REGISTERED member, their pick of chain (XRP, WAX or
      Base). The registry is public.sketchy_stickup_free_claims, keyed by
-     profile_no: one row per member, ever. This page checks the table first;
-     if the member already claimed on any chain, it says so and stops.
-     If not, it writes the claim row and the minions mint the piece:
-     XRP arrives as a free offer to accept in Xaman, WAX and Base mint
-     straight to the wallet. Solana has no free leg yet. -->
+     profile_no: one row per member, ever. The window ran 4 Dec to 5 Dec
+     and 13 members claimed theirs. No new claims go in; this page now
+     shows the ended state, and members who already claimed still see
+     their done card via the registry read at the end of init. -->
 <title>Sketchy Stickup - claim your free one</title>
-<meta name="description" content="Registered Horde members get one free Sketchy Stickup, their pick of XRP, WAX or Base. One per member, from the same 20 editions.">
-<link rel="stylesheet" href="style.css?v=397">
+<meta name="description" content="Sketchy Stickup, ink on paper. The free window has ended; 13 members claimed theirs, paid now.">
+<link rel="stylesheet" href="style.css?v=427">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -22,26 +21,26 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1 id="pay-name">Sketchy Stickup</h1>
-  <p id="pay-blurb">Your free one, as a registered Horde member. One per member, your pick of chain. Once you pick one, that is your free one.</p>
+  <p id="pay-blurb">The free window for this piece has ended. It ran 4 Dec to 5 Dec, and 13 members claimed theirs.</p>
 
   <section class="card">
     <a href="sketchy-stickup.html"><img src="https://gateway.pinata.cloud/ipfs/QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB" data-cid="QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB" data-step="0" alt="Sketchy Stickup, ink on paper" style="width:100%;max-width:520px;display:block;margin:0 auto;" onerror="imgFallback(this)"></a>
     <p id="pay-info"><strong>Chain:</strong> <span id="info-chain"></span><br>
-    <strong>Price:</strong> Free, for registered members<br>
+    <strong>Price:</strong> Free, for registered members, window ended 5 Dec 2026<br>
     <strong>Limit:</strong> 1 free per member, 20 total across all chains<br>
-    <strong>Opens:</strong> 2:00 PM, Friday 4 December 2026</p>
+    <strong>Free window:</strong> 4 Dec 2:00 PM to 5 Dec 2:00 PM 2026</p>
     <p class="small" id="chain-note"></p>
   </section>
 
   <section class="card" id="claim-card">
-    <h2>Claim your free one</h2>
-    <p class="small">Your piece goes straight to the wallet on your profile. Nothing to type.</p>
+    <h2>The free window has ended</h2>
+    <p class="small">The free one for registered members ran 4 Dec to 5 Dec. The piece is still for sale at the paid price until 7 Dec 2 PM, then the price doubles until it sells out. <a href="sketchy-stickup.html">See the piece</a></p>
     <p id="addr-line" hidden>Going to your <span id="addr-label2">wallet</span> account: <b id="addr-shown"></b></p>
     <p id="addr-edit"><label for="buyer-addr">Your <span id="addr-label">wallet</span> address</label><br>
     <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="" style="width:100%;max-width:520px;"></p>
-    <p><button class="btn" type="button" id="claim-btn">Claim my free one</button></p>
+    <p><button class="btn" type="button" id="claim-btn" disabled>Free window ended</button></p>
     <p class="small">We never hold your keys and we can't access your wallet. This site only triggers the mint. You stay in control.</p>
-    <p class="small" id="claim-status">Ready.</p>
+    <p class="small" id="claim-status">The free window has ended.</p>
   </section>
 
   <section class="card" id="done-card" hidden>
@@ -76,7 +75,7 @@ function imgFallback(im){
   else { im.onerror = null; im.src = 'art/horde-h-black.png'; }
 }
 </script>
-<script>window.HORDE_FREE_CLAIM = { drop: 'sketchy-stickup', launch: '2026-12-04T14:00:00-05:00', freeOpen: true, endedText: '', pendingKey: 'sketchy_stickup_pending_claim' };</script>
+<script>window.HORDE_FREE_CLAIM = { drop: 'sketchy-stickup', launch: '2026-12-04T14:00:00-05:00', freeOpen: false, endedText: 'The free window has ended. The piece is still for sale at the paid price until 7 Dec 2 PM, then the price doubles.', pendingKey: 'sketchy_stickup_pending_claim' };</script>
 <script src="wallet-login.js?v=6"></script>
 <script src="wallet-login-qr.js?v=2"></script>
 <script src="free-claim.js?v=7"></script>

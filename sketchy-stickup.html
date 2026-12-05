@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sketchy Stickup - Artist Byron</title>
-<meta name="description" content="Sketchy Stickup, ink on paper. 20 editions across WAX, XRP, Base and Solana. One free for registered members, your pick of chain.">
+<meta name="description" content="Sketchy Stickup, ink on paper. 20 editions across WAX, XRP, Base and Solana. The free window has ended; 13 members claimed theirs, paid now.">
 <style>
 .conq-art{display:block;width:100%;max-width:520px;height:auto;border-radius:var(--radius);border:1px solid var(--line);margin:0 auto 14px}
 .conq-sub{font-size:1.05rem;color:var(--muted);margin-top:-8px}
@@ -70,7 +70,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=397">
+<link rel="stylesheet" href="style.css?v=427">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -86,22 +86,16 @@
       <p class="mint-count" id="conq-count">0 of 20 minted</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="conq-bar-fill" style="width:0%"></div></div>
       <p class="small" id="conq-breakdown">0 on WAX &middot; 0 on XRP &middot; 0 on Base &middot; 0 on Solana</p>
-      <div class="badges"><span class="badge">20 editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span><span class="badge">One free for members</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
-      <p class="small" id="conq-note"><strong>Opens today at 2:00 PM.</strong> The buttons below go live then.</p>
+      <div class="badges"><span class="badge">20 editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
+      <p class="small" id="conq-note"><strong>Live now.</strong> Tap your chain to buy.</p>
       <div class="conq-timer" id="conq-timer"><div class="conq-timer-label" id="conq-timer-label">Free ends in</div><div class="conq-timer-digits" id="conq-timer-digits"><span id="conq-t-h">0</span><em>h</em><span id="conq-t-m">00</span><em>m</em><span id="conq-t-s">00</span><em>s</em></div></div>
     </div>
   </div>
 
   <section class="card buy-section" id="free-section">
-    <h2>Free for registered members</h2>
-    <p class="small">One free piece per member, and it is your pick of chain: XRP, WAX or Base. Once you pick one, that is your free one, the other chains stay paid. Free is not possible on Solana yet.</p>
-    <div class="chain-btns">
-      <button class="btn free-btn" type="button" data-free="xrp">Free on XRP</button>
-      <button class="btn free-btn" type="button" data-free="wax">Free on WAX</button>
-      <button class="btn free-btn" type="button" data-free="base">Free on Base</button>
-    </div>
-    <p class="small" id="free-status">Log in with your Horde profile to claim your free one.</p>
-    <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
+    <h2>The free window has ended</h2>
+    <p class="small">The free one for registered members ran 4 Dec to 5 Dec, and 13 members claimed theirs. The piece is still for sale below at the paid price until 7 Dec 2 PM, then the price doubles until it sells out.</p>
+    <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list for the next free drop.</p>
     <p class="small">No crypto? <a href="sticker-drops.html">Claim the sticker version</a>, same picture — free for the first 20, then 50&cent; after 72 hours.</p>
   </section>
 
@@ -173,14 +167,14 @@ function imgFallback(im){
 }
 </script>
 <script>
-/* Sketchy Stickup: free for registered members (one per member,
-   their pick of XRP, WAX or Base), paid for anyone on WAX, DHC, XRP,
-   $HORDE, Solana and Base. One shared pool of 20. WAX paid legs claim
-   drops 32 (300 WAX) and 33 (1,900 DHC) in one transaction, right here.
-   XRP paid goes to the pay page (1.05 XRP, memo SKETCHY-STICKUP, auto mint);
-   $HORDE paid goes to the offer page (28,000,000 $HORDE, accept in
-   Xaman); Solana and Base paid go to the pay page. Free claims go to
-   the free page, which checks the shared registry first. */
+/* Sketchy Stickup: free window ended 5 Dec 2026 (13 members claimed),
+   paid for anyone on WAX, DHC, XRP, $HORDE, Solana and Base. One shared
+   pool of 20. WAX paid legs claim drops 32 (300 WAX) and 33 (1,900 DHC)
+   in one transaction, right here. XRP paid goes to the pay page
+   (1.05 XRP, memo SKETCHY-STICKUP, auto mint); $HORDE paid goes to the
+   offer page (28,000,000 $HORDE, accept in Xaman); Solana and Base paid
+   go to the pay page. Free claims are closed; the free page shows the
+   ended state and still shows members who claimed their done card. */
 (function(){
   var LAUNCH_AT = 1796410800; // Fri 4 Dec 2026, 2:00 PM Byron time
   var FREE_END_AT = 1796497200; // Sat 5 Dec 2026, 2:00 PM Byron time, free window ends
@@ -221,7 +215,7 @@ function imgFallback(im){
   function renderButtons(){
     var soldOut = totalMinted >= MAX_SUPPLY;
     var live = isLive();
-    if (note) note.innerHTML = soldOut ? '<strong>Sold out.</strong> All 20 Sketchy Stickup pieces are minted.' : (live ? '<strong>Live now.</strong> Tap your chain to buy, or claim your free one below.' : '<strong>Opens today at 2:00 PM.</strong> The buttons below go live then.');
+    if (note) note.innerHTML = soldOut ? '<strong>Sold out.</strong> All 20 Sketchy Stickup pieces are minted.' : (live ? '<strong>Live now.</strong> Tap your chain to buy.' : '<strong>Opens today at 2:00 PM.</strong> The buttons below go live then.');
     document.querySelectorAll('.chain-btn[data-chain]').forEach(function(btn){
       var chain = btn.getAttribute('data-chain');
       if (soldOut) { btn.disabled = true; setBtnLabel(btn, 'Sold out'); }
@@ -230,19 +224,16 @@ function imgFallback(im){
       else { btn.disabled = false; setBtnLabel(btn, PAY_LABEL[chain]); }
     });
     var member = loggedIn();
+    // Free window ended 5 Dec 2026: the free buttons are gone from the
+    // page, so this loop runs over nothing. Kept so the sold-out path
+    // still has one place to look.
     document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){
-      // Free buttons are NEVER dead before launch: tapping one takes the
-      // visitor to the free page, which shows the launch time and the
-      // sign-in prompt. No claim can post early, the free page gates the
-      // claim itself behind LAUNCH. Only sold out disables them.
       if (soldOut) { btn.disabled = true; btn.textContent = 'Sold out'; }
       else { btn.disabled = false; }
     });
     if (freeStatus) {
       if (soldOut) freeStatus.textContent = 'Sold out. All 20 are minted.';
-      else if (!live) freeStatus.textContent = 'Opens today at 2:00 PM. Log in with your Horde profile to claim your free one.';
-      else if (!member) freeStatus.textContent = 'Tap your chain for your free one. If you are not logged in yet, you will sign in first, then your claim goes in right away.';
-      else freeStatus.textContent = 'You are logged in. Pick your chain for your free one, one per member.';
+      else freeStatus.textContent = 'The free window has ended. The piece is still for sale at the paid price until 7 Dec 2 PM, then the price doubles.';
     }
   }
   async function refreshCount(){
@@ -273,7 +264,7 @@ function imgFallback(im){
   refreshCount();
   setInterval(refreshCount, 60000);
 
-  /* ---- Big countdown: ticks every second off FREE_END_AT (free ends Fri 4 Dec 2026, 2:00 PM Byron time). ---- */
+  /* ---- Big countdown: ticks every second off FREE_END_AT (free ends Sat 5 Dec 2026, 2:00 PM Byron time). ---- */
   var timerEl = document.getElementById('conq-timer');
   var timerLabel = document.getElementById('conq-timer-label');
   var timerDigits = document.getElementById('conq-timer-digits');
