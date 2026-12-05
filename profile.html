@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=407">
+<link rel="stylesheet" href="style.css?v=408">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -654,11 +654,19 @@ async function renderProfile(row){
   document.getElementById('pair-phone-btn').hidden = !state.mine;
   document.getElementById('session-logout').hidden = !state.mine;
   document.getElementById('unlock-edit').hidden = state.mine;
-  // On your own unlocked profile the welcome-back page drops the
-  // explainer text (Byron, 21 Nov: when we log in, lose the not
-  // needed stuff). The look-up card was removed 3 Dec 2026.
+  // The explainer block is gone on every profile view now (Byron,
+  // 4 Dec 2026: it was clutter on other members' profiles, and your
+  // own view already dropped it). The look-up card was removed
+  // 3 Dec 2026.
   var introEl = document.getElementById('profile-intro');
-  if (introEl) introEl.hidden = state.mine;
+  if (introEl) introEl.hidden = true;
+  // Someone else's profile stays clean (Byron, 4 Dec 2026): the
+  // Holdings, Balances, HODLer and wallet lines are gone here. Face,
+  // name, rank, about, points, badges, stickers, showcase and the
+  // Discord/X links stay. Your own profile is unchanged.
+  ['view-holdings', 'view-balances', 'view-key', 'view-wallets'].forEach(function(id){
+    var f = document.getElementById(id); if (f) f.hidden = !state.mine;
+  });
   document.getElementById('edit-card').hidden = true;
   document.getElementById('view-about').textContent = p.about || '';
   var w = [];
@@ -686,8 +694,9 @@ async function renderProfile(row){
   document.getElementById('view-links').textContent = l.join('  ·  ');
   var note = document.getElementById('view-note');
   if (state.session && !state.mine) {
-    note.hidden = false;
-    note.textContent = 'You are unlocked as Horde profile #' + state.session.profile_no + '. This page is #' + row.profile_no + ', so it is view only here.';
+    // No "unlocked as #N, view only" line any more (Byron, 4 Dec 2026):
+    // the edit row already says what you can do here.
+    note.hidden = true;
   } else if (!state.session) {
     note.hidden = false;
     note.textContent = 'You are looking at ' + (p.name || 'this member') + '\'s profile. Viewing needs no login, and viewing is not editing. If this is you, unlock below and it becomes yours on this device.';
