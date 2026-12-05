@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Generic PRICED-OFFER pay page (auto-drop, 4 Dec 2026): drop-pay-offer.html?d=<slug>.
+     Same look and flow as the Sketchy Stickup exemplar page
+     (sketchy-stickup-pay-offer.html). $HORDE on XRP, no Payment tx:
+     the buyer NEVER sends a standalone Payment, so Xaman never shows
+     its "send a payment to a stranger" warning. Flow: buyer reserves
+     a piece with their XRP address -> the minions mint it and put a
+     sell offer on it priced at the drop's $HORDE price, restricted to
+     that buyer -> the buyer accepts the offer in Xaman and receives
+     the NFT atomically, paying the $HORDE as the offer price.
+     TAXON and $HORDE amount come from data/drops.json (current price
+     rule: status free or paid -> prices; status doubled ->
+     prices_doubled). Reservations go through the claim-drop Edge
+     Function into the shared drop_claims table (see DESIGN.md) --
+     never a direct table write from the browser. -->
+<title>Get it with $HORDE - Artist Byron</title>
+<meta id="meta-desc" name="description" content="Get a Horde drop with $HORDE on XRP. Reserve your piece, then accept the offer in Xaman - no payment to send.">
+<link rel="stylesheet" href="style.css?v=426">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<main class="wrap">
+  <h1 id="pay-name">Loading…</h1>
+  <p id="pay-blurb">Get it with $HORDE on XRP. No payment to send. You reserve your piece, the minions put an offer on it for you, and you accept the offer in Xaman. The piece lands in the same tap you pay with.</p>
+
+  <section class="card">
+    <a class="back-link" href="new-drops.html"><img id="pay-img" src="art/horde-h-black.png" data-cid="" data-step="0" alt="" style="width:100%;max-width:520px;display:block;margin:0 auto;" onerror="imgFallback(this)"></a>
+    <p id="pay-info"><strong>Price:</strong> <span id="info-amount">…</span><br>
+    <strong>Limit:</strong> <span id="info-limit">…</span></p>
+    <p class="small">This is a mint-on-demand piece. Nothing is pre-minted. You need $HORDE in your wallet (with a $HORDE trust line set) to accept the offer. Accepting costs only the tiny transaction fee on top of the price, and the offer is made only for your address, so nobody else can take your piece.</p>
+  </section>
+
+  <section class="card" id="reserve-card">
+    <h2>1. Reserve your piece</h2>
+    <p class="small">Your XRP address is where the piece goes. If you are logged in, it is filled in from your profile.</p>
+    <p><label for="buyer-addr">Your XRP address</label><br>
+    <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="r..." style="width:100%;max-width:520px;"></p>
+    <p><button class="btn" type="button" id="reserve-btn" disabled>Reserve my piece</button></p>
+    <p class="small" id="reserve-status">Loading the drop…</p>
+  </section>
+
+  <section class="card" id="offer-card" hidden>
+    <h2>2. Your piece is ready</h2>
+    <p id="offer-info">Looking for your offer…</p>
+    <p><button class="btn" type="button" id="accept-btn">Accept in Xaman</button></p>
+    <p class="small" id="accept-status"></p>
+    <p class="small" id="offer-manual" hidden>Or accept it by hand in Xaman: open your NFTs, find the piece, and accept the offer there. Offer ID: <span id="offer-id-text" style="word-break:break-all"></span><br><a id="offer-xrpscan" href="#" target="_blank" rel="noopener">See the offer</a></p>
+    <p class="small" id="accept-price-line">Accepting pays the price above and the piece lands in your wallet in the same transaction. That is the whole payment, there is nothing else to send.</p>
+  </section>
+
+  <section class="card" id="done-card" hidden>
+    <h2>It is yours</h2>
+    <p id="done-info"></p>
+    <p><a class="back-link" href="new-drops.html">&larr; Back to the drop</a></p>
+  </section>
+
+  <p class="small"><a class="back-link" href="new-drops.html">&larr; Back to the drop</a> · If your piece has not arrived in about 10 minutes, let the minions know on <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord</a>.</p>
+</main>
+<footer class="foot"><div class="wrap small">
+  <p>Artist Byron · Morden, Manitoba · <a href="https://ko-fi.com/artistbyron" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord, The House of the Horde</a></p>
+<p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<script>
+/* Pinata-first image fallback (same pattern as wax-gallery.html): if the
+   Pinata gateway does not answer, try Filebase, then ipfs.io, then the
+   red H. */
+function imgFallback(im){
+  var cid = im.getAttribute('data-cid');
+  var step = parseInt(im.getAttribute('data-step') || '0', 10);
+  if (!cid) return;
+  if (step === 0) { im.setAttribute('data-step', '1'); im.src = 'https://ipfs.filebase.io/ipfs/' + cid; }
+  else if (step === 1) { im.setAttribute('data-step', '2'); im.src = 'https://ipfs.io/ipfs/' + cid; }
+  else { im.onerror = null; im.src = 'art/horde-h-black.png'; }
+}
+</script>
+<script>
+// ===== GENERIC PRICED-OFFER PAY: $HORDE on XRP, no Payment tx.
+// TAXON and $HORDE amount come from data/drops.json (current price
+// rule: status free or paid -> prices; status doubled ->
+// prices_doubled). $HORDE is an issued currency: currency hex
+// 24484F5244450000000000000000000000000000, issuer
+// rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR. The buyer must hold $HORDE.
+// The offer is found by polling the XRPL directly (xrplcluster.com
+// allows browser CORS); the reservation goes through the claim-drop
+// Edge Function into the shared drop_claims table (DESIGN.md), never
+// a direct table write from the browser.
+var DROP_SLUG = new URLSearchParams(location.search).get('d') || '';
+var DROP = DROP_SLUG; // the slug, as the claim-drop function expects it
+var DROP_CFG = null;
+var ISSUER = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+var TAXON = 0;
+var HORDE_HEX = '24484F5244450000000000000000000000000000';
+var HORDE_ISSUER = 'rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR';
+var AMOUNT_VALUE = '';
+var AMOUNT_LABEL = '';
+var XRPL_RPC = 'https://xrplcluster.com';
+// Reservations go through the claim-drop Edge Function now (C1 fix,
+// 4 Dec 2026) -- see reserve() below. The claims tables no longer
+// accept any direct write from the browser.
+var CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+  var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-'; /* Supabase gateway needs this header; same public key as wallet-login.js */
+var buyerInput = document.getElementById('buyer-addr');
+var reserveBtn = document.getElementById('reserve-btn');
+var reserveStatus = document.getElementById('reserve-status');
+var offerCard = document.getElementById('offer-card');
+var offerInfo = document.getElementById('offer-info');
+var acceptBtn = document.getElementById('accept-btn');
+var acceptStatus = document.getElementById('accept-status');
+var offerManual = document.getElementById('offer-manual');
+var doneCard = document.getElementById('done-card');
+var doneInfo = document.getElementById('done-info');
+var buyerAddr = '';
+var foundOffer = null;
+var pollTimer = null;
+var pollTries = 0;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function isRAddress(a){ return /^r[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(a || ''); }
+function fmtInt(n){ return Number(n).toLocaleString('en-US'); }
+function hexToStr(hex){
+  try {
+    var bytes = hex.match(/.{1,2}/g).map(function(b){ return parseInt(b, 16); });
+    return new TextDecoder().decode(new Uint8Array(bytes));
+  } catch (e) { return ''; }
+}
+async function xrpl(method, params){
+  var r = await fetch(XRPL_RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: method, params: [params] }) });
+  var j = await r.json();
+  if (j.result && j.result.error) throw new Error(method + ': ' + JSON.stringify(j.result));
+  return j.result;
+}
+async function mintLabel(uri){
+  // The Mint number lives in the per-mint metadata ("Mint": "N of 20").
+  try {
+    var cid = String(uri || '').replace('ipfs://', '');
+    if (!cid) return '';
+    var r = await fetch('https://gateway.pinata.cloud/ipfs/' + cid);
+    var meta = await r.json();
+    var attr = (meta.attributes || []).find(function(a){ return a.trait_type === 'Mint'; });
+    return attr ? String(attr.value) : '';
+  } catch (e) { return ''; }
+}
+async function findOffer(buyer){
+  var res = await xrpl('account_nfts', { account: ISSUER, limit: 400 });
+  var tokens = (res.account_nfts || []).filter(function(n){ return n.NFTokenTaxon === TAXON; });
+  for (var i = 0; i < tokens.length; i++) {
+    var offers = [];
+    try {
+      var o = await xrpl('nft_sell_offers', { nft_id: tokens[i].NFTokenID });
+      offers = o.offers || [];
+    } catch (e) { offers = []; }
+    var hit = offers.find(function(of){
+      return of.destination === buyer && of.amount && of.amount.currency === HORDE_HEX &&
+        of.amount.issuer === HORDE_ISSUER && Number(of.amount.value) === Number(AMOUNT_VALUE);
+    });
+    if (hit) return { nftoken_id: tokens[i].NFTokenID, offer_index: hit.nft_offer_index, uri: tokens[i].URI ? hexToStr(tokens[i].URI) : '' };
+  }
+  return null;
+}
+async function ownsPiece(buyer){
+  var res = await xrpl('account_nfts', { account: buyer, limit: 400 });
+  var mine = (res.account_nfts || []).filter(function(n){ return n.NFTokenTaxon === TAXON && n.Issuer === ISSUER; });
+  return mine.length ? mine[0] : null;
+}
+function showOffer(offer){
+  foundOffer = offer;
+  offerCard.hidden = false;
+  offerManual.hidden = false;
+  document.getElementById('offer-id-text').textContent = offer.offer_index;
+  document.getElementById('offer-xrpscan').href = 'https://xrpscan.com/nft/' + offer.nftoken_id + '/offers';
+  mintLabel(offer.uri).then(function(label){
+    offerInfo.innerHTML = '<strong>Your piece is ready' + (label ? ' - Mint ' + esc(label) : '') + '.</strong><br>Price: ' + esc(AMOUNT_LABEL) + '<br>Offer ID: <span style="word-break:break-all">' + esc(offer.offer_index) + '</span>';
+  });
+  offerInfo.innerHTML = '<strong>Your piece is ready.</strong><br>Price: ' + esc(AMOUNT_LABEL) + '<br>Offer ID: <span style="word-break:break-all">' + esc(offer.offer_index) + '</span>';
+  reserveStatus.textContent = 'Reserved. Your offer is ready below.';
+  stopPolling();
+}
+function showOwned(token){
+  offerCard.hidden = true;
+  doneCard.hidden = false;
+  mintLabel(token.URI ? hexToStr(token.URI) : '').then(function(label){
+    doneInfo.innerHTML = '<strong>You already own this piece' + (label ? ' - Mint ' + esc(label) : '') + '.</strong> It is on your wallet.';
+  });
+  doneInfo.innerHTML = '<strong>You already own this piece.</strong> It is on your wallet.';
+  stopPolling();
+}
+function stopPolling(){ if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+async function pollOnce(){
+  pollTries++;
+  try {
+    var owned = await ownsPiece(buyerAddr);
+    if (owned) { showOwned(owned); return; }
+    var offer = await findOffer(buyerAddr);
+    if (offer) { showOffer(offer); return; }
+  } catch (e) { /* network blip - keep polling */ }
+  if (pollTries >= 20) {
+    stopPolling();
+    reserveStatus.textContent = 'Still working on your piece. It usually takes a few minutes. Leave this page open or come back and tap "Check again" below.';
+    var again = document.getElementById('check-again-btn');
+    if (!again) {
+      again = document.createElement('button');
+      again.className = 'btn ghost'; again.id = 'check-again-btn'; again.type = 'button';
+      again.textContent = 'Check again';
+      again.addEventListener('click', function(){ pollTries = 0; reserveStatus.textContent = 'Checking for your offer…'; startPolling(); });
+      reserveStatus.parentNode.appendChild(again);
+    }
+  } else {
+    reserveStatus.textContent = 'Reserved. Your piece is being minted and offered - usually a few minutes. Checking… (' + pollTries + '/20)';
+  }
+}
+function startPolling(){
+  stopPolling();
+  pollTries = 0;
+  pollOnce();
+  pollTimer = setInterval(pollOnce, 30000);
+}
+async function reserve(){
+  var addr = (buyerInput.value || '').trim();
+  if (!isRAddress(addr)) {
+    reserveStatus.textContent = 'That does not look like an XRP address. It starts with r and is about 25 to 35 characters. Check it and try again.';
+    return;
+  }
+  buyerAddr = addr;
+  reserveBtn.disabled = true;
+  reserveBtn.textContent = 'Reserving…';
+  reserveStatus.textContent = 'Reserving your piece…';
+  try {
+    // Already own one? Skip the reservation.
+    var owned = await ownsPiece(buyerAddr);
+    if (owned) { showOwned(owned); reserveBtn.disabled = false; reserveBtn.textContent = 'Reserve my piece'; return; }
+    // Already have a live offer? Skip straight to it.
+    var existing = await findOffer(buyerAddr);
+    if (existing) { showOffer(existing); reserveBtn.disabled = false; reserveBtn.textContent = 'Reserve my piece'; return; }
+    // Reservations go through the claim-drop Edge Function now (C1 fix,
+    // 4 Dec 2026): it checks supply and one-live-per-wallet server-side,
+    // and when you are logged in it checks the wallet sits on your
+    // profile. Paid drops stay open to buyers without a login: no
+    // session token just means an anonymous reservation, as before.
+    // The function writes the shared drop_claims table, filtered by
+    // drop -- no per-drop table, no per-drop SQL.
+    var token = '';
+    try { var s = JSON.parse(localStorage.getItem('horde_session') || 'null'); token = (s && s.token) || ''; } catch (e) {}
+    var reqBody = { action: 'reserve', drop: DROP, wallet: buyerAddr };
+    if (token) reqBody.token = token;
+    var r = await fetch(CLAIM_FN, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(reqBody)
+    });
+    var rj = await r.json().catch(function(){ return null; });
+    if (r.status === 409 && rj && rj.error === 'already_reserved') {
+      // One live reservation per wallet: you already have one. Poll for it.
+      reserveStatus.textContent = rj.message || 'You already have a piece reserved. Looking for your offer…';
+      startPolling();
+      reserveBtn.disabled = false; reserveBtn.textContent = 'Reserve my piece';
+      return;
+    }
+    if (!r.ok) throw new Error((rj && (rj.message || rj.error)) ? (rj.message || rj.error) : ('the reservation did not go through (status ' + r.status + ')'));
+    reserveStatus.textContent = 'Reserved. Your piece is being minted and offered - usually a few minutes. Checking…';
+    offerCard.hidden = false;
+    offerInfo.textContent = 'Looking for your offer…';
+    startPolling();
+  } catch (e) {
+    reserveStatus.textContent = 'Nothing was reserved. ' + (e && e.message ? e.message : 'Try again in a bit.');
+  }
+  reserveBtn.disabled = false;
+  reserveBtn.textContent = 'Reserve my piece';
+}
+var xrpKit = null;
+function loadScript(src){
+  return new Promise(function(resolve, reject){
+    var s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+async function getXrpKit(){
+  if (xrpKit) return xrpKit;
+  await loadScript('https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js');
+  if (typeof XRPLWalletKit === 'undefined' || !XRPLWalletKit.createWalletKit) throw new Error('the wallet tools could not load');
+  xrpKit = XRPLWalletKit.createWalletKit({ network: 'mainnet', wallets: ['xaman', 'joey-wallet'], xamanClientId: '09e6660d-6fce-4f1c-991f-7b0497ef709d', autoReconnect: true });
+  return xrpKit;
+}
+acceptBtn.addEventListener('click', async function(){
+  if (!foundOffer) return;
+  acceptBtn.disabled = true;
+  acceptBtn.textContent = 'Accepting…';
+  acceptStatus.textContent = 'Opening Xaman. Approve accepting the offer - that pays ' + AMOUNT_LABEL + ' and the piece lands in the same tap.';
+  try {
+    var kit = await getXrpKit();
+    var mgr = kit.manager || kit;
+    var acct = null;
+    try { acct = (typeof mgr.getAccount === 'function') ? mgr.getAccount() : null; } catch (e2) {}
+    var fromAddr = acct && (acct.address || acct.account || acct.id || null);
+    if (!fromAddr) {
+      var res = await kit.connect('xaman');
+      fromAddr = res && res.account && (res.account.address || res.account.account || res.account.id || res.account);
+    }
+    if (!fromAddr) throw new Error('the wallet did not return an address');
+    if (fromAddr !== buyerAddr) throw new Error('the connected wallet (' + fromAddr + ') is not the address the offer was made for (' + buyerAddr + '). Connect the wallet you reserved with.');
+    var tx = { TransactionType: 'NFTokenAcceptOffer', Account: fromAddr, NFTokenSellOffer: foundOffer.offer_index };
+    var signed = await mgr.signAndSubmit({ txJson: tx });
+    if (signed && signed.rejected) throw new Error('cancelled in the wallet');
+    var hash = (signed && (signed.hash || signed.txHash || (signed.result && signed.result.hash))) || '';
+    acceptStatus.innerHTML = '<strong>Accepted.</strong> ' + (hash ? 'Transaction: <span style="word-break:break-all">' + esc(hash) + '</span><br>' : '') + 'The piece should be on your wallet now.';
+    acceptBtn.textContent = 'Accepted';
+    doneCard.hidden = false;
+    doneInfo.innerHTML = '<strong>It is yours.</strong> You paid ' + esc(AMOUNT_LABEL) + ' and the piece is on your wallet.';
+    stopPolling();
+  } catch (e) {
+    acceptStatus.textContent = 'Nothing was spent. ' + (e && e.message ? e.message : 'The accept did not go through.') + ' You can also accept it by hand in Xaman - the offer ID is below.';
+    acceptBtn.disabled = false;
+    acceptBtn.textContent = 'Accept in Xaman';
+  }
+});
+reserveBtn.addEventListener('click', reserve);
+/* --- Load the drop from the config, fill the page, then prefill the
+   buyer address from the Horde profile, if logged in. --- */
+function setText(id, text){ var el = document.getElementById(id); if (el) el.textContent = text; }
+fetch('data/drops.json?t=' + Date.now()).then(function(r){
+  if (!r.ok) throw new Error('drops.json ' + r.status);
+  return r.json();
+}).then(function(cfg){
+  var drops = (cfg && cfg.drops) || [];
+  for (var i = 0; i < drops.length; i++) if (drops[i].slug === DROP_SLUG) DROP_CFG = drops[i];
+  if (!DROP_CFG) {
+    setText('pay-name', 'No drop at this link');
+    reserveStatus.textContent = 'This drop is not in the list. Check the link and try again.';
+    return;
+  }
+  /* Current price rule: status free or paid -> prices; doubled -> prices_doubled. */
+  var prices = DROP_CFG.status === 'doubled' ? DROP_CFG.prices_doubled : DROP_CFG.prices;
+  TAXON = DROP_CFG.xrp_taxon;
+  AMOUNT_VALUE = String(prices.horde);
+  AMOUNT_LABEL = fmtInt(prices.horde) + ' $HORDE';
+  document.title = DROP_CFG.title + ' - get it with $HORDE';
+  var meta = document.getElementById('meta-desc');
+  if (meta) meta.setAttribute('content', 'Get ' + DROP_CFG.title + ', ' + DROP_CFG.medium + ', with $HORDE on XRP. ' + AMOUNT_LABEL + '. Reserve your piece, then accept the offer in Xaman - no payment to send.');
+  setText('pay-name', DROP_CFG.title);
+  setText('info-amount', AMOUNT_LABEL);
+  setText('info-limit', DROP_CFG.supply + ' total across WAX, XRP, Base and Solana');
+  setText('accept-price-line', 'Accepting pays ' + AMOUNT_LABEL + ' and the piece lands in your wallet in the same transaction. That is the whole payment, there is nothing else to send.');
+  var img = document.getElementById('pay-img');
+  if (img) {
+    img.src = 'https://gateway.pinata.cloud/ipfs/' + DROP_CFG.art_cid;
+    img.setAttribute('data-cid', DROP_CFG.art_cid);
+    img.setAttribute('data-step', '0');
+    img.alt = DROP_CFG.title + ', ' + DROP_CFG.medium;
+  }
+  var backHref = 'drop.html?d=' + DROP_SLUG;
+  document.querySelectorAll('.back-link').forEach(function(a){ a.href = backHref; });
+  reserveBtn.disabled = false;
+  reserveStatus.textContent = 'Ready.';
+  try {
+    var w = JSON.parse(localStorage.getItem('horde_profile') || 'null') || JSON.parse(localStorage.getItem('horde_registration') || 'null');
+    if (w && w.xrp) buyerInput.value = String(w.xrp).trim();
+  } catch (e) {}
+}).catch(function(){
+  setText('pay-name', 'No drop at this link');
+  reserveStatus.textContent = 'Could not load this drop. Try again in a bit.';
+});
+</script>
+<script>
+(function(){
+  var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
+  var known = false;
+  try { known = !!(localStorage.getItem('horde_profile') || localStorage.getItem('horde_registration')); } catch (e) {}
+  if (known) links.forEach(function(a){ a.textContent = 'My Profile'; a.href = 'profile.html'; });
+})();
+</script>
+</body>
+</html>

@@ -3,9 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Generic drop page (auto-drop, 4 Dec 2026): renders ANY drop in
+     data/drops.json from ?d=<slug>. Same look and behaviour as the
+     Sketchy Stickup exemplar page (sketchy-stickup.html). No per-drop
+     value is hardcoded here: title, art CID, dates, prices, WAX drop
+     ids, taxon and memo all come from the config. Current price rule
+     (DESIGN.md): status free or paid -> prices; status doubled ->
+     prices_doubled. This file REPLACES the stale Nov 2026 founders
+     experiment (a direct table POST). Nothing linked to that
+     old page: the five files named in the design doc only match
+     "drop.html" as part of other filenames (blog-free-multi-chain-
+     drop.html, paid-drop.html, sub-drop.html), and the old page's own
+     script already threw on load (missing #drop-status element), so
+     no working behaviour is lost. -->
 <title>Drop - Artist Byron</title>
-<meta name="description" content="A Horde drop, claimed right here on artistbyron.ca.">
-<link rel="stylesheet" href="style.css?v=383">
+<meta id="meta-desc" name="description" content="A Horde drop across WAX, XRP, Base and Solana. One free for registered members, your pick of chain.">
+<style>
+.conq-art{display:block;width:100%;max-width:520px;height:auto;border-radius:var(--radius);border:1px solid var(--line);margin:0 auto 14px}
+.conq-sub{font-size:1.05rem;color:var(--muted);margin-top:-8px}
+.conq-top{display:flex;gap:24px;align-items:stretch;margin-bottom:18px}
+.conq-top .conq-art{flex:0 0 46%;max-width:520px;margin:0}
+.conq-top>a{flex:0 0 46%;max-width:520px;margin:0}
+.conq-top .conq-copy{flex:1;min-width:0;display:flex;flex-direction:column}
+.conq-copy h1{margin-top:0}
+@media (max-width:759px){
+  .conq-top{display:block;margin-bottom:0}
+  .conq-top .conq-art{max-width:520px;margin:0 auto 14px}
+  .conq-top>a{max-width:520px;margin:0 auto 14px}
+}
+.trait-list{list-style:none;margin:0;padding:0}
+.trait-list li{padding:7px 0;border-bottom:1px solid var(--line)}
+.trait-list li:last-child{border-bottom:none}
+.trait-list .trait-name{font-weight:700}
+.trait-list .trait-val{color:var(--muted)}
+.mint-count{font-size:1.4rem;font-weight:700;text-align:center;margin:.2em 0 .4em}
+#free-section .small{font-size:1.02rem;color:#c9c2b8}
+.mint-bar{height:22px;border-radius:11px;background:var(--line);overflow:hidden;margin:0 0 14px}
+.mint-bar-fill{height:100%;background:var(--red);width:0%;transition:width .5s}
+.chain-btns{display:grid;gap:10px}
+.chain-btn{display:block;width:100%;padding:14px 16px;font-size:1.05rem;text-align:center}
+.chain-btn:disabled{opacity:.55;cursor:not-allowed}
+.chain-col{display:flex;flex-direction:column;gap:8px}
+.flow-status{min-height:1.2em}
+@media (min-width:760px){
+  .chain-btns{grid-template-columns:repeat(2,1fr);column-gap:48px;margin-top:auto}
+  .chain-btn{padding:14px 8px;font-size:1rem;line-height:1.3}
+}
+/* Pill pay buttons (v234): a coin logo overlapping the left edge of a pill
+   with the price, like Byron's mockup. The logo sits inside the button so
+   the whole thing is one tap; it is absolutely positioned and sticks out
+   above, below and to the left of the pill. The !important flags beat .btn
+   in style.css, which loads after this inline style. */
+.chain-btn.pay-pill{position:relative;display:flex;align-items:center;justify-content:center;border:2px solid #fff !important;border-radius:999px !important;background:#111 !important;color:#fff !important;font-style:italic;font-weight:800;font-size:1.35rem;padding:16px 18px 16px 58px;overflow:visible;width:100%}
+.chain-btn.pay-pill:hover{background:#1c1c1c !important;border-color:var(--red) !important}
+.pay-logo{position:absolute;left:-30px;top:50%;transform:translateY(-50%);height:96px;width:auto;z-index:2;pointer-events:none}
+.pay-price{white-space:nowrap}
+@media (max-width:759px){
+  .pay-logo{height:72px;left:-22px}
+  .chain-btn.pay-pill{font-size:1.2rem;padding-left:46px}
+}
+.free-btn{position:relative;display:flex;align-items:center;justify-content:center;border:2px solid var(--red) !important;border-radius:999px !important;background:#1c1c1c !important;color:#fff !important;font-weight:800;font-size:1.15rem;padding:14px 18px;width:100%;cursor:pointer}
+.free-btn:hover{border-color:#fff !important}
+/* Big countdown (v293): gold digits in the display font, red frame. */
+.conq-timer{margin-top:14px;border:2px solid var(--red);border-radius:14px;background:#111;padding:14px 18px 16px;text-align:center}
+.conq-timer-label{font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;color:#bbb;font-weight:700}
+.conq-timer-digits{font-family:'Special Elite',monospace;font-size:3.2rem;line-height:1.1;color:var(--gold);margin-top:4px}
+.conq-timer-digits em{font-style:normal;font-size:1.1rem;color:#bbb;margin:0 10px 0 4px}
+@media (max-width:759px){ .conq-timer-digits{font-size:2.4rem} }
+/* Compact info boxes (v234): the three notes under the buy card sit side
+   by side in small cards instead of three full-width boxes. */
+.info-grid{display:grid;gap:14px;margin-top:18px}
+.info-grid .card{margin:0}
+.info-box{padding:14px 16px}
+.info-box h2{font-size:1.15rem;margin:0 0 8px}
+.info-box p{margin:0;font-size:.95rem}
+.info-box .trait-list li{padding:5px 0}
+@media (min-width:760px){ .info-grid{grid-template-columns:repeat(3,1fr)} }
+.buy-section{margin-top:18px}
+.buy-section h2{margin-bottom:4px}
+.buy-section .small{margin-top:0}
+</style>
+<link rel="stylesheet" href="style.css?v=426">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -13,228 +91,493 @@
 <body>
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
-  <h1 id="drop-title">Drop</h1>
-  <p id="drop-intro">One moment, fetching the drop.</p>
-  <section class="card" id="drop-card" hidden>
-    <img id="drop-img" src="" alt="" style="width:100%;height:auto;border-radius:10px;display:block;margin-bottom:14px">
-    <p class="price" id="drop-price"></p>
-    <p id="drop-story"></p>
-    <p class="small" id="drop-meta"></p>
-  </section>
-  <section class="card" id="claim-card" hidden>
-    <h2>Claim it here</h2>
-    <p id="claim-how"></p>
-    <p><label>Your name<br><input type="text" id="claim-name" maxlength="80" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)"></label></p>
-    <p><label><span id="wallet-label">Your wallet</span><br><input type="text" id="claim-wallet" maxlength="64" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)"></label></p>
-    <p><button class="btn" type="button" id="claim-btn">Claim</button></p>
-    <p class="small" id="claim-status"></p>
-  </section>
   <section class="card" id="nodrop-card" hidden>
     <h2>No drop at this link</h2>
-    <p>Each drop gets its own link, and this one is not live. When a drop opens, this page shows the piece, the price, and the claim button. Meanwhile, there is <a href="shop.html">the shop</a>.</p>
+    <p>Each drop gets its own link, and this one is not live. When a drop opens, this page shows the piece, the price, and the claim button. Meanwhile, there is <a href="shop.html">the shop</a> and <a href="new-drops.html">the new drops</a>.</p>
   </section>
+  <div class="conq-top" id="drop-top">
+    <a id="art-link" href="#" target="_blank" rel="noopener"><img class="conq-art" id="art-img" src="art/horde-h-black.png" data-cid="" data-step="0" alt="" onerror="imgFallback(this)"></a>
+    <div class="conq-copy">
+      <h1 id="drop-title">Loading…</h1>
+      <p class="conq-sub" id="drop-medium"></p>
+      <p class="mint-count" id="conq-count">… of … minted</p>
+      <div class="mint-bar"><div class="mint-bar-fill" id="conq-bar-fill" style="width:0%"></div></div>
+      <p class="small" id="conq-breakdown">… on WAX &middot; … on XRP &middot; … on Base &middot; … on Solana</p>
+      <div class="badges"><span class="badge" id="badge-supply">… editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span><span class="badge">One free for members</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
+      <p class="small" id="conq-note"><strong>Loading the drop…</strong></p>
+      <div class="conq-timer" id="conq-timer"><div class="conq-timer-label" id="conq-timer-label">Free ends in</div><div class="conq-timer-digits" id="conq-timer-digits"><span id="conq-t-h">0</span><em>h</em><span id="conq-t-m">00</span><em>m</em><span id="conq-t-s">00</span><em>s</em></div></div>
+    </div>
+  </div>
+
+  <section class="card buy-section" id="free-section">
+    <h2>Free for registered members</h2>
+    <p class="small">One free piece per member, and it is your pick of chain: XRP, WAX or Base. Once you pick one, that is your free one, the other chains stay paid. Free is not possible on Solana yet.</p>
+    <div class="chain-btns">
+      <button class="btn free-btn" type="button" data-free="xrp">Free on XRP</button>
+      <button class="btn free-btn" type="button" data-free="wax">Free on WAX</button>
+      <button class="btn free-btn" type="button" data-free="base">Free on Base</button>
+    </div>
+    <p class="small" id="free-status">Log in with your Horde profile to claim your free one.</p>
+    <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
+    <p class="small">No crypto? <a href="sticker-drops.html">Claim the sticker version</a>, same picture — free for the first 20, then 50&cent; after 72 hours.</p>
+  </section>
+
+  <section class="card buy-section" id="paid-section">
+    <h2>Or buy one</h2>
+    <p class="small">Anyone can buy, member or not. One pool across every chain. Prices are in the coin itself.</p>
+    <div class="chain-btns">
+      <div class="chain-col">
+        <button class="btn chain-btn pay-pill" type="button" data-chain="wax" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">…</span></button>
+        <p class="small flow-status" id="wax-status" hidden></p>
+      </div>
+      <div class="chain-col">
+        <button class="btn chain-btn pay-pill" type="button" data-chain="dhc" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">…</span></button>
+        <p class="small flow-status" id="dhc-status" hidden></p>
+      </div>
+      <div class="chain-col">
+        <button class="btn chain-btn pay-pill" type="button" data-chain="xrp" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+        <p class="small flow-status" id="xrp-status" hidden></p>
+      </div>
+      <div class="chain-col">
+        <button class="btn chain-btn pay-pill" type="button" data-chain="horde" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+        <p class="small flow-status" id="horde-status" hidden></p>
+      </div>
+      <div class="chain-col">
+        <button class="btn chain-btn pay-pill" type="button" data-chain="sol" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+        <p class="small flow-status" id="sol-status" hidden></p>
+      </div>
+      <div class="chain-col">
+        <button class="btn chain-btn pay-pill" type="button" data-chain="base" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+        <p class="small flow-status" id="base-status" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="info-grid" id="info-grid">
+    <section class="card info-box">
+      <h2>The traits</h2>
+      <ul class="trait-list">
+        <li><span class="trait-name">Title:</span> <span class="trait-val" id="trait-title">…</span></li>
+        <li><span class="trait-name">Info:</span> <span class="trait-val" id="trait-info">…</span></li>
+        <li><span class="trait-name">Medium:</span> <span class="trait-val" id="trait-medium">…</span></li>
+        <li><span class="trait-name">Mint:</span> <span class="trait-val" id="trait-mint">…</span></li>
+      </ul>
+    </section>
+
+    <section class="card info-box">
+      <h2>One pool, every chain</h2>
+      <p id="pool-text">One shared pool across WAX, XRP, Base and Solana, free claims included. Every claim on any chain counts against the same pool, and when it hits zero the piece closes everywhere at once.</p>
+    </section>
+
+    <section class="card info-box">
+      <h2>Minted when you buy it</h2>
+      <p id="minted-text">Nothing here is pre-minted. A piece is minted only when someone claims or buys it, numbered in claim order. The free ones come from the same pool.</p>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script>
+/* Pinata-first image fallback (same pattern as wax-gallery.html): if the
+   Pinata gateway does not answer, try Filebase, then ipfs.io, then the
+   red H. */
+function imgFallback(im){
+  var cid = im.getAttribute('data-cid');
+  var step = parseInt(im.getAttribute('data-step') || '0', 10);
+  if (!cid) return;
+  if (step === 0) { im.setAttribute('data-step', '1'); im.src = 'https://ipfs.filebase.io/ipfs/' + cid; }
+  else if (step === 1) { im.setAttribute('data-step', '2'); im.src = 'https://ipfs.io/ipfs/' + cid; }
+  else { im.onerror = null; im.src = 'art/horde-h-black.png'; }
+}
+</script>
+<script>
+/* Generic drop page (auto-drop): free for registered members (one per
+   member, their pick of XRP, WAX or Base), paid for anyone on WAX, DHC,
+   XRP, $HORDE, Solana and Base. One shared pool. WAX paid legs claim
+   the drop's two WAX drops in one transaction, right here. XRP paid
+   goes to the pay page (memo from config, auto mint); $HORDE paid
+   goes to the offer page (accept in Xaman); Solana and Base paid go
+   to the pay page. Free claims go to the free page, which checks the
+   shared registry first. Every value below comes from data/drops.json;
+   nothing per drop is hardcoded in this page. */
 (function(){
   var slug = new URLSearchParams(location.search).get('d') || '';
-  var drop = null;
-  function validWallet(chain, w){
-    if (!w) return false;
-    if (chain === 'xrp') return /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(w);
-    if (chain === 'wax') return /^[a-z1-5.]{1,12}$/.test(w);
-    if (chain === 'base') return /^0x[0-9a-fA-F]{40}$/.test(w);
-    if (chain === 'sol') return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w);
-    return w.length >= 8;
+  var drop = null, PRICES = null, GO = null;
+  var LAUNCH_AT = 0, FREE_END_AT = 0;
+  var TEMPLATE_ID = 0, MAX_SUPPLY = 20, COUNTER_FILE = '';
+  var WAX_CFG = {}, PAY_LABEL = {};
+  var countEl = document.getElementById('conq-count');
+  var barFill = document.getElementById('conq-bar-fill');
+  var breakdownEl = document.getElementById('conq-breakdown');
+  var note = document.getElementById('conq-note');
+  var freeStatus = document.getElementById('free-status');
+  var totalMinted = 0;
+  var waxBusy = {}, dropLive = {};
+  var timerDone = false;
+
+  /* --- Date display: the config dates carry Byron's -05:00 offset,
+     so the wall-clock parts in the string ARE his local time. Format
+     them straight from the string, no timezone conversion. --- */
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function parseWall(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
+    if (!m) return null;
+    return { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] };
   }
-  fetch('data/drops.json').then(function(r){ return r.json(); }).then(function(cfg){
-    var drops = (cfg && cfg.drops) || [];
-    for (var i = 0; i < drops.length; i++) if (drops[i].slug === slug) drop = drops[i];
-    if (!drop) {
-      document.getElementById('drop-intro').textContent = '';
-      document.getElementById('nodrop-card').hidden = false;
+  function fmtTime(p){
+    var h = p.h % 12 || 12;
+    return h + ':' + (p.mi < 10 ? '0' : '') + p.mi + ' ' + (p.h < 12 ? 'AM' : 'PM');
+  }
+  function weekday(p){ return DAYS[new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay()]; }
+  function fmtShort(iso){ /* "Friday 4 December at 2:00 PM" */
+    var p = parseWall(iso);
+    if (!p) return '';
+    return weekday(p) + ' ' + p.d + ' ' + MONTHS[p.mo - 1] + ' at ' + fmtTime(p);
+  }
+  function fmtDay(iso){ /* "6 Dec 2 PM" */
+    var p = parseWall(iso);
+    if (!p) return '';
+    var h = p.h % 12 || 12;
+    return p.d + ' ' + MONTHS[p.mo - 1].slice(0, 3) + ' ' + h + ' ' + (p.h < 12 ? 'AM' : 'PM');
+  }
+  /* --- Price display: integers get thousands separators, decimals
+     print as written in the config, $HORDE prints in millions. --- */
+  function fmtInt(n){ return Number(n).toLocaleString('en-US'); }
+  function fmtDec(n){ return String(n); }
+  function fmtM(n){
+    var m = Number(n) / 1e6;
+    return (m % 1 === 0 ? String(m) : String(Math.round(m * 10) / 10)) + 'M';
+  }
+  function waxQty(n, symbol){ return String(n) + '.00000000 ' + symbol; }
+
+  function isLive(){ return Math.floor(Date.now() / 1000) >= LAUNCH_AT; }
+  function freeOpen(){ return Math.floor(Date.now() / 1000) < FREE_END_AT; }
+  function loggedIn(){
+    // Login lives in three keys and each page used to check a different
+    // one. Accept any of them, the same as the free claim page does.
+    try {
+      var p = JSON.parse(localStorage.getItem('horde_profile') || 'null');
+      var s = JSON.parse(localStorage.getItem('horde_session') || 'null');
+      var r = JSON.parse(localStorage.getItem('horde_registration') || 'null');
+      if (p && (p.profile_no || p.name)) return true;
+      if (s && s.profile_no) return true;
+      if (r && (r.name || r.wax || r.xrp)) return true;
+      return false;
+    } catch (e) { return false; }
+  }
+  function setStatus(id, msg){ var el = document.getElementById(id); if (el) { el.hidden = false; el.textContent = msg; } }
+  function setBtnLabel(btn, label){
+    var span = btn && btn.querySelector('.pay-price');
+    if (span) span.textContent = label;
+    else if (btn) btn.textContent = label;
+  }
+  function renderButtons(){
+    var soldOut = totalMinted >= MAX_SUPPLY;
+    var live = isLive();
+    var open = freeOpen();
+    if (note) note.innerHTML = soldOut ? '<strong>Sold out.</strong> All ' + MAX_SUPPLY + ' ' + drop.title + ' pieces are minted.'
+      : (!live ? '<strong>Opens ' + fmtShort(drop.free_launch) + '.</strong> The buttons below go live then.'
+      : (!open ? '<strong>Live now.</strong> Tap your chain to buy.'
+      : '<strong>Live now.</strong> Tap your chain to buy, or claim your free one below.'));
+    document.querySelectorAll('.chain-btn[data-chain]').forEach(function(btn){
+      var chain = btn.getAttribute('data-chain');
+      if (soldOut) { btn.disabled = true; setBtnLabel(btn, 'Sold out'); }
+      else if (!live) { btn.disabled = true; setBtnLabel(btn, PAY_LABEL[chain]); }
+      else if (waxBusy[chain]) { btn.disabled = true; }
+      else { btn.disabled = false; setBtnLabel(btn, PAY_LABEL[chain]); }
+    });
+    var member = loggedIn();
+    document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){
+      // Free buttons are NEVER dead before launch: tapping one takes the
+      // visitor to the free page, which shows the launch time and the
+      // sign-in prompt. No claim can post early, the free page gates the
+      // claim itself behind LAUNCH. Only sold out disables them. Once
+      // the free window has ended the buttons go away entirely, the
+      // same as the per-drop pages had them removed by hand.
+      if (soldOut) { btn.disabled = true; btn.textContent = 'Sold out'; btn.style.display = ''; }
+      else if (!open) { btn.style.display = 'none'; }
+      else { btn.disabled = false; btn.style.display = ''; }
+    });
+    if (freeStatus) {
+      if (soldOut) freeStatus.textContent = 'Sold out. All ' + MAX_SUPPLY + ' are minted.';
+      else if (!open) freeStatus.textContent = drop.status === 'doubled'
+        ? 'The free window has ended. The price has doubled, and the piece is still for sale until it sells out.'
+        : 'The free window has ended. The piece is still for sale at the paid price until ' + fmtDay(drop.double_at) + ', then the price doubles.';
+      else if (!live) freeStatus.textContent = 'Opens ' + fmtShort(drop.free_launch) + '. Log in with your Horde profile to claim your free one.';
+      else if (!member) freeStatus.textContent = 'Tap your chain for your free one. If you are not logged in yet, you will sign in first, then your claim goes in right away.';
+      else freeStatus.textContent = 'You are logged in. Pick your chain for your free one, one per member.';
+    }
+  }
+  async function refreshCount(){
+    var wax = 0, xrp = 0, base = 0, sol = 0;
+    try {
+      var res = await fetch('https://wax.greymass.com/v1/chain/get_table_rows', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ json: true, code: 'atomicassets', scope: 'myhordeonwax', table: 'templates', lower_bound: TEMPLATE_ID, upper_bound: TEMPLATE_ID, limit: 1 })
+      });
+      var json = await res.json();
+      var row = json.rows && json.rows[0];
+      if (row && row.issued_supply !== undefined) wax = Number(row.issued_supply) || 0;
+    } catch (e) { /* keep the last count */ }
+    try {
+      var r2 = await fetch(COUNTER_FILE + '?t=' + Date.now());
+      var j2 = await r2.json();
+      xrp = Number(j2.xrp) || 0; base = Number(j2.base) || 0; sol = Number(j2.solana) || 0;
+    } catch (e2) { /* the JSON is not there yet, count WAX only */ }
+    totalMinted = wax + xrp + base + sol;
+    if (totalMinted > MAX_SUPPLY) totalMinted = MAX_SUPPLY;
+    if (countEl) countEl.textContent = totalMinted + ' of ' + MAX_SUPPLY + ' minted';
+    if (barFill) barFill.style.width = (totalMinted / MAX_SUPPLY * 100) + '%';
+    if (breakdownEl) breakdownEl.textContent = wax + ' on WAX \u00b7 ' + xrp + ' on XRP \u00b7 ' + base + ' on Base \u00b7 ' + sol + ' on Solana';
+    renderButtons();
+  }
+
+  /* ---- Big countdown: ticks every second. Before launch it counts
+     to launch ("Opens in"), during the free window to the free end
+     ("Free ends in"), after that it says the free window ended. ---- */
+  var timerEl = document.getElementById('conq-timer');
+  var timerLabel = document.getElementById('conq-timer-label');
+  var timerDigits = document.getElementById('conq-timer-digits');
+  var timerH = document.getElementById('conq-t-h');
+  var timerM = document.getElementById('conq-t-m');
+  var timerS = document.getElementById('conq-t-s');
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function tickTimer(){
+    if (!timerEl || timerDone) return;
+    if (totalMinted >= MAX_SUPPLY) { timerEl.style.display = 'none'; timerDone = true; return; }
+    var now = Math.floor(Date.now() / 1000);
+    var target = now < LAUNCH_AT ? LAUNCH_AT : FREE_END_AT;
+    if (timerLabel) timerLabel.textContent = now < LAUNCH_AT ? 'Opens in' : 'Free ends in';
+    var diff = target - now;
+    if (diff <= 0) {
+      timerLabel.textContent = '';
+      timerDigits.textContent = 'Free window ended';
+      timerDone = true;
       return;
     }
-    document.title = drop.name + ' - Artist Byron';
-    document.getElementById('drop-title').textContent = drop.name;
-    document.getElementById('drop-intro').textContent = drop.intro || '';
-    var card = document.getElementById('drop-card'); card.hidden = false;
-    var img = document.getElementById('drop-img'); img.src = drop.img || ''; img.alt = drop.name || '';
-    document.getElementById('drop-price').textContent = drop.price || '';
-    document.getElementById('drop-story').textContent = drop.story || '';
-    var meta = [];
-    if (drop.chain) meta.push('Chain: ' + drop.chain.toUpperCase());
-    if (drop.supply) meta.push('Supply: ' + drop.supply);
-    if (drop.window) meta.push(drop.window);
-    document.getElementById('drop-meta').textContent = meta.join(' \u00b7 ');
-    if (drop.claim === 'form') {
-      document.getElementById('claim-card').hidden = false;
-      document.getElementById('claim-how').textContent = drop.claimHow || 'Put your name and the wallet the piece should land in. Pieces are minted and sent in batches by one of the Horde\'s minions, so yours lands within a day or so. One per wallet.';
-      document.getElementById('wallet-label').textContent = 'Your ' + (drop.chain || '').toUpperCase() + ' wallet';
-    }
-  }).catch(function(){
-    document.getElementById('drop-intro').textContent = '';
-    document.getElementById('nodrop-card').hidden = false;
-  });
-  document.getElementById('claim-btn').addEventListener('click', async function(){
-    var status = document.getElementById('claim-status');
-    if (!drop) return;
-    var name = document.getElementById('claim-name').value.trim();
-    var wallet = document.getElementById('claim-wallet').value.trim();
-    if (!validWallet(drop.chain, wallet)) { status.textContent = 'That wallet address does not look right for this chain. Check it and try again.'; return; }
-    var btn = document.getElementById('claim-btn');
-    btn.disabled = true; status.textContent = 'Sending your claim\u2026';
-    try {
-      var r = await fetch('https://tuzzavnacfzveucwhdeq.supabase.co/rest/v1/drop_claims', {
-        method: 'POST',
-        headers: { apikey: 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', Authorization: 'Bearer sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ drop_slug: slug, chain: drop.chain, name: name || null, wallet: wallet })
-      });
-      if (!r.ok) throw new Error('bad');
-      status.textContent = 'Claimed. Watch your wallet, your piece is minted and sent in batches.';
-      document.getElementById('claim-wallet').value = '';
-    } catch (e) {
-      status.textContent = 'Claims are not open yet, or something hiccuped. Try again in a bit.';
-    }
-    btn.disabled = false;
-  });
-})();
-</script>
-</main>
-<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
-<script>
-var CONTRACT = 'hordedrop421';
-var DROP_ID = 2;
-var START_TIME = 1795201200;
-var END_TIME = 1795731300;
-var MAX_CLAIMABLE = 7;
-var WHITELIST = ['ylab4.wam','q52aw.wam','fzyr.wam','grkx.wam','kylinvaderme','mpvee.wam','pzyas.wam'];
-var dropStatusEl = document.getElementById('drop-status');
-var statusEl = document.getElementById('login-status');
-var claimBtn = document.getElementById('claim-btn');
-var claimStatusEl = document.getElementById('claim-status');
-var loginBtn = document.getElementById('wax-login-btn');
-var logoutBtn = document.getElementById('wax-logout-btn');
-var sessionKit = null, session = null, dropLive = false, claimedCount = null;
+    var h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+    if (timerH) timerH.textContent = h;
+    if (timerM) timerM.textContent = pad2(m);
+    if (timerS) timerS.textContent = pad2(s);
+  }
 
-async function tableRows(code, scope, table) {
-  var res = await fetch('https://wax.greymass.com/v1/chain/get_table_rows', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ json: true, code: code, scope: scope, table: table, limit: 100 })
-  });
-  if (!res.ok) throw new Error('table ' + table + ' ' + res.status);
-  var json = await res.json();
-  return json.rows || [];
-}
-async function refreshDrop() {
-  try {
-    var rows = await tableRows(CONTRACT, CONTRACT, 'drops');
-    var drop = null;
-    for (var i = 0; i < rows.length; i++) { if (rows[i].drop_id === DROP_ID) drop = rows[i]; }
-    if (!drop) { dropStatusEl.textContent = 'Drop not found on chain yet.'; return; }
-    claimedCount = parseInt(drop.claimed, 10);
-    var now = Math.floor(Date.now() / 1000);
-    dropLive = now >= drop.start_time && now <= drop.end_time && claimedCount < MAX_CLAIMABLE;
-    var state = now < drop.start_time ? 'Opens Fri 20 Nov 2026, 1pm CST.' : now > drop.end_time ? 'This drop has ended.' : claimedCount >= MAX_CLAIMABLE ? 'All 7 claimed.' : 'Live now.';
-    dropStatusEl.textContent = claimedCount + ' of 7 claimed. ' + state;
-    updateClaimBtn();
-  } catch (e) {
-    var now2 = Math.floor(Date.now() / 1000);
-    dropLive = now2 >= START_TIME && now2 <= END_TIME;
-    dropStatusEl.textContent = now2 < START_TIME ? 'Opens Fri 20 Nov 2026, 1pm CST. 0 of 7 claimed.' : now2 > END_TIME ? 'This drop has ended.' : 'Live now. 0 of 7 claimed.';
-    updateClaimBtn();
+  /* ---- WAX: log in and claim the drop's WAX or DHC drop, right here. ---- */
+  var CONTRACT = 'hordedrop421';
+  var CHAIN_ID = '1064487b3cd1a897ce03ae5b6a865651747e2e152090f99c1d19d44e01aea5a4';
+  var CHAIN_URL = 'https://wax.greymass.com';
+  var waxKit = null, waxSession = null;
+  function dispPrice(s){
+    if (!s) return 'Free';
+    var p = String(s).split(' ');
+    var n = parseFloat(p[0]);
+    return (isNaN(n) ? p[0] : String(n)) + (p[1] ? ' ' + p[1] : '');
   }
-}
-function updateClaimBtn() {
-  if (!session) { claimBtn.disabled = true; return; }
-  var name = String(session.actor);
-  if (WHITELIST.indexOf(name) === -1) {
-    claimBtn.disabled = true;
-    claimStatusEl.textContent = name + ' is not on the whitelist for this drop. It is free for Tony and the founders only.';
-    return;
+  async function waxTableRows(code, scope, table, lower, upper){
+    var body = { json: true, code: code, scope: scope, table: table, limit: 100 };
+    if (lower !== undefined) { body.lower_bound = lower; body.upper_bound = upper; }
+    var res = await fetch(CHAIN_URL + '/v1/chain/get_table_rows', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('table ' + table + ' ' + res.status);
+    var json = await res.json();
+    return json.rows || [];
   }
-  if (!dropLive) {
-    claimBtn.disabled = true;
-    claimStatusEl.textContent = 'The drop is not live right now. It opens Fri 20 Nov 2026, 1pm CST.';
-    return;
+  async function waxTokenBalance(account, contract, symbol){
+    var res = await fetch(CHAIN_URL + '/v1/chain/get_currency_balance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: contract, account: account, symbol: symbol }) });
+    if (!res.ok) throw new Error('balance ' + res.status);
+    var arr = await res.json();
+    return (arr && arr.length) ? arr[0] : '0.00000000 ' + symbol;
   }
-  claimBtn.disabled = false;
-  claimStatusEl.textContent = 'You are on the whitelist. Tap Claim, then approve it in your wallet.';
-}
-(function () {
-  refreshDrop();
-  setInterval(refreshDrop, 60000);
-  async function init() {
+  async function checkWaxDrop(cfg){
     try {
-      var m = await Promise.all([
-        import('https://esm.sh/@wharfkit/session@4.0.2'),
-        import('https://esm.sh/@wharfkit/web-renderer@4.0.2'),
-        import('https://esm.sh/@wharfkit/wallet-plugin-anchor@4.0.2'),
-        import('https://esm.sh/@wharfkit/wallet-plugin-cloudwallet@4.0.2')
-      ]);
-      sessionKit = new m[0].SessionKit({
-        appName: 'artistbyron',
-        chains: [{ id: '1064487b3cd1a897ce03ae5b6a865651747e2e152090f99c1d19d44e01aea5a4', url: 'https://wax.greymass.com' }],
-        ui: new m[1].WebRenderer(),
-        walletPlugins: [new m[2].WalletPluginAnchor(), new m[3].WalletPluginCloudWallet()]
-      });
-      loginBtn.addEventListener('click', async function () {
-        loginBtn.disabled = true; statusEl.textContent = 'Opening your wallet…';
-        try {
-          var res = await sessionKit.login();
-          session = res.session;
-          var name = String(session.actor);
-          statusEl.textContent = 'Logged in as ' + name + ', proven by your wallet.';
-          logoutBtn.hidden = false;
-          loginBtn.disabled = true;
-          updateClaimBtn();
-        } catch (e) {
-          statusEl.textContent = 'Login cancelled or failed. Try again.';
-          loginBtn.disabled = false;
-        }
-      });
-      logoutBtn.addEventListener('click', async function () {
-        try { await sessionKit.logout(session); } catch (e) {}
-        session = null;
-        loginBtn.disabled = false;
-        logoutBtn.hidden = true;
-        statusEl.textContent = 'Logged out.';
-        claimBtn.disabled = true;
-        claimStatusEl.textContent = '';
-      });
-      claimBtn.addEventListener('click', async function () {
-        if (!session) return;
-        var name = String(session.actor);
-        claimBtn.disabled = true;
-        claimStatusEl.textContent = 'Sending your claim, approve it in your wallet…';
-        try {
-          var r = await session.transact({ actions: [{ account: CONTRACT, name: 'claim', authorization: [{ actor: name, permission: 'active' }], data: { claimer: name, drop_id: DROP_ID } }] }, { broadcast: true });
-          var tx = r.response && r.response.transaction_id ? r.response.transaction_id : '';
-          claimStatusEl.textContent = 'Claimed! a thing is on its way to ' + name + (tx ? ' Transaction: ' + tx : '');
-          refreshDrop();
-        } catch (e) {
-          var msg = (e && e.message) ? e.message : String(e);
-          claimStatusEl.textContent = 'Claim did not go through: ' + msg + ' If you already claimed one, that is why, 1 per wallet.';
-          updateClaimBtn();
-        }
-      });
+      var rows = await waxTableRows(CONTRACT, CONTRACT, 'drops');
+      var dropRow = null;
+      for (var i = 0; i < rows.length; i++) { if (rows[i].drop_id === cfg.drop) dropRow = rows[i]; }
+      if (!dropRow) { dropLive[cfg.drop] = false; return; }
+      var claimed = parseInt(dropRow.claimed, 10);
       try {
-        session = await sessionKit.restore();
-        if (session) {
-          var name = String(session.actor);
-          statusEl.textContent = 'Logged in as ' + name + '.';
-          loginBtn.disabled = true;
-          logoutBtn.hidden = false;
-          updateClaimBtn();
-        }
+        var trows = await waxTableRows('atomicassets', 'myhordeonwax', 'templates', TEMPLATE_ID, TEMPLATE_ID);
+        if (trows.length && trows[0].issued_supply !== undefined) claimed = parseInt(trows[0].issued_supply, 10);
       } catch (e) {}
+      var prices = await waxTableRows(CONTRACT, CONTRACT, 'dropprices');
+      var priceOnChain = false;
+      for (var j = 0; j < prices.length; j++) {
+        if (prices[j].drop_id === cfg.drop && prices[j].listing_price === cfg.price && prices[j].token_contract === cfg.contract) priceOnChain = true;
+      }
+      var now = Math.floor(Date.now() / 1000);
+      dropLive[cfg.drop] = priceOnChain && now >= dropRow.start_time && now <= dropRow.end_time && claimed < MAX_SUPPLY;
+    } catch (e) { /* keep the last value, do not block on a network error */ }
+  }
+  async function ensureWaxKit(){
+    if (waxKit) return waxKit;
+    var m = await Promise.all([
+      import('https://esm.sh/@wharfkit/session@4.0.2'),
+      import('https://esm.sh/@wharfkit/web-renderer@4.0.2'),
+      import('https://esm.sh/@wharfkit/wallet-plugin-anchor@4.0.2'),
+      import('https://esm.sh/@wharfkit/wallet-plugin-cloudwallet@4.0.2')
+    ]);
+    waxKit = new m[0].SessionKit({
+      appName: 'artistbyron',
+      chains: [{ id: CHAIN_ID, url: CHAIN_URL }],
+      ui: new m[1].WebRenderer(),
+      walletPlugins: [new m[2].WalletPluginAnchor(), new m[3].WalletPluginCloudWallet()]
+    });
+    return waxKit;
+  }
+  async function doWaxLogin(cfg){
+    setStatus(cfg.statusId, 'Opening your wallet…');
+    try {
+      var res = await waxKit.login();
+      waxSession = res.session;
+      return true;
     } catch (e) {
-      statusEl.textContent = 'WAX login could not load just now. Reload the page and try again.';
+      setStatus(cfg.statusId, 'Login cancelled or failed. Tap the button to try again.');
+      return false;
     }
   }
-  init();
+  async function waxClaim(chain){
+    var cfg = WAX_CFG[chain];
+    if (!cfg || waxBusy[chain]) return;
+    waxBusy[chain] = true;
+    renderButtons();
+    try {
+      setStatus(cfg.statusId, 'Connecting…');
+      await ensureWaxKit();
+      if (!waxSession) {
+        try { waxSession = await waxKit.restore(); } catch (e) {}
+      }
+      if (!waxSession) {
+        var ok = await doWaxLogin(cfg);
+        if (!ok) return;
+      }
+      var name = String(waxSession.actor);
+      await checkWaxDrop(cfg);
+      if (!dropLive[cfg.drop]) {
+        setStatus(cfg.statusId, 'The drop is not live right now. It opens ' + fmtShort(drop.free_launch) + '.');
+        return;
+      }
+      try {
+        var bal = await waxTokenBalance(name, cfg.contract, cfg.symbol);
+        var have = parseFloat(bal);
+        var need = parseFloat(cfg.price);
+        if (!isNaN(have) && !isNaN(need) && have < need) {
+          setStatus(cfg.statusId, 'This wallet holds ' + dispPrice(bal) + '. The price is ' + dispPrice(cfg.price) + ', so there is not enough ' + cfg.symbol + ' in it for this drop.');
+          return;
+        }
+      } catch (e) { /* the chain is the judge, carry on */ }
+      setStatus(cfg.statusId, 'Claiming… approve it in your wallet.');
+      var actions = [
+        { account: cfg.contract, name: 'transfer', authorization: [{ actor: name, permission: 'active' }], data: { from: name, to: CONTRACT, quantity: cfg.price, memo: 'drop:' + cfg.drop } },
+        { account: CONTRACT, name: 'claim', authorization: [{ actor: name, permission: 'active' }], data: { claimer: name, drop_id: cfg.drop } }
+      ];
+      var r = await waxSession.transact({ actions: actions }, { broadcast: true });
+      var tx = r.response && r.response.transaction_id ? r.response.transaction_id : '';
+      setStatus(cfg.statusId, 'Done. Your piece is minting. It is on its way to ' + name + '.' + (tx ? ' Transaction: ' + tx : ''));
+      refreshCount();
+    } catch (e) {
+      var msg = (e && e.message) ? e.message : String(e);
+      if (msg.indexOf('short of the price') !== -1) msg = 'The payment did not cover the price. Nothing was taken.';
+      else if (msg.indexOf('this drop is paid') !== -1) msg = 'The payment did not reach the contract with the claim. Nothing was minted, try again.';
+      else if (msg.indexOf('already claimed its limit') !== -1) msg = 'You already claimed your limit for this drop.';
+      else if (msg.indexOf('sold out') !== -1) msg = 'The drop just sold out.';
+      else if (msg.indexOf('insufficient') !== -1 || msg.indexOf('overdrawn') !== -1) msg = 'Not enough ' + cfg.symbol + ' in this wallet for the price.';
+      else if (/failed to fetch|network|load|import/i.test(msg)) msg = 'The WAX tools could not load just now. Tap the button to try again.';
+      setStatus(cfg.statusId, 'Claim did not go through: ' + msg);
+    } finally {
+      waxBusy[chain] = false;
+      renderButtons();
+    }
+  }
+  document.querySelectorAll('.chain-btn[data-chain="wax"], .chain-btn[data-chain="dhc"]').forEach(function(btn){
+    btn.addEventListener('click', function(){ if (!btn.disabled) waxClaim(btn.getAttribute('data-chain')); });
+  });
+
+  /* ---- Other chains: go to the pay / offer / free pages. ---- */
+  document.querySelectorAll('.chain-btn[data-chain="xrp"], .chain-btn[data-chain="horde"], .chain-btn[data-chain="sol"], .chain-btn[data-chain="base"]').forEach(function(btn){
+    btn.addEventListener('click', function(){ if (!btn.disabled && GO) window.location.href = GO[btn.getAttribute('data-chain')]; });
+  });
+  document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){
+    btn.addEventListener('click', function(){ if (!btn.disabled && drop) window.location.href = 'drop-free.html?d=' + slug + '&chain=' + btn.getAttribute('data-free'); });
+  });
+
+  /* ---- Load the drop from the config and fill the page. ---- */
+  function setText(id, text){ var el = document.getElementById(id); if (el) el.textContent = text; }
+  function fillPage(){
+    document.title = drop.title + ' - Artist Byron';
+    var meta = document.getElementById('meta-desc');
+    if (meta) meta.setAttribute('content', drop.title + ', ' + drop.medium + '. ' + MAX_SUPPLY + ' editions across WAX, XRP, Base and Solana. One free for registered members, your pick of chain.');
+    setText('drop-title', drop.title);
+    setText('drop-medium', drop.medium);
+    setText('badge-supply', MAX_SUPPLY + ' editions');
+    setText('trait-title', drop.title);
+    setText('trait-info', drop.info);
+    setText('trait-medium', drop.medium);
+    setText('trait-mint', '1 of ' + MAX_SUPPLY + ', in claim order');
+    setText('pool-text', 'One shared pool of ' + MAX_SUPPLY + ' across WAX, XRP, Base and Solana, free claims included. Every claim on any chain counts against the same ' + MAX_SUPPLY + ', and when it hits zero the piece closes everywhere at once.');
+    setText('minted-text', 'Nothing here is pre-minted. A piece is minted only when someone claims or buys it, numbered 1 of ' + MAX_SUPPLY + ' to ' + MAX_SUPPLY + ' of ' + MAX_SUPPLY + ' in claim order. The free ones come from the same ' + MAX_SUPPLY + '.');
+    var img = document.getElementById('art-img');
+    var link = document.getElementById('art-link');
+    if (img) {
+      img.src = 'https://gateway.pinata.cloud/ipfs/' + drop.art_cid;
+      img.setAttribute('data-cid', drop.art_cid);
+      img.setAttribute('data-step', '0');
+      img.alt = drop.title + ', ' + drop.medium;
+    }
+    if (link) link.href = 'https://gateway.pinata.cloud/ipfs/' + drop.art_cid;
+    if (countEl) countEl.textContent = totalMinted + ' of ' + MAX_SUPPLY + ' minted';
+  }
+  function showNoDrop(){
+    ['drop-top', 'free-section', 'paid-section', 'info-grid'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+    var card = document.getElementById('nodrop-card');
+    if (card) card.hidden = false;
+    document.title = 'No drop at this link - Artist Byron';
+  }
+  fetch('data/drops.json?t=' + Date.now()).then(function(r){
+    if (!r.ok) throw new Error('drops.json ' + r.status);
+    return r.json();
+  }).then(function(cfg){
+    var drops = (cfg && cfg.drops) || [];
+    for (var i = 0; i < drops.length; i++) if (drops[i].slug === slug) drop = drops[i];
+    if (!drop) { showNoDrop(); return; }
+    /* Current price rule: status free or paid -> prices; doubled -> prices_doubled. */
+    PRICES = drop.status === 'doubled' ? drop.prices_doubled : drop.prices;
+    LAUNCH_AT = Math.floor(new Date(drop.free_launch).getTime() / 1000);
+    FREE_END_AT = Math.floor(new Date(drop.free_end).getTime() / 1000);
+    TEMPLATE_ID = drop.wax_template;
+    MAX_SUPPLY = drop.supply;
+    COUNTER_FILE = drop.counter_file;
+    WAX_CFG = {
+      wax: { drop: drop.wax_drops.wax, price: waxQty(PRICES.wax, 'WAX'), contract: 'eosio.token', symbol: 'WAX', statusId: 'wax-status' },
+      dhc: { drop: drop.wax_drops.dhc, price: waxQty(PRICES.dhc, 'DHC'), contract: 'dahordescoin', symbol: 'DHC', statusId: 'dhc-status' }
+    };
+    PAY_LABEL = {
+      wax: fmtInt(PRICES.wax) + ' WAX', dhc: fmtInt(PRICES.dhc) + ' DHC',
+      xrp: fmtDec(PRICES.xrp) + ' XRP', horde: fmtM(PRICES.horde) + ' HORDE',
+      sol: fmtDec(PRICES.sol) + ' SOL', base: fmtDec(PRICES.eth) + ' ETH'
+    };
+    GO = {
+      xrp: 'drop-pay.html?d=' + slug + '&chain=xrp',
+      horde: 'drop-pay-offer.html?d=' + slug,
+      sol: 'drop-pay.html?d=' + slug + '&chain=sol',
+      base: 'drop-pay.html?d=' + slug + '&chain=base'
+    };
+    fillPage();
+    renderButtons();
+    refreshCount();
+    setInterval(refreshCount, 60000);
+    tickTimer();
+    setInterval(tickTimer, 1000);
+    checkWaxDrop(WAX_CFG.wax);
+    checkWaxDrop(WAX_CFG.dhc);
+    setInterval(function(){ checkWaxDrop(WAX_CFG.wax); checkWaxDrop(WAX_CFG.dhc); }, 60000);
+  }).catch(function(){
+    if (note) note.innerHTML = '<strong>Could not load this drop.</strong> Try again in a bit.';
+    document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){ btn.disabled = true; });
+  });
 })();
 </script>
-
 <script src="horde-session.js"></script>
 <script>
 (function(){
@@ -262,7 +605,7 @@ function updateClaimBtn() {
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim())));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
@@ -323,6 +666,18 @@ function updateClaimBtn() {
     }
     send.disabled = false;
   });
+})();
+</script>
+
+<!-- horde-crypto-gate: crypto-gated buttons and lines only show for a logged-in member with a wallet on their profile (Byron, 24 Nov 2026) -->
+<script>
+(function () {
+  var w = null;
+  try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
+  if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim())));
+  if (!hasWallet) return;
+  document.querySelectorAll('.crypto-gated').forEach(function (el) { el.hidden = false; });
 })();
 </script>
 
