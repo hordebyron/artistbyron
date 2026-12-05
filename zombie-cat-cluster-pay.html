@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Zombie Cat Cluster pay page for XRP, Base and Solana: the buyer pays the Horde, then the minions mint the piece to them. The chain comes from ?chain= in the address. One price per chain, anyone can buy. Prices are fixed at setup from the live rate (4 Dec 2026), the same as the WAX drops. -->
+<title>Zombie Cat Cluster - pay</title>
+<meta name="description" content="Get Zombie Cat Cluster, ink on paper, with XRP, ETH or SOL. 1.05 XRP, 0.0006 ETH or 0.0136 SOL. You pay, the minions mint your piece to you.">
+<link rel="stylesheet" href="style.css?v=423">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<main class="wrap">
+  <h1 id="pay-name">Zombie Cat Cluster</h1>
+  <p id="pay-blurb"></p>
+
+  <section class="card">
+    <a href="zombie-cat-cluster.html"><img src="https://gateway.pinata.cloud/ipfs/Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp" data-cid="Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp" data-step="0" alt="Zombie Cat Cluster, ink on paper" style="width:100%;max-width:520px;display:block;margin:0 auto;" onerror="imgFallback(this)"></a>
+    <p id="pay-info"><strong>Chain:</strong> <span id="info-chain"></span><br>
+    <strong>Price:</strong> <span id="info-price"></span><br>
+    <strong>Pay to:</strong> <span id="info-payto"></span><br>
+    <strong>Limit:</strong> 20 total across all chains<br>
+    <strong>Opens:</strong> 2:00 PM, Saturday 5 December 2026</p>
+    <p class="small" id="pay-status">Checking the mint…</p>
+    <p class="small">This is a mint-on-demand piece. You pay here, and the minions mint your piece to the address you paid from. Nothing is pre-minted. Every piece is numbered Mint 1 of 20 to Mint 20 of 20, in the order they are claimed across all chains. The price goes in full to Byron.</p>
+    <p class="small" id="xrp-offer-note" hidden>On XRP, your piece is minted automatically within a few minutes of paying, and arrives as a free offer. Watch for the offer in your wallet and accept it, that is how your piece lands. It costs only the tiny transaction fee to accept, and the offer never expires.</p>
+    <div id="xrp-accept" hidden>
+      <h3>Your piece is ready. One last tap: accept it in Xaman</h3>
+      <p>On XRP your piece waits as a free offer. It is not in your wallet until you accept it, and it will not show in your own NFT list yet, because you do not own it until you accept. Open Xaman, search this token ID, and tap Accept. It costs only the tiny transaction fee, and the offer never expires.</p>
+      <p><code id="xrp-token-id" style="word-break:break-all"></code></p>
+      <p><button class="btn" type="button" id="copy-token-btn">Copy token ID</button>
+      <a class="btn" id="xrp-offers-link" href="#" target="_blank" rel="noopener">See the offer</a></p>
+      <p class="small" id="copy-token-status"></p>
+    </div>
+    <div id="base-minted" hidden>
+      <h3>Your piece is minted</h3>
+      <p id="base-minted-text">Your new piece is in your wallet.</p>
+      <p><a class="btn" id="base-minted-link" href="#" target="_blank" rel="noopener">See it on Basescan</a></p>
+    </div>
+  </section>
+
+  <section class="card" id="pay-card">
+    <p id="pay-how"></p>
+    <p><button class="btn" type="button" id="pay-btn" disabled>Pay</button></p>
+    <p class="small" id="pay-result"></p>
+    <div id="sol-qr" hidden>
+      <p><strong>Or scan with your phone wallet</strong> (Phantom, Solflare, or any Solana wallet). Point your wallet at this code and approve the payment, then copy the payment details below and paste them in #general on the Horde Discord.</p>
+      <p id="sol-qr-img"></p>
+      <p class="small" id="sol-qr-link-row"><a id="sol-qr-link" href="#">Open in your wallet</a></p>
+    </div>
+    <div id="base-qr" hidden>
+      <p><strong>Or scan with your phone wallet</strong> (MetaMask, Phantom, or any Base wallet). Point your wallet at this code and approve the payment. The address, the amount, and the drop code are already filled in, and your piece mints automatically within a few minutes.</p>
+      <p id="base-qr-img"></p>
+      <p class="small" id="base-qr-link-row"><a id="base-qr-link" href="#">Open in your wallet</a></p>
+    </div>
+    <div id="tell-minions" hidden>
+      <p><strong id="tell-minions-heading">Paid. Now let the minions know so your piece gets minted.</strong></p>
+      <p class="small" id="tell-minions-xrp-note" hidden>If nothing arrives in 10 minutes, paste the details below in #general on Discord or email them, and the minions will look into it.</p>
+      <p class="small" id="tell-minions-details" style="background:#221f1d;border:1px solid #3a3633;border-radius:10px;padding:12px 14px;word-break:break-word;"></p>
+      <p><button class="btn" type="button" id="copy-paid-btn">Copy payment details</button>
+      <a class="btn" href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Paste it in #general on Discord</a></p>
+      <p class="small" id="copy-paid-status"></p>
+      <p class="small">No Discord? <a id="tell-minions-email" href="#">Email the same details to hordemuse@muse.ai</a> instead.</p>
+    </div>
+    <p class="small" id="manual-note" hidden>No wallet on this device? Send the exact amount above to the address above yourself (XRP: add the note ZOMBIE-CAT-CLUSTER), then copy the payment details below and paste them in #general on the Horde Discord.</p>
+    <p><a href="zombie-cat-cluster.html">&larr; Back to Zombie Cat Cluster</a></p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap small">
+  <p>Artist Byron · Morden, Manitoba · <a href="https://ko-fi.com/artistbyron" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord, The House of the Horde</a></p>
+<p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<script>
+/* Pinata-first image fallback (same pattern as wax-gallery.html): if the
+   Pinata gateway does not answer, try Filebase, then ipfs.io, then the
+   red H. */
+function imgFallback(im){
+  var cid = im.getAttribute('data-cid');
+  var step = parseInt(im.getAttribute('data-step') || '0', 10);
+  if (!cid) return;
+  if (step === 0) { im.setAttribute('data-step', '1'); im.src = 'https://ipfs.filebase.io/ipfs/' + cid; }
+  else if (step === 1) { im.setAttribute('data-step', '2'); im.src = 'https://ipfs.io/ipfs/' + cid; }
+  else { im.onerror = null; im.src = 'art/horde-h-black.png'; }
+}
+</script>
+<script>
+// ===== ZOMBIE-CAT-CLUSTER PAY CONFIG: chain and tier come from ?chain= and ?tier=.
+// Prices are the same as the previous drop (5 Dec 2026), the same as
+// the WAX drops. XRP $0.955754, ETH $1687.64, SOL $73.54 (CoinGecko, ~1:40 PM).
+// Amounts are exact integers (drops / wei / lamports) so the wallet sends
+// precisely what the mint script checks for.
+var PAY_CONFIGS = {
+  xrp: {
+    label: 'XRP', symbol: 'XRP',
+    payTo: 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH',
+    memo: 'ZOMBIE-CAT-CLUSTER',
+    member: { amount: '1.05', drops: '1050000', blurb: 'One price for everyone, 1.05 XRP.' },
+    public: { amount: '1.05', drops: '1050000', blurb: 'One price for everyone, 1.05 XRP.' }
+  },
+  base: {
+    label: 'Base (ETH)', symbol: 'ETH',
+    payTo: '0xa0a290233b72232687055Cf9A01C0A30Ec42950D',
+    memo: 'ZOMBIE-CAT-CLUSTER',
+    member: { amount: '0.0006', wei: '600000000000000', blurb: 'One price for everyone, 0.0006 ETH.' },
+    public: { amount: '0.0006', wei: '600000000000000', blurb: 'One price for everyone, 0.0006 ETH.' }
+  },
+  sol: {
+    label: 'Solana', symbol: 'SOL',
+    payTo: 'JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9',
+    memo: 'ZOMBIE-CAT-CLUSTER',
+    member: { amount: '0.0136', lamports: 13600000, blurb: 'One price for everyone, 0.0136 SOL.' },
+    public: { amount: '0.0136', lamports: 13600000, blurb: 'One price for everyone, 0.0136 SOL.' }
+  }
+};
+var LAUNCH = new Date('2026-12-05T14:00:00-05:00').getTime();
+var MINIONS_MAIL = 'hordemuse@muse.ai';
+var BASE_RPCS = ['https://mainnet.base.org', 'https://1rpc.io/base', 'https://base.meowrpc.com'];
+var BASE_NFT = '0x08C62d76fD4297715AEda1ef6EADf1A916978d11';
+var BASE_TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+var BASE_MINT_NOUN = 'piece';
+var params = new URLSearchParams(location.search);
+var CHAIN = (params.get('chain') || '').toLowerCase();
+var TIER = 'public'; // Zombie Cat Cluster has one price per chain, no member tier.
+var C = PAY_CONFIGS[CHAIN] || null;
+var T = (C && (TIER === 'member' ? C.member : TIER === 'public' ? C.public : null)) || null;
+var payName = document.getElementById('pay-name');
+var payBlurb = document.getElementById('pay-blurb');
+var payStatus = document.getElementById('pay-status');
+var payBtn = document.getElementById('pay-btn');
+var payResult = document.getElementById('pay-result');
+var payHow = document.getElementById('pay-how');
+var tellMinions = document.getElementById('tell-minions');
+var manualNote = document.getElementById('manual-note');
+var xrpOfferNote = document.getElementById('xrp-offer-note');
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function isMember(){
+  try {
+    var p = JSON.parse(localStorage.getItem('horde_profile') || 'null');
+    var r = JSON.parse(localStorage.getItem('horde_registration') || 'null');
+    return !!(p || r);
+  } catch (e) { return false; }
+}
+var xrpKit = null;
+var qrLibPromise = null;
+function loadQrLib(){
+  if (typeof qrcode === 'function') return Promise.resolve();
+  if (qrLibPromise) return qrLibPromise;
+  qrLibPromise = loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+  return qrLibPromise;
+}
+function makeQrImg(uri){
+  return loadQrLib().then(function(){
+    var qr = qrcode(0, 'M');
+    qr.addData(uri);
+    qr.make();
+    var img = document.createElement('img');
+    img.className = 'qr';
+    img.src = qr.createDataURL(6, 0);
+    img.alt = 'Scan with Xaman';
+    return img;
+  });
+}
+function showKitQr(ev){
+  if (!payResult || !ev) return;
+  var slot = payResult.querySelector('.kit-qr');
+  if (!slot) { slot = document.createElement('div'); slot.className = 'kit-qr'; payResult.appendChild(slot); }
+  var uri = ev.uri || ev.deeplink || '';
+  var link = ev.deeplink || ev.uri || '';
+  slot.innerHTML = '';
+  if (ev.qrPng) {
+    var img0 = document.createElement('img');
+    img0.className = 'qr'; img0.src = ev.qrPng; img0.alt = 'Scan with Xaman';
+    slot.appendChild(img0);
+  } else if (uri) {
+    makeQrImg(uri).then(function(img){ slot.appendChild(img); }).catch(function(){});
+  }
+  if (link) {
+    var p = document.createElement('p');
+    var a = document.createElement('a');
+    a.className = 'btn'; a.href = link; a.textContent = 'Open in Xaman';
+    p.appendChild(a); slot.appendChild(p);
+  }
+}
+async function getXrpKit(){
+  if (xrpKit) return xrpKit;
+  await loadScript('https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js');
+  if (typeof XRPLWalletKit === 'undefined' || !XRPLWalletKit.createWalletKit) throw new Error('the wallet tools could not load');
+  xrpKit = XRPLWalletKit.createWalletKit({ network: 'mainnet', wallets: ['xaman', 'joey-wallet'], xamanClientId: '09e6660d-6fce-4f1c-991f-7b0497ef709d', autoReconnect: true });
+  var mgr = xrpKit.manager || xrpKit;
+  if (mgr && typeof mgr.on === 'function') mgr.on('qr', showKitQr);
+  return xrpKit;
+}
+function loadScript(src){
+  return new Promise(function(resolve, reject){
+    var s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+function hexEncode(str){
+  return Array.from(new TextEncoder().encode(str)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+}
+function setStatus(msg){ if (payStatus) payStatus.textContent = msg; }
+function setResult(html){ if (payResult) payResult.innerHTML = html; }
+function mailtoLink(txHash, fromAddr){
+  var subject = 'Zombie Cat Cluster - ' + C.label;
+  var body = 'Hi minions, I paid for Zombie Cat Cluster.\n\nChain: ' + C.label + '\nAmount: ' + T.amount + ' ' + C.symbol + '\nPaid to: ' + C.payTo + '\nPayment tx: ' + txHash + '\nMy receiving address: ' + fromAddr + '\n\nPlease mint my piece to that address. Thank you.';
+  return 'mailto:' + MINIONS_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function paidMessage(txHash, fromAddr){
+  return 'Hi minions, I paid for Zombie Cat Cluster.\n\nChain: ' + C.label + '\nAmount: ' + T.amount + ' ' + C.symbol + '\nPaid to: ' + C.payTo + '\nPayment tx: ' + txHash + '\nMy receiving address: ' + fromAddr + '\n\nPlease mint my piece to that address. Thank you.';
+}
+function copyText(text, statusEl){
+  function done(ok){
+    if (!statusEl) return;
+    statusEl.textContent = ok ? 'Copied. Paste it in #general on the Horde Discord.' : 'Copy did not work. Select the details above and copy them by hand.';
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ fallbackCopy(text, done); });
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  done(ok);
+}
+function showTellMinions(txHash, fromAddr){
+  var heading = document.getElementById('tell-minions-heading');
+  var xrpNote = document.getElementById('tell-minions-xrp-note');
+  if (CHAIN === 'xrp') {
+    if (heading) heading.textContent = 'Paid. Your piece is minted automatically within a few minutes.';
+    if (xrpNote) xrpNote.hidden = false;
+  } else {
+    if (heading) heading.textContent = 'Paid. Now let the minions know so your piece gets minted.';
+    if (xrpNote) xrpNote.hidden = true;
+  }
+  var details = document.getElementById('tell-minions-details');
+  if (details) details.innerHTML = 'Item: Zombie Cat Cluster<br>Chain: ' + esc(C.label) + '<br>Amount: ' + esc(T.amount) + ' ' + esc(C.symbol) + '<br>Paid to: <span style="word-break:break-all">' + esc(C.payTo) + '</span><br>Payment tx: <span style="word-break:break-all">' + esc(txHash) + '</span><br>Your address: <span style="word-break:break-all">' + esc(fromAddr) + '</span>';
+  var emailLink = document.getElementById('tell-minions-email');
+  if (emailLink) emailLink.href = mailtoLink(txHash, fromAddr);
+  var statusEl = document.getElementById('copy-paid-status');
+  if (statusEl) statusEl.textContent = '';
+  var copyBtn = document.getElementById('copy-paid-btn');
+  if (copyBtn) copyBtn.onclick = function(){ copyText(paidMessage(txHash, fromAddr), statusEl); };
+  tellMinions.hidden = false;
+}
+function showXrpAccept(tokenId){
+  var panel = document.getElementById('xrp-accept');
+  if (!panel || !tokenId) return;
+  document.getElementById('xrp-token-id').textContent = tokenId;
+  var link = document.getElementById('xrp-offers-link');
+  if (link) link.href = 'https://xrpscan.com/nft/' + tokenId + '/offers';
+  var copyBtn = document.getElementById('copy-token-btn');
+  var copyStatus = document.getElementById('copy-token-status');
+  if (copyBtn) copyBtn.onclick = function(){
+    fallbackCopy(tokenId, function(ok){
+      if (copyStatus) copyStatus.textContent = ok ? 'Copied. Paste it into Xaman search.' : 'Copy did not work. Select the token ID above and copy it by hand.';
+    });
+  };
+  panel.hidden = false;
+}
+var xrpAcceptTimer = null;
+var xrpAcceptTries = 0;
+async function findZombieCatClusterToken(addr){
+  var endpoints = ['https://xrplcluster.com/', 'https://s1.ripple.com:51234/'];
+  for (var i = 0; i < endpoints.length; i++) {
+    try {
+      var r = await fetch(endpoints[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: 'account_nfts', params: [{ account: addr, limit: 400 }] }) });
+      if (!r.ok) continue;
+      var d = await r.json();
+      var list = (d.result && d.result.account_nfts) || [];
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].NFTokenTaxon === 66615) return list[j].NFTokenID;
+      }
+      return null;
+    } catch (e) { /* try the next endpoint */ }
+  }
+  return null;
+}
+function pollXrpMint(addr){
+  if (xrpAcceptTimer) clearInterval(xrpAcceptTimer);
+  xrpAcceptTries = 0;
+  xrpAcceptTimer = setInterval(async function(){
+    xrpAcceptTries++;
+    if (xrpAcceptTries > 20) { clearInterval(xrpAcceptTimer); xrpAcceptTimer = null; return; }
+    try {
+      var tokenId = await findZombieCatClusterToken(addr);
+      if (tokenId) { clearInterval(xrpAcceptTimer); xrpAcceptTimer = null; showXrpAccept(tokenId); }
+    } catch (e) { /* keep polling */ }
+  }, 30000);
+}
+function showPaid(txHash, fromAddr, payBlockHex, baseline){
+  setResult('<strong>Paid.</strong> Payment: <span style="word-break:break-all">' + esc(txHash) + '</span><br>From: <span style="word-break:break-all">' + esc(fromAddr) + '</span>');
+  if (CHAIN === 'base') {
+    setStatus('Payment sent. Your piece is minting now, give it a few minutes. This page will show it when it lands in your wallet.');
+    pollBaseMint(txHash, fromAddr, payBlockHex, baseline);
+  } else {
+    showTellMinions(txHash, fromAddr);
+    if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
+  if (CHAIN === 'xrp' && fromAddr && fromAddr.charAt(0) === 'r') pollXrpMint(fromAddr);
+  setStatus(CHAIN === 'xrp' ? 'Payment sent. Your piece is minted automatically within a few minutes, then watch for the free offer in your wallet and accept it.' : 'Payment sent. Copy the details below and paste them in #general on the Horde Discord so your piece gets minted to ' + fromAddr + '.');
+  }
+  payBtn.disabled = true;
+  payBtn.textContent = 'Paid';
+}
+async function payXrp(){
+  var kit = await getXrpKit();
+  var mgr = kit.manager || kit;
+  var acct = null;
+  try {
+    if (mgr && typeof mgr.autoReconnect === 'function') { try { await mgr.autoReconnect(); } catch (e2) {} }
+    acct = (typeof mgr.getAccount === 'function') ? mgr.getAccount() : null;
+  } catch (e3) {}
+  var fromAddr = acct && (acct.address || acct.account || acct.id || null);
+  if (!fromAddr) {
+    setStatus('Opening Xaman. Scan the code with your Xaman app, or tap the link on your phone.');
+    try {
+      var res = await kit.connect('xaman');
+      fromAddr = res && res.account && (res.account.address || res.account.account || res.account.id || res.account);
+    } catch (e4) {
+      throw new Error('the Xaman connection did not go through. Nothing was spent. Tap Pay to try again, or send the amount yourself below.');
+    }
+  }
+  if (!fromAddr) throw new Error('the wallet did not return an address. Tap Pay to try again.');
+  setStatus('Your wallet is asking you to approve sending ' + T.amount + ' XRP with the note ZOMBIE-CAT-CLUSTER.');
+  var tx = { TransactionType: 'Payment', Account: fromAddr, Destination: C.payTo, Amount: T.drops, Memos: [{ Memo: { MemoData: hexEncode(C.memo) } }] };
+  var signed = await mgr.signAndSubmit({ txJson: tx, methodHint: 'sendPayment' });
+  if (signed && signed.rejected) throw new Error('cancelled in the wallet');
+  var hash = (signed && (signed.hash || signed.txHash || (signed.result && signed.result.hash))) || '';
+  showPaid(hash || 'sent, check your wallet history', fromAddr);
+}
+async function payBase(){
+  if (!window.ethereum || typeof window.ethereum.request !== 'function') throw new Error('no wallet on this device');
+  var chainId = await window.ethereum.request({ method: 'eth_chainId' });
+  if (parseInt(chainId, 16) !== 8453) {
+    setStatus('Switching your wallet to the Base network.');
+    try {
+      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
+    } catch (e5) {
+      if (e5 && e5.code === 4902) {
+        try {
+          await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: '0x2105', chainName: 'Base', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: ['https://mainnet.base.org'], blockExplorerUrls: ['https://basescan.org'] }] });
+        } catch (e6) {
+          throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again. Nothing was spent.');
+        }
+      } else {
+        throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again. Nothing was spent.');
+      }
+    }
+    chainId = await window.ethereum.request({ method: 'eth_chainId' });
+    if (parseInt(chainId, 16) !== 8453) throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again. Nothing was spent.');
+  }
+  setStatus('Your wallet is asking you to approve sending ' + T.amount + ' ETH on Base.');
+  var accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+  var from = accounts && accounts[0];
+  if (!from) throw new Error('no account was shared');
+  var baseline = null;
+  var payBlock = null;
+  try { baseline = await baseBalanceOf(from); } catch (e) { baseline = null; }
+  try { payBlock = await baseRpc('eth_blockNumber', []); } catch (e) { payBlock = null; }
+  var txHash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: from, to: C.payTo, value: '0x' + BigInt(T.wei).toString(16), data: '0x' + hexEncode(C.memo) }] });
+  showPaid(txHash, from, payBlock, baseline);
+}
+function solPayUri(){
+  return 'solana:' + C.payTo + '?amount=' + T.amount + '&label=' + encodeURIComponent('Artist Byron') + '&message=' + encodeURIComponent('Zombie Cat Cluster') + '&memo=' + encodeURIComponent('ZOMBIE-CAT-CLUSTER');
+}
+function showSolQr(){
+  var box = document.getElementById('sol-qr');
+  if (!box) return;
+  box.hidden = false;
+  var uri = solPayUri();
+  var link = document.getElementById('sol-qr-link');
+  var linkRow = document.getElementById('sol-qr-link-row');
+  var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (link) link.href = uri;
+  if (linkRow) linkRow.hidden = !isMobile;
+  var slot = document.getElementById('sol-qr-img');
+  if (slot && !slot.firstChild) {
+    loadQrLib().then(function(){
+      var qr = qrcode(0, 'M');
+      qr.addData(uri);
+      qr.make();
+      var img = document.createElement('img');
+      img.className = 'qr';
+      img.src = qr.createDataURL(6, 0);
+      img.alt = 'Scan to pay with Solana';
+      slot.appendChild(img);
+    });
+  }
+}
+/* --- Base one-click (5 Dec 2026): after a Base payment the page watches
+   the chain for the mint landing in the buyer's wallet (balanceOf first,
+   Transfer logs for the token ID) and only falls back to a Discord post
+   after 10 minutes with nothing showing. The QR covers buyers with no
+   wallet on this device: address, amount and drop code prefilled. --- */
+function basePayUri(){
+  return 'ethereum:' + C.payTo + '?value=' + T.wei + '&data=0x' + hexEncode(C.memo);
+}
+function showBaseQr(){
+  var box = document.getElementById('base-qr');
+  if (!box) return;
+  box.hidden = false;
+  var uri = basePayUri();
+  var link = document.getElementById('base-qr-link');
+  var linkRow = document.getElementById('base-qr-link-row');
+  var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (link) link.href = uri;
+  if (linkRow) linkRow.hidden = !isMobile;
+  var slot = document.getElementById('base-qr-img');
+  if (slot && !slot.firstChild) {
+    makeQrImg(uri).then(function(img){ img.alt = 'Scan to pay with Base'; slot.appendChild(img); }).catch(function(){});
+  }
+}
+async function baseRpc(method, params){
+  var lastErr = null;
+  for (var i = 0; i < BASE_RPCS.length; i++) {
+    try {
+      var r = await fetch(BASE_RPCS[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) });
+      if (!r.ok) throw new Error('rpc ' + r.status);
+      var j = await r.json();
+      if (j.error) throw new Error('rpc ' + JSON.stringify(j.error));
+      return j.result;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('Base would not answer');
+}
+function baseBalanceOf(addr){
+  var data = '0x70a08231' + '000000000000000000000000' + addr.slice(2).toLowerCase();
+  return baseRpc('eth_call', [{ to: BASE_NFT, data: data }, 'latest']).then(function(hex){ return parseInt(hex, 16); });
+}
+function findBaseToken(addr, fromBlockHex){
+  if (!fromBlockHex) return Promise.resolve(null);
+  var padded = '0x000000000000000000000000' + addr.slice(2).toLowerCase();
+  return baseRpc('eth_getLogs', [{ address: BASE_NFT, fromBlock: fromBlockHex, toBlock: 'latest', topics: [BASE_TRANSFER_TOPIC, null, padded] }]).then(function(logs){
+    if (!logs || !logs.length) return null;
+    var last = logs[logs.length - 1];
+    return parseInt(last.topics[3], 16);
+  });
+}
+var baseMintTimer = null;
+var baseMintTries = 0;
+function showBaseMinted(tokenId, addr){
+  var panel = document.getElementById('base-minted');
+  if (!panel) return;
+  var text = document.getElementById('base-minted-text');
+  if (text) text.textContent = tokenId ? 'Your new ' + BASE_MINT_NOUN + ' is in your wallet. Token #' + tokenId + ' on Base.' : 'Your new ' + BASE_MINT_NOUN + ' is in your wallet.';
+  var link = document.getElementById('base-minted-link');
+  if (link) link.href = tokenId ? 'https://basescan.org/token/' + BASE_NFT + '?a=' + tokenId : 'https://basescan.org/token/' + BASE_NFT + '?a=' + addr;
+  panel.hidden = false;
+}
+function pollBaseMint(txHash, fromAddr, payBlockHex, baseline){
+  if (baseMintTimer) clearInterval(baseMintTimer);
+  baseMintTries = 0;
+  baseMintTimer = setInterval(async function(){
+    baseMintTries++;
+    if (baseMintTries > 20) {
+      clearInterval(baseMintTimer); baseMintTimer = null;
+      setStatus('Paid, but nothing showed in your wallet after 10 minutes. Paste the details below in #general on Discord or email them, and the minions will look into it.');
+      showTellMinions(txHash, fromAddr);
+      return;
+    }
+    try {
+      var minted = false;
+      var tokenId = null;
+      if (baseline !== null && baseline !== undefined) {
+        var bal = await baseBalanceOf(fromAddr);
+        if (bal > baseline) minted = true;
+      }
+      if (!minted) {
+        tokenId = await findBaseToken(fromAddr, payBlockHex);
+        if (tokenId !== null && tokenId !== undefined) minted = true;
+      }
+      if (minted) {
+        clearInterval(baseMintTimer); baseMintTimer = null;
+        if (tokenId === null || tokenId === undefined) {
+          try { tokenId = await findBaseToken(fromAddr, payBlockHex); } catch (e) { tokenId = null; }
+        }
+        showBaseMinted(tokenId, fromAddr);
+        setStatus('Minted. Your ' + BASE_MINT_NOUN + ' is in your wallet.');
+      }
+    } catch (e) { /* an RPC hiccup is not a failure, keep waiting */ }
+  }, 30000);
+}
+var SOL_BLOCKHASH_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/solana-blockhash';
+var SB_ANON_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+function solBlockhash(){
+  var tries = 0;
+  function attempt(){
+    tries++;
+    return Promise.race([
+      fetch(SOL_BLOCKHASH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY }, body: '{}' })
+        .then(function(r){ if (!r.ok) throw new Error('blockhash ' + r.status); return r.json(); })
+        .then(function(j){ if (!j.blockhash) throw new Error('no blockhash'); return j; }),
+      new Promise(function(_, reject){ setTimeout(function(){ reject(new Error('timeout')); }, 8000); })
+    ]).catch(function(){
+      if (tries < 3) return attempt();
+      throw new Error('Solana would not answer this page, so the payment could not start. Scan the code below with your phone wallet instead, then copy the payment details below and paste them in #general on the Horde Discord.');
+    });
+  }
+  return attempt();
+}
+async function paySol(){
+  /* Phantom injects window.solana a beat after the page loads, and Brave can
+     be slow to do it. Wait a few seconds for it before saying no wallet. */
+  var waited = 0;
+  while ((!window.solana || typeof window.solana.signAndSendTransaction !== 'function') && waited < 4000) {
+    await new Promise(function(r){ setTimeout(r, 250); });
+    waited += 250;
+  }
+  if (!window.solana || typeof window.solana.signAndSendTransaction !== 'function') throw new Error('no wallet on this device');
+  if (typeof Buffer === 'undefined') {
+    try {
+      var bufMod = await import('https://esm.sh/buffer@6.0.3');
+      window.Buffer = bufMod.Buffer || bufMod.default;
+    } catch (e1) {
+      try {
+        var bufMod2 = await import('https://cdn.jsdelivr.net/npm/buffer@6.0.3/+esm');
+        window.Buffer = bufMod2.Buffer || bufMod2.default;
+      } catch (e2) {
+        throw new Error('the Solana tools could not load. Tap Pay to try again.');
+      }
+    }
+    if (typeof Buffer === 'undefined') throw new Error('the Solana tools could not load. Tap Pay to try again.');
+  }
+  await loadScript('https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js');
+  if (typeof solanaWeb3 === 'undefined') throw new Error('the Solana tools could not load');
+  var provider = window.solana;
+  setStatus('Connecting your Solana wallet…');
+  await provider.connect();
+  if (!provider.publicKey) throw new Error('your wallet did not share an address');
+  setStatus('Connected. Getting the latest Solana block…');
+  var bh = await solBlockhash();
+  /* Rebuild the sender as one of THIS page's PublicKeys. provider.publicKey
+     comes from Phantom's own copy of web3.js; mixing it into a Transaction
+     built with the page's web3.js can serialise wrong, and Phantom's
+     simulation then fails ("Failed to simulate the results of this
+     request"). Rebuilding from the address string keeps every key in the
+     transaction an instance of the page's PublicKey class. */
+  var from = new solanaWeb3.PublicKey(provider.publicKey.toBase58());
+  /* H10 fix (4 Dec 2026): the in-page Phantom flow now carries the same
+     Memo instruction the QR path already sends, so the payment is
+     identifiable on chain. */
+  var tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: from, toPubkey: new solanaWeb3.PublicKey(C.payTo), lamports: T.lamports }))
+    .add(new solanaWeb3.TransactionInstruction({ keys: [{ pubkey: from, isSigner: true, isWritable: false }], programId: new solanaWeb3.PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'), data: Buffer.from(C.memo, 'utf8') }));
+  tx.feePayer = from;
+  tx.recentBlockhash = bh.blockhash;
+  if (bh.lastValidBlockHeight) tx.lastValidBlockHeight = bh.lastValidBlockHeight;
+  setStatus('Your Solana wallet is asking you to approve sending ' + T.amount + ' SOL.');
+  var sig = await provider.signAndSendTransaction(tx);
+  var signature = (sig && sig.signature) || sig;
+  showPaid(signature, String(from));
+}
+function init(){
+  if (!C || !T) {
+    payBlurb.textContent = 'Pick a chain on Zombie Cat Cluster page first.';
+    setStatus('No chain or price was chosen. Go back to Zombie Cat Cluster page and tap a Mint button.');
+    payBtn.disabled = true;
+    return;
+  }
+  payBlurb.textContent = T.blurb + ' Your piece mints after you pay. 20 total across all chains.';
+  document.getElementById('info-chain').textContent = C.label;
+  document.getElementById('info-price').textContent = T.amount + ' ' + C.symbol + (TIER === 'member' ? ' (member)' : ' (everyone)');
+  document.getElementById('info-payto').textContent = C.payTo;
+  var walletName = CHAIN === 'xrp' ? 'Xaman or Joey' : CHAIN === 'base' ? 'your Base wallet (MetaMask, Phantom, or any EVM wallet)' : 'Phantom';
+  payHow.textContent = 'Tap Pay and approve it in ' + walletName + '. ' + (CHAIN === 'xrp' ? 'The amount, the address, and the note ZOMBIE-CAT-CLUSTER are already filled in. After you pay, your piece is minted automatically within a few minutes, then accept the free offer in your wallet.' : CHAIN === 'base' ? 'The amount and the address are already filled in. After you pay, your piece mints automatically within a few minutes and this page will show it when it lands.' : 'After you pay, copy the payment details below and paste them in #general on the Horde Discord so your piece gets minted to your address.');
+  if (CHAIN === 'xrp') manualNote.textContent = 'No wallet on this device? Send the exact amount above to the address above yourself, with the note ZOMBIE-CAT-CLUSTER. Your piece is minted automatically within a few minutes, then accept the free offer in your wallet.';
+  if (CHAIN === 'base') manualNote.textContent = 'No wallet on this device? Scan the code below with your phone wallet, or send the exact amount above to the address above yourself. Your piece mints automatically within a few minutes.';
+  if (TIER === 'member' && !isMember()) {
+    setStatus('The member price is for registered Horde members only. Register first, then come back, or pay the everyone price of $1.');
+    payBtn.disabled = true;
+    payBtn.textContent = 'Members only';
+    return;
+  }
+  if (Date.now() < LAUNCH) {
+    setStatus('The mint opens at 2:00 PM, Saturday 5 December 2026. Come back then.');
+    payBtn.disabled = true;
+    payBtn.textContent = 'Opens at 2:00 PM';
+    manualNote.hidden = false;
+    return;
+  }
+  setStatus('Ready. Tap Pay.');
+  payBtn.disabled = false;
+  payBtn.textContent = 'Pay ' + T.amount + ' ' + C.symbol;
+  manualNote.hidden = false;
+  if (CHAIN === 'sol') showSolQr();
+  if (CHAIN === 'base') showBaseQr();
+}
+payBtn.addEventListener('click', async function(){
+  if (payBtn.disabled) return;
+  payBtn.disabled = true;
+  payBtn.textContent = 'Paying…';
+  setResult('');
+  try {
+    if (CHAIN === 'xrp') await payXrp();
+    else if (CHAIN === 'base') await payBase();
+    else if (CHAIN === 'sol') await paySol();
+  } catch (e) {
+    var msg = (e && e.message) || 'the payment did not go through';
+    if (msg === 'no wallet on this device' || msg === 'the wallet tools could not load' || msg === 'the Solana tools could not load') {
+      if (CHAIN === 'base') {
+        setStatus('No wallet was found on this device. Scan the code below with your phone wallet, or send the amount above yourself. Your piece mints automatically within a few minutes.');
+        showBaseQr();
+      } else {
+        setStatus(CHAIN === 'xrp' ? 'No wallet was found on this device. Send the amount above yourself, with the note ZOMBIE-CAT-CLUSTER. Your piece is minted automatically within a few minutes.' : 'No wallet was found on this device. Send the amount above yourself, then copy the payment details below and paste them in #general on the Horde Discord.');
+        showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
+      }
+      if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
+    } else if (msg.indexOf('Solana would not answer') === 0) {
+      setStatus('Nothing was spent. ' + msg);
+      showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
+    } else {
+      setStatus('Nothing was spent. ' + msg + ' Tap Pay to try again.');
+    }
+    payBtn.disabled = false;
+    payBtn.textContent = 'Pay ' + T.amount + ' ' + C.symbol;
+  }
+});
+init();
+</script>
+<script>
+(function(){
+  var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
+  var known = false;
+  try { known = !!(localStorage.getItem('horde_profile') || localStorage.getItem('horde_registration')); } catch (e) {}
+  if (known) links.forEach(function(a){ a.textContent = 'My Profile'; a.href = 'profile.html'; });
+})();
+</script>
+</body>
+</html>

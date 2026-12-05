@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=411">
+<link rel="stylesheet" href="style.css?v=423">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -62,9 +62,9 @@
 
 <section class="card hero-card crypto-gated" id="drop-hero" hidden>
   <div class="conq-top">
-    <a href="sketchy-stickup.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB" alt="Sketchy Stickup, ink on paper"></a>
+    <a href="zombie-cat-cluster.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp" alt="Zombie Cat Cluster, ink on paper"></a>
     <div class="conq-copy">
-      <h2 class="conq-title">Sketchy Stickup</h2>
+      <h2 class="conq-title">Zombie Cat Cluster</h2>
       <p class="conq-sub">ink on paper</p>
       <p class="mint-count" id="drop-count">0 of 20 minted</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="drop-bar-fill" style="width:0%"></div></div>
@@ -72,16 +72,16 @@
       <div class="badges"><span class="badge">20 editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span><span class="badge">One free for members</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
       <p class="small" id="drop-note"><strong>Opens today at 2:00 PM.</strong> The button below goes live then.</p>
       <div class="conq-timer" id="drop-timer"><div class="conq-timer-label" id="drop-timer-label">Opens in</div><div class="conq-timer-digits" id="drop-timer-digits"><span id="drop-t-h">0</span><em>h</em><span id="drop-t-m">00</span><em>m</em><span id="drop-t-s">00</span><em>s</em></div></div>
-      <p class="btn-row"><a class="btn mg-claim" href="sketchy-stickup.html">Mint the Sketchy Stickup</a></p>
+      <p class="btn-row"><a class="btn mg-claim" href="zombie-cat-cluster.html">Mint the Zombie Cat Cluster</a></p>
     </div>
   </div>
 </section>
 
 <section class="card hero-card" id="sticker-hero">
   <div class="conq-top">
-    <a href="sticker-drops.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB" alt="Sketchy Stickup, ink on paper"></a>
+    <a href="sticker-drops.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp" alt="Zombie Cat Cluster, ink on paper"></a>
     <div class="conq-copy">
-      <h2 class="conq-title">Sketchy Stickup</h2>
+      <h2 class="conq-title">Zombie Cat Cluster</h2>
       <p class="conq-sub">ink on paper</p>
       <p class="mint-count" id="sticker-count"><b>20</b> FREE LEFT &middot; 0 of 20 claimed</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="sticker-bar-fill" style="width:0%"></div></div>
@@ -196,7 +196,7 @@
 .hero-card .btn.cardpay{font-size:1.15rem;padding:14px 22px}
 .hero-drop-img{width:100%;border-radius:10px;display:block}
 .hero-drop-link{display:block;max-width:520px;margin:0 auto 20px}
-/* Front page heroes in the Sketchy Stickup drop page style (Byron, 3 Dec 2026):
+/* Front page heroes in the drop page style (Byron, 3 Dec 2026):
    art card left, info right, typewriter title, mint count + progress bar,
    gold pill badges, red-bordered countdown box with big gold digits. */
 .conq-top{display:flex;gap:24px;align-items:stretch;margin-bottom:18px}
@@ -317,7 +317,7 @@
 </script>
 
 <script>
-/* Sketchy Stickup sticker: two-phase countdown (Byron, 3 Dec 2026). Before the
+/* Daily sticker: two-phase countdown (Byron, 3 Dec 2026). Before the
    2:00 PM launch it says OPENS IN counting to launch; after launch it says
    FREE ENDS IN counting to the end of the 72h free window (Mon 7 Dec 2026,
    2:00 PM Byron time). Ticks every second, switches automatically, no reload.
@@ -378,7 +378,7 @@
   setInterval(tick, 1000);
   /* Sticker hero reads data/daily-sticker.json so the next drop paints
      itself: same art/title/medium as the drop, launch from launched_at,
-     free window 72h from launch. The hardcoded Sketchy values above stay
+     free window 72h from launch. The hardcoded values above stay
      as the paint-before-fetch fallback if the JSON fails to load. */
   var hero = document.getElementById('sticker-hero');
   fetch('data/daily-sticker.json?t=' + Date.now())
@@ -434,17 +434,17 @@
    count, chain breakdown and progress bar paint from the drop's counter_file
    in the config. Only runs for the drop hero, which the crypto gate shows
    to wallet visitors. If drops.json fails to load, the hero falls back to
-   the Sketchy Stickup values below, so it never goes blank. If no live drop
+   the Zombie Cat Cluster values below, so it never goes blank. If no live drop
    exists, the hero hides. The sticker hero is untouched: it has its own
    script and its own flow. */
 (function(){
   var FALLBACK = {
-    slug: 'sketchy-stickup', title: 'Sketchy Stickup', medium: 'ink on paper',
-    art_cid: 'QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB',
+    slug: 'zombie-cat-cluster', title: 'Zombie Cat Cluster', medium: 'ink on paper',
+    art_cid: 'Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp',
     status: 'free', supply: 20,
-    free_launch: '2026-12-04T14:00:00-05:00',
-    free_end: '2026-12-05T14:00:00-05:00',
-    counter_file: 'data/sketchy-stickup-counter.json'
+    free_launch: '2026-12-05T14:00:00-05:00',
+    free_end: '2026-12-06T14:00:00-05:00',
+    counter_file: 'data/zombie-cat-cluster-counter.json'
   };
   var hero = document.getElementById('drop-hero');
   if (!hero) return;

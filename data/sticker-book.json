@@ -1,1 +1,116 @@
-{"coming_soon":[{"id":"natterers","name":"Nattering Natterers","note":"XRP taxon being confirmed."},{"id":"hordes-taco","name":"Horde's Taco","note":"Taxon and issuer being confirmed. Floor on LadyCafe, 2 XRP."},{"id":"flip-the-bird","name":"Flip the Bird","note":"Taxon and issuer being confirmed. Byron to send the link."}],"note":"Sticker Book view config. XRP first. A sticker is earned by HOLDING the NFT, so the book is a live view of the linked wallet, not a server record. issuer+taxon is the on-chain key. Stickers with no taxon are not verified yet and are listed under coming_soon, not rendered as slots.","rarities":[{"blurb":"1-of-1s you hold. Each one is its own sticker, pulled from the chain.","id":"ultimate","stickers":[{"floor_url":"xrp-market.html","id":"horde-1of1","img":null,"issuer":"rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf","kind":"per-token","name":"The Horde 1-of-1","taxon":1}],"title":"Ultimate"},{"blurb":"The small-edition drops you hold.","id":"super-rare","stickers":[{"floor_url":"xrp-market.html","id":"faces","img":null,"issuer":"rnVwvg7GmJr2DJWXwWKTFHsox1FqcDwney","name":"Faces of the Horde","taxon":66601},{"floor_url":"minion-001.html","id":"minion-001","img":"https://gateway.pinata.cloud/ipfs/QmcDJGqjMW3K2mvyi3iekYwP4W7zWS6Pbq8EcBjBzvhEL9","issuer":"rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH","name":"Minion 001, Axe Ready","taxon":66609},{"floor_url":"growth-from-death.html","id":"growth-from-death","img":"https://gateway.pinata.cloud/ipfs/QmRLYs8F2yzDda6vJ4JsQ9puSdDnkt6YUx6c6onCwPJBrf","issuer":"rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH","name":"Growth From Death","taxon":66610},{"floor_url":"rising-sun.html","id":"rising-sun","img":"https://gateway.pinata.cloud/ipfs/QmX6QLZkRowkvradVDpAvY7akd9bxfQ49qu9kAkt4wHmCN","issuer":"rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH","name":"Horde of the Rising Sun","taxon":66611},{"floor_url":"mogging.html","id":"mogging","img":"https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ","issuer":"rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH","name":"Mogging","taxon":66612}],"title":"Super Rare"},{"blurb":"The older collections. Don't have one and it shows an ugly mark. Tap it to buy the floor piece and cover it up.","id":"rare","stickers":[{"floor_url":"xrp-market.html","id":"i-love-zombies","img":null,"issuer":"rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf","name":"I Love Zombies","taxon":6}],"title":"Rare"},{"blurb":"The daily drop stickers and the hidden stamps, earned on the site. These live on this device for now.","id":"common","stickers":[],"title":"Common"}],"sparkle_at":10,"updated":"2026-12-02"}
+{
+  "coming_soon": [
+    {
+      "id": "natterers",
+      "name": "Nattering Natterers",
+      "note": "XRP taxon being confirmed."
+    },
+    {
+      "id": "hordes-taco",
+      "name": "Horde's Taco",
+      "note": "Taxon and issuer being confirmed. Floor on LadyCafe, 2 XRP."
+    },
+    {
+      "id": "flip-the-bird",
+      "name": "Flip the Bird",
+      "note": "Taxon and issuer being confirmed. Byron to send the link."
+    }
+  ],
+  "note": "Sticker Book view config. XRP first. A sticker is earned by HOLDING the NFT, so the book is a live view of the linked wallet, not a server record. issuer+taxon is the on-chain key. Stickers with no taxon are not verified yet and are listed under coming_soon, not rendered as slots.",
+  "rarities": [
+    {
+      "blurb": "1-of-1s you hold. Each one is its own sticker, pulled from the chain.",
+      "id": "ultimate",
+      "stickers": [
+        {
+          "floor_url": "xrp-market.html",
+          "id": "horde-1of1",
+          "img": null,
+          "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+          "kind": "per-token",
+          "name": "The Horde 1-of-1",
+          "taxon": 1
+        }
+      ],
+      "title": "Ultimate"
+    },
+    {
+      "blurb": "The small-edition drops you hold.",
+      "id": "super-rare",
+      "stickers": [
+        {
+          "floor_url": "xrp-market.html",
+          "id": "faces",
+          "img": null,
+          "issuer": "rnVwvg7GmJr2DJWXwWKTFHsox1FqcDwney",
+          "name": "Faces of the Horde",
+          "taxon": 66601
+        },
+        {
+          "floor_url": "minion-001.html",
+          "id": "minion-001",
+          "img": "https://gateway.pinata.cloud/ipfs/QmcDJGqjMW3K2mvyi3iekYwP4W7zWS6Pbq8EcBjBzvhEL9",
+          "issuer": "rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH",
+          "name": "Minion 001, Axe Ready",
+          "taxon": 66609
+        },
+        {
+          "floor_url": "growth-from-death.html",
+          "id": "growth-from-death",
+          "img": "https://gateway.pinata.cloud/ipfs/QmRLYs8F2yzDda6vJ4JsQ9puSdDnkt6YUx6c6onCwPJBrf",
+          "issuer": "rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH",
+          "name": "Growth From Death",
+          "taxon": 66610
+        },
+        {
+          "floor_url": "rising-sun.html",
+          "id": "rising-sun",
+          "img": "https://gateway.pinata.cloud/ipfs/QmX6QLZkRowkvradVDpAvY7akd9bxfQ49qu9kAkt4wHmCN",
+          "issuer": "rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH",
+          "name": "Horde of the Rising Sun",
+          "taxon": 66611
+        },
+        {
+          "floor_url": "mogging.html",
+          "id": "mogging",
+          "img": "https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ",
+          "issuer": "rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH",
+          "name": "Mogging",
+          "taxon": 66612
+        },
+        {
+          "floor_url": "zombie-cat-cluster.html",
+          "id": "zombie-cat-cluster",
+          "img": "https://gateway.pinata.cloud/ipfs/Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp",
+          "issuer": "rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH",
+          "name": "Zombie Cat Cluster",
+          "taxon": 66615
+        }
+      ],
+      "title": "Super Rare"
+    },
+    {
+      "blurb": "The older collections. Don't have one and it shows an ugly mark. Tap it to buy the floor piece and cover it up.",
+      "id": "rare",
+      "stickers": [
+        {
+          "floor_url": "xrp-market.html",
+          "id": "i-love-zombies",
+          "img": null,
+          "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+          "name": "I Love Zombies",
+          "taxon": 6
+        }
+      ],
+      "title": "Rare"
+    },
+    {
+      "blurb": "The daily drop stickers and the hidden stamps, earned on the site. These live on this device for now.",
+      "id": "common",
+      "stickers": [],
+      "title": "Common"
+    }
+  ],
+  "sparkle_at": 10,
+  "updated": "2026-12-02"
+}

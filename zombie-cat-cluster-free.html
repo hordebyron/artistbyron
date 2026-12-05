@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Zombie Cat Cluster FREE claim page (v1).
+     One free piece per REGISTERED member, their pick of chain (XRP, WAX or
+     Base). The registry is public.zombie_cat_cluster_free_claims, keyed by
+     profile_no: one row per member, ever. This page checks the table first;
+     if the member already claimed on any chain, it says so and stops.
+     If not, it writes the claim row and the minions mint the piece:
+     XRP arrives as a free offer to accept in Xaman, WAX and Base mint
+     straight to the wallet. Solana has no free leg yet. -->
+<title>Zombie Cat Cluster - claim your free one</title>
+<meta name="description" content="Registered Horde members get one free Zombie Cat Cluster, their pick of XRP, WAX or Base. One per member, from the same 20 editions.">
+<link rel="stylesheet" href="style.css?v=423">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<main class="wrap">
+  <h1 id="pay-name">Zombie Cat Cluster</h1>
+  <p id="pay-blurb">Your free one, as a registered Horde member. One per member, your pick of chain. Once you pick one, that is your free one.</p>
+
+  <section class="card">
+    <a href="zombie-cat-cluster.html"><img src="https://gateway.pinata.cloud/ipfs/Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp" data-cid="Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp" data-step="0" alt="Zombie Cat Cluster, ink on paper" style="width:100%;max-width:520px;display:block;margin:0 auto;" onerror="imgFallback(this)"></a>
+    <p id="pay-info"><strong>Chain:</strong> <span id="info-chain"></span><br>
+    <strong>Price:</strong> Free, for registered members<br>
+    <strong>Limit:</strong> 1 free per member, 20 total across all chains<br>
+    <strong>Opens:</strong> 2:00 PM, Saturday 5 December 2026</p>
+    <p class="small" id="chain-note"></p>
+  </section>
+
+  <section class="card" id="claim-card">
+    <h2>Claim your free one</h2>
+    <p class="small">Your piece goes straight to the wallet on your profile. Nothing to type.</p>
+    <p id="addr-line" hidden>Going to your <span id="addr-label2">wallet</span> account: <b id="addr-shown"></b></p>
+    <p id="addr-edit"><label for="buyer-addr">Your <span id="addr-label">wallet</span> address</label><br>
+    <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="" style="width:100%;max-width:520px;"></p>
+    <p><button class="btn" type="button" id="claim-btn">Claim my free one</button></p>
+    <p class="small">We never hold your keys and we can't access your wallet. This site only triggers the mint. You stay in control.</p>
+    <p class="small" id="claim-status">Ready.</p>
+  </section>
+
+  <section class="card" id="done-card" hidden>
+    <h2 id="done-title">It is yours</h2>
+    <p id="done-info"></p>
+    <div id="xrp-accept" hidden>
+      <h3>One last tap: accept it in Xaman</h3>
+      <p>On XRP your piece waits as a free offer. It is not in your wallet until you accept it, and it will not show in your own NFT list yet, because you do not own it until you accept. Open Xaman, search this token ID, and tap Accept. It costs only the tiny transaction fee, and the offer never expires.</p>
+      <p><code id="xrp-token-id" style="word-break:break-all"></code></p>
+      <p><button class="btn" type="button" id="copy-token-btn">Copy token ID</button>
+      <a class="btn" id="xrp-offers-link" href="#" target="_blank" rel="noopener">See the offer</a></p>
+      <p class="small" id="copy-token-status"></p>
+    </div>
+    <p><a href="zombie-cat-cluster.html">&larr; Back to Zombie Cat Cluster</a></p>
+  </section>
+
+  <p class="small"><a href="zombie-cat-cluster.html">&larr; Back to Zombie Cat Cluster</a> · If your piece has not arrived in about 10 minutes, let the minions know on <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord</a>.</p>
+</main>
+<footer class="foot"><div class="wrap small">
+  <p>Artist Byron · Morden, Manitoba · <a href="https://ko-fi.com/artistbyron" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Discord, The House of the Horde</a></p>
+<p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<script>
+/* Pinata-first image fallback (same pattern as wax-gallery.html): if the
+   Pinata gateway does not answer, try Filebase, then ipfs.io, then the
+   red H. */
+function imgFallback(im){
+  var cid = im.getAttribute('data-cid');
+  var step = parseInt(im.getAttribute('data-step') || '0', 10);
+  if (!cid) return;
+  if (step === 0) { im.setAttribute('data-step', '1'); im.src = 'https://ipfs.filebase.io/ipfs/' + cid; }
+  else if (step === 1) { im.setAttribute('data-step', '2'); im.src = 'https://ipfs.io/ipfs/' + cid; }
+  else { im.onerror = null; im.src = 'art/horde-h-black.png'; }
+}
+</script>
+<script>window.HORDE_FREE_CLAIM = { drop: 'zombie-cat-cluster', launch: '2026-12-05T14:00:00-05:00', freeOpen: true, endedText: '', pendingKey: 'zombie_cat_cluster_pending_claim' };</script>
+<script src="wallet-login.js?v=6"></script>
+<script src="wallet-login-qr.js?v=2"></script>
+<script src="free-claim.js?v=7"></script>
+<script>
+(function(){
+  var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
+  var known = false;
+  try { known = !!(localStorage.getItem('horde_profile') || localStorage.getItem('horde_registration')); } catch (e) {}
+  if (known) links.forEach(function(a){ a.textContent = 'My Profile'; a.href = 'profile.html'; });
+})();
+</script>
+</body>
+</html>
