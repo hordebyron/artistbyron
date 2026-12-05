@@ -6,7 +6,7 @@
 <!-- Minion 001 NoName (Axe Ready) pay page for XRP, Base and Solana: the buyer pays the Horde, then the minions mint the Minion to them. The chain and tier come from ?chain= and ?tier= in the address. Prices are fixed at setup from the live rate (27 Nov 2026), the same as the WAX drops. -->
 <title>Axe Ready - Minion 001 - pay</title>
 <meta name="description" content="Mint Minion 001 NoName, Axe Ready, with XRP, ETH or SOL. Members pay 0.53 XRP, 0.00029927 ETH or 0.0069 SOL, everyone else pays double. You pay, the minions mint your Minion to you.">
-<link rel="stylesheet" href="style.css?v=422">
+<link rel="stylesheet" href="style.css?v=424">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -304,7 +304,14 @@ async function payBase(){
     if (parseInt(chainId, 16) !== 8453) throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again. Nothing was spent.');
   }
   setStatus('Your wallet is asking you to approve sending ' + T.amount + ' ETH on Base.');
-  var accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+  // The wallet can sit silent forever if it is locked or not connected
+  // in this tab (0ddite, 5 Dec 2026: first tap did nothing at all).
+  // Never wait on it without a timeout, or the button sticks on
+  // "Paying…" with no message. 30s is plenty for an unlock.
+  var accounts = await Promise.race([
+    window.ethereum.request({ method: 'eth_requestAccounts' }),
+    new Promise(function(_res, rej){ setTimeout(function(){ rej(new Error('wallet did not answer')); }, 30000); })
+  ]);
   var from = accounts && accounts[0];
   if (!from) throw new Error('no account was shared');
   var baseline = null;
@@ -579,6 +586,9 @@ payBtn.addEventListener('click', async function(){
         showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
       }
       if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
+    } else if (msg === 'wallet did not answer') {
+      setStatus('Your wallet did not answer in this tab. Make sure your wallet is unlocked and connected to this site, then tap Pay again. Or scan the code below with your phone wallet.');
+      if (CHAIN === 'base') showBaseQr();
     } else if (msg.indexOf('Solana would not answer') === 0) {
       setStatus('Nothing was spent. ' + msg);
       showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
