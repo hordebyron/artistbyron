@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Book - Artist Byron</title>
 <meta name="description" content="Your sticker book, pulled live from your wallet. A dashboard of chapters and rarities with progress bars, tap one to open its binder, nine stickers a page. Hold the NFT and the sticker is yours. Miss one and the slot shows its number and a link to buy the floor piece.">
-<link rel="stylesheet" href="style.css?v=415">
+<link rel="stylesheet" href="style.css?v=429">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -275,6 +275,55 @@ function dashCard(title, owned, total, onOpen){
   return b;
 }
 var state = null;
+/* Super Rare auto-populate (5 Dec 2026): the small-edition drops live in
+   data/drops.json, so the binder builds its Super Rare list from the same
+   config the drops run on instead of a hand-kept list. Hand entries in
+   sticker-book.json win (custom floor pages, Faces on Byron's wallet);
+   any live drop with an XRP taxon not already listed is added from
+   drops.json, in taxon order, test drops excluded. A new drop appears
+   in the book with no edit here. If drops.json fails to load, the hand
+   list stands on its own. */
+var MUSE_XRP = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+function mergeDropsIntoSuperRare(cfg, drops){
+  var sr = null;
+  (cfg.rarities || []).forEach(function(r){ if (r.id === 'super-rare') sr = r; });
+  if (!sr) return;
+  var have = {};
+  (sr.stickers || []).forEach(function(s){ have[s.taxon] = true; });
+  (drops || []).forEach(function(d){
+    if (!d || d.test === true || d.xrp_taxon == null) return;
+    if (have[d.xrp_taxon]) return; /* Natterers shares Mogging's taxon: stays in coming_soon */
+    have[d.xrp_taxon] = true;
+    (sr.stickers = sr.stickers || []).push({
+      id: d.slug, name: d.title, taxon: d.xrp_taxon, issuer: MUSE_XRP,
+      img: d.art_cid ? 'https://gateway.pinata.cloud/ipfs/' + d.art_cid : null,
+      floor_url: 'drop.html?d=' + d.slug
+    });
+  });
+  sr.stickers.sort(function(a, b){ return (a.taxon || 0) - (b.taxon || 0); });
+}
+async function loadDropStickers(profileNo){
+  /* The member's claimed drop stickers: the current daily sticker plus
+     every past drop sticker, with owned flags from the server. Same
+     member-stickers action the profile page uses. Returns
+     { items: [{id,title,img}], ownedById: {id: true} } or null. */
+  try {
+    var rs = await Promise.all([
+      fetch('data/daily-sticker.json').then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch('data/sticker-drops.json').then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(SB_URL + '/functions/v1/daily-sticker-claim', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'member-stickers', profile_no: profileNo }) }).then(function(r){ return r.json(); }).catch(function(){ return null; })
+    ]);
+    var member = rs[2];
+    if (!member || !member.ok) return null;
+    var ownedById = {};
+    (member.stickers || []).forEach(function(s){ if (s && s.sticker_id) ownedById[s.sticker_id] = !!s.owned; });
+    var items = [];
+    var cur = rs[0];
+    if (cur && cur.sticker_id) items.push({ id: cur.sticker_id, title: cur.title || cur.sticker_id, img: cur.img });
+    ((rs[1] && rs[1].previous) || []).forEach(function(pr){ if (pr && pr.sticker_id) items.push({ id: pr.sticker_id, title: pr.title, img: pr.img }); });
+    return { items: items, ownedById: ownedById };
+  } catch (e) { return null; }
+}
 async function renderBook(){
   var btn = document.getElementById('view-btn');
   var refresh = document.getElementById('refresh-btn');
@@ -295,6 +344,13 @@ async function renderBook(){
     step = 'the book setup';
     var cfgR = await fetch('data/sticker-book.json');
     var cfg = await cfgR.json();
+    try {
+      var dropsR = await fetch('data/drops.json?v=' + Date.now());
+      var drops = await dropsR.json();
+      mergeDropsIntoSuperRare(cfg, drops.drops || []);
+    } catch (e) { /* drops.json unreadable: the hand list stands */ }
+    var profileNo = (s && s.profile_no != null) ? s.profile_no : (me.profile && me.profile.profile_no);
+    var dropStickers = (profileNo != null) ? await loadDropStickers(profileNo) : null;
     var waxChR = await fetch('data/wax-chapters.json');
     var waxCh = await waxChR.json();
     var sparkleAt = cfg.sparkle_at || 10;
@@ -327,7 +383,7 @@ async function renderBook(){
         }
       });
     }
-    state = { cfg: cfg, waxCh: waxCh, sparkleAt: sparkleAt, byKey: byKey, nfts: nfts, xrp: xrp, wax: wax, waxHeld: waxHeld, waxHeldByChapter: waxHeldByChapter };
+    state = { cfg: cfg, waxCh: waxCh, sparkleAt: sparkleAt, byKey: byKey, nfts: nfts, xrp: xrp, wax: wax, waxHeld: waxHeld, waxHeldByChapter: waxHeldByChapter, dropStickers: dropStickers };
     renderDashboard();
     book.hidden = false;
     var bits = [];
@@ -376,6 +432,11 @@ function renderDashboard(){
         total = 27;
         Object.keys(stamps).forEach(function(k){ if (Number(stamps[k]) > 0) owned++; });
       } catch (e) { owned = 0; total = 27; }
+      var ds = state.dropStickers;
+      if (ds && ds.items) {
+        total += ds.items.length;
+        ds.items.forEach(function(it){ if (ds.ownedById[it.id]) owned++; });
+      }
     } else {
       (rar.stickers || []).forEach(function(st){
         var key = st.issuer + ':' + st.taxon;
@@ -459,6 +520,15 @@ async function openXrpBinder(rar){
   var book = document.getElementById('book');
   var slots = [];
   if (rar.id === 'common') {
+    var ds = state.dropStickers;
+    var num = 0;
+    if (ds && ds.items) {
+      ds.items.forEach(function(it){
+        num++;
+        if (ds.ownedById[it.id]) slots.push({ missing: false, img: it.img, name: it.title, count: 1, sparkle: false });
+        else slots.push({ missing: true, num: num, name: it.title, floor: 'sticker-drops.html' });
+      });
+    }
     var stampsR = await fetch('data/stamps.json');
     var stamps = (await stampsR.json()).stamps || [];
     var have = {};
@@ -466,7 +536,7 @@ async function openXrpBinder(rar){
     stamps.forEach(function(st, i){
       var n = Number(have[st.id]) || 0;
       if (n > 0) slots.push({ missing: false, img: st.img, name: st.title, count: n, sparkle: n >= state.sparkleAt });
-      else slots.push({ missing: true, num: i + 1, name: st.title, floor: 'sticker-drops.html' });
+      else slots.push({ missing: true, num: num + i + 1, name: st.title, floor: 'sticker-drops.html' });
     });
     renderBinder(book, rar.title, rar.blurb || '', slots, renderDashboard);
     return;
