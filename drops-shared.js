@@ -184,8 +184,16 @@
   function mergeDrops(cfgDrops, wax, xrp, nowMs) {
     var out = [], seen = {}, cfgSlugs = {};
     (cfgDrops || []).forEach(function (d) {
+      /* Claim the slug for every real config drop BEFORE the live check:
+         a future drop hidden by the display gate must hide its legacy
+         twin too. Otherwise the gated-out config row returns early
+         without claiming the slug, and the ungated legacy row in
+         wax-drops.json / xrp-drops.json leaks the drop into the list
+         (seen live 5 Dec 2026: You Will SMILE! 7th on new-drops, 20h
+         before launch). Sold-out and test drops do NOT claim early, so
+         a sold-out drop still shows through its legacy row as before. */
+      if (d && !d.test && d.status !== 'soldout') cfgSlugs[d.slug] = true;
       if (!isLive(d, nowMs)) return;
-      cfgSlugs[d.slug] = true;
       var row = toNewDrop(d);
       if (!seen[row.claim_url]) { seen[row.claim_url] = true; out.push(row); }
     });

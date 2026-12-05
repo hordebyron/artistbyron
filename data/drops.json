@@ -11,7 +11,7 @@
       "medium": "ink on paper",
       "prices": {
         "dhc": 1900,
-        "eth": 0.00061,
+        "eth": 0.0006,
         "horde": 28000000,
         "sol": 0.0136,
         "wax": 300,
@@ -19,7 +19,7 @@
       },
       "prices_doubled": {
         "dhc": 3800,
-        "eth": 0.00122,
+        "eth": 0.0012,
         "horde": 56000000,
         "sol": 0.0272,
         "wax": 600,
