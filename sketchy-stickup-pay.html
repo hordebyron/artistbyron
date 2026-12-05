@@ -6,7 +6,7 @@
 <!-- Sketchy Stickup pay page for XRP, Base and Solana: the buyer pays the Horde, then the minions mint the piece to them. The chain comes from ?chain= in the address. One price per chain, anyone can buy. Prices are fixed at setup from the live rate (4 Dec 2026), the same as the WAX drops. -->
 <title>Sketchy Stickup - pay</title>
 <meta name="description" content="Get Sketchy Stickup, ink on paper, with XRP, ETH or SOL. 1.05 XRP, 0.0006 ETH or 0.0136 SOL. You pay, the minions mint your piece to you.">
-<link rel="stylesheet" href="style.css?v=397">
+<link rel="stylesheet" href="style.css?v=422">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -35,6 +35,11 @@
       <a class="btn" id="xrp-offers-link" href="#" target="_blank" rel="noopener">See the offer</a></p>
       <p class="small" id="copy-token-status"></p>
     </div>
+    <div id="base-minted" hidden>
+      <h3>Your piece is minted</h3>
+      <p id="base-minted-text">Your new piece is in your wallet.</p>
+      <p><a class="btn" id="base-minted-link" href="#" target="_blank" rel="noopener">See it on Basescan</a></p>
+    </div>
   </section>
 
   <section class="card" id="pay-card">
@@ -45,6 +50,11 @@
       <p><strong>Or scan with your phone wallet</strong> (Phantom, Solflare, or any Solana wallet). Point your wallet at this code and approve the payment, then copy the payment details below and paste them in #general on the Horde Discord.</p>
       <p id="sol-qr-img"></p>
       <p class="small" id="sol-qr-link-row"><a id="sol-qr-link" href="#">Open in your wallet</a></p>
+    </div>
+    <div id="base-qr" hidden>
+      <p><strong>Or scan with your phone wallet</strong> (MetaMask, Phantom, or any Base wallet). Point your wallet at this code and approve the payment. The address, the amount, and the drop code are already filled in, and your piece mints automatically within a few minutes.</p>
+      <p id="base-qr-img"></p>
+      <p class="small" id="base-qr-link-row"><a id="base-qr-link" href="#">Open in your wallet</a></p>
     </div>
     <div id="tell-minions" hidden>
       <p><strong id="tell-minions-heading">Paid. Now let the minions know so your piece gets minted.</strong></p>
@@ -106,6 +116,10 @@ var PAY_CONFIGS = {
 };
 var LAUNCH = new Date('2026-12-04T14:00:00-05:00').getTime();
 var MINIONS_MAIL = 'hordemuse@muse.ai';
+var BASE_RPCS = ['https://mainnet.base.org', 'https://1rpc.io/base', 'https://base.meowrpc.com'];
+var BASE_NFT = '0x08C62d76fD4297715AEda1ef6EADf1A916978d11';
+var BASE_TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+var BASE_MINT_NOUN = 'piece';
 var params = new URLSearchParams(location.search);
 var CHAIN = (params.get('chain') || '').toLowerCase();
 var TIER = 'public'; // Sketchy Stickup has one price per chain, no member tier.
@@ -285,14 +299,19 @@ function pollXrpMint(addr){
     } catch (e) { /* keep polling */ }
   }, 30000);
 }
-function showPaid(txHash, fromAddr){
+function showPaid(txHash, fromAddr, payBlockHex, baseline){
   setResult('<strong>Paid.</strong> Payment: <span style="word-break:break-all">' + esc(txHash) + '</span><br>From: <span style="word-break:break-all">' + esc(fromAddr) + '</span>');
-  showTellMinions(txHash, fromAddr);
-  if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
+  if (CHAIN === 'base') {
+    setStatus('Payment sent. Your piece is minting now, give it a few minutes. This page will show it when it lands in your wallet.');
+    pollBaseMint(txHash, fromAddr, payBlockHex, baseline);
+  } else {
+    showTellMinions(txHash, fromAddr);
+    if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
   if (CHAIN === 'xrp' && fromAddr && fromAddr.charAt(0) === 'r') pollXrpMint(fromAddr);
+  setStatus(CHAIN === 'xrp' ? 'Payment sent. Your piece is minted automatically within a few minutes, then watch for the free offer in your wallet and accept it.' : 'Payment sent. Copy the details below and paste them in #general on the Horde Discord so your piece gets minted to ' + fromAddr + '.');
+  }
   payBtn.disabled = true;
   payBtn.textContent = 'Paid';
-  setStatus(CHAIN === 'xrp' ? 'Payment sent. Your piece is minted automatically within a few minutes, then watch for the free offer in your wallet and accept it.' : 'Payment sent. Copy the details below and paste them in #general on the Horde Discord so your piece gets minted to ' + fromAddr + '.');
 }
 async function payXrp(){
   var kit = await getXrpKit();
@@ -345,8 +364,12 @@ async function payBase(){
   var accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
   var from = accounts && accounts[0];
   if (!from) throw new Error('no account was shared');
+  var baseline = null;
+  var payBlock = null;
+  try { baseline = await baseBalanceOf(from); } catch (e) { baseline = null; }
+  try { payBlock = await baseRpc('eth_blockNumber', []); } catch (e) { payBlock = null; }
   var txHash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: from, to: C.payTo, value: '0x' + BigInt(T.wei).toString(16), data: '0x' + hexEncode(C.memo) }] });
-  showPaid(txHash, from);
+  showPaid(txHash, from, payBlock, baseline);
 }
 function solPayUri(){
   return 'solana:' + C.payTo + '?amount=' + T.amount + '&label=' + encodeURIComponent('Artist Byron') + '&message=' + encodeURIComponent('Sketchy Stickup') + '&memo=' + encodeURIComponent('SKETCHY-STICKUP');
@@ -374,6 +397,99 @@ function showSolQr(){
       slot.appendChild(img);
     });
   }
+}
+/* --- Base one-click (5 Dec 2026): after a Base payment the page watches
+   the chain for the mint landing in the buyer's wallet (balanceOf first,
+   Transfer logs for the token ID) and only falls back to a Discord post
+   after 10 minutes with nothing showing. The QR covers buyers with no
+   wallet on this device: address, amount and drop code prefilled. --- */
+function basePayUri(){
+  return 'ethereum:' + C.payTo + '?value=' + T.wei + '&data=0x' + hexEncode(C.memo);
+}
+function showBaseQr(){
+  var box = document.getElementById('base-qr');
+  if (!box) return;
+  box.hidden = false;
+  var uri = basePayUri();
+  var link = document.getElementById('base-qr-link');
+  var linkRow = document.getElementById('base-qr-link-row');
+  var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (link) link.href = uri;
+  if (linkRow) linkRow.hidden = !isMobile;
+  var slot = document.getElementById('base-qr-img');
+  if (slot && !slot.firstChild) {
+    makeQrImg(uri).then(function(img){ img.alt = 'Scan to pay with Base'; slot.appendChild(img); }).catch(function(){});
+  }
+}
+async function baseRpc(method, params){
+  var lastErr = null;
+  for (var i = 0; i < BASE_RPCS.length; i++) {
+    try {
+      var r = await fetch(BASE_RPCS[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) });
+      if (!r.ok) throw new Error('rpc ' + r.status);
+      var j = await r.json();
+      if (j.error) throw new Error('rpc ' + JSON.stringify(j.error));
+      return j.result;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('Base would not answer');
+}
+function baseBalanceOf(addr){
+  var data = '0x70a08231' + '000000000000000000000000' + addr.slice(2).toLowerCase();
+  return baseRpc('eth_call', [{ to: BASE_NFT, data: data }, 'latest']).then(function(hex){ return parseInt(hex, 16); });
+}
+function findBaseToken(addr, fromBlockHex){
+  if (!fromBlockHex) return Promise.resolve(null);
+  var padded = '0x000000000000000000000000' + addr.slice(2).toLowerCase();
+  return baseRpc('eth_getLogs', [{ address: BASE_NFT, fromBlock: fromBlockHex, toBlock: 'latest', topics: [BASE_TRANSFER_TOPIC, null, padded] }]).then(function(logs){
+    if (!logs || !logs.length) return null;
+    var last = logs[logs.length - 1];
+    return parseInt(last.topics[3], 16);
+  });
+}
+var baseMintTimer = null;
+var baseMintTries = 0;
+function showBaseMinted(tokenId, addr){
+  var panel = document.getElementById('base-minted');
+  if (!panel) return;
+  var text = document.getElementById('base-minted-text');
+  if (text) text.textContent = tokenId ? 'Your new ' + BASE_MINT_NOUN + ' is in your wallet. Token #' + tokenId + ' on Base.' : 'Your new ' + BASE_MINT_NOUN + ' is in your wallet.';
+  var link = document.getElementById('base-minted-link');
+  if (link) link.href = tokenId ? 'https://basescan.org/token/' + BASE_NFT + '?a=' + tokenId : 'https://basescan.org/token/' + BASE_NFT + '?a=' + addr;
+  panel.hidden = false;
+}
+function pollBaseMint(txHash, fromAddr, payBlockHex, baseline){
+  if (baseMintTimer) clearInterval(baseMintTimer);
+  baseMintTries = 0;
+  baseMintTimer = setInterval(async function(){
+    baseMintTries++;
+    if (baseMintTries > 20) {
+      clearInterval(baseMintTimer); baseMintTimer = null;
+      setStatus('Paid, but nothing showed in your wallet after 10 minutes. Paste the details below in #general on Discord or email them, and the minions will look into it.');
+      showTellMinions(txHash, fromAddr);
+      return;
+    }
+    try {
+      var minted = false;
+      var tokenId = null;
+      if (baseline !== null && baseline !== undefined) {
+        var bal = await baseBalanceOf(fromAddr);
+        if (bal > baseline) minted = true;
+      }
+      if (!minted) {
+        tokenId = await findBaseToken(fromAddr, payBlockHex);
+        if (tokenId !== null && tokenId !== undefined) minted = true;
+      }
+      if (minted) {
+        clearInterval(baseMintTimer); baseMintTimer = null;
+        if (tokenId === null || tokenId === undefined) {
+          try { tokenId = await findBaseToken(fromAddr, payBlockHex); } catch (e) { tokenId = null; }
+        }
+        showBaseMinted(tokenId, fromAddr);
+        setStatus('Minted. Your ' + BASE_MINT_NOUN + ' is in your wallet.');
+      }
+    } catch (e) { /* an RPC hiccup is not a failure, keep waiting */ }
+  }, 30000);
 }
 var SOL_BLOCKHASH_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/solana-blockhash';
 var SB_ANON_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
@@ -456,8 +572,9 @@ function init(){
   document.getElementById('info-price').textContent = T.amount + ' ' + C.symbol + (TIER === 'member' ? ' (member)' : ' (everyone)');
   document.getElementById('info-payto').textContent = C.payTo;
   var walletName = CHAIN === 'xrp' ? 'Xaman or Joey' : CHAIN === 'base' ? 'your Base wallet (MetaMask, Phantom, or any EVM wallet)' : 'Phantom';
-  payHow.textContent = 'Tap Pay and approve it in ' + walletName + '. ' + (CHAIN === 'xrp' ? 'The amount, the address, and the note SKETCHY-STICKUP are already filled in. After you pay, your piece is minted automatically within a few minutes, then accept the free offer in your wallet.' : 'After you pay, copy the payment details below and paste them in #general on the Horde Discord so your piece gets minted to your address.');
+  payHow.textContent = 'Tap Pay and approve it in ' + walletName + '. ' + (CHAIN === 'xrp' ? 'The amount, the address, and the note SKETCHY-STICKUP are already filled in. After you pay, your piece is minted automatically within a few minutes, then accept the free offer in your wallet.' : CHAIN === 'base' ? 'The amount and the address are already filled in. After you pay, your piece mints automatically within a few minutes and this page will show it when it lands.' : 'After you pay, copy the payment details below and paste them in #general on the Horde Discord so your piece gets minted to your address.');
   if (CHAIN === 'xrp') manualNote.textContent = 'No wallet on this device? Send the exact amount above to the address above yourself, with the note SKETCHY-STICKUP. Your piece is minted automatically within a few minutes, then accept the free offer in your wallet.';
+  if (CHAIN === 'base') manualNote.textContent = 'No wallet on this device? Scan the code below with your phone wallet, or send the exact amount above to the address above yourself. Your piece mints automatically within a few minutes.';
   if (TIER === 'member' && !isMember()) {
     setStatus('The member price is for registered Horde members only. Register first, then come back, or pay the everyone price of $1.');
     payBtn.disabled = true;
@@ -476,6 +593,7 @@ function init(){
   payBtn.textContent = 'Pay ' + T.amount + ' ' + C.symbol;
   manualNote.hidden = false;
   if (CHAIN === 'sol') showSolQr();
+  if (CHAIN === 'base') showBaseQr();
 }
 payBtn.addEventListener('click', async function(){
   if (payBtn.disabled) return;
@@ -489,8 +607,13 @@ payBtn.addEventListener('click', async function(){
   } catch (e) {
     var msg = (e && e.message) || 'the payment did not go through';
     if (msg === 'no wallet on this device' || msg === 'the wallet tools could not load' || msg === 'the Solana tools could not load') {
-      setStatus(CHAIN === 'xrp' ? 'No wallet was found on this device. Send the amount above yourself, with the note SKETCHY-STICKUP. Your piece is minted automatically within a few minutes.' : 'No wallet was found on this device. Send the amount above yourself, then copy the payment details below and paste them in #general on the Horde Discord.');
-      showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
+      if (CHAIN === 'base') {
+        setStatus('No wallet was found on this device. Scan the code below with your phone wallet, or send the amount above yourself. Your piece mints automatically within a few minutes.');
+        showBaseQr();
+      } else {
+        setStatus(CHAIN === 'xrp' ? 'No wallet was found on this device. Send the amount above yourself, with the note SKETCHY-STICKUP. Your piece is minted automatically within a few minutes.' : 'No wallet was found on this device. Send the amount above yourself, then copy the payment details below and paste them in #general on the Horde Discord.');
+        showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
+      }
       if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
     } else if (msg.indexOf('Solana would not answer') === 0) {
       setStatus('Nothing was spent. ' + msg);
