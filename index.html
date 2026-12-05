@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=397">
+<link rel="stylesheet" href="style.css?v=411">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
 <main class="wrap">
 
 <div id="first-visit-notice" role="note">
-  <span class="fv-text"><b>First time here?</b> Join the Horde, it is free. Register and you are entered to win a Horde Reward, first 100 only.</span>
+  <span class="fv-text"><b>First time here?</b> Join the Horde, it is free. Register and you are entered to win a Horde Reward, first 100 only. <span class="horde-count-joined">31</span> have joined, <span class="horde-count-left">69</span> spots left.</span>
   <span class="fv-actions">
     <a class="btn" href="register.html">Register free</a>
     <button class="fv-dismiss" type="button" id="first-visit-dismiss" aria-label="Dismiss">&times;</button>
@@ -106,7 +106,7 @@
   </div>
 </section>
 
-<p class="announce">The first 100 people to sign up and register are entered to win a Horde Reward. <a href="register.html">Register free</a></p>
+<p class="announce">The first 100 people to sign up and register are entered to win a Horde Reward. <span class="horde-count-joined">31</span> have joined so far, <span class="horde-count-left">69</span> spots left. <a href="register.html">Register free</a></p>
 <div class="doors">
   <a class="door" href="gallery.html" style="--door-img:url(art/gallery/blue-eyes-scruffy-cat.jpg)">
     <span class="door-label"><b>The Gallery</b><span class="door-go">Enter the Gallery &rarr;</span></span>
@@ -323,8 +323,25 @@
    2:00 PM Byron time). Ticks every second, switches automatically, no reload.
    The free count paints from the sticker function (daily-sticker-claim status). */
 (function(){
-  var launch = new Date('2026-12-04T14:00:00-05:00').getTime();
+  var launchISO = '2026-12-04T14:00:00-05:00';
+  var launch = new Date(launchISO).getTime();
   var end = new Date('2026-12-07T14:00:00-05:00').getTime();
+  var editions = 20;
+  /* Byron's clock is UTC-5 fixed (same rule as the drop hero's fmtOpen):
+     read the hour straight out of the ISO, never format through
+     America/Chicago (a 2:00 PM launch prints 1:00 PM there). */
+  function fmtOpen(iso){
+    try {
+      var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
+      if (!m) return '';
+      var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12, 0, 0));
+      var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()];
+      var h24 = +m[4];
+      var ap = h24 >= 12 ? 'PM' : 'AM';
+      var h12 = h24 % 12; if (h12 === 0) h12 = 12;
+      return wd + ' ' + h12 + ':' + m[5] + ' ' + ap;
+    } catch (e) { return ''; }
+  }
   var label = document.getElementById('sticker-timer-label');
   var digits = document.getElementById('sticker-timer-digits');
   var h = document.getElementById('sticker-t-h');
@@ -347,7 +364,10 @@
       return;
     }
     if (label) label.textContent = phase === 'opens' ? 'Opens in' : 'Free ends in';
-    if (note) note.style.display = phase === 'opens' ? '' : 'none';
+    if (note) {
+      note.style.display = phase === 'opens' ? '' : 'none';
+      if (phase === 'opens') { var o = fmtOpen(launchISO); if (o) note.innerHTML = '<strong>Opens ' + o + '.</strong>'; }
+    }
     var diff = Math.floor((target - now) / 1000);
     var hh = Math.floor(diff / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
     if (h) h.textContent = hh;
@@ -356,6 +376,30 @@
   }
   tick();
   setInterval(tick, 1000);
+  /* Sticker hero reads data/daily-sticker.json so the next drop paints
+     itself: same art/title/medium as the drop, launch from launched_at,
+     free window 72h from launch. The hardcoded Sketchy values above stay
+     as the paint-before-fetch fallback if the JSON fails to load. */
+  var hero = document.getElementById('sticker-hero');
+  fetch('data/daily-sticker.json?t=' + Date.now())
+    .then(function(r){ if (!r.ok) throw new Error('daily-sticker.json not available'); return r.json(); })
+    .then(function(d){
+      if (!d || !d.launched_at) return;
+      if (hero) {
+        var imgEl = hero.querySelector('.conq-art');
+        if (imgEl && d.img) { imgEl.src = d.img; imgEl.alt = (d.title || '') + ', ' + (d.medium || ''); }
+        var t = hero.querySelector('.conq-title');
+        if (t && d.title) t.textContent = d.title;
+        var sub = hero.querySelector('.conq-sub');
+        if (sub && d.medium) sub.textContent = d.medium;
+      }
+      launchISO = d.launched_at;
+      launch = new Date(d.launched_at).getTime();
+      end = launch + 72 * 3600 * 1000;
+      if (d.editions) editions = d.editions;
+      tick();
+    })
+    .catch(function(){});
   var c = document.getElementById('sticker-count');
   var bar = document.getElementById('sticker-bar-fill');
   if (c) {
@@ -371,9 +415,9 @@
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (d && typeof d.claimed === 'number') {
-          var left = Math.max(0, 20 - d.claimed);
-          c.innerHTML = '<b>' + left + '</b> FREE LEFT &middot; ' + d.claimed + ' of 20 claimed';
-          if (bar) bar.style.width = Math.min(100, d.claimed / 20 * 100) + '%';
+          var left = Math.max(0, editions - d.claimed);
+          c.innerHTML = '<b>' + left + '</b> FREE LEFT &middot; ' + d.claimed + ' of ' + editions + ' claimed';
+          if (bar) bar.style.width = Math.min(100, d.claimed / editions * 100) + '%';
         }
       })
       .catch(function(){});
@@ -381,68 +425,141 @@
 })();
 </script>
 
+<script src="drops-shared.js?v=1"></script>
 <script>
-/* Sketchy Stickup drop: two-phase countdown (Byron, 3 Dec 2026). Before the 2:00 PM
-   launch it says OPENS IN counting to launch; after launch it says FREE ENDS
-   IN counting to the end of the 24h free window (Sat 5 Dec 2026, 2:00 PM Byron
-   time). Ticks every second, switches automatically, no reload. The minted
-   count, chain breakdown and progress bar paint from
-   data/sketchy-stickup-counter.json. Only runs for the drop hero, which the
-   crypto gate shows to wallet visitors. */
+/* Drop hero: reads data/drops.json and shows the newest live drop (status
+   free or paid, not sold out). Same two-phase countdown as before: OPENS IN
+   before free_launch, FREE ENDS IN during the free window, from the config
+   dates. Ticks every second, switches automatically, no reload. The minted
+   count, chain breakdown and progress bar paint from the drop's counter_file
+   in the config. Only runs for the drop hero, which the crypto gate shows
+   to wallet visitors. If drops.json fails to load, the hero falls back to
+   the Sketchy Stickup values below, so it never goes blank. If no live drop
+   exists, the hero hides. The sticker hero is untouched: it has its own
+   script and its own flow. */
 (function(){
-  var launch = new Date('2026-12-04T14:00:00-05:00').getTime();
-  var end = new Date('2026-12-05T14:00:00-05:00').getTime();
-  var label = document.getElementById('drop-timer-label');
-  var digits = document.getElementById('drop-timer-digits');
-  var h = document.getElementById('drop-t-h');
-  var m = document.getElementById('drop-t-m');
-  var s = document.getElementById('drop-t-s');
-  var note = document.getElementById('drop-note');
-  var done = false;
-  function pad2(n){ return (n < 10 ? '0' : '') + n; }
-  function tick(){
-    if (done) return;
-    var now = Date.now();
-    var target, phase;
-    if (now < launch) { target = launch; phase = 'opens'; }
-    else if (now < end) { target = end; phase = 'free'; }
-    else { phase = 'ended'; }
-    if (phase === 'ended') {
-      if (label) label.textContent = '';
-      if (digits) digits.textContent = 'Free window ended';
-      done = true;
-      return;
-    }
-    if (label) label.textContent = phase === 'opens' ? 'Opens in' : 'Free ends in';
-    if (note) note.innerHTML = phase === 'opens'
-      ? '<strong>Opens today at 2:00 PM.</strong> The button below goes live then.'
-      : 'Free for registered members, one free total, pick WAX, XRP or Base.';
-    var diff = Math.floor((target - now) / 1000);
-    var hh = Math.floor(diff / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
-    if (h) h.textContent = hh;
-    if (m) m.textContent = pad2(mm);
-    if (s) s.textContent = pad2(ss);
+  var FALLBACK = {
+    slug: 'sketchy-stickup', title: 'Sketchy Stickup', medium: 'ink on paper',
+    art_cid: 'QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB',
+    status: 'free', supply: 20,
+    free_launch: '2026-12-04T14:00:00-05:00',
+    free_end: '2026-12-05T14:00:00-05:00',
+    counter_file: 'data/sketchy-stickup-counter.json'
+  };
+  var hero = document.getElementById('drop-hero');
+  if (!hero) return;
+  /* Byron's clock is UTC-5 fixed, no daylight savings. Do NOT format with
+     America/Chicago (CST, UTC-6 in winter: a 2:00 PM launch prints 1:00 PM)
+     or America/Winnipeg (real browsers read it as UTC-6 too). The config
+     ISO already carries Byron's clock time, so read the hour and minute
+     straight out of it; the weekday comes from the calendar date at noon
+     UTC, which is never near midnight in -05:00. */
+  function fmtOpen(iso){
+    try {
+      var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
+      if (!m) return '';
+      var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12, 0, 0));
+      var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()];
+      var h24 = +m[4];
+      var ap = h24 >= 12 ? 'PM' : 'AM';
+      var h12 = h24 % 12; if (h12 === 0) h12 = 12;
+      return wd + ' ' + h12 + ':' + m[5] + ' ' + ap;
+    } catch (e) { return ''; }
   }
-  tick();
-  setInterval(tick, 1000);
-  var c = document.getElementById('drop-count');
-  var bar = document.getElementById('drop-bar-fill');
-  var br = document.getElementById('drop-breakdown');
-  if (c) {
-    fetch('data/sketchy-stickup-counter.json?t=' + Date.now())
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function applyDrop(d){
+    var url = (window.DropsShared ? DropsShared.claimUrl(d) : 'drop.html?d=' + d.slug);
+    var img = (window.DropsShared ? DropsShared.ipfsUrl(d.art_cid) : 'https://gateway.pinata.cloud/ipfs/' + d.art_cid);
+    var artLink = hero.querySelector('a');
+    if (artLink) artLink.href = url;
+    var artImg = hero.querySelector('.conq-art');
+    if (artImg) { artImg.src = img; artImg.alt = d.title + ', ' + (d.medium || ''); }
+    var title = hero.querySelector('.conq-title');
+    if (title) title.textContent = d.title;
+    var sub = hero.querySelector('.conq-sub');
+    if (sub) sub.textContent = d.medium || '';
+    var btn = hero.querySelector('.mg-claim');
+    if (btn) { btn.href = url; btn.textContent = 'Mint the ' + d.title; }
+    var badges = hero.querySelector('.badges');
+    if (badges) {
+      var b = '<span class="badge">' + d.supply + ' editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span>';
+      if (d.status === 'free') b += '<span class="badge">One free for members</span>';
+      b += '<span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span>';
+      badges.innerHTML = b;
+    }
+    startTimer(d);
+    loadCounter(d);
+  }
+  function startTimer(d){
+    var launch = new Date(d.free_launch).getTime();
+    var end = new Date(d.free_end).getTime();
+    var label = document.getElementById('drop-timer-label');
+    var digits = document.getElementById('drop-timer-digits');
+    var h = document.getElementById('drop-t-h');
+    var m = document.getElementById('drop-t-m');
+    var s = document.getElementById('drop-t-s');
+    var note = document.getElementById('drop-note');
+    var done = false;
+    function tick(){
+      if (done) return;
+      var now = Date.now();
+      var target, phase;
+      if (now < launch) { target = launch; phase = 'opens'; }
+      else if (now < end) { target = end; phase = 'free'; }
+      else { phase = 'ended'; }
+      if (phase === 'ended') {
+        if (label) label.textContent = '';
+        if (digits) digits.textContent = 'Free window ended';
+        done = true;
+        return;
+      }
+      if (label) label.textContent = phase === 'opens' ? 'Opens in' : 'Free ends in';
+      if (note) note.innerHTML = phase === 'opens'
+        ? '<strong>Opens ' + fmtOpen(d.free_launch) + '.</strong> The button below goes live then.'
+        : 'Free for registered members, one free total, pick WAX, XRP or Base.';
+      var diff = Math.floor((target - now) / 1000);
+      var hh = Math.floor(diff / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
+      if (h) h.textContent = hh;
+      if (m) m.textContent = pad2(mm);
+      if (s) s.textContent = pad2(ss);
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+  function loadCounter(d){
+    var c = document.getElementById('drop-count');
+    var bar = document.getElementById('drop-bar-fill');
+    var br = document.getElementById('drop-breakdown');
+    if (!c || !d.counter_file) return;
+    fetch(d.counter_file + '?t=' + Date.now())
       .then(function(r){ return r.json(); })
-      .then(function(d){
-        if (d && typeof d.total === 'number') {
-          c.textContent = d.total + ' of 20 minted';
-          if (bar) bar.style.width = Math.min(100, d.total / 20 * 100) + '%';
-          if (br) br.innerHTML = (d.wax || 0) + ' on WAX &middot; ' + (d.xrp || 0) + ' on XRP &middot; ' + (d.base || 0) + ' on Base &middot; ' + (d.solana || 0) + ' on Solana';
+      .then(function(dd){
+        if (dd && typeof dd.total === 'number') {
+          c.textContent = dd.total + ' of ' + d.supply + ' minted';
+          if (bar) bar.style.width = Math.min(100, dd.total / d.supply * 100) + '%';
+          if (br) br.innerHTML = (dd.wax || 0) + ' on WAX &middot; ' + (dd.xrp || 0) + ' on XRP &middot; ' + (dd.base || 0) + ' on Base &middot; ' + (dd.solana || 0) + ' on Solana';
         }
       })
       .catch(function(){});
   }
+  if (!window.DropsShared) { applyDrop(FALLBACK); return; }
+  var ctl = null;
+  try { ctl = new AbortController(); } catch (e) {}
+  var to = null;
+  if (ctl) to = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 8000);
+  fetch('data/drops.json?t=' + Date.now(), ctl ? { signal: ctl.signal } : {})
+    .then(function(r){ if (!r.ok) throw new Error('drops.json not available'); return r.json(); })
+    .then(function(cfg){
+      if (to) clearTimeout(to);
+      var drop = DropsShared.pickHero((cfg && cfg.drops) || []);
+      if (!drop) { hero.hidden = true; return; }
+      applyDrop(drop);
+    })
+    .catch(function(){ if (to) clearTimeout(to); applyDrop(FALLBACK); });
 })();
 </script>
 
+<script src="horde-count.js" defer></script>
 <script data-goatcounter="https://artistbyron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <div id="index-modal" class="mkt-modal" role="dialog" aria-modal="true" aria-label="Crate picture, enlarged">
   <div class="mkt-modal-box">
