@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Drops - Artist Byron</title>
 <meta name="description" content="Every drop has two doors. One for crypto, one for everyone else. The sticker is the same picture. Free for the first 20, then 50 cents after 72 hours.">
-<link rel="stylesheet" href="style.css?v=405">
+<link rel="stylesheet" href="style.css?v=409">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -17,6 +17,9 @@
 .st-door .st-door-kicker{margin:10px 0 0;font-weight:800;font-size:.85rem;letter-spacing:.18em;color:var(--gold)}
 .st-door h3{margin:.2em 0 .3em;font-size:1.6rem}
 .st-door .st-door-words{margin:.2em 0 .8em;font-size:1.02rem}
+/* Door split (Byron, 4 Dec 2026): each visitor sees one door, so the
+   grid collapses to a single column when the other door is hidden. */
+.st-doors.st-single{grid-template-columns:1fr}
 /* The claim card sits in the right-hand door, so it stacks image-on-top here. */
 #daily-sticker .ds-grid{grid-template-columns:1fr;gap:12px}
 #daily-sticker .ds-timer{font-weight:800;letter-spacing:.08em;color:var(--gold);margin:.2em 0}
@@ -51,7 +54,7 @@
 
   <section id="today-drop">
     <h2>Today's drop</h2>
-    <div class="st-doors">
+    <div class="st-doors" id="today-doors">
       <div class="card st-door" id="door-crypto">
         <img id="door-img" src="https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ" alt="Mogging, ink on paper">
         <p class="st-door-kicker">CRYPTO &middot; MINT THE NFT</p>
@@ -125,6 +128,38 @@
   var moreRow = document.getElementById('collection-more-row');
   var prevSection = document.getElementById('previous-section');
   var prevGrid = document.getElementById('previous-grid');
+  /* Door split (Byron, 4 Dec 2026): the sticker game is for non-crypto
+     people only. A logged-in member with a wallet on their profile sees
+     only the crypto door; everyone without a wallet sees only the
+     sticker door. Once you're in crypto there's no going back to the
+     sticker door. Same wallet check as the page's crypto-gate script:
+     wax or xrp non-empty on horde_profile / horde_registration.
+     Already-claimed stickers stay as a record; this only stops NEW
+     sticker claims by crypto members. Runs on every render, not just
+     on first load, so the page stays right if the session changes. */
+  function hasCryptoWallet() {
+    var w = null;
+    try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
+    if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
+    return !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
+  }
+  function applyDoorSplit() {
+    var crypto = document.getElementById('door-crypto');
+    var sticker = document.getElementById('daily-sticker');
+    var doors = document.getElementById('today-doors');
+    var wallet = hasCryptoWallet();
+    if (crypto) crypto.hidden = !wallet;
+    if (sticker) sticker.hidden = wallet;
+    if (doors) {
+      // The split always shows exactly one door, so the grid is always
+      // one column now. Toggle on the actual state, not the wallet flag,
+      // so a half-empty grid never comes back.
+      var oneDoor = (!!crypto && crypto.hidden) !== (!!sticker && sticker.hidden);
+      if (oneDoor) doors.classList.add('st-single');
+      else doors.classList.remove('st-single');
+    }
+  }
+  applyDoorSplit();
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   /* Artwork description: Info + Medium, same as the crypto side. Punctuate
      the join so an Info with no full stop still reads as two sentences. */
@@ -225,6 +260,8 @@
     if (cfg.title) document.getElementById('door-title').textContent = cfg.title;
     if (cfg.editions) document.getElementById('door-editions').textContent = cfg.editions + ' editions';
     if (cfg.drop_page) document.getElementById('door-link').href = cfg.drop_page;
+    /* Re-assert the door split on every render. */
+    applyDoorSplit();
     /* Previous stickers: past drops. They stay free until their 72 hours
        are up even after the next drop launches (Byron, 2 Dec 2026), then
        they are 50 cents. The live state (free left / sold out / owned)
@@ -286,6 +323,7 @@
       });
     }
     function renderPrevious() {
+      applyDoorSplit();
       prevGrid.innerHTML = '';
       if (!previous.length) { prevSection.hidden = true; return; }
       prevSection.hidden = false;
@@ -313,6 +351,11 @@
           row.style.margin = '6px 0 0';
           if (owned) {
             row.textContent = 'You got this sticker.';
+            wrap.appendChild(row);
+          } else if (hasCryptoWallet()) {
+            /* Crypto members do not play the sticker game (Byron, 4 Dec
+               2026): no Claim or Buy button on past stickers. The card
+               itself still shows, and "Yours" still shows when owned. */
           } else if (free) {
             if (loggedIn()) {
               var b = document.createElement('button');
@@ -324,6 +367,7 @@
               a.className = 'btn'; a.href = 'login.html?next=sticker-drops.html'; a.textContent = 'Log in to claim';
               row.appendChild(a);
             }
+            wrap.appendChild(row);
           } else {
             if (loggedIn()) {
               var b2 = document.createElement('button');
@@ -335,8 +379,8 @@
               a2.className = 'btn'; a2.href = 'login.html?next=sticker-drops.html'; a2.textContent = 'Log in to buy it for 50\u00a2';
               row.appendChild(a2);
             }
+            wrap.appendChild(row);
           }
-          wrap.appendChild(row);
         }
         prevGrid.appendChild(wrap);
       });
