@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=408">
+<link rel="stylesheet" href="style.css?v=412">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -47,15 +47,28 @@
 .eight-modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 .eight-modal .x{position:absolute;top:8px;right:12px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
 /* Stickers on a public profile (Byron, 4 Dec 2026): another member's
-   drop stickers, read-only. Same slots as the album. */
-.view-stickers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+   drop stickers, read-only. Same slots as the album. Bigger book
+   page (Byron, 4 Dec 2026): 3 columns, roomier tiles. */
+.view-stickers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .view-stickers-grid .slot{border-radius:12px;overflow:hidden;text-align:center}
 .view-stickers-grid .slot.found{border:1px solid var(--line);background:var(--panel);cursor:pointer;position:relative}
 .view-stickers-grid .slot.found img{width:100%;aspect-ratio:1;object-fit:contain;background:#e9e1cf;display:block}
-.view-stickers-grid .slot.found span{display:block;font-size:.85rem;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.view-stickers-grid .slot.missing{border:1px dashed var(--line);background:#221f1d;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;padding:8px}
-.view-stickers-grid .slot.missing .q{font-size:2rem;line-height:1}
-.view-stickers-grid .slot.missing span{font-size:.8rem;margin-top:6px}
+.view-stickers-grid .slot.found span{display:block;font-size:1rem;padding:10px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.view-stickers-grid .slot.missing{border:1px dashed var(--line);background:#221f1d;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;padding:12px}
+.view-stickers-grid .slot.missing .q{font-size:2.6rem;line-height:1}
+.view-stickers-grid .slot.missing span{font-size:1rem;margin-top:6px}
+@media (max-width:480px){
+  .view-stickers-grid{grid-template-columns:repeat(2,1fr)}
+}
+/* Sticker book help (Byron, 4 Dec 2026): the little "?" beside the
+   Stickers heading explains what the album is. */
+.view-stickers-head{display:flex;align-items:center;gap:10px;margin-top:22px}
+.view-stickers-head h2{margin:0}
+.view-stickers-help{width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--line);background:#221f1d;color:var(--ink);font-size:1rem;line-height:1;cursor:pointer;padding:0}
+.view-stickers-pop{margin-top:10px;background:#221f1d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);line-height:1.5;max-width:100%;box-sizing:border-box}
+/* Colouring Book is the big one on the profile (Byron, 4 Dec 2026):
+   solid button, larger than the other book links. */
+#book-colouring-link{font-size:1.05rem;padding:12px 18px}
 @media (max-width:480px){
   .eight-head{gap:12px}
   .eight-shield{width:118px;height:143px}
@@ -147,9 +160,13 @@
     <div class="eight-show" id="view-show-slots"></div>
     <p class="small" id="view-show-note"></p>
     <p id="view-fanart" hidden><a class="btn ghost" href="fan-art.html">Submit your fan art</a></p>
-    <p id="view-books"><a class="btn ghost" href="colouring-book.html" id="book-colouring-link">Colouring Book</a> <a class="btn ghost" href="stamp-book.html" id="book-stamp-link">Stamp Book</a> <a class="btn ghost" href="sticker-drops.html" id="book-sticker-link">Stickers</a> <a class="btn ghost" href="sticker-book.html" id="book-stickerbook-link">Sticker Book</a></p>
+    <p id="view-books"><a class="btn" href="colouring-book.html" id="book-colouring-link">Colouring Book</a> <a class="btn ghost" href="stamp-book.html" id="book-stamp-link">Stamp Book</a> <a class="btn ghost" href="sticker-drops.html" id="book-sticker-link">Stickers</a> <a class="btn ghost" href="sticker-book.html" id="book-stickerbook-link">Sticker Book</a></p>
     <section id="view-stickers" hidden>
-      <h2 style="margin-top:22px">Stickers</h2>
+      <div class="view-stickers-head">
+        <h2>Stickers</h2>
+        <button type="button" class="view-stickers-help" id="view-stickers-help" aria-label="What is this sticker book?" aria-expanded="false" aria-controls="view-stickers-pop">?</button>
+      </div>
+      <div class="view-stickers-pop" id="view-stickers-pop" hidden>Your sticker book — a keepsake of the digital art collectibles you have picked up from Byron's Horde gallery on artistbyron.ca. Every sticker here is a piece you hold.</div>
       <p class="small" id="view-stickers-note"></p>
       <div class="view-stickers-grid" id="view-stickers-grid"></div>
     </section>
@@ -1078,6 +1095,31 @@ async function loadStickerSection(p) {
   });
   sec.hidden = false;
 }
+/* Sticker book help (Byron, 4 Dec 2026): the little "?" beside the
+   Stickers heading explains what the album is. Tap toggles it and
+   pins it open; hovering shows it until the mouse leaves. Escape
+   or a tap outside closes it. */
+(function () {
+  var btn = document.getElementById('view-stickers-help');
+  var pop = document.getElementById('view-stickers-pop');
+  if (!btn || !pop) return;
+  var pinned = false;
+  function show() { pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+  function hide() { pinned = false; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  btn.addEventListener('click', function (e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (pinned) { hide(); return; }
+    pinned = true; show();
+  });
+  btn.addEventListener('mouseenter', function () { show(); });
+  btn.addEventListener('mouseleave', function () { if (!pinned) hide(); });
+  document.addEventListener('keydown', function (e) { if (e && e.key === 'Escape') hide(); });
+  document.addEventListener('click', function (e) {
+    if (pop.hidden) return;
+    if (e && e.target && (e.target === btn || (pop.contains && pop.contains(e.target)))) return;
+    hide();
+  });
+})();
 async function loadShowcaseLink(p){
   var slots = document.getElementById('view-show-slots');
   var note = document.getElementById('view-show-note');
