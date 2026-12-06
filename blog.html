@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Daily Zombie · Artist Byron</title>
 <meta name="description" content="The Daily Zombie, Byron's blog since 2009, now at home on artistbyron.ca. Notes on art, the Horde, and the road so far.">
-<link rel="stylesheet" href="style.css?v=439">
+<link rel="stylesheet" href="style.css?v=440">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -238,6 +238,50 @@
     }
     send.disabled = false;
   });
+})();
+</script>
+
+<!-- marrow-live-posts: render the newest Marrow posts from the Supabase
+     'live' bucket (6 Dec 2026), so a post goes live the moment it is
+     written, with no deploy and no approval card. Bucket posts are
+     merged in at the top, newest first; a post already baked into
+     this page is skipped, never duplicated. If the fetch fails, the
+     baked-in posts below stay exactly as they are. -->
+<script>
+(function(){
+  var section = document.querySelector('section.updates');
+  if (!section) return;
+  var note = section.querySelector('.marrow-note');
+  if (!note) return;
+  fetch('https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/marrow-posts.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error('marrow-posts ' + r.status); return r.json(); })
+    .then(function(list){
+      if (!Array.isArray(list) || !list.length) return;
+      var seen = [];
+      section.querySelectorAll('.update').forEach(function(d){
+        var p = d.querySelector('p');
+        if (p) seen.push(p.textContent.replace(/\s+/g, ' ').trim().slice(0, 80));
+      });
+      var frag = document.createDocumentFragment();
+      var added = 0;
+      list.forEach(function(post){
+        if (!post || typeof post.html !== 'string' || !post.html) return;
+        var probe = post.html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        if (seen.indexOf(probe) !== -1) return; /* already baked in */
+        var div = document.createElement('div');
+        div.className = 'update';
+        var t = document.createElement('time');
+        t.textContent = post.date || '';
+        var para = document.createElement('p');
+        para.innerHTML = post.html;
+        div.appendChild(t);
+        div.appendChild(para);
+        frag.appendChild(div);
+        added++;
+      });
+      if (added) note.after(frag);
+    })
+    .catch(function(){ /* baked-in posts stay */ });
 })();
 </script>
 
