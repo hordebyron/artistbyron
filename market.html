@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=441">
+<link rel="stylesheet" href="style.css?v=443">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -151,6 +151,32 @@ function loadMinionCounter(){
       return fetch('data/minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function(rr){ if (!rr.ok) throw new Error('counter file ' + rr.status); return rr.json(); });
     });
+}
+/* Strip claim numbers (6 Dec 2026): the WAX strip showed the WAX leg
+   only (Zombie 6 here, 15 everywhere else) because it read the template
+   issued_supply and never the cross-chain counter. These two helpers
+   read the live counter — bucket first, site file second — so the strip
+   shows the same total as the drop pages. A failed read returns null
+   and the caller falls back to the WAX leg. */
+function waxCounterTotal(c){
+  var t = null;
+  try { t = window.DropsShared ? DropsShared.totalFromCounter(c) : null; } catch (e) {}
+  if (typeof t === 'number') return t;
+  if (c && typeof c === 'object') {
+    var sum = 0, any = false;
+    ['wax','xrp','base','solana'].forEach(function(k){ if (typeof c[k] === 'number') { sum += c[k]; any = true; } });
+    if (any) return sum;
+  }
+  return null;
+}
+function fetchCounterJson(url){
+  var ctl = null;
+  try { ctl = new AbortController(); } catch (e) {}
+  var to = null;
+  if (ctl) to = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 8000);
+  return fetch(url, ctl ? { signal: ctl.signal } : {})
+    .then(function(r){ if (to) clearTimeout(to); if (!r.ok) throw new Error('counter not available'); return r.json(); })
+    .catch(function(e){ if (to) clearTimeout(to); throw e; });
 }
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -757,22 +783,41 @@ function loadDrops(){
         })
         .catch(function(){ done(null); });
     } else if (d.contract === 'hordedrop421') {
+      /* Cross-chain total first (6 Dec 2026): the WAX leg alone disagrees
+         with the drop pages, so read the live counter in parallel with the
+         template read and prefer its total. The WAX leg is only the
+         fallback when the counter cannot be read. */
+      var cSlug = '';
+      try { cSlug = window.DropsShared ? DropsShared.slugOf(d.claim_url) : ''; } catch (e) {}
+      if (cSlug === 'horde-of-the-rising-sun') cSlug = 'rising-sun';
+      var cBucket = '', cFile = '';
+      try { cBucket = window.DropsShared ? DropsShared.liveCounterUrl({ slug: cSlug }) : ''; } catch (e) {}
+      try { cFile = window.DropsShared ? DropsShared.counterFileFor({ slug: cSlug }) : ''; } catch (e) {}
+      var counterJob = (cSlug && /^[a-z0-9-]+$/.test(cSlug) && (cBucket || cFile))
+        ? (cBucket ? fetchCounterJson(cBucket + '?t=' + Date.now()) : Promise.reject(new Error('no bucket url')))
+            .catch(function(){ return cFile ? fetchCounterJson(cFile + '?t=' + Date.now()) : Promise.reject(new Error('no file url')); })
+            .then(function(c){ return waxCounterTotal(c); })
+            .catch(function(){ return null; })
+        : Promise.resolve(null);
       fetch('https://wax.api.atomicassets.io/atomicassets/v1/templates/' + d.collection + '/' + d.template_id)
         .then(function(rr){ return rr.json(); })
         .then(function(jj){
           var waxN = (jj && jj.success && jj.data && jj.data.issued_supply != null) ? parseInt(jj.data.issued_supply, 10) : null;
-          if (waxN == null) { done(null); return; }
-          if (d.template_id === 912505) {
-            loadMinionCounter()
-              .then(function(c){
-                var legs = (c && c.minted) || c;
-                var extra = (legs && typeof legs === 'object') ? ((legs.xrp || 0) + (legs.base || 0) + (legs.solana || 0)) : 0;
-                done(waxN + extra);
-              })
-              .catch(function(){ done(waxN); });
-          } else {
-            done(waxN);
-          }
+          counterJob.then(function(total){
+            if (typeof total === 'number') { done(total); return; }
+            if (waxN == null) { done(null); return; }
+            if (d.template_id === 912505) {
+              loadMinionCounter()
+                .then(function(c){
+                  var legs = (c && c.minted) || c;
+                  var extra = (legs && typeof legs === 'object') ? ((legs.xrp || 0) + (legs.base || 0) + (legs.solana || 0)) : 0;
+                  done(waxN + extra);
+                })
+                .catch(function(){ done(waxN); });
+            } else {
+              done(waxN);
+            }
+          });
         })
         .catch(function(){ done(null); });
     }
