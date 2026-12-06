@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=441">
+<link rel="stylesheet" href="style.css?v=442">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -39,11 +39,11 @@
   .crate-hero-copy p{margin-top:0}
   /* The newest drops take the full row. */
   .market-hero-row{display:grid;gap:16px}
-  /* The newest drops sit beside the crate as a 2x2 grid, not a scrolling
-     row that cuts the last card off. */
-  #drops-card .drops-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:visible;padding-bottom:0}
-  @media (max-width:480px){
-    #drops-card .drops-strip{grid-template-columns:1fr}
+  /* The newest drops sit beside the crate as a 4-across grid, small
+     cards, not a scrolling row that cuts the last card off. */
+  #drops-card .drops-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;overflow:visible;padding-bottom:0}
+  @media (max-width:700px){
+    #drops-card .drops-strip{grid-template-columns:repeat(2,1fr)}
   }
   /* Collection page, IMCollectibles-style: a banner, the name and
      description centred, a four-stat row, tabs, and a sort control. The
@@ -302,11 +302,71 @@
           XRP_AUTO_ROWS = rows;
           paintXrpDrops();
           refreshMinionXrp();
+          refreshStripCounts();
         })
         .catch(function(){ if (to) clearTimeout(to); });
     }
   }
   loadXrpDrops();
+  /* Strip claim numbers (6 Dec 2026): the rows paint with claimed: 0
+     baked in (toXrpRow hardcodes it, the fallback rows carry it), so the
+     strip showed "0 of 20 claimed" for every drop. Refresh each row's
+     claimed from its live counter — bucket first, site file second —
+     then repaint once. A failed read keeps the last number. */
+  function counterTotal(c){
+    var t = null;
+    try { t = DropsShared.totalFromCounter(c); } catch (e) {}
+    if (typeof t === 'number') return t;
+    if (c && typeof c === 'object') {
+      var sum = 0, any = false;
+      ['wax','xrp','base','solana'].forEach(function(k){ if (typeof c[k] === 'number') { sum += c[k]; any = true; } });
+      if (any) return sum;
+    }
+    return null;
+  }
+  function fetchCounterJson(url){
+    var ctl = null;
+    try { ctl = new AbortController(); } catch (e) {}
+    var to = null;
+    if (ctl) to = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 8000);
+    return fetch(url, ctl ? { signal: ctl.signal } : {})
+      .then(function(r){ if (to) clearTimeout(to); if (!r.ok) throw new Error('counter not available'); return r.json(); })
+      .catch(function(e){ if (to) clearTimeout(to); throw e; });
+  }
+  function refreshStripCounts(){
+    if (!window.DropsShared) return;
+    /* Counter-file slug differs from the page slug for one drop: the
+       page is horde-of-the-rising-sun.html but its counter file is
+       rising-sun-counter.json (disk, bucket and live site all agree). */
+    var COUNTER_SLUG_ALIAS = { 'horde-of-the-rising-sun': 'rising-sun' };
+    var jobs = [];
+    XRP_DROPS.forEach(function(d){
+      var slug = '';
+      try { slug = DropsShared.slugOf(d.claim_url); } catch (e) {}
+      if (COUNTER_SLUG_ALIAS[slug]) slug = COUNTER_SLUG_ALIAS[slug];
+      if (!slug || !/^[a-z0-9-]+$/.test(slug)) return;
+      var row = { slug: slug };
+      var bucketUrl = '', fileUrl = '';
+      try { bucketUrl = DropsShared.liveCounterUrl(row); } catch (e) {}
+      try { fileUrl = DropsShared.counterFileFor(row); } catch (e) {}
+      if (!bucketUrl && !fileUrl) return;
+      var job = (bucketUrl ? fetchCounterJson(bucketUrl + '?t=' + Date.now()) : Promise.reject(new Error('no bucket url')))
+        .catch(function(){ return fileUrl ? fetchCounterJson(fileUrl + '?t=' + Date.now()) : Promise.reject(new Error('no file url')); })
+        .then(function(c){
+          var total = counterTotal(c);
+          if (typeof total === 'number' && total !== d.claimed) { d.claimed = total; return true; }
+          return false;
+        })
+        .catch(function(){ return false; });
+      jobs.push(job);
+    });
+    if (!jobs.length) return;
+    Promise.all(jobs).then(function(results){
+      if (results.indexOf(true) !== -1) paintXrpDrops();
+    });
+  }
+  refreshStripCounts();
+  setInterval(refreshStripCounts, 60000);
   function refreshMinionXrp(){
     var m = null;
     for (var i = 0; i < XRP_DROPS.length; i++) { if (XRP_DROPS[i].name === 'Minion 001 NoName') { m = XRP_DROPS[i]; break; } }
