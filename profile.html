@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=433">
+<link rel="stylesheet" href="style.css?v=434">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -977,21 +977,29 @@ function stkDesc(o) {
   if (info && med) return info + (/[.!?]$/.test(info) ? ' ' : '. ') + med + '.';
   return info || med;
 }
-async function loadStickerSection(p) {
+/* Stickers cache (Byron, 5 Dec 2026): the member-stickers answer is
+   saved on this device, keyed to the viewed profile number. The
+   section renders from it at once, then the fresh fetch runs behind
+   and re-renders. A cache for another member is never shown. If the
+   fresh fetch fails, the cached copy stays up. Only the member-stickers
+   answer is cached; the two same-origin JSON files are always live. */
+var STK_CACHE_KEY = 'horde_member_stickers';
+function stkCacheRead(no) {
+  try {
+    var c = JSON.parse(localStorage.getItem(STK_CACHE_KEY) || 'null');
+    if (!c || Number(c.profile_no) !== Number(no)) return null;
+    if (!c.member || !c.member.ok) return null;
+    return c;
+  } catch (e) { return null; }
+}
+function stkCacheWrite(no, member) {
+  try { localStorage.setItem(STK_CACHE_KEY, JSON.stringify({ profile_no: Number(no), saved_at: Date.now(), member: member })); } catch (e) {}
+}
+function renderStickerSection(p, member, cfg, drops) {
   var sec = document.getElementById('view-stickers');
-  if (!sec) return;
-  if (state.mine || !p || !p.no) { sec.hidden = true; return; }
   var grid = document.getElementById('view-stickers-grid');
   var note = document.getElementById('view-stickers-note');
-  var cfg = null, drops = null, member = null;
-  try {
-    var rs = await Promise.all([
-      fetch('data/daily-sticker.json').then(function(r){ return r.json(); }).catch(function(){ return null; }),
-      fetch('data/sticker-drops.json').then(function(r){ return r.json(); }).catch(function(){ return null; }),
-      fetch(STK_FN, { method: 'POST', headers: { apikey: STK_KEY, Authorization: 'Bearer ' + STK_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'member-stickers', profile_no: p.no }) }).then(function(r){ return r.json(); }).catch(function(){ return null; })
-    ]);
-    cfg = rs[0] || {}; drops = rs[1] || {}; member = rs[2];
-  } catch (e) {}
+  if (!sec || !grid) return;
   if (!member || !member.ok) {
     if (note) note.textContent = 'That member\u2019s stickers could not load just now.';
     sec.hidden = false;
@@ -1025,6 +1033,40 @@ async function loadStickerSection(p) {
     grid.appendChild(d);
   });
   sec.hidden = false;
+}
+async function loadStickerSection(p) {
+  var sec = document.getElementById('view-stickers');
+  if (!sec) return;
+  if (state.mine || !p || !p.no) { sec.hidden = true; return; }
+  var cached = stkCacheRead(p.no);
+  var cfgP = fetch('data/daily-sticker.json').then(function(r){ return r.json(); }).catch(function(){ return null; });
+  var dropsP = fetch('data/sticker-drops.json').then(function(r){ return r.json(); }).catch(function(){ return null; });
+  var memberP = fetch(STK_FN, { method: 'POST', headers: { apikey: STK_KEY, Authorization: 'Bearer ' + STK_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'member-stickers', profile_no: p.no }) }).then(function(r){ return r.json(); }).catch(function(){ return null; });
+  if (cached) {
+    /* Render-first: show this member's saved stickers as soon as the
+       fast same-origin files land, without waiting on the server. */
+    try {
+      var fast = await Promise.all([cfgP, dropsP]);
+      renderStickerSection(p, cached.member, fast[0] || {}, fast[1] || {});
+    } catch (e) {}
+  }
+  var member = null, cfg = null, drops = null;
+  try {
+    var rs = await Promise.all([cfgP, dropsP, memberP]);
+    cfg = rs[0] || {}; drops = rs[1] || {}; member = rs[2];
+  } catch (e) {}
+  if (!member || !member.ok) {
+    /* Fresh fetch failed: keep the cached copy if one is showing. Only
+       say it could not load when there is nothing cached to show. */
+    if (!cached) {
+      var note = document.getElementById('view-stickers-note');
+      if (note) note.textContent = 'That member\u2019s stickers could not load just now.';
+      sec.hidden = false;
+    }
+    return;
+  }
+  stkCacheWrite(p.no, member);
+  renderStickerSection(p, member, cfg, drops);
 }
 /* Sticker book help (Byron, 4 Dec 2026): the little "?" beside the
    Stickers heading explains what the album is. Tap toggles it and
