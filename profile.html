@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=432">
+<link rel="stylesheet" href="style.css?v=433">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -301,10 +301,9 @@
           <p><label for="pf-sol">Solana wallet</label>
           <input type="text" id="pf-sol" placeholder="Your Solana address" autocomplete="off" spellcheck="false" maxlength="44">
           <span class="small">Free mints on Solana get sent to this wallet.</span></p>
-          <p><strong>What other people see</strong><br><span class="small">All three start off. Only you see the full thing until you switch one on.</span></p>
+          <p><strong>What other people see</strong><br><span class="small">Both start off. Only you see the full thing until you switch one on.</span></p>
           <p><label><input type="checkbox" id="pf-show-wallet"> Show my wallet addresses on my public profile</label></p>
           <p><label><input type="checkbox" id="pf-show-pieces"> Show my piece count and level on my public profile</label></p>
-          <p><label><input type="checkbox" id="pf-show-balances"> Show my wallet balances on my public profile</label></p>
           <p><button class="btn" type="submit">Save</button></p>
         </form>
         <p class="small" id="pf-status" aria-live="polite"></p>
@@ -440,7 +439,7 @@ async function getExtras(no){
   return d;
 }
 function rowToP(row){
-  return { no: row.profile_no, name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '', email_verified: row.email_verified || false, x: row.x_handle || '', about: row.about || '', pfp: row.pfp || '', base: row.base || '', sol: row.sol || '', points: (typeof row.points === 'number' ? row.points : 0), last_daily_points: row.last_daily_points || '', has: row.__has || {}, show: row.__show || { wallet: !!row.show_wallet, pieces: !!row.show_pieces, balances: !!row.show_balances }, levelPub: row.__level || 0, piecesPub: row.__pieces || 0, collsPub: row.__collections || 0, hodlerPub: !!row.__hodler };
+  return { no: row.profile_no, name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '', email_verified: row.email_verified || false, x: row.x_handle || '', about: row.about || '', pfp: row.pfp || '', base: row.base || '', sol: row.sol || '', points: (typeof row.points === 'number' ? row.points : 0), last_daily_points: row.last_daily_points || '', has: row.__has || {}, show: row.__show || { wallet: !!row.show_wallet, pieces: !!row.show_pieces }, levelPub: row.__level || 0, piecesPub: row.__pieces || 0, collsPub: row.__collections || 0, hodlerPub: !!row.__hodler };
 }
 
 function pfpSrc(v){
@@ -562,7 +561,6 @@ function fillForm(p){
   document.getElementById('edit-who').textContent = 'You are editing Horde profile #' + p.no + ', ' + p.name + '. These are the same words everyone sees on the shared list.';
   document.getElementById('pf-show-wallet').checked = !!(p.show && p.show.wallet);
   document.getElementById('pf-show-pieces').checked = !!(p.show && p.show.pieces);
-  document.getElementById('pf-show-balances').checked = !!(p.show && p.show.balances);
 }
 /* Holdings cache (3 Dec 2026): my-pieces.html reads the chains and
    stores the counts, level, HODLer flag and buyer badges here. The
@@ -1315,8 +1313,7 @@ document.getElementById('profile-form').addEventListener('submit', async functio
     base: document.getElementById('pf-base').value.trim(),
     sol: document.getElementById('pf-sol').value.trim(),
     show_wallet: document.getElementById('pf-show-wallet').checked,
-    show_pieces: document.getElementById('pf-show-pieces').checked,
-    show_balances: document.getElementById('pf-show-balances').checked
+    show_pieces: document.getElementById('pf-show-pieces').checked
   };
   if (window.__pendingPfp) fields.pfp = window.__pendingPfp;
   status.textContent = 'Saving to the shared list…';
