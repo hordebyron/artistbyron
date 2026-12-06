@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=431">
+<link rel="stylesheet" href="style.css?v=441">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -425,14 +425,15 @@
 })();
 </script>
 
-<script src="drops-shared.js?v=3"></script>
+<script src="drops-shared.js?v=4"></script>
 <script>
 /* Drop hero: reads data/drops.json and shows the newest live drop (status
    free or paid, not sold out). Same two-phase countdown as before: OPENS IN
    before free_launch, FREE ENDS IN during the free window, from the config
    dates. Ticks every second, switches automatically, no reload. The minted
-   count, chain breakdown and progress bar paint from the drop's counter_file
-   in the config. Only runs for the drop hero, which the crypto gate shows
+   count, chain breakdown and progress bar paint from the drop's counter,
+   read live from the bucket first (see loadCounter), falling back to the
+   counter_file in the config. Only runs for the drop hero, which the crypto gate shows
    to wallet visitors. If drops.json fails to load, the hero falls back to
    the Zombie Cat Cluster values below, so it never goes blank. If no live drop
    exists, the hero hides. The sticker hero is untouched: it has its own
@@ -526,21 +527,43 @@
     tick();
     setInterval(tick, 1000);
   }
+  /* Live counts come from the Supabase 'live' Storage bucket (6 Dec
+     2026), not from the counter JSON file -- the file only reaches
+     the live site by a GitHub push, and every push asks for approval.
+     The watchers publish the counter to the bucket the moment they
+     write the counter file, so the count here is live with no push.
+     Site counter file is the fallback; if both fail, the hero keeps
+     the count it already painted. The bucket files are public, no key
+     needed. */
+  var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
+  function liveCounterUrl(file){
+    var m = /([a-z0-9-]+)-counter\.json$/.exec(file || '');
+    return m ? LIVE_COUNTERS_URL + m[1] + '-counter.json' : '';
+  }
   function loadCounter(d){
     var c = document.getElementById('drop-count');
     var bar = document.getElementById('drop-bar-fill');
     var br = document.getElementById('drop-breakdown');
     if (!c || !d.counter_file) return;
-    fetch(d.counter_file + '?t=' + Date.now())
-      .then(function(r){ return r.json(); })
-      .then(function(dd){
-        if (dd && typeof dd.total === 'number') {
-          c.textContent = dd.total + ' of ' + d.supply + ' minted';
-          if (bar) bar.style.width = Math.min(100, dd.total / d.supply * 100) + '%';
-          if (br) br.innerHTML = (dd.wax || 0) + ' on WAX &middot; ' + (dd.xrp || 0) + ' on XRP &middot; ' + (dd.base || 0) + ' on Base &middot; ' + (dd.solana || 0) + ' on Solana';
-        }
-      })
-      .catch(function(){});
+    function paintCounter(dd){
+      var legs = (dd && dd.minted) || dd;
+      if (legs && typeof legs.total === 'number') {
+        c.textContent = legs.total + ' of ' + d.supply + ' minted';
+        if (bar) bar.style.width = Math.min(100, legs.total / d.supply * 100) + '%';
+        if (br) br.innerHTML = (legs.wax || 0) + ' on WAX &middot; ' + (legs.xrp || 0) + ' on XRP &middot; ' + (legs.base || 0) + ' on Base &middot; ' + (legs.solana || 0) + ' on Solana';
+      }
+    }
+    var liveUrl = liveCounterUrl(d.counter_file);
+    fetch((liveUrl || d.counter_file) + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('live counter ' + r.status); return r.json(); })
+      .then(paintCounter)
+      .catch(function(){
+        if (!liveUrl) return;
+        fetch(d.counter_file + '?t=' + Date.now(), { cache: 'no-store' })
+          .then(function(r){ if (!r.ok) throw new Error('counter file ' + r.status); return r.json(); })
+          .then(paintCounter)
+          .catch(function(){});
+      });
   }
   if (!window.DropsShared) { applyDrop(FALLBACK); return; }
   var ctl = null;

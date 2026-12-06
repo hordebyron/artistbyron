@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solana Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on Solana. Horde pieces, sold by the people who hold them. Mint on demand from the Horde Art Gallery.">
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=441">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -101,6 +101,20 @@ function fmtDropEnd(ts){
 var SOL_DROPS = [
   { claim_url: 'minion-001.html', claimed: 0, image: 'art/minion-001-noname.jpg', max_claimable: 100, name: 'Minion 001 NoName', price_text: '0.0069 SOL members / 0.0139 SOL everyone', badge: 'HORDE HISTORY', end_time: 0 }
 ];
+/* Live counter bucket (6 Dec 2026): the minions publish the counter to
+   the public Supabase Storage bucket 'live' the moment they write the
+   counter file, so the count here is live with no GitHub push. Site
+   counter file is the fallback. The bucket files are public, no key
+   needed. */
+var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
+function loadMinionCounter(){
+  return fetch(LIVE_COUNTERS_URL + 'minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(rr){ if (!rr.ok) throw new Error('live counter ' + rr.status); return rr.json(); })
+    .catch(function(){
+      return fetch('data/minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(rr){ if (!rr.ok) throw new Error('counter file ' + rr.status); return rr.json(); });
+    });
+}
 function loadSolDrops(){
   var box = document.getElementById('sol-drops-strip');
   var st = document.getElementById('sol-drops-status');
@@ -131,13 +145,14 @@ function loadSolDrops(){
     } catch (e) { st.textContent = 'The newest drops could not load just now.'; }
   }
   paint();
-  /* The Solana claimed count comes from the shared counter file (the
-     solana field). If it never arrives, the saved count stands. */
+  /* The Solana claimed count comes from the live bucket first (the
+     solana field), the shared counter file second. If neither
+     arrives, the saved count stands. */
   try {
-    fetch('data/minion-001-counter.json?t=' + Date.now())
-      .then(function(r){ return r.json(); })
+    loadMinionCounter()
       .then(function(j){
-        var n = Number(j && j.solana) || 0;
+        var legs = (j && j.minted) || j;
+        var n = Number(legs && legs.solana) || 0;
         SOL_DROPS.forEach(function(d){ if (d.name === 'Minion 001 NoName') d.claimed = n; });
         paint();
       })

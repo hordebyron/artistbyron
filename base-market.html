@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Base Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on Base. Horde pieces, sold by the people who hold them. Minion 001 is the first drop.">
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=441">
 <style>
 .addr{word-break:break-all}
 </style>
@@ -98,6 +98,20 @@ function fmtDropEnd(ts){
 var BASE_DROPS = [
   { claim_url: 'minion-001.html', claimed: 0, collection: 'HordeOnBase', contract: '0x08C62d76fD4297715AEda1ef6EADf1A916978d11', end_time: 2000000000, image: 'art/minion-001-noname.jpg', max_claimable: 100, name: 'Minion 001 NoName', price_text: '$0.50 members / $1.00 everyone', badge: 'HORDE HISTORY' }
 ];
+/* Live counter bucket (6 Dec 2026): the minions publish the counter to
+   the public Supabase Storage bucket 'live' the moment they write the
+   counter file, so the count here is live with no GitHub push. Site
+   counter file is the fallback. The bucket files are public, no key
+   needed. */
+var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
+function loadMinionCounter(){
+  return fetch(LIVE_COUNTERS_URL + 'minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(rr){ if (!rr.ok) throw new Error('live counter ' + rr.status); return rr.json(); })
+    .catch(function(){
+      return fetch('data/minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(rr){ if (!rr.ok) throw new Error('counter file ' + rr.status); return rr.json(); });
+    });
+}
 function loadDrops(){
   var box = document.getElementById('drops-strip');
   var st = document.getElementById('drops-status');
@@ -128,19 +142,20 @@ function loadDrops(){
     } catch (e) { st.textContent = 'The newest drops could not load just now.'; }
   }
   paint();
-  /* Refresh the Base claimed count from the site counter (the minions update
-     data/minion-001-counter.json after each manual Base mint). If it never
-     arrives, the saved count stands. */
+  /* Refresh the Base claimed count from the live bucket first (the minions
+     publish data/minion-001-counter.json to the bucket after each manual
+     Base mint), site counter file second. If neither arrives, the saved
+     count stands. */
   var settled = false;
   var to = setTimeout(function(){ settled = true; }, 5000);
-  fetch('data/minion-001-counter.json?t=' + Date.now())
-    .then(function(rr){ return rr.json(); })
+  loadMinionCounter()
     .then(function(jj){
       if (settled) return;
       clearTimeout(to);
       settled = true;
-      if (jj && jj.base != null) {
-        drops.forEach(function(d){ d.claimed = Number(jj.base) || 0; });
+      var legs = (jj && jj.minted) || jj;
+      if (legs && legs.base != null) {
+        drops.forEach(function(d){ d.claimed = Number(legs.base) || 0; });
         paint();
       }
     })

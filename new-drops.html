@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Drops — Artist Byron</title>
 <meta name="description" content="New drops, newest first. Free where it says so, otherwise pay in the coin of your chain.">
-<link rel="stylesheet" href="style.css?v=431">
+<link rel="stylesheet" href="style.css?v=441">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
 .nft-sub{color:#b9b9c4;margin:0 0 10px;font-size:.95em}
 .nft-badge{color:#ffd166;margin:0 0 6px;font-size:.85em;font-weight:600}
 </style>
-<script src="drops-shared.js?v=3"></script>
+<script src="drops-shared.js?v=4"></script>
 <script>
 (function(){
   var grid = document.getElementById('drops-grid');
@@ -141,8 +141,17 @@
     var drops = DropsShared.mergeDrops(res[0] && res[0].drops, res[1], res[2]);
     if (!drops.length) { if (status) status.remove(); fallback.hidden = false; return; }
     if (status) status.remove();
+    /* Counter load: live bucket first (DropsShared.liveCounterUrl),
+       site counter file second, null third (render falls back to the
+       JSON claimed figure). */
+    function loadCounter(d){
+      var live = DropsShared.liveCounterUrl(d);
+      var file = DropsShared.counterFileFor(d);
+      if (!live) return loadJSON(file);
+      return loadJSON(live).then(function(c){ return c || loadJSON(file); });
+    }
     var needed = drops.filter(function(d){ return DropsShared.counterFileFor(d); });
-    Promise.all(needed.map(function(d){ return loadJSON(DropsShared.counterFileFor(d)); })).then(function(counts){
+    Promise.all(needed.map(function(d){ return loadCounter(d); })).then(function(counts){
       var counterByUrl = {};
       needed.forEach(function(d, i){ counterByUrl[d.claim_url] = counts[i]; });
       render(drops, counterByUrl);

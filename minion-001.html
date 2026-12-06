@@ -43,7 +43,7 @@
 .chain-btn.btn-sol:hover{filter:brightness(.92)}
 .chain-btn:disabled{opacity:.55;cursor:not-allowed}
 </style>
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=441">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -128,6 +128,16 @@
   var CHAIN_NAME = { wax: 'WAX', xrp: 'XRP', base: 'Base', sol: 'Solana' };
   window.__minionMint = MINT;
   window.__minionPrice = PRICE;
+  /* Live counts come from the Supabase 'live' Storage bucket
+     (6 Dec 2026), not from the counter JSON file -- the file only
+     reaches the live site by a GitHub push, and every push asks for
+     approval. The watchers publish the counter to the bucket the
+     moment they write the counter file, so the count here is live
+     with no push. If the bucket read fails, the page falls back to
+     the counter JSON file on the site, then to the last good counts.
+     The bucket files are public, no key needed. */
+  var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
+  var lastOther = 0; /* last good non-WAX total */
   var totalMinted = 0;
   function isMember(){
     try {
@@ -186,12 +196,31 @@
       var row = json.rows && json.rows[0];
       if (row && row.issued_supply !== undefined) wax = Number(row.issued_supply) || 0;
     } catch (e) { /* keep the last count */ }
-    var other = 0;
+    var other = lastOther;
+    var gotLive = false;
     try {
-      var r2 = await fetch('data/minion-001-counter.json?t=' + Date.now());
+      var r2 = await fetch(LIVE_COUNTERS_URL + 'minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r2.ok) throw new Error('live counter ' + r2.status);
       var j2 = await r2.json();
-      other = (Number(j2.xrp) || 0) + (Number(j2.base) || 0) + (Number(j2.solana) || 0);
-    } catch (e2) { /* the JSON is not there yet, count WAX only */ }
+      if (j2) {
+        var legs = j2.minted || j2;
+        other = (Number(legs.xrp) || 0) + (Number(legs.base) || 0) + (Number(legs.solana) || 0);
+        gotLive = true;
+      }
+    } catch (e2) { /* fall through to the counter file */ }
+    if (!gotLive) {
+      try {
+        var r3 = await fetch('data/minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r3.ok) throw new Error('counter file ' + r3.status);
+        var j3 = await r3.json();
+        if (j3) {
+          var legs3 = j3.minted || j3;
+          other = (Number(legs3.xrp) || 0) + (Number(legs3.base) || 0) + (Number(legs3.solana) || 0);
+          gotLive = true;
+        }
+      } catch (e3) { /* the live count is not there yet, keep the last count */ }
+    }
+    if (gotLive) lastOther = other;
     totalMinted = wax + other;
     if (totalMinted > 100) totalMinted = 100;
     if (countEl) countEl.textContent = totalMinted + ' of 100 minted';

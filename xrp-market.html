@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=439">
+<link rel="stylesheet" href="style.css?v=441">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -168,7 +168,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js" integrity="sha384-acWZn6DZtTePbDtlGERnidyUR6W0HY2cFZdiAhoq7g6fbZyIxnk68BrGphU0hNbi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
-<script src="drops-shared.js?v=3"></script>
+<script src="drops-shared.js?v=4"></script>
 <script>
 (function(){
   'use strict';
@@ -178,6 +178,20 @@
     'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH': 'with the Horde'
   };
   var TACO_ISSUER = 'rhy' + 'gvDyyaNSfPdsN8UzGTENBYXJyxy4eKw', TACO_TAXON = 476671391;
+  /* Live counter bucket (6 Dec 2026): the minions publish the counter to
+     the public Supabase Storage bucket 'live' the moment they write the
+     counter file, so the count here is live with no GitHub push. Site
+     counter file is the fallback. The bucket files are public, no key
+     needed. */
+  var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
+  function loadMinionCounter(){
+    return fetch(LIVE_COUNTERS_URL + 'minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(rr){ if (!rr.ok) throw new Error('live counter ' + rr.status); return rr.json(); })
+      .catch(function(){
+        return fetch('data/minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function(rr){ if (!rr.ok) throw new Error('counter file ' + rr.status); return rr.json(); });
+      });
+  }
   /* Collection names by taxon. Only taxons in this map are Byron
      collections; other taxons the house wallets happen to hold are
      other artists' pieces and never show on this market. */
@@ -301,10 +315,10 @@
       .then(function(rr){ return rr.json(); })
       .then(function(jj){
         var waxN = (jj && jj.success && jj.data && jj.data.issued_supply != null) ? parseInt(jj.data.issued_supply, 10) : 0;
-        return fetch('data/minion-001-counter.json?t=' + Date.now())
-          .then(function(r2){ return r2.json(); })
+        return loadMinionCounter()
           .then(function(c){
-            var extra = (c && typeof c === 'object') ? ((c.xrp || 0) + (c.base || 0) + (c.solana || 0)) : 0;
+            var legs = (c && c.minted) || c;
+            var extra = (legs && typeof legs === 'object') ? ((legs.xrp || 0) + (legs.base || 0) + (legs.solana || 0)) : 0;
             return waxN + extra;
           })
           .catch(function(){ return waxN; });

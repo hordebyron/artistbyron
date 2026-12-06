@@ -58,7 +58,7 @@
 .info-box .trait-list li{padding:5px 0}
 @media (min-width:760px){ .info-grid{grid-template-columns:repeat(3,1fr)} }
 </style>
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=441">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -137,6 +137,16 @@
   var xrpStatus = document.getElementById('xrp-status');
   var xrpQr = document.getElementById('xrp-qr');
   var PRICE = { wax: '1,000 DHC', xrp: '19,000,000 $HORDE' };
+  /* Live counts come from the Supabase 'live' Storage bucket
+     (6 Dec 2026), not from the counter JSON file -- the file only
+     reaches the live site by a GitHub push, and every push asks for
+     approval. The watchers publish the counter to the bucket the
+     moment they write the counter file, so the count here is live
+     with no push. If the bucket read fails, the page falls back to
+     the counter JSON file on the site, then to the last good counts.
+     The bucket files are public, no key needed. */
+  var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
+  var lastXrp = 0; /* last good live count */
   var totalMinted = 0;
   var waxDone = false, xrpDone = false, waxBusy = false, xrpBusy = false;
   window.__growthPrice = PRICE;
@@ -164,7 +174,7 @@
     if (note) note.textContent = soldOut ? 'Sold out. All 20 Growth From Death pieces are minted.' : 'Live now. Tap your chain to buy. The counter is the shared pool across both chains.';
   }
   async function refreshCount(){
-    var wax = 0, xrp = 0;
+    var wax = 0, xrp = lastXrp;
     try {
       var res = await fetch('https://wax.greymass.com/v1/chain/get_table_rows', {
         method: 'POST',
@@ -175,11 +185,35 @@
       var row = json.rows && json.rows[0];
       if (row && row.issued_supply !== undefined) wax = Number(row.issued_supply) || 0;
     } catch (e) { /* keep the last count */ }
+    /* Non-WAX legs: live bucket first, site counter file second, last
+       good counts third. The bucket file is the normalized flat counter
+       { wax, xrp, base, solana, total, next_mint }; the site file may
+       be the older nested shape { minted: {...} }, so read the legs
+       from whichever shape shows up. */
+    var gotLive = false;
     try {
-      var r2 = await fetch('data/growth-from-death-counter.json?t=' + Date.now());
+      var r2 = await fetch(LIVE_COUNTERS_URL + 'growth-from-death-counter.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r2.ok) throw new Error('live counter ' + r2.status);
       var j2 = await r2.json();
-      xrp = Number(j2.xrp) || 0;
-    } catch (e2) { /* the JSON is not there yet, count WAX only */ }
+      if (j2) {
+        var legs = j2.minted || j2;
+        xrp = Number(legs.xrp) || 0;
+        gotLive = true;
+      }
+    } catch (e2) { /* fall through to the counter file */ }
+    if (!gotLive) {
+      try {
+        var r3 = await fetch('data/growth-from-death-counter.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r3.ok) throw new Error('counter file ' + r3.status);
+        var j3 = await r3.json();
+        if (j3) {
+          var legs3 = j3.minted || j3;
+          xrp = Number(legs3.xrp) || 0;
+          gotLive = true;
+        }
+      } catch (e3) { /* the live count is not there yet, keep the last counts */ }
+    }
+    if (gotLive) { lastXrp = xrp; }
     totalMinted = wax + xrp;
     if (totalMinted > 20) totalMinted = 20;
     if (countEl) countEl.textContent = totalMinted + ' of 20 minted';

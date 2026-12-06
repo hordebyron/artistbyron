@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=439">
+<link rel="stylesheet" href="style.css?v=441">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -125,7 +125,7 @@
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 
-<script src="drops-shared.js?v=3"></script>
+<script src="drops-shared.js?v=4"></script>
 <script>
 var COLLS = [
   { id: 'byronartset1', label: 'Art of Byron' },
@@ -137,6 +137,21 @@ var COLL_LABEL = {}; COLLS.forEach(function(c){ COLL_LABEL[c.id] = c.label; });
 var AM = 'https://wax.api.atomicassets.io/atomicmarket/v2';
 var AA = 'https://wax.api.atomicassets.io/atomicassets/v1';
 var actor = null, kit = null, sess = null;
+
+/* Live counter bucket (6 Dec 2026): the minions publish the counter to
+   the public Supabase Storage bucket 'live' the moment they write the
+   counter file, so the count here is live with no GitHub push. Site
+   counter file is the fallback. The bucket files are public, no key
+   needed. */
+var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
+function loadMinionCounter(){
+  return fetch(LIVE_COUNTERS_URL + 'minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(rr){ if (!rr.ok) throw new Error('live counter ' + rr.status); return rr.json(); })
+    .catch(function(){
+      return fetch('data/minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(rr){ if (!rr.ok) throw new Error('counter file ' + rr.status); return rr.json(); });
+    });
+}
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function imgTag(cid, alt, eager){
@@ -748,10 +763,10 @@ function loadDrops(){
           var waxN = (jj && jj.success && jj.data && jj.data.issued_supply != null) ? parseInt(jj.data.issued_supply, 10) : null;
           if (waxN == null) { done(null); return; }
           if (d.template_id === 912505) {
-            fetch('data/minion-001-counter.json?t=' + Date.now())
-              .then(function(r2){ return r2.json(); })
+            loadMinionCounter()
               .then(function(c){
-                var extra = (c && typeof c === 'object') ? ((c.xrp || 0) + (c.base || 0) + (c.solana || 0)) : 0;
+                var legs = (c && c.minted) || c;
+                var extra = (legs && typeof legs === 'object') ? ((legs.xrp || 0) + (legs.base || 0) + (legs.solana || 0)) : 0;
                 done(waxN + extra);
               })
               .catch(function(){ done(waxN); });

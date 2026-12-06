@@ -231,6 +231,18 @@
     return '';
   }
 
+  /* Live counter bucket (6 Dec 2026): watchers publish counters to the
+     public Supabase Storage bucket 'live' the moment they write the
+     counter file, so pages read live with no GitHub push. The site
+     counter file stays the fallback. Pure URL building, no fetch. */
+  var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
+  function liveCounterUrl(row) {
+    var slug = '';
+    if (row.counter_file) { var m = /([a-z0-9-]+)-counter\.json$/.exec(row.counter_file); if (m) slug = m[1]; }
+    if (!slug && row.slug && /^[a-z0-9-]+$/.test(row.slug)) slug = row.slug;
+    return slug ? LIVE_COUNTERS_URL + slug + '-counter.json' : '';
+  }
+
   return {
     FAR_FUTURE: FAR_FUTURE,
     DISPLAY_GATE_MS: DISPLAY_GATE_MS,
@@ -253,6 +265,7 @@
     slugOf: slugOf,
     totalFromCounter: totalFromCounter,
     mergeDrops: mergeDrops,
-    counterFileFor: counterFileFor
+    counterFileFor: counterFileFor,
+    liveCounterUrl: liveCounterUrl
   };
 });
