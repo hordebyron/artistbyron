@@ -70,7 +70,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=398">
+<link rel="stylesheet" href="style.css?v=439">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -94,7 +94,7 @@
 
   <section class="card buy-section" id="free-section">
     <h2>The free window has ended</h2>
-    <p class="small">The free one for registered members ran 3 Dec to 4 Dec, and 12 members claimed theirs. The piece is still for sale below at the paid price until 6 Dec 2 PM, then the price doubles until it sells out.</p>
+    <p class="small">The free one for registered members ran 3 Dec to 4 Dec, and 12 members claimed theirs. The piece is still for sale below at the doubled paid price until it sells out.</p>
     <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list for the next free drop.</p>
     <p class="small">No crypto? <a href="sticker-drops.html">Claim the sticker version</a>, same picture — free for the first 20, then 50&cent; after 72 hours.</p>
   </section>
@@ -104,27 +104,27 @@
     <p class="small">Anyone can buy, member or not. One pool of 20 across every chain. Prices are in the coin itself.</p>
     <div class="chain-btns">
       <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="wax" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">300 WAX</span></button>
+        <button class="btn chain-btn pay-pill" type="button" data-chain="wax" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">600 WAX</span></button>
         <p class="small flow-status" id="wax-status" hidden></p>
       </div>
       <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="dhc" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">1,900 DHC</span></button>
+        <button class="btn chain-btn pay-pill" type="button" data-chain="dhc" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">3,800 DHC</span></button>
         <p class="small flow-status" id="dhc-status" hidden></p>
       </div>
       <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="xrp" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">1.05 XRP</span></button>
+        <button class="btn chain-btn pay-pill" type="button" data-chain="xrp" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">2.10 XRP</span></button>
         <p class="small flow-status" id="xrp-status" hidden></p>
       </div>
       <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="horde" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">28M HORDE</span></button>
+        <button class="btn chain-btn pay-pill" type="button" data-chain="horde" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">56M HORDE</span></button>
         <p class="small flow-status" id="horde-status" hidden></p>
       </div>
       <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="sol" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">0.0136 SOL</span></button>
+        <button class="btn chain-btn pay-pill" type="button" data-chain="sol" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">0.0272 SOL</span></button>
         <p class="small flow-status" id="sol-status" hidden></p>
       </div>
       <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="base" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">0.0006 ETH</span></button>
+        <button class="btn chain-btn pay-pill" type="button" data-chain="base" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">0.0012 ETH</span></button>
         <p class="small flow-status" id="base-status" hidden></p>
       </div>
     </div>
@@ -169,10 +169,10 @@ function imgFallback(im){
 <script>
 /* Conqueror: free window ended 4 Dec 2026 (12 members claimed),
    paid for anyone on WAX, DHC, XRP, $HORDE, Solana and Base. One shared
-   pool of 20. WAX paid legs claim drops 30 (300 WAX) and 31 (1,900 DHC) in
-   one transaction, right here. XRP paid goes to the pay page (1.05 XRP,
+   pool of 20. WAX paid legs claim drops 30 (600 WAX) and 31 (3,800 DHC) in
+   one transaction, right here. XRP paid goes to the pay page (2.10 XRP,
    memo CONQUEROR, auto mint); $HORDE paid goes to the offer page
-   (28,000,000 $HORDE, accept in Xaman); Solana and Base paid go to the
+   (56,000,000 $HORDE, accept in Xaman); Solana and Base paid go to the
    pay page. Free claims are closed; the free page shows the ended state
    and still shows members who claimed their done card. */
 (function(){
@@ -188,10 +188,10 @@ function imgFallback(im){
   var totalMinted = 0;
   var waxBusy = {}, dropLive = {};
   var WAX_CFG = {
-    wax: { drop: 30, price: '300.00000000 WAX', contract: 'eosio.token', symbol: 'WAX', statusId: 'wax-status' },
-    dhc: { drop: 31, price: '1900.00000000 DHC', contract: 'dahordescoin', symbol: 'DHC', statusId: 'dhc-status' }
+    wax: { drop: 30, price: '600.00000000 WAX', contract: 'eosio.token', symbol: 'WAX', statusId: 'wax-status' },
+    dhc: { drop: 31, price: '3800.00000000 DHC', contract: 'dahordescoin', symbol: 'DHC', statusId: 'dhc-status' }
   };
-  var PAY_LABEL = { wax: '300 WAX', dhc: '1,900 DHC', xrp: '1.05 XRP', horde: '28M HORDE', sol: '0.0136 SOL', base: '0.0006 ETH' };
+  var PAY_LABEL = { wax: '600 WAX', dhc: '3,800 DHC', xrp: '2.10 XRP', horde: '56M HORDE', sol: '0.0272 SOL', base: '0.0012 ETH' };
   function isLive(){ return Math.floor(Date.now() / 1000) >= LAUNCH_AT; }
   function loggedIn(){
     // Login lives in three keys and each page used to check a different

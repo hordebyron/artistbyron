@@ -1,1 +1,100 @@
-{"drops":[{"badge":"FREE for members","claim_url":"drop.html?d=you-will-smile","claimed":0,"end_time":0,"image":"https://gateway.pinata.cloud/ipfs/QmNbYUNfCn1DYHsv3wGfiExyQR7BPUMoZ9iyMaHu98mDe2","max_claimable":20,"name":"You Will SMILE!","price_text":"1.05 XRP / 28,000,000 $HORDE"},{"badge":"FREE for members","claim_url":"zombie-cat-cluster.html","claimed":0,"end_time":0,"image":"https://gateway.pinata.cloud/ipfs/Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp","max_claimable":20,"name":"Zombie Cat Cluster","price_text":"1.05 XRP / 28,000,000 $HORDE"},{"badge":"FREE for members","claim_url":"sketchy-stickup.html","claimed":0,"end_time":0,"image":"https://gateway.pinata.cloud/ipfs/QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB","max_claimable":20,"name":"Sketchy Stickup","price_text":"1.05 XRP / 28,000,000 $HORDE"},{"claim_url":"conqueror.html","claimed":0,"end_time":0,"image":"https://gateway.pinata.cloud/ipfs/QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF","max_claimable":20,"name":"Conqueror","price_text":"1.05 XRP / 28,000,000 $HORDE"},{"claim_url":"mogging.html","claimed":0,"end_time":0,"image":"https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ","max_claimable":20,"name":"Mogging","price_text":"1.05 XRP / 28,000,000 $HORDE"},{"claim_url":"nattering-natterers.html","claimed":0,"end_time":0,"image":"https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR","max_claimable":20,"name":"the Nattering Natterers","price_text":"1.05 XRP / 28,000,000 $HORDE"},{"claim_url":"horde-of-the-rising-sun.html","claimed":0,"end_time":0,"image":"art/horde-of-the-rising-sun.jpg","max_claimable":20,"name":"Horde of the Rising Sun","price_text":"2.14 XRP / 58,800,000 $HORDE"},{"badge":"DHC and $HORDE only","claim_url":"growth-from-death.html","claimed":5,"end_time":0,"image":"art/growth-from-death.jpg","max_claimable":20,"name":"Growth From Death","price_text":"19,000,000 $HORDE"},{"badge":"HORDE HISTORY","claim_url":"minion-001.html","claimed":0,"end_time":0,"image":"art/minion-001-noname.jpg","max_claimable":100,"name":"Minion 001 NoName","price_text":"0.53 XRP members / 1.05 XRP everyone"},{"badge":"1 of 1, own the original","claim_url":"bush-skull.html","claimed":0,"end_time":0,"image":"art/eye-2026-11-24-closeup-strip.jpg","max_claimable":1,"name":"Bush Skull","price_text":"19 XRP"}]}
+{
+  "drops": [
+    {
+      "badge": "FREE for members",
+      "claim_url": "drop.html?d=you-will-smile",
+      "claimed": 0,
+      "end_time": 0,
+      "image": "https://gateway.pinata.cloud/ipfs/QmNbYUNfCn1DYHsv3wGfiExyQR7BPUMoZ9iyMaHu98mDe2",
+      "max_claimable": 20,
+      "name": "You Will SMILE!",
+      "price_text": "1.05 XRP / 28,000,000 $HORDE"
+    },
+    {
+      "badge": "FREE for members",
+      "claim_url": "zombie-cat-cluster.html",
+      "claimed": 0,
+      "end_time": 0,
+      "image": "https://gateway.pinata.cloud/ipfs/Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp",
+      "max_claimable": 20,
+      "name": "Zombie Cat Cluster",
+      "price_text": "1.05 XRP / 28,000,000 $HORDE"
+    },
+    {
+      "badge": "FREE for members",
+      "claim_url": "sketchy-stickup.html",
+      "claimed": 0,
+      "end_time": 0,
+      "image": "https://gateway.pinata.cloud/ipfs/QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB",
+      "max_claimable": 20,
+      "name": "Sketchy Stickup",
+      "price_text": "1.05 XRP / 28,000,000 $HORDE"
+    },
+    {
+      "claim_url": "conqueror.html",
+      "claimed": 0,
+      "end_time": 0,
+      "image": "https://gateway.pinata.cloud/ipfs/QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF",
+      "max_claimable": 20,
+      "name": "Conqueror",
+      "price_text": "2.10 XRP / 56,000,000 $HORDE"
+    },
+    {
+      "claim_url": "mogging.html",
+      "claimed": 0,
+      "end_time": 0,
+      "image": "https://gateway.pinata.cloud/ipfs/QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ",
+      "max_claimable": 20,
+      "name": "Mogging",
+      "price_text": "1.05 XRP / 28,000,000 $HORDE"
+    },
+    {
+      "claim_url": "nattering-natterers.html",
+      "claimed": 0,
+      "end_time": 0,
+      "image": "https://gateway.pinata.cloud/ipfs/Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR",
+      "max_claimable": 20,
+      "name": "the Nattering Natterers",
+      "price_text": "1.05 XRP / 28,000,000 $HORDE"
+    },
+    {
+      "claim_url": "horde-of-the-rising-sun.html",
+      "claimed": 0,
+      "end_time": 0,
+      "image": "art/horde-of-the-rising-sun.jpg",
+      "max_claimable": 20,
+      "name": "Horde of the Rising Sun",
+      "price_text": "2.14 XRP / 58,800,000 $HORDE"
+    },
+    {
+      "badge": "DHC and $HORDE only",
+      "claim_url": "growth-from-death.html",
+      "claimed": 5,
+      "end_time": 0,
+      "image": "art/growth-from-death.jpg",
+      "max_claimable": 20,
+      "name": "Growth From Death",
+      "price_text": "19,000,000 $HORDE"
+    },
+    {
+      "badge": "HORDE HISTORY",
+      "claim_url": "minion-001.html",
+      "claimed": 0,
+      "end_time": 0,
+      "image": "art/minion-001-noname.jpg",
+      "max_claimable": 100,
+      "name": "Minion 001 NoName",
+      "price_text": "0.53 XRP members / 1.05 XRP everyone"
+    },
+    {
+      "badge": "1 of 1, own the original",
+      "claim_url": "bush-skull.html",
+      "claimed": 0,
+      "end_time": 0,
+      "image": "art/eye-2026-11-24-closeup-strip.jpg",
+      "max_claimable": 1,
+      "name": "Bush Skull",
+      "price_text": "19 XRP"
+    }
+  ]
+}
