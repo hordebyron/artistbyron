@@ -1,6 +1,43 @@
 {
   "drops": [
     {
+      "art_cid": "QmTkBe9roH5hjyNMb2rpe5oPZV82ziVfBjzQEKASPXf3Wf",
+      "counter_file": "data/empty-thoughts-counter.json",
+      "double_at": "2026-12-10T14:00:00-05:00",
+      "free_end": "2026-12-08T14:00:00-05:00",
+      "free_launch": "2026-12-07T14:00:00-05:00",
+      "info": "the calm before the storm",
+      "lifecycle": "auto",
+      "medium": "ink on paper",
+      "prices": {
+        "dhc": 1900,
+        "eth": 0.0006,
+        "horde": 28000000,
+        "sol": 0.0136,
+        "wax": 300,
+        "xrp": 1.05
+      },
+      "prices_doubled": {
+        "dhc": 3800,
+        "eth": 0.0012,
+        "horde": 56000000,
+        "sol": 0.0272,
+        "wax": 600,
+        "xrp": 2.1
+      },
+      "slug": "empty-thoughts",
+      "status": "free",
+      "supply": 20,
+      "title": "Empty Thoughts",
+      "wax_drops": {
+        "dhc": 39,
+        "wax": 38
+      },
+      "wax_template": 912926,
+      "xrp_memo": "EMPTY-THOUGHTS",
+      "xrp_taxon": 66617
+    },
+    {
       "art_cid": "QmNbYUNfCn1DYHsv3wGfiExyQR7BPUMoZ9iyMaHu98mDe2",
       "counter_file": "data/you-will-smile-counter.json",
       "double_at": "2026-12-09T14:00:00-05:00",
@@ -63,7 +100,7 @@
         "xrp": 2.1
       },
       "slug": "zombie-cat-cluster",
-      "status": "free",
+      "status": "paid",
       "supply": 20,
       "title": "Zombie Cat Cluster",
       "wax_drops": {
@@ -100,7 +137,7 @@
         "xrp": 2.1
       },
       "slug": "sketchy-stickup",
-      "status": "free",
+      "status": "doubled",
       "supply": 20,
       "title": "Sketchy Stickup",
       "wax_drops": {
@@ -137,7 +174,7 @@
         "xrp": 2.1
       },
       "slug": "conqueror",
-      "status": "paid",
+      "status": "doubled",
       "supply": 20,
       "title": "Conqueror",
       "wax_drops": {
@@ -175,7 +212,7 @@
         "xrp": 2.1
       },
       "slug": "mogging",
-      "status": "paid",
+      "status": "doubled",
       "supply": 20,
       "title": "Mogging",
       "wax_drops": {
@@ -213,7 +250,7 @@
         "xrp": 2.1
       },
       "slug": "nattering-natterers",
-      "status": "paid",
+      "status": "doubled",
       "supply": 20,
       "title": "the Nattering Natterers",
       "wax_drops": {
