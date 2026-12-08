@@ -152,15 +152,21 @@ async function accountNfts(addr){
   }
   return all;
 }
-/* WAX — byronartset1 (AtomicAssets). */
+/* WAX — byronartset1 (AtomicAssets). Light read (7 Dec 2026): the accounts
+   endpoint returns just template counts, about 24 KB for a full wallet,
+   instead of the full asset detail, about 3 MB. The book only ever needed
+   counts per template, so it never pulls the whole wallet any more. Schema
+   per template comes from data/wax-template-schemas.json, a static map
+   built from the live templates list; regenerate it with wax-chapters.json
+   whenever new templates land. */
 var WAX_AA = 'https://wax.api.atomicassets.io/atomicassets/v1';
-async function waxAssets(wax){
-  var all = [];
+async function waxCounts(wax){
+  var held = {};
   for (var page = 1; page <= 5; page++) {
     var j = null;
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
-        var r = await fetch(WAX_AA + '/assets?owner=' + encodeURIComponent(wax) + '&collection_name=byronartset1&limit=1000&page=' + page);
+        var r = await fetch(WAX_AA + '/accounts/' + encodeURIComponent(wax) + '/byronartset1?limit=1000&page=' + page);
         j = await r.json();
         if (j && j.data) break;
         j = null;
@@ -168,11 +174,19 @@ async function waxAssets(wax){
       if (attempt < 2) await new Promise(function(res){ setTimeout(res, 1000); });
     }
     if (!j) throw new Error('WAX read failed after 3 tries');
-    var list = (j && j.data) || [];
-    all = all.concat(list);
-    if (list.length < 1000) break;
+    var list = (j.data && j.data.templates) || [];
+    var fresh = 0;
+    list.forEach(function(t){
+      var n = Number(t.assets) || 0;
+      if (!t.template_id || !n) return;
+      if (!held[String(t.template_id)]) fresh++;
+      held[String(t.template_id)] = n;
+    });
+    if (list.length < 1000 || fresh === 0) break;
   }
-  return all;
+  var total = 0;
+  Object.keys(held).forEach(function(k){ total += held[k]; });
+  return { held: held, total: total };
 }
 async function waxTemplates(schema){
   var all = [];
@@ -353,6 +367,11 @@ async function renderBook(){
     var dropStickers = (profileNo != null) ? await loadDropStickers(profileNo) : null;
     var waxChR = await fetch('data/wax-chapters.json');
     var waxCh = await waxChR.json();
+    var waxTplSchema = {};
+    try {
+      var wtsR = await fetch('data/wax-template-schemas.json');
+      waxTplSchema = await wtsR.json();
+    } catch (e) { waxTplSchema = {}; }
     var sparkleAt = cfg.sparkle_at || 10;
     var byKey = {};
     var nfts = [];
@@ -367,20 +386,18 @@ async function renderBook(){
     }
     var waxHeld = {};
     var waxHeldByChapter = {};
-    var waxAssets = [];
+    var waxTotalAssets = 0;
     if (wax) {
       step = 'your WAX wallet';
       setStatus('Reading your WAX wallet…');
-      waxAssets = await waxAssets(wax);
-      waxAssets.forEach(function(a){
-        var tid = a.template && a.template.template_id;
-        if (!tid) return;
-        waxHeld[tid] = (waxHeld[tid] || 0) + 1;
-        var sch = (a.schema && a.schema.schema_name) || '';
-        if (sch) {
-          if (!waxHeldByChapter[sch]) waxHeldByChapter[sch] = {};
-          waxHeldByChapter[sch][tid] = (waxHeldByChapter[sch][tid] || 0) + 1;
-        }
+      var wc = await waxCounts(wax);
+      waxHeld = wc.held;
+      waxTotalAssets = wc.total;
+      Object.keys(waxHeld).forEach(function(tid){
+        var sch = waxTplSchema[tid];
+        if (!sch) return;
+        if (!waxHeldByChapter[sch]) waxHeldByChapter[sch] = {};
+        waxHeldByChapter[sch][tid] = waxHeld[tid];
       });
     }
     state = { cfg: cfg, waxCh: waxCh, sparkleAt: sparkleAt, byKey: byKey, nfts: nfts, xrp: xrp, wax: wax, waxHeld: waxHeld, waxHeldByChapter: waxHeldByChapter, dropStickers: dropStickers };
@@ -388,7 +405,7 @@ async function renderBook(){
     book.hidden = false;
     var bits = [];
     if (xrp) bits.push(nfts.length + ' XRP NFTs');
-    if (wax) bits.push(waxAssets.length + ' WAX stickers');
+    if (wax) bits.push(waxTotalAssets + ' WAX stickers');
     setStatus('Pulled from your wallets — ' + bits.join(' and ') + '.');
     refresh.hidden = false;
   } catch (e) {
