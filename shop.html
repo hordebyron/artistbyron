@@ -4,23 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop - Artist Byron</title>
-<meta name="description" content="Shop Artist Byron: the Holiday Loot Crate, original paintings, stickers, pins and memberships. Every card buys right here by card.">
+<meta name="description" content="Shop Artist Byron: original paintings, stickers, pins and memberships. Every card buys right here by card.">
 <style>
 .prod img{width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--line);display:block;margin-bottom:10px}
 .prod h3{margin-top:0}
-.feature-text h2{margin-top:0}
-/* Crate gallery: one small main picture, thumbnails to switch views, words
-   beside it on every screen so the card stays short and merch shows below. */
-.prod.feature{display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:start}
-.feature img{margin-bottom:0}
-.crate-gallery #crate-main{width:100%;aspect-ratio:1/1;object-fit:contain;background:#171310;margin-bottom:0}
-.crate-thumbs{display:flex;gap:6px;margin-top:6px}
-.crate-thumb{flex:0 0 auto;width:48px;height:48px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
-.crate-gallery .crate-thumb img{width:100%;height:100%;object-fit:contain;margin:0;border:0;border-radius:6px;display:block}
-.crate-thumb.is-active{border-color:var(--red)}
 /* Product pictures tap to see larger, like the crypto market pages. */
-.prod-img, #crate-main{cursor:pointer}
-.prod-img:hover, #crate-main:hover{outline:2px solid var(--red);outline-offset:2px}
+.prod-img{cursor:pointer}
+.prod-img:hover{outline:2px solid var(--red);outline-offset:2px}
 /* Merch buy rows: one dropdown picks the variant, one button buys it. */
 .buy-select, .crypto-select, .chain-select, .item-select, .tier-select{flex:1 1 100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font:inherit;font-size:.95rem}
 /* Simple crypto checkout: Yes/No, chain, price, Pay. */
@@ -44,9 +34,6 @@
 .card-grid .prod-details{display:none}
 .mkt-modal-box .prod-details{display:block}
 .mkt-modal-box .shop-modal-img{width:100%;max-height:52vh;object-fit:contain;background:var(--panel2);border-radius:10px;margin-bottom:10px}
-@media (min-width:760px){
-  .prod.feature{grid-template-columns:220px 1fr;gap:22px}
-}
 </style>
 <link rel="stylesheet" href="style.css?v=383">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
@@ -60,46 +47,6 @@
   <p>Everything here is physical and ships from Byron's desk. Every card buys right here by card, no hunting through another shop. Tap a card to see it bigger, with the full story and the buy buttons. Prices are in Canadian dollars, and the US dollar figure beside each one is a close estimate at today's rate.</p>
 
   <div class="badges"><span class="badge">Original, one of one</span><span class="badge">Ships from Canada and the USA</span><span class="badge">Secure checkout</span><span class="badge">Human-made, no AI</span></div>
-
-  <section class="card prod feature">
-    <div class="crate-gallery">
-    <img id="crate-main" src="art/loot-crate-holiday.jpg" alt="Horde Holiday Loot Crate, stickers, prints and more">
-    <div class="crate-thumbs" role="group" aria-label="Crate pictures">
-      <button type="button" class="crate-thumb is-active" data-src="art/loot-crate-holiday.jpg" data-alt="Horde Holiday Loot Crate, stickers, prints and more" aria-label="Show the crate" aria-pressed="true"><img src="art/loot-crate-holiday.jpg" alt=""></button>
-      <button type="button" class="crate-thumb" data-src="art/meg-crate.jpg" data-alt="A Horde crate opened at a buyer's home" aria-label="Show the opened crate" aria-pressed="false"><img src="art/meg-crate.jpg" alt=""></button>
-    </div>
-    </div>
-    <div class="feature-text">
-    <h2>Horde's Holiday Loot Crate</h2>
-    <p class="price">CA$35 &middot; about US$24, shipping included</p>
-    <p>The third crate, first holiday themed, last crate of the year. A box of horror from Byron's desk, contents secret until it lands. Orders close at the end of November, crates ship in the first two weeks of December. Crate two sold out, and this one is the last of the year.</p>
-    <p class="btn-row">
-      <a class="btn cardpay" href="https://buy.stripe.com/4gMdRa0t0bjBfd40iR8IU00"><svg class="card-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="10" x2="12" y2="10"/></svg>Debit or Credit Card &mdash; CA$35</a>
-      <a class="btn paypal" href="https://www.paypal.com/ncp/payment/UKFXWHKBF7FY6" aria-label="Pay with PayPal &mdash; CA$35"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> &middot; CA$35</a>
-      <a class="btn cryptopay crypto-gated" href="loot-crate.html" hidden>Pay with crypto</a>
-    </p>
-    <p class="small">This opens Stripe's secure checkout.</p>
-    </div>
-  </section>
-  <script>
-  (function(){
-    var main = document.getElementById('crate-main');
-    var thumbs = document.querySelectorAll('.crate-thumb');
-    if (!main || !thumbs.length) return;
-    thumbs.forEach(function(btn){
-      btn.addEventListener('click', function(){
-        var src = btn.getAttribute('data-src');
-        var alt = btn.getAttribute('data-alt');
-        if (!src) return;
-        main.src = src;
-        if (alt) main.alt = alt;
-        thumbs.forEach(function(b){ b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
-        btn.classList.add('is-active');
-        btn.setAttribute('aria-pressed', 'true');
-      });
-    });
-  })();
-  </script>
 
   <h2 id="merch">Merch</h2>
   <div class="card-grid">
@@ -341,13 +288,13 @@
     <section class="card prod">
       <h3>The Wanderer</h3>
       <p class="price">1,000 WAX / month &middot; about CA$5</p>
-      <p>Behind the scenes, 1 monthly draw ticket, bonus sticker pack with a Loot Crate that month.</p>
+      <p>Behind the scenes, 1 monthly draw ticket, bonus sticker pack that month.</p>
       <p><a class="btn" href="subscribe.html">Join as Wanderer</a></p>
     </section>
     <section class="card prod">
       <h3>The Seeker</h3>
       <p class="price">2,500 WAX / month &middot; about CA$12</p>
-      <p>3 draw tickets, bigger Loot Crate bonus, 1 custom sketchbook ink sketch a month.</p>
+      <p>3 draw tickets, bigger bonus, 1 custom sketchbook ink sketch a month.</p>
       <p><a class="btn" href="subscribe.html">Join as Seeker</a></p>
     </section>
     <section class="card prod">
@@ -374,7 +321,7 @@
   </section>
 
   <p>Just want to throw a few dollars in the hat? <a href="https://ko-fi.com/artistbyron">Buy Byron a coffee, CA$3 (about US$2)</a>.</p>
-  <p class="small">Shipping is inside the price at checkout: originals free in Canada, CA$25 elsewhere; stickers CA$1 worldwide; shirts CA$10 worldwide, free in the USA; pins and lanyard free in the USA, CA$3 in Canada; crates ship free in the CA$35.</p>
+  <p class="small">Shipping is inside the price at checkout: originals free in Canada, CA$25 elsewhere; stickers CA$1 worldwide; shirts CA$10 worldwide, free in the USA; pins and lanyard free in the USA, CA$3 in Canada.</p>
 
   <div id="shop-modal" class="mkt-modal">
     <div class="mkt-modal-box" role="dialog" aria-modal="true">

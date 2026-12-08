@@ -2,8 +2,8 @@
 name: artistbyron
 description: Help a buyer shop Artist Byron's art at artistbyron.ca — find pieces,
   quote real prices and availability from the live shop page, and hand over the
-  exact checkout link. Use when someone asks about Byron's art, the Horde, the
-  Loot Crate, buying an original painting, prints, stickers, pins, joining
+  exact checkout link. Use when someone asks about Byron's art, the Horde,
+  buying an original painting, prints, stickers, pins, joining
   the Horde, or buying on the WAX and XRP markets. The agent never pays: the
   buyer always checks out themselves on Stripe, PayPal, or their own wallet.
 license: MIT
@@ -14,8 +14,8 @@ license: MIT
 Byron Rempel is a Canadian artist who draws and paints zombies in ink and
 paint — human-made, no AI, twenty years in. His shop at
 [artistbyron.ca](https://artistbyron.ca/) sells original one-of-one paintings,
-Loot Crates, stickers, enamel pins, and more, all physical, shipping from
-Byron's desk.
+stickers, enamel pins, and more, all physical, shipping from
+Byron's desk. (Loot Crates were disabled and removed from the site 8 Dec 2026; see the restore note at ~/workspace/horde/loot-crate-removed/RESTORE.md. Do not offer or describe them as buyable.)
 
 This skill teaches an agent to help a buyer shop there honestly: read the
 live pages, quote what they actually say, and hand over the exact checkout
@@ -26,7 +26,7 @@ already do this well, if it knows where to look and what never to guess.
 
 | Page | URL | What it's for |
 |---|---|---|
-| Home | https://artistbyron.ca/ | The featured item (currently the Holiday Loot Crate), email list signup |
+| Home | https://artistbyron.ca/ | The featured item, email list signup |
 | Shop | https://artistbyron.ca/shop.html | **The source of truth.** Every item with title, price, description, availability |
 | Gallery | https://artistbyron.ca/gallery.html | Browsing the art — see the gallery caveat below |
 | Register | https://artistbyron.ca/register.html | Joining the Horde (name + email + emailed code; no CAPTCHA) |
@@ -109,10 +109,10 @@ unasked.
 - **Never invent** prices, stock, titles, discounts, shipping times, or
   items. If the page doesn't say it, say you don't know and point at the
   page (or the contact/community routes below).
-- **Loot Crates are time-boxed.** Crates have order deadlines and ship
-  windows printed on the page (the Holiday Crate: orders close at the end
-  of November, ships in the first two weeks of December). Always read the
-  current dates off the live page rather than assuming them.
+- **Loot Crates are disabled.** Removed from the site 8 Dec 2026 on Byron's
+  order. Do not offer them, quote a crate price, or point a buyer at a crate
+  page. Already-sold crates still ship in December 2026; the mail-out tool
+  is mailout.html. Restore note: ~/workspace/horde/loot-crate-removed/RESTORE.md.
 
 ## Other things a buyer may ask
 
@@ -121,7 +121,7 @@ unasked.
   the inbox is theirs. The first 100 registrants are entered to win a
   Horde Reward (check the live page for current status).
 - **Email list:** the homepage form ("Email address", "First name",
-  Subscribe) — one email a month, first word on Loot Crates and the monthly
+  Subscribe) — one email a month, first word on the monthly
   free drop.
 - **Memberships:** the shop lists Horde membership tiers priced in WAX per
   month, with "Join as …" links to subscribe.html. Point buyers there;
