@@ -42,6 +42,7 @@
   <p>Colouring pages hide around the site. Find one, tap it, and it goes in your book. Print a page and colour it by hand, the way the Colour Me contest worked.</p>
   <p id="book-login" hidden><a class="btn" href="login.html?next=colouring-book.html">Log in to keep your pages</a></p>
   <p id="book-progress" class="small">Loading your pages…</p>
+  <p id="book-sync" class="small" hidden></p>
   <section class="card" id="book-empty" hidden>
     <h2>Your Colouring Book is empty</h2>
     <p>Nothing found yet. Pages are hiding around the site — the Colour Me contest page is a good place to start looking.</p>
@@ -60,7 +61,7 @@
   </div>
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
-<script src="horde-books.js?v=345"></script>
+<script src="horde-books.js?v=346"></script>
 <script>
 (function(){
   var grid = document.getElementById('book-grid');
@@ -87,7 +88,26 @@
     if (e.target === this) this.classList.remove('open');
   });
   fetch('data/colouring-pages.json').then(function(r){ return r.json(); }).then(function(cfg){
-    var pages = (cfg && cfg.pages) || [];
+    pages = (cfg && cfg.pages) || [];
+    draw();
+  }).catch(function(){
+    progress.textContent = 'Could not load the book just now. Reload the page and try again.';
+  });
+  /* Draw (and re-draw) the book from the local store. The server sync
+     runs in the background after load: when it adds pages found on
+     another device, this event fires and the grid re-draws with them —
+     no reload needed. */
+  var pages = [];
+  function syncNote(){
+    var n = document.getElementById('book-sync');
+    if (!n) return;
+    if (!window.HordeBooks || !HordeBooks.profileNo()) { n.hidden = true; return; }
+    var st = HordeBooks.syncState ? HordeBooks.syncState() : { status: 'idle' };
+    if (st.status === 'ok') { n.textContent = 'Saved to your profile — your pages follow you across devices.'; n.hidden = false; }
+    else if (st.status === 'offline') { n.textContent = 'Saved on this device only right now — it will sync when the connection is back.'; n.hidden = false; }
+    else n.hidden = true;
+  }
+  function draw(){
     var have = window.HordeBooks ? HordeBooks.load().pages : {};
     var distinct = Object.keys(have).length;
     var total = 0;
@@ -95,7 +115,8 @@
     progress.textContent = total === distinct
       ? 'You have ' + distinct + ' of ' + pages.length + ' pages.'
       : 'You have ' + total + ' pages (' + distinct + ' different ones of ' + pages.length + ').';
-    if (!distinct) empty.hidden = false;
+    if (!distinct) empty.hidden = false; else empty.hidden = true;
+    grid.innerHTML = '';
     pages.forEach(function(p){
       var n = Number(have[p.id]) || 0;
       var d = document.createElement('div');
@@ -111,9 +132,12 @@
       }
       grid.appendChild(d);
     });
-  }).catch(function(){
-    progress.textContent = 'Could not load the book just now. Reload the page and try again.';
-  });
+    syncNote();
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('horde-books-synced', function(){ draw(); });
+    setTimeout(syncNote, 3000);
+  }
 })();
 </script>
 <script src="horde-session.js"></script>
