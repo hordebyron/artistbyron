@@ -32,8 +32,8 @@
       "supply": 20,
       "title": "Outrageously Surprised",
       "wax_drops": {
-        "dhc": 999995,
-        "wax": 999996
+        "dhc": 41,
+        "wax": 40
       },
       "wax_template": 913137,
       "xrp_memo": "OUTRAGEOUSLY-SURPRISED",
@@ -65,7 +65,7 @@
         "xrp": 2.1
       },
       "slug": "empty-thoughts",
-      "status": "free",
+      "status": "paid",
       "supply": 20,
       "title": "Empty Thoughts",
       "wax_drops": {
