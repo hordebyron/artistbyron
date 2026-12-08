@@ -70,7 +70,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=455">
+<link rel="stylesheet" href="style.css?v=456">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@
         <p class="small flow-status" id="wax-status" hidden></p>
       </div>
       <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="dhc" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">1,900 DHC</span></button>
+        <button class="btn chain-btn pay-pill" type="button" data-chain="dhc" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">3,800 DHC</span></button>
         <p class="small flow-status" id="dhc-status" hidden></p>
       </div>
       <div class="chain-col">
@@ -170,9 +170,8 @@ function imgFallback(im){
 /* Zombie Cat Cluster: free window ended 6 Dec 2026 (4 members claimed),
    paid for anyone on WAX, DHC, XRP, $HORDE, Solana and Base. Prices
    doubled 8 Dec 2026: 600 WAX, 2.10 XRP, 56,000,000 $HORDE, 0.0272 SOL,
-   0.0012 ETH. DHC leg FROZEN at 1,900 on chain (v5 price freeze, drop 35
-   claimed=1, eraseprice refused) — true price is 1,900 DHC, not 3,800.
-   One shared pool of 20. WAX paid legs claim drops 34 (600 WAX) and 35 (1,900 DHC)
+   0.0012 ETH. DHC leg unfrozen 8 Dec 2026 by v7 (drop 35 now 3,800 DHC).
+   One shared pool of 20. WAX paid legs claim drops 34 (600 WAX) and 35 (3,800 DHC)
    in one transaction, right here. XRP paid goes to the pay page
    (2.10 XRP, memo ZOMBIE-CAT-CLUSTER, auto mint); $HORDE paid goes to
    the offer page (56,000,000 $HORDE, accept in Xaman); Solana and Base
@@ -202,9 +201,9 @@ function imgFallback(im){
   var waxBusy = {}, dropLive = {};
   var WAX_CFG = {
     wax: { drop: 34, price: '300.00000000 WAX', contract: 'eosio.token', symbol: 'WAX', statusId: 'wax-status' },
-    dhc: { drop: 35, price: '1900.00000000 DHC', contract: 'dahordescoin', symbol: 'DHC', statusId: 'dhc-status' }
+    dhc: { drop: 35, price: '3800.00000000 DHC', contract: 'dahordescoin', symbol: 'DHC', statusId: 'dhc-status' }
   };
-  var PAY_LABEL = { wax: '600 WAX', dhc: '1,900 DHC', xrp: '2.10 XRP', horde: '56M HORDE', sol: '0.0272 SOL', base: '0.0012 ETH' };
+  var PAY_LABEL = { wax: '600 WAX', dhc: '3,800 DHC', xrp: '2.10 XRP', horde: '56M HORDE', sol: '0.0272 SOL', base: '0.0012 ETH' };
   function isLive(){ return Math.floor(Date.now() / 1000) >= LAUNCH_AT; }
   function loggedIn(){
     // Login lives in three keys and each page used to check a different
