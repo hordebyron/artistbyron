@@ -440,3 +440,15 @@ h1,h2,h3,.brand,.door-label b,.pick b{font-family:"Special Elite",Impact,"Arial 
   #daily-sticker{padding:16px}
   #daily-sticker .ds-grid{grid-template-columns:1fr;gap:14px}
 }
+
+/* Uniform drop-card images on New Drops (Byron, 8 Dec 2026): every card
+   image renders in the same square frame, so a tall portrait (Empty
+   Thoughts) no longer towers over a square piece (You Will SMILE!).
+   Art is never cropped: object-fit:contain letterboxes it on the same
+   dark panel the fan-art wall and NFT gallery already use. Scoped to
+   #drops-grid (only new-drops.html has it), with ID specificity so it
+   beats that page's inline .nft-img rules, which come later in the
+   document. The ribbon and the linked image are untouched. */
+#drops-grid .nft-img{aspect-ratio:1/1;background:#0f0f14}
+#drops-grid .nft-img a{display:block;height:100%}
+#drops-grid .nft-img img{width:100%;height:100%;object-fit:contain}
