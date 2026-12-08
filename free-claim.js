@@ -304,7 +304,7 @@
     }
     /* Base and Tezos: keep the existing redirect. The pending flag covers both. */
     try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ chain: CHAIN, wallet: typedAddr() })); } catch (e) {}
-    setStatus('Taking you to sign in first, then your free one goes in right away.');
+    setStatus('Taking you to sign in by email first, then your free one goes in right away.');
     location.href = 'login.html?next=' + encodeURIComponent(DROP + '-free.html?chain=' + CHAIN);
     return new Promise(function () {}); /* never resolves; the page leaves */
   }
@@ -458,6 +458,8 @@
 
   /* --- Page setup. --- */
   function init() {
+    /* Chain line first, before any early return, so it never reads blank. */
+    if (C) document.getElementById('info-chain').textContent = C.label;
     if (!C) {
       document.getElementById('pay-blurb').textContent = 'Pick a chain on the drop page first.';
       claimBtn.disabled = true;
@@ -469,7 +471,6 @@
       setStatus('Tezos is not open for this drop yet. Pick another chain on the drop page.');
       return;
     }
-    document.getElementById('info-chain').textContent = C.label;
     document.getElementById('addr-label').textContent = C.label;
     document.getElementById('addr-label2').textContent = C.label;
     document.getElementById('chain-note').textContent = C.note;
@@ -507,6 +508,10 @@
         /* A tap was cut off before any token was saved. Restore the
            wallet session and finish the login and the claim now. */
         resumeInterruptedLogin();
+      } else if (CHAIN === 'base' || CHAIN === 'tezos') {
+        /* No wallet sign in on this page for Base or Tezos: members
+           sign in by email first, then link the wallet on their profile. */
+        setStatus('Tap Claim to sign in by email first, then link your ' + C.label + ' wallet on your profile. One free per registered member.');
       } else {
         setStatus('Tap Claim to sign in with your ' + C.label + ' wallet, then your free one goes in right away. One free per registered member.');
       }

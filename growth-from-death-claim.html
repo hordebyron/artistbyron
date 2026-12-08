@@ -336,7 +336,7 @@ function updateClaimBtn() {
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });

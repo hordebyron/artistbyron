@@ -88,6 +88,12 @@ function imgFallback(im){
    scripts must load only after the config is set. */
 (function(){
   var slug = new URLSearchParams(location.search).get('d') || '';
+  /* Chain line up front, from the link itself, so it reads Tezos
+     (or XRP, WAX, Base) even before drops.json loads or the claim
+     script runs. free-claim.js sets it again to the same value. */
+  var chainParam = (new URLSearchParams(location.search).get('chain') || '').toLowerCase();
+  var CHAIN_LABELS = { xrp: 'XRP', wax: 'WAX', base: 'Base (ETH)', tezos: 'Tezos' };
+  if (CHAIN_LABELS[chainParam]) setText('info-chain', CHAIN_LABELS[chainParam]);
   var claimBtn = document.getElementById('claim-btn');
   var claimStatus = document.getElementById('claim-status');
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];

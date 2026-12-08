@@ -420,6 +420,21 @@ async function sbOwn(token){
     var row = j.profile;
     row.__wallets = j.wallets || [];
     row.__has = j.has || {};
+    /* read-own returns no has object (8 Dec 2026): derive the linked
+       flags from the profile columns and the profile_wallets rows, so
+       the Tezos chain dot and the crypto gate see a linked Tezos
+       wallet. Profiles has no tezos column; the flag is the only
+       Tezos signal on the stored copy. */
+    (row.__wallets || []).forEach(function (r) { if (r && r.chain && r.address) row.__has[r.chain] = true; });
+    if (row.wax) row.__has.wax = true;
+    if (row.xrp) row.__has.xrp = true;
+    if (row.base) row.__has.base = true;
+    if (row.sol) row.__has.sol = true;
+    /* Keep the cached copy's linked flags fresh (8 Dec 2026): the gate
+       on every page reads localStorage, and nothing else ever writes
+       the Tezos flag there. Merge only: addresses and points on the
+       cached copy are never touched here. */
+    try { var c = JSON.parse(localStorage.getItem('horde_profile') || 'null'); if (c) { c.__has = row.__has; localStorage.setItem('horde_profile', JSON.stringify(c)); } } catch (e) {}
     row.__show = j.show || {};
     row.__level = j.level || 0;
     row.__pieces = j.pieces || 0;
@@ -1613,9 +1628,9 @@ document.getElementById('pfp-upload-btn').addEventListener('click', async functi
 });
 /* Unlock options: crypto members unlock with their wallet first,
    email is the second door for people without a wallet. If the
-   profile being viewed has a wallet (WAX or XRP), the wallet button
-   shows first and the email unlock is labelled for people without
-   one. If it has no wallet at all, only the email unlock shows.
+   profile being viewed has a wallet (WAX, XRP, Base, Solana or Tezos),
+   the wallet button shows first and the email unlock is labelled for
+   people without one. If it has no wallet at all, only the email unlock shows.
    No profile loaded yet: offer both, the wallet login finds the
    profile from the wallet. */
 function setupUnlockCard(){
@@ -1837,7 +1852,7 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
@@ -1852,7 +1867,7 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   var box = document.getElementById('link-wallets');
   var teaser = document.getElementById('link-wallets-teaser');
   if (!box || !teaser) return;
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.has && w.has.tezos)));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
   var intoCrypto = !!(w && w.crypto === 'yes');
   if (hasWallet || intoCrypto) return;
   box.hidden = true;

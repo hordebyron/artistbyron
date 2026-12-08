@@ -143,7 +143,8 @@
      the crypto door plus the book door; everyone without a wallet sees
      only the claim door. Once you're in crypto there's no going back
      to claiming stickers. Same wallet check as the page's crypto-gate
-     script: wax or xrp non-empty on horde_profile / horde_registration.
+     script: a wallet on WAX, XRP, Base, Solana or Tezos, on
+     horde_profile / horde_registration.
      Already-claimed stickers stay as a record; this only stops NEW
      sticker claims by crypto members. Runs on every render, not just
      on first load, so the page stays right if the session changes. */
@@ -151,7 +152,7 @@
     var w = null;
     try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
     if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-    return !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
+    return !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
   }
   function applyDoorSplit() {
     var crypto = document.getElementById('door-crypto');
@@ -498,7 +499,7 @@
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim())));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
