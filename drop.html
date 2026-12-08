@@ -103,7 +103,7 @@
       <p class="mint-count" id="conq-count">… of … minted</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="conq-bar-fill" style="width:0%"></div></div>
       <p class="small" id="conq-breakdown">… on WAX &middot; … on XRP &middot; … on Base &middot; … on Solana</p>
-      <div class="badges"><span class="badge" id="badge-supply">… editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span><span class="badge">One free for members</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
+      <div class="badges"><span class="badge" id="badge-supply">… editions</span><span class="badge">Horde Art Gallery</span><span class="badge" id="badge-chains">WAX, XRP, Base, Solana</span><span class="badge">One free for members</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
       <p class="small" id="conq-note"><strong>Loading the drop…</strong></p>
       <div class="conq-timer" id="conq-timer"><div class="conq-timer-label" id="conq-timer-label">Free ends in</div><div class="conq-timer-digits" id="conq-timer-digits"><span id="conq-t-h">0</span><em>h</em><span id="conq-t-m">00</span><em>m</em><span id="conq-t-s">00</span><em>s</em></div></div>
     </div>
@@ -111,11 +111,12 @@
 
   <section class="card buy-section" id="free-section">
     <h2>Free for registered members</h2>
-    <p class="small">One free piece per member, and it is your pick of chain: XRP, WAX or Base. Once you pick one, that is your free one, the other chains stay paid. Free is not possible on Solana yet.</p>
+    <p class="small" id="free-intro">One free piece per member, and it is your pick of chain: XRP, WAX or Base. Once you pick one, that is your free one, the other chains stay paid. Free is not possible on Solana yet.</p>
     <div class="chain-btns">
       <button class="btn free-btn" type="button" data-free="xrp">Free on XRP</button>
       <button class="btn free-btn" type="button" data-free="wax">Free on WAX</button>
       <button class="btn free-btn" type="button" data-free="base">Free on Base</button>
+      <button class="btn free-btn" type="button" data-free="tezos" style="display:none">Free on Tezos</button>
     </div>
     <p class="small" id="free-status">Log in with your Horde profile to claim your free one.</p>
     <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
@@ -149,6 +150,10 @@
       <div class="chain-col">
         <button class="btn chain-btn pay-pill" type="button" data-chain="base" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
         <p class="small flow-status" id="base-status" hidden></p>
+      </div>
+      <div class="chain-col" id="tezos-col" style="display:none">
+        <button class="btn chain-btn pay-pill" type="button" data-chain="tezos" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+        <p class="small flow-status" id="tezos-status" hidden></p>
       </div>
     </div>
   </section>
@@ -221,7 +226,7 @@ function imgFallback(im){
      The bucket files are public, no key needed. */
   var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
   var LIVE_COUNTERS_URL = SB_URL + '/storage/v1/object/public/live/counters/';
-  var lastXrp = 0, lastBase = 0, lastSol = 0; /* last good live counts */
+  var lastXrp = 0, lastBase = 0, lastSol = 0, lastTez = 0; /* last good live counts */
   var waxBusy = {}, dropLive = {};
   var timerDone = false;
 
@@ -290,8 +295,11 @@ function imgFallback(im){
       : (!live ? '<strong>Opens ' + fmtShort(drop.free_launch) + '.</strong> The buttons below go live then.'
       : (!open ? '<strong>Live now.</strong> Tap your chain to buy.'
       : '<strong>Live now.</strong> Tap your chain to buy, or claim your free one below.'));
+    var tezCol = document.getElementById('tezos-col');
+    if (tezCol) tezCol.style.display = (PRICES && PRICES.xtz) ? '' : 'none';
     document.querySelectorAll('.chain-btn[data-chain]').forEach(function(btn){
       var chain = btn.getAttribute('data-chain');
+      if (chain === 'tezos' && !(PRICES && PRICES.xtz)) { btn.disabled = true; return; }
       if (soldOut) { btn.disabled = true; setBtnLabel(btn, 'Sold out'); }
       else if (!live) { btn.disabled = true; setBtnLabel(btn, PAY_LABEL[chain]); }
       else if (waxBusy[chain]) { btn.disabled = true; }
@@ -299,6 +307,7 @@ function imgFallback(im){
     });
     var member = loggedIn();
     document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){
+      if (btn.getAttribute('data-free') === 'tezos' && !(PRICES && PRICES.xtz)) { btn.style.display = 'none'; return; }
       // Free buttons are NEVER dead before launch: tapping one takes the
       // visitor to the free page, which shows the launch time and the
       // sign-in prompt. No claim can post early, the free page gates the
@@ -320,7 +329,7 @@ function imgFallback(im){
     }
   }
   async function refreshCount(){
-    var wax = 0, xrp = lastXrp, base = lastBase, sol = lastSol;
+    var wax = 0, xrp = lastXrp, base = lastBase, sol = lastSol, tez = lastTez;
     try {
       var res = await fetch('https://wax.greymass.com/v1/chain/get_table_rows', {
         method: 'POST',
@@ -343,7 +352,7 @@ function imgFallback(im){
       var j2 = await r2.json();
       if (j2) {
         var legs = j2.minted || j2;
-        xrp = Number(legs.xrp) || 0; base = Number(legs.base) || 0; sol = Number(legs.solana) || 0;
+        xrp = Number(legs.xrp) || 0; base = Number(legs.base) || 0; sol = Number(legs.solana) || 0; tez = Number(legs.tezos) || 0;
         gotLive = true;
       }
     } catch (e2) { /* fall through to the counter file */ }
@@ -354,17 +363,17 @@ function imgFallback(im){
         var j3 = await r3.json();
         if (j3) {
           var legs3 = j3.minted || j3;
-          xrp = Number(legs3.xrp) || 0; base = Number(legs3.base) || 0; sol = Number(legs3.solana) || 0;
+          xrp = Number(legs3.xrp) || 0; base = Number(legs3.base) || 0; sol = Number(legs3.solana) || 0; tez = Number(legs3.tezos) || 0;
           gotLive = true;
         }
       } catch (e3) { /* the live count is not there yet, keep the last counts */ }
     }
-    if (gotLive) { lastXrp = xrp; lastBase = base; lastSol = sol; }
-    totalMinted = wax + xrp + base + sol;
+    if (gotLive) { lastXrp = xrp; lastBase = base; lastSol = sol; lastTez = tez; }
+    totalMinted = wax + xrp + base + sol + tez;
     if (totalMinted > MAX_SUPPLY) totalMinted = MAX_SUPPLY;
     if (countEl) countEl.textContent = totalMinted + ' of ' + MAX_SUPPLY + ' minted';
     if (barFill) barFill.style.width = (totalMinted / MAX_SUPPLY * 100) + '%';
-    if (breakdownEl) breakdownEl.textContent = wax + ' on WAX \u00b7 ' + xrp + ' on XRP \u00b7 ' + base + ' on Base \u00b7 ' + sol + ' on Solana';
+    if (breakdownEl) breakdownEl.textContent = wax + ' on WAX \u00b7 ' + xrp + ' on XRP \u00b7 ' + base + ' on Base \u00b7 ' + sol + ' on Solana' + ((PRICES && PRICES.xtz) ? ' \u00b7 ' + tez + ' on Tezos' : '');
     renderButtons();
   }
 
@@ -527,7 +536,7 @@ function imgFallback(im){
   });
 
   /* ---- Other chains: go to the pay / offer / free pages. ---- */
-  document.querySelectorAll('.chain-btn[data-chain="xrp"], .chain-btn[data-chain="horde"], .chain-btn[data-chain="sol"], .chain-btn[data-chain="base"]').forEach(function(btn){
+  document.querySelectorAll('.chain-btn[data-chain="xrp"], .chain-btn[data-chain="horde"], .chain-btn[data-chain="sol"], .chain-btn[data-chain="base"], .chain-btn[data-chain="tezos"]').forEach(function(btn){
     btn.addEventListener('click', function(){ if (!btn.disabled && GO) window.location.href = GO[btn.getAttribute('data-chain')]; });
   });
   document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){
@@ -538,8 +547,13 @@ function imgFallback(im){
   function setText(id, text){ var el = document.getElementById(id); if (el) el.textContent = text; }
   function fillPage(){
     document.title = drop.title + ' - Artist Byron';
+    var chainsTxt = (PRICES && PRICES.xtz) ? 'WAX, XRP, Base, Solana and Tezos' : 'WAX, XRP, Base and Solana';
     var meta = document.getElementById('meta-desc');
-    if (meta) meta.setAttribute('content', drop.title + ', ' + drop.medium + '. ' + MAX_SUPPLY + ' editions across WAX, XRP, Base and Solana. One free for registered members, your pick of chain.');
+    if (meta) meta.setAttribute('content', drop.title + ', ' + drop.medium + '. ' + MAX_SUPPLY + ' editions across ' + chainsTxt + '. One free for registered members, your pick of chain.');
+    var badgeChains = document.getElementById('badge-chains');
+    if (badgeChains) badgeChains.textContent = chainsTxt;
+    var freeIntro = document.getElementById('free-intro');
+    if (freeIntro && PRICES && PRICES.xtz) freeIntro.textContent = 'One free piece per member, and it is your pick of chain: XRP, WAX, Base or Tezos. Once you pick one, that is your free one, the other chains stay paid. Free is not possible on Solana yet.';
     setText('drop-title', drop.title);
     setText('drop-medium', drop.medium);
     setText('badge-supply', MAX_SUPPLY + ' editions');
@@ -547,7 +561,7 @@ function imgFallback(im){
     setText('trait-info', drop.info);
     setText('trait-medium', drop.medium);
     setText('trait-mint', '1 of ' + MAX_SUPPLY + ', in claim order');
-    setText('pool-text', 'One shared pool of ' + MAX_SUPPLY + ' across WAX, XRP, Base and Solana, free claims included. Every claim on any chain counts against the same ' + MAX_SUPPLY + ', and when it hits zero the piece closes everywhere at once.');
+    setText('pool-text', 'One shared pool of ' + MAX_SUPPLY + ' across ' + chainsTxt + ', free claims included. Every claim on any chain counts against the same ' + MAX_SUPPLY + ', and when it hits zero the piece closes everywhere at once.');
     setText('minted-text', 'Nothing here is pre-minted. A piece is minted only when someone claims or buys it, numbered 1 of ' + MAX_SUPPLY + ' to ' + MAX_SUPPLY + ' of ' + MAX_SUPPLY + ' in claim order. The free ones come from the same ' + MAX_SUPPLY + '.');
     var img = document.getElementById('art-img');
     var link = document.getElementById('art-link');
@@ -592,12 +606,14 @@ function imgFallback(im){
       xrp: fmtDec(PRICES.xrp) + ' XRP', horde: fmtM(PRICES.horde) + ' HORDE',
       sol: fmtDec(PRICES.sol) + ' SOL', base: fmtDec(PRICES.eth) + ' ETH'
     };
+    if (PRICES.xtz) PAY_LABEL.tezos = fmtDec(PRICES.xtz) + ' XTZ';
     GO = {
       xrp: 'drop-pay.html?d=' + slug + '&chain=xrp',
       horde: 'drop-pay-offer.html?d=' + slug,
       sol: 'drop-pay.html?d=' + slug + '&chain=sol',
       base: 'drop-pay.html?d=' + slug + '&chain=base'
     };
+    if (PRICES.xtz) GO.tezos = 'drop-pay.html?d=' + slug + '&chain=tezos';
     fillPage();
     renderButtons();
     refreshCount();
@@ -640,7 +656,7 @@ function imgFallback(im){
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim())));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.has && w.has.tezos)));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
@@ -710,7 +726,7 @@ function imgFallback(im){
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim())));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.has && w.has.tezos)));
   if (!hasWallet) return;
   document.querySelectorAll('.crypto-gated').forEach(function (el) { el.hidden = false; });
 })();

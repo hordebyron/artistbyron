@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Generic pay page (auto-drop, 4 Dec 2026): drop-pay.html?d=<slug>&chain=xrp|base|sol.
+<!-- Generic pay page (auto-drop, 4 Dec 2026; Tezos added 8 Dec 2026): drop-pay.html?d=<slug>&chain=xrp|base|sol|tezos.
      Same look and flows as the Sketchy Stickup exemplar page
      (sketchy-stickup-pay.html). The buyer pays the Horde, then the
      minions mint the piece to them. The chain comes from ?chain= in
@@ -15,7 +15,7 @@
      wallets, the same as the exemplar. The memo is the drop's
      xrp_memo from the config. -->
 <title>Pay - Artist Byron</title>
-<meta id="meta-desc" name="description" content="Pay for a Horde drop with XRP, ETH or SOL. You pay, the minions mint your piece to you.">
+<meta id="meta-desc" name="description" content="Pay for a Horde drop with XRP, ETH, SOL or XTZ. You pay, the minions mint your piece to you.">
 <link rel="stylesheet" href="style.css?v=424">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
@@ -50,6 +50,11 @@
       <p id="base-minted-text">Your new piece is in your wallet.</p>
       <p><a class="btn" id="base-minted-link" href="#" target="_blank" rel="noopener">See it on Basescan</a></p>
     </div>
+    <div id="tezos-minted" hidden>
+      <h3>Your piece is minted</h3>
+      <p id="tezos-minted-text">Your new piece is in your wallet.</p>
+      <p><a class="btn" id="tezos-minted-link" href="#" target="_blank" rel="noopener">See it on objkt</a></p>
+    </div>
   </section>
 
   <section class="card" id="pay-card">
@@ -65,6 +70,11 @@
       <p><strong>Or scan with your phone wallet</strong> (MetaMask, Phantom, or any Base wallet). Point your wallet at this code and approve the payment. The address, the amount, and the drop code are already filled in, and your piece mints automatically within a few minutes.</p>
       <p id="base-qr-img"></p>
       <p class="small" id="base-qr-link-row"><a id="base-qr-link" href="#">Open in your wallet</a></p>
+    </div>
+    <div id="tezos-qr" hidden>
+      <p><strong>Or scan with your phone wallet</strong> (Temple, Kukai, or any Tezos wallet). Point your wallet at this code and approve the payment. Your piece mints automatically within a few minutes.</p>
+      <p id="tezos-qr-img"></p>
+      <p class="small" id="tezos-qr-link-row"><a id="tezos-qr-link" href="#">Open in your wallet</a></p>
     </div>
     <div id="tell-minions" hidden>
       <p><strong id="tell-minions-heading">Paid. Now let the minions know so your piece gets minted.</strong></p>
@@ -334,6 +344,10 @@ function showPaid(txHash, fromAddr, payBlockHex, baseline){
   if (CHAIN === 'base') {
     setStatus('Payment sent. Your piece is minting now, give it a few minutes. This page will show it when it lands in your wallet.');
     pollBaseMint(txHash, fromAddr, payBlockHex, baseline);
+  } else if (CHAIN === 'tezos') {
+    lastTezosOpHash = txHash;
+    setStatus('Payment sent. Your piece is minting now, give it a few minutes. This page will show it when it lands in your wallet.');
+    pollTezosMint(fromAddr);
   } else {
     showTellMinions(txHash, fromAddr);
     if (CHAIN === 'xrp') xrpOfferNote.hidden = false;
@@ -597,6 +611,151 @@ async function paySol(){
   var signature = (sig && sig.signature) || sig;
   showPaid(signature, String(from));
 }
+/* --- Tezos pay (8 Dec 2026) ---
+   Temple / Kukai via Beacon, same 30-second wallet timeout rule as
+   Base (a wallet that never answers is a dead button with no error).
+   XTZ has no memo and every drop costs the same 10 XTZ, so the page
+   records the payment intent FIRST, through the session-checked
+   claim-drop function (action tezos-intent), BEFORE the buyer pays:
+   the watcher matches the payment against that intent. No intent,
+   no payment. The QR fallback is the tezos: URI with the amount;
+   the watcher also matches the sender against the Tezos wallets
+   linked on the intent's profile, so a phone-wallet payment from a
+   different address still matches. After payment the page polls
+   TzKT for the token landing in the buyer's wallet and shows the
+   Minted panel with an objkt link; after 10 minutes with nothing
+   showing it falls back to the tell-minions panel with the real op
+   hash. Taquito 25.2.0, the same major version the mint scripts run
+   locally. Dynamic import inside try/catch, the WharfKit loader
+   pattern: a classic script that never runs must say so, not die
+   silently before the Pay button works. */
+var TEZOS_COLLECTION = 'KT1RNr8q814f1Gr4bQcru6Zx1QxK9fEHiSBG';
+var TEZOS_CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+var lastTezosOpHash = '';
+function tezosSessionToken(){
+  try {
+    var s = JSON.parse(localStorage.getItem('horde_session') || 'null');
+    if (s && s.token) return s.token;
+  } catch (e) {}
+  return '';
+}
+function tezosPayUri(){
+  return 'tezos:' + C.payTo + '?amount=' + T.amount;
+}
+function showTezosQr(){
+  var box = document.getElementById('tezos-qr');
+  if (!box) return;
+  box.hidden = false;
+  var uri = tezosPayUri();
+  var link = document.getElementById('tezos-qr-link');
+  var linkRow = document.getElementById('tezos-qr-link-row');
+  var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (link) link.href = uri;
+  if (linkRow) linkRow.hidden = !isMobile;
+  var slot = document.getElementById('tezos-qr-img');
+  if (slot && !slot.firstChild) {
+    makeQrImg(uri).then(function(img){ img.alt = 'Scan to pay with Tezos'; slot.appendChild(img); }).catch(function(){});
+  }
+}
+async function recordTezosIntent(senderAddr){
+  var token = tezosSessionToken();
+  if (!token) throw new Error('Log in with your Horde profile first, then pay. The payment has to be tied to your profile so the minions know whose piece it is.');
+  var r = await fetch(TEZOS_CLAIM_FN, {
+    method: 'POST',
+    headers: { apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'tezos-intent', drop: DROP_SLUG, wallet: senderAddr, sender: senderAddr, token: token })
+  });
+  var j = await r.json().catch(function(){ return null; });
+  if (!r.ok) throw new Error((j && (j.message || j.error)) || 'The payment could not be recorded just now. Nothing was spent. Try again in a bit.');
+  return j && j.intent;
+}
+async function payTezos(){
+  setStatus('Loading the Tezos wallet tools…');
+  var mods;
+  try {
+    mods = await Promise.all([
+      import('https://esm.sh/@taquito/taquito@25.2.0'),
+      import('https://esm.sh/@taquito/beacon-wallet@25.2.0')
+    ]);
+  } catch (e) {
+    throw new Error('the Tezos wallet tools could not load. Tap Pay to try again.');
+  }
+  var Tezos = new mods[0].TezosToolkit('https://mainnet.api.tez.ie');
+  var wallet = new mods[1].BeaconWallet({ name: 'Artist Byron', preferredNetwork: 'mainnet' });
+  Tezos.setWalletProvider(wallet);
+  setStatus('Connecting your Tezos wallet…');
+  var account;
+  try {
+    account = await Promise.race([
+      wallet.requestPermissions({ network: { type: 'mainnet' } }),
+      new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('wallet did not answer')); }, 30000); })
+    ]);
+  } catch (e) {
+    throw new Error('wallet did not answer');
+  }
+  var sender = account && account.address;
+  if (!sender) throw new Error('your wallet did not share an address');
+  /* The intent goes in FIRST, before any XTZ moves: XTZ has no memo
+     and every drop costs the same 10 XTZ, so the watcher can only
+     match a payment it can tie to a drop. No intent, no payment. */
+  setStatus('Recording the payment with the minions…');
+  await recordTezosIntent(sender);
+  setStatus('Your wallet is asking you to approve sending ' + T.amount + ' XTZ.');
+  var op;
+  try {
+    /* Explicit limits: Taquito's default fee estimation calls
+       simulate_operation, which times out on the public Tezos RPCs
+       (the same stall the mint scripts hit from the VM). */
+    op = await Tezos.wallet.transfer({ to: C.payTo, amount: Number(T.amount) }).send({ fee: 10000, gasLimit: 50000, storageLimit: 1000 });
+  } catch (e) {
+    throw new Error('the payment was not sent. Nothing was spent. Tap Pay to try again.');
+  }
+  await op.confirmation(1);
+  showPaid(op.opHash, sender);
+}
+function showTezosMinted(tokenId, addr){
+  var panel = document.getElementById('tezos-minted');
+  if (!panel) return;
+  var text = document.getElementById('tezos-minted-text');
+  if (text) text.textContent = (tokenId !== null && tokenId !== undefined) ? 'Your new piece is in your wallet. Token #' + tokenId + ' on Tezos.' : 'Your new piece is in your wallet.';
+  var link = document.getElementById('tezos-minted-link');
+  if (link) link.href = (tokenId !== null && tokenId !== undefined) ? 'https://objkt.com/tokens/' + TEZOS_COLLECTION + '/' + tokenId : 'https://objkt.com/collections/' + TEZOS_COLLECTION;
+  panel.hidden = false;
+}
+async function findTezosToken(addr){
+  try {
+    var r = await fetch('https://api.tzkt.io/v1/tokens?owner=' + addr + '&contract=' + TEZOS_COLLECTION + '&sort.desc=id&limit=20');
+    if (!r.ok) return null;
+    var list = await r.json();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].metadata && list[i].metadata.name === DROP.title) return list[i].tokenId;
+    }
+  } catch (e) { /* keep polling */ }
+  return null;
+}
+var tezosMintTimer = null;
+var tezosMintTries = 0;
+function pollTezosMint(addr){
+  if (tezosMintTimer) clearInterval(tezosMintTimer);
+  tezosMintTries = 0;
+  tezosMintTimer = setInterval(async function(){
+    tezosMintTries++;
+    if (tezosMintTries > 20) {
+      clearInterval(tezosMintTimer); tezosMintTimer = null;
+      setStatus('Paid, but nothing showed in your wallet after 10 minutes. Paste the details below in #general on Discord or email them, and the minions will look into it.');
+      showTellMinions(lastTezosOpHash || '(your payment op hash)', addr);
+      return;
+    }
+    try {
+      var tokenId = await findTezosToken(addr);
+      if (tokenId !== null && tokenId !== undefined) {
+        clearInterval(tezosMintTimer); tezosMintTimer = null;
+        showTezosMinted(tokenId, addr);
+        setStatus('Minted. Your piece is in your wallet.');
+      }
+    } catch (e) { /* an RPC hiccup is not a failure, keep waiting */ }
+  }, 30000);
+}
 /* --- Date display: the config dates carry Byron's -05:00 offset,
    so the wall-clock parts in the string ARE his local time. Format
    them straight from the string, no timezone conversion. --- */
@@ -632,8 +791,8 @@ function init(){
   document.getElementById('info-chain').textContent = C.label;
   document.getElementById('info-price').textContent = T.amount + ' ' + C.symbol + (TIER === 'member' ? ' (member)' : ' (everyone)');
   document.getElementById('info-payto').textContent = C.payTo;
-  var walletName = CHAIN === 'xrp' ? 'Xaman or Joey' : CHAIN === 'base' ? 'your Base wallet (MetaMask, Phantom, or any EVM wallet)' : 'Phantom';
-  payHow.textContent = 'Tap Pay and approve it in ' + walletName + '. ' + (CHAIN === 'xrp' ? 'The amount, the address, and the note ' + C.memo + ' are already filled in. After you pay, your piece is minted automatically within a few minutes, then accept the free offer in your wallet.' : CHAIN === 'base' ? 'The amount and the address are already filled in. After you pay, your piece mints automatically within a few minutes and this page will show it when it lands.' : 'After you pay, copy the payment details below and paste them in #general on the Horde Discord so your piece gets minted to your address.');
+  var walletName = CHAIN === 'xrp' ? 'Xaman or Joey' : CHAIN === 'base' ? 'your Base wallet (MetaMask, Phantom, or any EVM wallet)' : CHAIN === 'tezos' ? 'your Tezos wallet (Temple, Kukai, or any Tezos wallet)' : 'Phantom';
+  payHow.textContent = 'Tap Pay and approve it in ' + walletName + '. ' + (CHAIN === 'xrp' ? 'The amount, the address, and the note ' + C.memo + ' are already filled in. After you pay, your piece is minted automatically within a few minutes, then accept the free offer in your wallet.' : CHAIN === 'base' ? 'The amount and the address are already filled in. After you pay, your piece mints automatically within a few minutes and this page will show it when it lands.' : CHAIN === 'tezos' ? 'The amount and the address are already filled in. After you pay, your piece mints automatically within a few minutes and this page will show it when it lands.' : 'After you pay, copy the payment details below and paste them in #general on the Horde Discord so your piece gets minted to your address.');
   if (CHAIN === 'xrp') manualNote.textContent = 'No wallet on this device? Send the exact amount above to the address above yourself, with the note ' + C.memo + '. Your piece is minted automatically within a few minutes, then accept the free offer in your wallet.';
   if (DROP.status === 'soldout') {
     setStatus('Sold out. All ' + DROP.supply + ' are minted.');
@@ -661,6 +820,7 @@ function init(){
   manualNote.hidden = false;
   if (CHAIN === 'sol') showSolQr();
   if (CHAIN === 'base') showBaseQr();
+  if (CHAIN === 'tezos') showTezosQr();
 }
 payBtn.addEventListener('click', async function(){
   if (payBtn.disabled) return;
@@ -671,12 +831,16 @@ payBtn.addEventListener('click', async function(){
     if (CHAIN === 'xrp') await payXrp();
     else if (CHAIN === 'base') await payBase();
     else if (CHAIN === 'sol') await paySol();
+    else if (CHAIN === 'tezos') await payTezos();
   } catch (e) {
     var msg = (e && e.message) || 'the payment did not go through';
     if (msg === 'no wallet on this device' || msg === 'the wallet tools could not load' || msg === 'the Solana tools could not load') {
       if (CHAIN === 'base') {
         setStatus('No wallet was found on this device. Scan the code below with your phone wallet, or send the amount above yourself. Your piece mints automatically within a few minutes.');
         showBaseQr();
+      } else if (CHAIN === 'tezos') {
+        setStatus('No wallet was found on this device. Scan the code below with your phone wallet, or send the amount above yourself. Your piece mints automatically within a few minutes.');
+        showTezosQr();
       } else {
         setStatus(CHAIN === 'xrp' ? 'No wallet was found on this device. Send the amount above yourself, with the note ' + C.memo + '. Your piece is minted automatically within a few minutes.' : 'No wallet was found on this device. Send the amount above yourself, then copy the payment details below and paste them in #general on the Horde Discord.');
         showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
@@ -685,6 +849,7 @@ payBtn.addEventListener('click', async function(){
     } else if (msg === 'wallet did not answer') {
       setStatus('Your wallet did not answer in this tab. Make sure your wallet is unlocked and connected to this site, then tap Pay again. Or scan the code below with your phone wallet.');
       if (CHAIN === 'base') showBaseQr();
+      if (CHAIN === 'tezos') showTezosQr();
     } else if (msg.indexOf('Solana would not answer') === 0) {
       setStatus('Nothing was spent. ' + msg);
       showTellMinions('(your payment tx hash)', '(your receiving wallet address)');
@@ -704,16 +869,26 @@ function buildPayConfigs(drop, prices){
     if (extra.drops) t.drops = extra.drops;
     if (extra.wei) t.wei = extra.wei;
     if (extra.lamports) t.lamports = extra.lamports;
+    if (extra.mutez) t.mutez = extra.mutez;
     return t;
   };
   var xrpTier = tier(prices.xrp, { symbol: 'XRP', drops: String(Math.round(Number(prices.xrp) * 1e6)) });
   var baseTier = tier(prices.eth, { symbol: 'ETH', wei: String(Math.round(Number(prices.eth) * 1e18)) });
   var solTier = tier(prices.sol, { symbol: 'SOL', lamports: Math.round(Number(prices.sol) * 1e9) });
-  return {
+  var configs = {
     xrp: { label: 'XRP', symbol: 'XRP', payTo: 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH', memo: memo, member: xrpTier, public: xrpTier },
     base: { label: 'Base (ETH)', symbol: 'ETH', payTo: '0xa0a290233b72232687055Cf9A01C0A30Ec42950D', memo: memo, member: baseTier, public: baseTier },
     sol: { label: 'Solana', symbol: 'SOL', payTo: 'JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9', memo: memo, member: solTier, public: solTier }
   };
+  /* Tezos (8 Dec 2026): only when the drop carries a Tezos price in
+     the config. No xtz price, no tier, and C is null for chain=tezos,
+     so init() shows "Pick a chain" -- a hand-typed tezos link on a
+     drop whose Tezos leg is off can never reach a Pay button. */
+  if (prices.xtz) {
+    var tezTier = tier(prices.xtz, { symbol: 'XTZ', mutez: Math.round(Number(prices.xtz) * 1e6) });
+    configs.tezos = { label: 'Tezos', symbol: 'XTZ', payTo: 'tz1Rt1xAYvknNaSGBXVVFTuibYoqLj8Pa1dx', memo: null, member: tezTier, public: tezTier };
+  }
+  return configs;
 }
 fetch('data/drops.json?t=' + Date.now()).then(function(r){
   if (!r.ok) throw new Error('drops.json ' + r.status);
@@ -749,7 +924,7 @@ fetch('data/drops.json?t=' + Date.now()).then(function(r){
   }
   var backHref = 'drop.html?d=' + DROP_SLUG;
   document.querySelectorAll('.back-link').forEach(function(a){ a.href = backHref; });
-  if (C && manualNote) manualNote.textContent = CHAIN === 'base' ? 'No wallet on this device? Scan the code below with your phone wallet, or send the exact amount above to the address above yourself. Your piece mints automatically within a few minutes.' : 'No wallet on this device? Send the exact amount above to the address above yourself' + (CHAIN === 'xrp' ? ' (add the note ' + C.memo + ')' : '') + ', then copy the payment details below and paste them in #general on the Horde Discord.';
+  if (C && manualNote) manualNote.textContent = CHAIN === 'tezos' ? 'No wallet on this device? Scan the code below with your phone wallet, or send the exact amount above to the address above yourself. Your piece mints automatically within a few minutes.' : CHAIN === 'base' ? 'No wallet on this device? Scan the code below with your phone wallet, or send the exact amount above to the address above yourself. Your piece mints automatically within a few minutes.' : 'No wallet on this device? Send the exact amount above to the address above yourself' + (CHAIN === 'xrp' ? ' (add the note ' + C.memo + ')' : '') + ', then copy the payment details below and paste them in #general on the Horde Discord.';
   init();
 }).catch(function(){
   payBlurb.textContent = 'Could not load this drop.';

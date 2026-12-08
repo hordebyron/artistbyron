@@ -325,7 +325,7 @@
     <p class="small" id="link-wallets-teaser" hidden>Into crypto? <button class="btn ghost" type="button" id="link-wallets-show">Add your wallets here</button></p>
     <div id="link-wallets">
       <h3>Link your wallets</h3>
-      <p class="small">Your WAX and XRP wallets are how the site counts your pieces and your level. Link one here, then prove it is yours with one tiny send. One wallet per chain. If a wallet is already on another profile, it cannot be linked here.</p>
+      <p class="small">Your WAX, XRP and Tezos wallets are how the site counts your pieces and your level. Link one here, then prove it is yours with one tiny send. One wallet per chain. If a wallet is already on another profile, it cannot be linked here.</p>
       <p><label for="link-wax">WAX name</label>
       <input type="text" id="link-wax" placeholder="e.g. ylab4.wam" autocomplete="off" spellcheck="false" maxlength="12">
       <button class="btn ghost" type="button" id="link-wax-btn">Prove and link</button></p>
@@ -335,18 +335,25 @@
       <input type="text" id="link-xrp" placeholder="r..." autocomplete="off" spellcheck="false">
       <button class="btn ghost" type="button" id="link-xrp-btn">Prove and link</button></p>
       <p class="small" id="link-xrp-status"></p>
+      <p><label for="link-tezos">Tezos address</label>
+      <input type="text" id="link-tezos" placeholder="tz1..." autocomplete="off" spellcheck="false" maxlength="36">
+      <button class="btn ghost" type="button" id="link-tezos-btn">Prove and link</button></p>
+      <p class="small" id="link-tezos-status"></p>
       <div id="link-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
         <p style="margin-top:0"><strong>One small proof, then it is linked.</strong></p>
         <p class="small" id="link-text"></p>
         <p style="font-size:1.6rem;letter-spacing:.2em;margin:8px 0" id="link-code"></p>
         <p class="small" id="link-status" aria-live="polite"></p>
+        <p id="link-ophash-row" hidden><label for="link-ophash">Operation hash from your Tezos wallet</label><br>
+        <input type="text" id="link-ophash" placeholder="o..." autocomplete="off" spellcheck="false" maxlength="51" style="width:100%;max-width:520px;">
+        <button class="btn ghost" type="button" id="link-ophash-btn">Check the payment</button></p>
       </div>
     </div>
   </section>
 
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
-<script src="horde-books.js?v=338"></script>
+<script src="horde-books.js?v=346"></script>
 <script src="wallet-login.js?v=6"></script>
 <script>
 /* Horde profile, clean build (live 21 Nov 2026, replaced the old page).
@@ -371,8 +378,15 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&
 function loadSession(){ try { var r = localStorage.getItem(SESSION_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 function storeSession(s){ try { if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); } catch (e) {} }
 async function checkerPost(payload){
-  var r = await fetch(CHECKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(payload) });
-  return r.json();
+  /* Bounded write (Cryptozeug, 8 Dec 2026): same hang as the reads.
+     update-profile does no chain counting, so 20s is plenty; a
+     timeout rejects and the callers re-enable their button. */
+  var ctl = new AbortController();
+  var t = setTimeout(function(){ ctl.abort(); }, 20000);
+  try {
+    var r = await fetch(CHECKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(payload), signal: ctl.signal });
+    return r.json();
+  } finally { clearTimeout(t); }
 }
 /* Wallet login/logout calls. The wallet-login function mints sessions
    and deletes them: logout scope "all" deletes every session for the
@@ -390,7 +404,14 @@ function walletLogoutCall(body){
    anyone else's loads as a public view (safe columns, linked-or-not
    flags, public extra wallets only). */
 function lookupPost(body){
-  return fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+  /* Bounded read (Cryptozeug, 8 Dec 2026): the fresh profile fetch
+     used to hang forever on a cold function or a slow chain count,
+     leaving the login-time cached copy (130) on screen while the
+     server held 170. A 45s timeout plus one retry in the startup
+     code bounds that; the callers already treat a failure as null. */
+  var ctl = new AbortController();
+  var t = setTimeout(function(){ ctl.abort(); }, 45000);
+  return fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal }).then(function(r){ clearTimeout(t); return r.json(); }).catch(function(e){ clearTimeout(t); throw e; });
 }
 async function sbOwn(token){
   try {
@@ -596,6 +617,21 @@ function readHoldingsCache(){
     return (c && typeof c === 'object') ? c : null;
   } catch (e) { return null; }
 }
+/* Cached profile copy (5 Dec 2026 speed fix): the copy is only as
+   fresh as the last login, and nothing refreshed it after a claim.
+   Cryptozeug's copy froze at 130 on 4 Dec while the server moved to
+   170, so every reload showed 130 until the fresh fetch landed.
+   Every points-changing reply refreshes the copy here, so the cached
+   render is never more than one claim behind. */
+function refreshCachedPoints(points, lastDaily){
+  try {
+    var c = JSON.parse(localStorage.getItem('horde_profile') || 'null');
+    if (!c) return;
+    if (typeof points === 'number') c.points = points;
+    if (lastDaily) c.last_daily_points = lastDaily;
+    localStorage.setItem('horde_profile', JSON.stringify(c));
+  } catch (e) {}
+}
 async function renderProfile(row){
   state.row = row;
   var p = rowToP(row);
@@ -609,7 +645,7 @@ async function renderProfile(row){
   // Chain dots under the shield (Eight layout): one dot per linked wallet.
   var chainsEl = document.getElementById('view-chains');
   if (chainsEl) {
-    var chainDefs = [['wax', 'W', '#f89022', 'WAX'], ['xrp', 'X', '#4db2f5', 'XRP'], ['base', 'B', '#6b8cff', 'Base'], ['sol', 'S', '#b07cff', 'SOL']];
+    var chainDefs = [['wax', 'W', '#f89022', 'WAX'], ['xrp', 'X', '#4db2f5', 'XRP'], ['base', 'B', '#6b8cff', 'Base'], ['sol', 'S', '#b07cff', 'SOL'], ['tezos', 'T', '#0f9d8f', 'Tezos']];
     chainsEl.innerHTML = chainDefs.filter(function(cd){ return !!p[cd[0]] || !!(p.has && p.has[cd[0]]); }).map(function(cd){
       return '<span class="eight-chain"><i style="background:' + cd[2] + '">' + cd[1] + '</i>' + cd[3] + '</span>';
     }).join('');
@@ -651,6 +687,7 @@ async function renderProfile(row){
   else if (p.has && p.has.base) w.push('Base wallet: linked');
   if (p.sol) w.push('Solana wallet: ' + p.sol);
   else if (p.has && p.has.sol) w.push('Solana wallet: linked');
+  if (p.has && p.has.tezos) w.push('Tezos wallet: linked');
   // BTC has no column on profiles, so it reads from profile_wallets
   // chain 'btc', public rows only. There is no way to set it from this
   // page yet: the save action only takes the fields the checker knows.
@@ -758,6 +795,13 @@ async function renderProfile(row){
         cBtn.textContent = 'Claiming...';
         checkerPost({ action: 'daily', token: state.session.token }).then(function(d){
           if (!d || !d.ok) { cBtn.disabled = false; cBtn.textContent = 'Claim your reward · +10 points'; return; }
+          /* The reply is the new server total: bank it into the row
+             and the cached copy, or the next reload shows the
+             login-time total again (Cryptozeug: 130 vs 170). */
+          if (typeof d.points === 'number') {
+            if (state.row) { state.row.points = d.points; state.row.last_daily_points = today5; }
+            refreshCachedPoints(d.points, today5);
+          }
           if (ptsEl) ptsEl.innerHTML = '<strong>Horde Points: ' + d.points + '</strong>';
           if (nEl) { nEl.hidden = false; nEl.textContent = d.awarded ? 'You claimed +10 points!' : 'Come back tomorrow for +10 more.'; }
           cBtn.hidden = true;
@@ -1369,6 +1413,7 @@ document.getElementById('profile-form').addEventListener('submit', async functio
   catch (err) { status.textContent = 'The shared list could not be reached just now. Nothing was saved, try again in a minute.'; return; }
   if (res && res.ok && res.status === 'saved') {
     window.__pendingPfp = null;
+    if (typeof res.points === 'number') { if (state.row) state.row.points = res.points; refreshCachedPoints(res.points); }
     var row = await sbByNo(state.session.profile_no);
     if (row) { await renderProfile(row); document.getElementById('edit-card').hidden = false; }
     status.textContent = (res.points_awarded ? 'Saved to the shared list. +50 Horde Points for setting your profile picture!' : 'Saved to the shared list. Everyone sees it now.');
@@ -1401,6 +1446,9 @@ async function beginLinkProof(chain, address, st){
   code.textContent = '';
   lst.textContent = '';
   st.textContent = '';
+  var ophRow0 = document.getElementById('link-ophash-row');
+  if (ophRow0) ophRow0.hidden = true;
+  code.style.display = '';
   var ch;
   try { ch = await checkerPost({ action: 'challenge', chain: chain, address: address, token: state.session.token }); }
   catch (e) { txt.textContent = 'The checker could not be reached just now. Try again in a minute.'; return; }
@@ -1409,6 +1457,43 @@ async function beginLinkProof(chain, address, st){
     return;
   }
   code.textContent = ch.nonce;
+  if (chain === 'tezos') {
+    /* XTZ has no memo, so the code does NOT travel in the payment
+       and there is nothing to watch for: the member sends the dust
+       and pastes the operation hash, and the checker verifies that
+       exact payment on TzKT (sender, destination, dust size,
+       recent). No poll runs here; the Check the payment button
+       does one check, then one link. */
+    code.style.display = 'none';
+    txt.textContent = 'From your Tezos wallet ' + address + ', send up to 0.01 XTZ to ' + (ch.send_to || 'tz1Rt1xAYvknNaSGBXVVFTuibYoqLj8Pa1dx') + '. XTZ has no memo, so the payment itself is the proof. Paste the operation hash your wallet shows you below, then tap Check the payment.';
+    lst.textContent = 'Send the dust payment first, then paste its operation hash.';
+    var ophRow = document.getElementById('link-ophash-row');
+    if (ophRow) ophRow.hidden = false;
+    var ophBtn = document.getElementById('link-ophash-btn');
+    if (ophBtn) ophBtn.onclick = async function(){
+      var oph = (document.getElementById('link-ophash').value || '').trim();
+      if (!/^o[1-9A-HJ-NP-Za-km-z]{50}$/.test(oph)) { lst.textContent = 'That operation hash does not look right. It starts with o and is 51 characters.'; return; }
+      lst.textContent = 'Checking the payment on the chain…';
+      var res;
+      try { res = await checkerPost({ action: 'check', nonce: ch.nonce, tx_hash: oph }); }
+      catch (e) { lst.textContent = 'The checker could not be reached just now. Try again in a minute.'; return; }
+      if (!res || res.status !== 'proven') { lst.textContent = 'No matching payment seen yet. Check the hash, make sure the payment went to ' + (ch.send_to || 'HordesMinion') + ', and try again in a minute.'; return; }
+      lst.textContent = 'Proof seen. Linking it to your profile…';
+      var lk;
+      try { lk = await checkerPost({ action: 'link', token: state.session.token, chain: chain, address: address, nonce: ch.nonce, tx_hash: oph }); }
+      catch (e) { lst.textContent = 'Link could not be reached just now. The proof is in, tap Check the payment again.'; return; }
+      if (lk && lk.ok) {
+        lst.textContent = lk.status === 'already_linked' ? 'That wallet is already linked to your profile.' : 'Linked. Your profile now counts this wallet.';
+        st.textContent = 'Linked.';
+        var row = await sbByNo(state.session.profile_no);
+        if (row) await renderProfile(row);
+      } else {
+        lst.textContent = (lk && lk.error) || 'Link did not go through. Try again.';
+      }
+    };
+    box.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
   if (chain === 'wax' && window.__sendWaxProof) {
     txt.textContent = 'One tap left. Your wallet will pop up to send the tiny proof, 0.0001 WAX to ' + (ch.send_to || 'hordesmuse42') + ', with the code already filled in as the memo. Approve it and the wallet links.';
     lst.textContent = 'Opening your wallet\u2026';
@@ -1469,6 +1554,12 @@ document.getElementById('link-xrp-btn').addEventListener('click', function(){
   if (!/^r[0-9a-zA-Z]{24,34}$/.test(v)) { st.textContent = 'That XRPL address does not look right. It should start with r.'; return; }
   beginLinkProof('xrp', v, st);
 });
+document.getElementById('link-tezos-btn').addEventListener('click', function(){
+  var st = document.getElementById('link-tezos-status');
+  var v = document.getElementById('link-tezos').value.trim();
+  if (!/^tz1[1-9A-HJ-NP-Za-km-z]{33}$/.test(v)) { st.textContent = 'That Tezos address does not look right. It should start with tz1.'; return; }
+  beginLinkProof('tezos', v, st);
+});
 /* Profile picture upload. The picture is shrunk to 512px in this
    browser first, then sent to the checker function, which stores it
    and points the profile picture at it. */
@@ -1516,6 +1607,7 @@ document.getElementById('pfp-upload-btn').addEventListener('click', async functi
   if (!j || !j.ok) { st.textContent = (j && j.error) || 'Upload did not go through. Try again.'; return; }
   st.textContent = (j.points_awarded ? 'Uploaded. +50 Horde Points for setting your profile picture!' : 'Uploaded. That is your profile picture now.');
   document.getElementById('pfp-preview').src = j.pfp;
+  if (typeof j.points === 'number') { if (state.row) state.row.points = j.points; refreshCachedPoints(j.points); }
   var row = await sbByNo(state.session.profile_no);
   if (row) await renderProfile(row);
 });
@@ -1533,7 +1625,7 @@ function setupUnlockCard(){
   var p = state.row ? rowToP(state.row) : null;
   var hasWallet;
   if (p) {
-    hasWallet = !!(p.wax || p.xrp || p.base || p.sol || (p.has && (p.has.wax || p.has.xrp || p.has.base || p.has.sol)));
+    hasWallet = !!(p.wax || p.xrp || p.base || p.sol || (p.has && (p.has.wax || p.has.xrp || p.has.base || p.has.sol || p.has.tezos)));
   } else {
     hasWallet = true;
   }
@@ -1640,7 +1732,22 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   }
   if (target) {
     var row = await sbByNo(target);
+    if (!row && renderedCached && state.session) {
+      /* One retry: a cold function or a slow chain count can drop the
+         first fetch, and the login-time cached copy must not be the
+         last word on the points total. */
+      await new Promise(function(res){ setTimeout(res, 1500); });
+      row = await sbByNo(target);
+    }
     if (row) { await renderProfile(row); return; }
+    if (renderedCached && state.session) {
+      /* Session is good but the fresh row never landed: keep the
+         cached card and say so plainly, so a stale total is never
+         silently shown as current (Cryptozeug: 130 vs 170). */
+      var staleNote = document.getElementById('view-note');
+      if (staleNote) { staleNote.hidden = false; staleNote.textContent = 'Could not refresh just now — showing the last saved copy. Reload to try again.'; }
+      return;
+    }
     if (renderedCached) {
       document.getElementById('profile-view-card').hidden = true;
       document.getElementById('edit-row').hidden = true;
@@ -1745,7 +1852,7 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   var box = document.getElementById('link-wallets');
   var teaser = document.getElementById('link-wallets-teaser');
   if (!box || !teaser) return;
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim())));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.has && w.has.tezos)));
   var intoCrypto = !!(w && w.crypto === 'yes');
   if (hasWallet || intoCrypto) return;
   box.hidden = true;

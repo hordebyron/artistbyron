@@ -27,10 +27,10 @@
    payment goes out unapproved.
 
    XRP uses the same single-button path with the same loginXrp
-   helper (1 drop in Xaman). Base has no wallet login on this page,
-   so it keeps its existing redirect to login.html; the pending
-   claim flag is Base-only, because Base never leaves the browser
-   for an app switch (the failure that killed the WAX reload).
+   helper (1 drop in Xaman). Base and Tezos have no wallet login on
+   this page, so they keep the existing redirect to login.html; the
+   pending claim flag covers both, because neither leaves the
+   browser for an app switch (the failure that killed the WAX reload).
 
    Claim contract (claim-drop function, unchanged):
    { action: "status", drop, token } -> { ok, claimed, row }
@@ -54,6 +54,7 @@
   var DROP = CFG.drop || '';
   var LAUNCH = CFG.launch ? new Date(CFG.launch).getTime() : 0;
   var FREE_OPEN = !!CFG.freeOpen;
+  var TEZOS_OPEN = !!CFG.tezos; /* the drop carries a Tezos price (drop-free.html sets it from the config) */
   var ENDED_TEXT = CFG.endedText || 'The free window has ended.';
   var PENDING_KEY = CFG.pendingKey || (DROP + '_pending_claim');
 
@@ -65,7 +66,8 @@
   var CHAINS = {
     xrp: { label: 'XRP', note: 'On XRP your piece arrives as a free offer. Watch for it in Xaman and accept it, that is how it lands.', walletKey: 'xrp', placeholder: 'r...' },
     wax: { label: 'WAX', note: 'On WAX your piece mints straight to your WAX account.', walletKey: 'wax', placeholder: 'yourname.wam' },
-    base: { label: 'Base (ETH)', note: 'On Base your piece mints straight to your Base wallet.', walletKey: 'base', placeholder: '0x...' }
+    base: { label: 'Base (ETH)', note: 'On Base your piece mints straight to your Base wallet.', walletKey: 'base', placeholder: '0x...' },
+    tezos: { label: 'Tezos', note: 'On Tezos your piece mints straight to your Tezos wallet.', walletKey: 'tezos', placeholder: 'tz1...' }
   };
 
   var params = new URLSearchParams(location.search);
@@ -93,6 +95,7 @@
     if (chain === 'xrp') return /^r[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(a || '');
     if (chain === 'wax') return /^[a-z1-5.]{1,12}$/.test(a || '');
     if (chain === 'base') return /^0x[0-9a-fA-F]{40}$/.test(a || '');
+    if (chain === 'tezos') return /^tz1[1-9A-HJ-NP-Za-km-z]{33}$/.test(a || '');
     return false;
   }
   function readLocal(key) {
@@ -154,7 +157,7 @@
     } catch (e) { return null; }
   }
   function writePending(s) {
-    if (CHAIN === 'base') return;
+    if (CHAIN === 'base' || CHAIN === 'tezos') return;
     try {
       var v = { drop: DROP, chain: CHAIN, ts: Date.now() };
       /* Once the login returns, the marker carries the session too,
@@ -284,8 +287,8 @@
 
   /* --- Sign in, on this page, on this chain. Returns the session.
      WAX: one tap, WharfKit. XRP: the typed address, 1 drop in Xaman.
-     Base: no wallet login on this page; go to login.html and come
-     back (this navigates away and never returns). --- */
+     Base and Tezos: no wallet login on this page; go to login.html
+     and come back (this navigates away and never returns). --- */
   async function signInForChain() {
     var WL = window.HordeWalletLogin;
     if (!WL) throw new Error('Wallet sign in could not load just now. Try again in a bit.');
@@ -299,7 +302,7 @@
       var sx = await WL.loginXrp(addr, setStatus);
       return { token: sx.token, wallet: sx.wallet, profile_no: sx.profile_no };
     }
-    /* Base: keep the existing redirect. The pending flag is Base-only. */
+    /* Base and Tezos: keep the existing redirect. The pending flag covers both. */
     try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ chain: CHAIN, wallet: typedAddr() })); } catch (e) {}
     setStatus('Taking you to sign in first, then your free one goes in right away.');
     location.href = 'login.html?next=' + encodeURIComponent(DROP + '-free.html?chain=' + CHAIN);
@@ -330,7 +333,7 @@
      tapped Claim. --- */
   var resumeAttempted = false;
   async function resumeInterruptedLogin() {
-    if (resumeAttempted || claimedDone || CHAIN === 'base') return;
+    if (resumeAttempted || claimedDone || CHAIN === 'base' || CHAIN === 'tezos') return;
     resumeAttempted = true;
     /* Lock the button from the start: the restore loads the wallet
        kit, and a tap in that window would run a second login. */
@@ -372,7 +375,7 @@
      switch. If the sign-in itself was cut off (no session saved),
      it says so and waits for a tap. --- */
   function maybeResumeClaim() {
-    if (CHAIN === 'base') return;
+    if (CHAIN === 'base' || CHAIN === 'tezos') return;
     if (claimedDone) return;
     var pm = readPending();
     if (!pm) return;
@@ -460,6 +463,12 @@
       claimBtn.disabled = true;
       return;
     }
+    if (CHAIN === 'tezos' && !TEZOS_OPEN) {
+      document.getElementById('pay-blurb').textContent = 'Tezos is not open for this drop yet.';
+      claimBtn.disabled = true;
+      setStatus('Tezos is not open for this drop yet. Pick another chain on the drop page.');
+      return;
+    }
     document.getElementById('info-chain').textContent = C.label;
     document.getElementById('addr-label').textContent = C.label;
     document.getElementById('addr-label2').textContent = C.label;
@@ -514,11 +523,11 @@
       });
     }
 
-    /* Base only: back from login.html with a claim waiting. The
+    /* Base and Tezos only: back from login.html with a claim waiting. The
        pending flag is set by signInForChain above, never by WAX/XRP. */
     var pending = null;
     try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null'); } catch (e) {}
-    if (pending && pending.chain === CHAIN && CHAIN === 'base') {
+    if (pending && pending.chain === CHAIN && (CHAIN === 'base' || CHAIN === 'tezos')) {
       try { sessionStorage.removeItem(PENDING_KEY); } catch (e) {}
       if (sess && sess.token && (sess.wallet || validAddr(CHAIN, typedAddr()))) {
         if (!sess.wallet) sess.wallet = typedAddr();

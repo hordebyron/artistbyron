@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Generic FREE claim page (auto-drop, 4 Dec 2026): drop-free.html?d=<slug>&chain=xrp|wax|base.
+<!-- Generic FREE claim page (auto-drop, 4 Dec 2026; Tezos added 8 Dec 2026): drop-free.html?d=<slug>&chain=xrp|wax|base|tezos.
      Same look and behaviour as the Sketchy Stickup exemplar page
      (sketchy-stickup-free.html). This page is a thin shell: it reads
      the drop from data/drops.json, sets window.HORDE_FREE_CLAIM from
      the config, then loads free-claim.js, which does the work.
      One free piece per REGISTERED member, their pick of chain (XRP,
-     WAX or Base). The registry is the shared drop_free_claims table,
+     WAX, Base or Tezos). The registry is the shared drop_free_claims table,
      keyed by profile_no: one row per member, ever. The claim goes
      through the claim-drop Edge Function (never a direct table write
      from the browser). XRP arrives as a free offer to accept in
      Xaman, WAX and Base mint straight to the wallet. Solana has no
-     free leg yet. -->
+     free leg yet; Tezos mints straight to the wallet. -->
 <title>Claim your free one - Artist Byron</title>
-<meta id="meta-desc" name="description" content="Registered Horde members get one free piece, their pick of XRP, WAX or Base. One per member.">
+<meta id="meta-desc" name="description" content="Registered Horde members get one free piece, their pick of XRP, WAX, Base or Tezos. One per member.">
 <link rel="stylesheet" href="style.css?v=426">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
@@ -128,7 +128,7 @@ function imgFallback(im){
     if (!drop) { showError('This drop is not in the list. Check the link and try again.'); return; }
     document.title = drop.title + ' - claim your free one';
     var meta = document.getElementById('meta-desc');
-    if (meta) meta.setAttribute('content', 'Registered Horde members get one free ' + drop.title + ', their pick of XRP, WAX or Base. One per member, from the same ' + drop.supply + ' editions.');
+    if (meta) meta.setAttribute('content', 'Registered Horde members get one free ' + drop.title + ', their pick of XRP, WAX, Base or Tezos. One per member, from the same ' + drop.supply + ' editions.');
     setText('pay-name', drop.title);
     setText('info-limit', '1 free per member, ' + drop.supply + ' total across all chains');
     setText('info-opens', fmtLong(drop.free_launch));
@@ -148,11 +148,12 @@ function imgFallback(im){
       launch: drop.free_launch,
       freeOpen: Date.now() < new Date(drop.free_end).getTime(),
       endedText: 'The free window has ended.',
-      pendingKey: slug.replace(/-/g, '_') + '_pending_claim'
+      pendingKey: slug.replace(/-/g, '_') + '_pending_claim',
+      tezos: !!(drop.prices && drop.prices.xtz)
     };
     return loadScript('wallet-login.js?v=6')
       .then(function(){ return loadScript('wallet-login-qr.js?v=2'); })
-      .then(function(){ return loadScript('free-claim.js?v=7'); });
+      .then(function(){ return loadScript('free-claim.js?v=8'); });
   }).catch(function(){
     showError('Could not load this drop. Try again in a bit.');
   });
