@@ -67,7 +67,7 @@
         "xtz": 20
       },
       "slug": "outrageously-surprised",
-      "status": "free",
+      "status": "paid",
       "supply": 20,
       "title": "Outrageously Surprised",
       "wax_drops": {
@@ -141,7 +141,7 @@
         "xrp": 2.1
       },
       "slug": "you-will-smile",
-      "status": "paid",
+      "status": "doubled",
       "supply": 20,
       "title": "You Will SMILE!",
       "wax_drops": {
