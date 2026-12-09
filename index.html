@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=441">
+<link rel="stylesheet" href="style.css?v=464">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -483,7 +483,8 @@
     if (btn) { btn.href = url; btn.textContent = 'Mint the ' + d.title; }
     var badges = hero.querySelector('.badges');
     if (badges) {
-      var b = '<span class="badge">' + d.supply + ' editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana</span>';
+      var hasTez = !!(window.DropsShared && DropsShared.currentPrices(d).xtz);
+      var b = '<span class="badge">' + d.supply + ' editions</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Solana' + (hasTez ? ' and Tezos' : '') + '</span>';
       if (d.status === 'free') b += '<span class="badge">One free for members</span>';
       b += '<span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span>';
       badges.innerHTML = b;
@@ -515,9 +516,10 @@
         return;
       }
       if (label) label.textContent = phase === 'opens' ? 'Opens in' : 'Free ends in';
+      var hasTez = !!(window.DropsShared && DropsShared.currentPrices(d).xtz);
       if (note) note.innerHTML = phase === 'opens'
         ? '<strong>Opens ' + fmtOpen(d.free_launch) + '.</strong> The button below goes live then.'
-        : 'Free for registered members, one free total, pick WAX, XRP or Base.';
+        : 'Free for registered members, one free total, pick WAX, XRP' + (hasTez ? ', Base or Tezos.' : ' or Base.');
       var diff = Math.floor((target - now) / 1000);
       var hh = Math.floor(diff / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
       if (h) h.textContent = hh;
@@ -548,9 +550,10 @@
     function paintCounter(dd){
       var legs = (dd && dd.minted) || dd;
       if (legs && typeof legs.total === 'number') {
+        var hasTez = !!(window.DropsShared && DropsShared.currentPrices(d).xtz);
         c.textContent = legs.total + ' of ' + d.supply + ' minted';
         if (bar) bar.style.width = Math.min(100, legs.total / d.supply * 100) + '%';
-        if (br) br.innerHTML = (legs.wax || 0) + ' on WAX &middot; ' + (legs.xrp || 0) + ' on XRP &middot; ' + (legs.base || 0) + ' on Base &middot; ' + (legs.solana || 0) + ' on Solana';
+        if (br) br.innerHTML = (legs.wax || 0) + ' on WAX &middot; ' + (legs.xrp || 0) + ' on XRP &middot; ' + (legs.base || 0) + ' on Base &middot; ' + (legs.solana || 0) + ' on Solana' + (hasTez ? ' &middot; ' + (legs.tezos || 0) + ' on Tezos' : '');
       }
     }
     var liveUrl = liveCounterUrl(d.counter_file);
