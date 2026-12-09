@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T21:14:36.890Z",
+ "generated_at": "2026-12-09T11:41:27.946Z",
  "collections": {
   "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf:1": {
    "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
@@ -1080,7 +1080,7 @@
     },
     {
      "token": "00082710DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE78D1B073705E3729B",
-     "owner": "rUobVBpvRwZ7k73QJ7ZURWxcPsNyhTy6xN",
+     "owner": "rPzhN5N5pJgz7B8DRMfhpLtVB9RpEX3qCe",
      "flags": 8,
      "uri": "ipfs://QmW3giVXUvVtRhF5tag5i9DB1oM6B16CGjTbJmyooYZEpN",
      "name": "Just Another Zombie #36",
