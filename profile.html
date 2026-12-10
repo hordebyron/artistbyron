@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=436">
+<link rel="stylesheet" href="style.css?v=467">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -353,8 +353,8 @@
 
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
-<script src="horde-books.js?v=346"></script>
-<script src="wallet-login.js?v=6"></script>
+<script src="horde-books.js?v=467"></script>
+<script src="wallet-login.js?v=467"></script>
 <script>
 /* Horde profile, clean build (live 21 Nov 2026, replaced the old page).
    The model, decided 21 Nov 2026 after the old page's save saga, and
@@ -791,15 +791,30 @@ async function renderProfile(row){
   // tap it to bank +10. The server checks the date, so refreshes and
   // double-taps never double-pay.
   var ptsEl = document.getElementById('view-points');
-  if (ptsEl) ptsEl.innerHTML = '<strong>Horde Points: ' + (p.points || 0) + '</strong>';
+  /* A claim that landed this visit sticks: a slow fresh fetch can
+     still arrive with the pre-claim row (Cryptozeug, 10 Dec 2026:
+     the button came back stuck on "Claiming..." a second after the
+     claim). Never let that stale row lower the total or bring the
+     button back. */
+  var showPoints = (p.points || 0);
+  if (state.claimedToday && typeof state.claimedPoints === 'number' && state.claimedPoints > showPoints) showPoints = state.claimedPoints;
+  if (ptsEl) ptsEl.innerHTML = '<strong>Horde Points: ' + showPoints + '</strong>';
   if (state.mine && state.session) {
     var nEl = document.getElementById('view-points-note');
     var cBtn = document.getElementById('claim-points-btn');
     var today5 = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
-    if (p.last_daily_points === today5) {
+    if (state.claimedToday) {
+      if (nEl) { nEl.hidden = false; nEl.textContent = 'You claimed +10 points!'; }
+      if (cBtn) cBtn.hidden = true;
+    } else if (p.last_daily_points === today5) {
       if (nEl) { nEl.hidden = false; nEl.textContent = 'Come back tomorrow for +10 more.'; }
       if (cBtn) cBtn.hidden = true;
     } else if (cBtn) {
+      /* Always reset the label and the lock when the button is shown:
+         a re-render after a claim must never resurrect it stuck on
+         "Claiming...". The server date check still stops double-pay. */
+      cBtn.disabled = false;
+      cBtn.textContent = 'Claim your reward · +10 points';
       cBtn.hidden = false;
       /* renderProfile can run twice now (saved copy, then fresh row):
          bind the tap once or it fires twice. */
@@ -817,6 +832,10 @@ async function renderProfile(row){
             if (state.row) { state.row.points = d.points; state.row.last_daily_points = today5; }
             refreshCachedPoints(d.points, today5);
           }
+          /* Remember the claim for this visit, so a slow fresh fetch
+             arriving with the pre-claim row cannot undo it. */
+          state.claimedToday = true;
+          state.claimedPoints = d.points;
           if (ptsEl) ptsEl.innerHTML = '<strong>Horde Points: ' + d.points + '</strong>';
           if (nEl) { nEl.hidden = false; nEl.textContent = d.awarded ? 'You claimed +10 points!' : 'Come back tomorrow for +10 more.'; }
           cBtn.hidden = true;
