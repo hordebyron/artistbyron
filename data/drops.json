@@ -1,6 +1,45 @@
 {
   "drops": [
     {
+      "art_cid": "QmX8m5BUiufD2RXAahz5PC1f9KZaPZhTfGQhXCsL7BaRFW",
+      "counter_file": "data/coffee-takes-a-break-counter.json",
+      "double_at": "2026-12-13T14:00:00-05:00",
+      "free_end": "2026-12-11T14:00:00-05:00",
+      "free_launch": "2026-12-10T14:00:00-05:00",
+      "info": "Smoke 'em if you got 'em",
+      "lifecycle": "auto",
+      "medium": "ink on paper",
+      "prices": {
+        "dhc": 1900,
+        "eth": 0.0006,
+        "horde": 28000000,
+        "sol": 0.0136,
+        "wax": 300,
+        "xrp": 1.05,
+        "xtz": 10
+      },
+      "prices_doubled": {
+        "dhc": 3800,
+        "eth": 0.0012,
+        "horde": 56000000,
+        "sol": 0.0272,
+        "wax": 600,
+        "xrp": 2.1,
+        "xtz": 20
+      },
+      "slug": "coffee-takes-a-break",
+      "status": "free",
+      "supply": 20,
+      "title": "Coffee Takes a Break",
+      "wax_drops": {
+        "dhc": 45,
+        "wax": 44
+      },
+      "wax_template": 913175,
+      "xrp_memo": "COFFEE-TAKES-A-BREAK",
+      "xrp_taxon": 66620
+    },
+    {
       "art_cid": "QmZLBVZXedkNrEEqRujKk1rJUfecwacAB5zVHien5kogzb",
       "counter_file": "data/good-vibes-guy-counter.json",
       "double_at": "2026-12-12T14:00:00-05:00",
