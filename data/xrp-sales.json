@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-10 01:37 UTC",
- "count": 18,
+ "generated_at": "2026-12-10 09:42 UTC",
+ "count": 17,
  "offers": [
   {
    "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE716C6A4A505E38605",
@@ -111,8 +111,8 @@
    "issuer_name": "Horde",
    "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
    "taxon": 247,
-   "name": "GN Moon #5",
-   "img": "https://ipfs.io/ipfs/QmaFGgWcBdtEY4SgceZYuXG9Fkzj9LqxoorwU59122cbYa"
+   "name": "",
+   "img": ""
   },
   {
    "token": "0018232831346F7B6FD99EA36D22F150F896E0F68C5D44A61BBE6CF706152540",
@@ -181,8 +181,8 @@
    "issuer_name": "ArtistByron",
    "issuer": "rnVwvg7GmJr2DJWXwWKTFHsox1FqcDwney",
    "taxon": 556,
-   "name": "",
-   "img": ""
+   "name": "Simple Pumpkin Spice #50",
+   "img": "https://ipfs.io/ipfs/QmZXFGZPrt2VbgHYpfeSjS6UFQ9qSS3vrJgFsCtbL7T69v"
   },
   {
    "token": "00082710DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE7475DDB4C05E37FB2",
@@ -197,20 +197,6 @@
    "taxon": 1,
    "name": "Oblivious",
    "img": "https://ipfs.io/ipfs/QmdeREQ5ZwSU2PDgtaANJoGixVf5MKqAPqdkrDrXicdkiJ"
-  },
-  {
-   "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE760038A8905E38678",
-   "offer": "455B2152C6BEFA8C1653319AF0E40BCD7CED5A8DFFC8F0F18AB594C73291A467",
-   "seller": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
-   "price": {
-    "currency": "XRP",
-    "value": 35.0
-   },
-   "issuer_name": "Horde",
-   "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
-   "taxon": 666,
-   "name": "Horrible Horde Head #2",
-   "img": "https://ipfs.io/ipfs/QmZMFQaBKwnUogZMbz9uKe8pHxoXbbwdQXbqqEz9bZkWpL"
   },
   {
    "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE78DCF288F05E3867A",
