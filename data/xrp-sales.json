@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-09 16:36 UTC",
- "count": 14,
+ "generated_at": "2026-12-10 01:37 UTC",
+ "count": 18,
  "offers": [
   {
    "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE716C6A4A505E38605",
@@ -111,8 +111,8 @@
    "issuer_name": "Horde",
    "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
    "taxon": 247,
-   "name": "",
-   "img": ""
+   "name": "GN Moon #5",
+   "img": "https://ipfs.io/ipfs/QmaFGgWcBdtEY4SgceZYuXG9Fkzj9LqxoorwU59122cbYa"
   },
   {
    "token": "0018232831346F7B6FD99EA36D22F150F896E0F68C5D44A61BBE6CF706152540",
@@ -197,6 +197,62 @@
    "taxon": 1,
    "name": "Oblivious",
    "img": "https://ipfs.io/ipfs/QmdeREQ5ZwSU2PDgtaANJoGixVf5MKqAPqdkrDrXicdkiJ"
+  },
+  {
+   "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE760038A8905E38678",
+   "offer": "455B2152C6BEFA8C1653319AF0E40BCD7CED5A8DFFC8F0F18AB594C73291A467",
+   "seller": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+   "price": {
+    "currency": "XRP",
+    "value": 35.0
+   },
+   "issuer_name": "Horde",
+   "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+   "taxon": 666,
+   "name": "Horrible Horde Head #2",
+   "img": "https://ipfs.io/ipfs/QmZMFQaBKwnUogZMbz9uKe8pHxoXbbwdQXbqqEz9bZkWpL"
+  },
+  {
+   "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE78DCF288F05E3867A",
+   "offer": "8B57162E2676843D4233E7BF74B2125D36FE7D74FE585190E99601848A084C82",
+   "seller": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+   "price": {
+    "currency": "XRP",
+    "value": 35.0
+   },
+   "issuer_name": "Horde",
+   "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+   "taxon": 666,
+   "name": "Horrible Horde Head #4",
+   "img": "https://ipfs.io/ipfs/QmarqsvBB4ELzevEi27pwi9zJxW6cEn19vwds8mHbAo5mY"
+  },
+  {
+   "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE776E95B8E05E38679",
+   "offer": "C25E04152D7BEC07D4150496F4FD79A7972CF0D4F96DD1374F29DB723400F36D",
+   "seller": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+   "price": {
+    "currency": "XRP",
+    "value": 35.0
+   },
+   "issuer_name": "Horde",
+   "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+   "taxon": 666,
+   "name": "Horrible Horde Head #3",
+   "img": "https://ipfs.io/ipfs/QmQe349bNduePP2BzH3YindALCC6Rmx62n9EL1sVhB2i3x"
+  },
+  {
+   "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE7491DB58805E38677",
+   "offer": "CCDCF7894856B549CCDA5F1D41908B309B1334C3DED538BC9AC6350C0AC20A3B",
+   "seller": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+   "price": {
+    "currency": "XRP",
+    "value": 35.0
+   },
+   "issuer_name": "Horde",
+   "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+   "taxon": 666,
+   "name": "Horrible Horde Head #1",
+   "img": "https://ipfs.io/ipfs/QmTeDuvet1dzReLtojEe4md1MooRsFxDB5tUrXaD5geBfP"
   }
  ]
 }
