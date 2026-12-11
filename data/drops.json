@@ -1,6 +1,45 @@
 {
   "drops": [
     {
+      "art_cid": "QmbQo1UdsRVuvVVtgct8ZZXNzESh69MnaxCHGZLKhcxyr5",
+      "counter_file": "data/tall-fungi-counter.json",
+      "double_at": "2026-12-14T14:00:00-05:00",
+      "free_end": "2026-12-12T14:00:00-05:00",
+      "free_launch": "2026-12-11T14:00:00-05:00",
+      "info": "It's just a tall thin fungi - eat at your own risk",
+      "lifecycle": "auto",
+      "medium": "ink on paper",
+      "prices": {
+        "dhc": 1900,
+        "eth": 0.0006,
+        "horde": 28000000,
+        "sol": 0.0136,
+        "wax": 300,
+        "xrp": 1.05,
+        "xtz": 10
+      },
+      "prices_doubled": {
+        "dhc": 3800,
+        "eth": 0.0012,
+        "horde": 56000000,
+        "sol": 0.0272,
+        "wax": 600,
+        "xrp": 2.1,
+        "xtz": 20
+      },
+      "slug": "tall-fungi",
+      "status": "free",
+      "supply": 20,
+      "title": "Tall Fungi",
+      "wax_drops": {
+        "dhc": 47,
+        "wax": 46
+      },
+      "wax_template": 913186,
+      "xrp_memo": "TALL-FUNGI",
+      "xrp_taxon": 66621
+    },
+    {
       "art_cid": "QmX8m5BUiufD2RXAahz5PC1f9KZaPZhTfGQhXCsL7BaRFW",
       "counter_file": "data/coffee-takes-a-break-counter.json",
       "double_at": "2026-12-13T14:00:00-05:00",
