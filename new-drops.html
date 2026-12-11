@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Drops — Artist Byron</title>
 <meta name="description" content="New drops, newest first. Free where it says so, otherwise pay in the coin of your chain.">
-<link rel="stylesheet" href="style.css?v=474">
+<link rel="stylesheet" href="style.css?v=475">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -34,8 +34,10 @@
 .ribbon-left{background:#ffd166;color:#1a1a1a}
 .nft-sub{color:#b9b9c4;margin:0 0 10px;font-size:.95em}
 .nft-badge{color:#ffd166;margin:0 0 6px;font-size:.85em;font-weight:600}
+.claim-btn.claimed{background:#3a3a44;color:#b9b9c4 !important;cursor:default}
+.claim-btn.claimed:hover{background:#3a3a44}
 </style>
-<script src="drops-shared.js?v=474"></script>
+<script src="drops-shared.js?v=475"></script>
 <script>
 (function(){
   var grid = document.getElementById('drops-grid');
@@ -68,6 +70,7 @@
   function tick(){
     var now = Math.floor(Date.now() / 1000);
     Array.prototype.forEach.call(grid.querySelectorAll('a[data-timer]'), function(btn){
+      if (btn.getAttribute('data-claimed')) return;
       var launch = parseInt(btn.getAttribute('data-launch') || '0', 10);
       var freeEnd = parseInt(btn.getAttribute('data-free-end') || '0', 10);
       if (launch && now < launch) { btn.textContent = 'Opens in ' + fmtLeft(launch - now); return; }
@@ -90,7 +93,7 @@
     try { var r = await fetch(url + '?t=' + Date.now()); if (!r.ok) return null; return await r.json(); }
     catch (e) { return null; }
   }
-  function render(drops, counterByUrl){
+  function render(drops, counterByUrl, idsBySlug){
     grid.innerHTML = '';
     var now = Math.floor(Date.now() / 1000);
     drops.forEach(function(d){
@@ -123,11 +126,217 @@
       card.innerHTML =
         (d.image ? '<div class="nft-img">' + ribbon + '<a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
         (showBadge ? '<p class="nft-badge">' + esc(d.badge) + '</p>' : '') +
-        '<a class="btn claim-btn" href="' + esc(d.claim_url) + '"' + btnAttrs + timerAttrs + '>Claim</a>';
+        '<a class="btn claim-btn" data-slug="' + esc(d.slug) + '" href="' + esc(d.claim_url) + '"' + btnAttrs + timerAttrs + '>Claim</a>';
       grid.appendChild(card);
     });
     tick();
     setInterval(tick, 1000);
+    checkClaimed(idsBySlug || {}, drops);
+  }
+  /* "claimed" button state (Cryptozeug, 11 Dec 2026; Byron: also paid
+     pieces on any chain). After the cards render, and only for a
+     logged-in member (a horde_session token in this browser), four
+     checks run in parallel and never block the page. A failed check
+     leaves the button exactly as it is: never wrongly deny a claim.
+     1. FREE: claim-drop "status" (live, read-only) per config drop.
+        Flips only when the row is pending or minted; a failed row owns
+        nothing, so it does not flip. An unaccepted free XRP offer
+        still sitting in Muse's wallet counts: the claim row exists,
+        the piece is theirs.
+     2. WAX paid: the member's WAX wallet holds any asset of the drop's
+        template (AtomicAssets, limit 1).
+     3. XRP paid: one account_nfts scan of the member's XRP wallet;
+        any NFT from Muse's issuer wallet with the drop's taxon flips.
+     4. BASE paid: the my-pieces Transfer-event scan (balanceOf first,
+        cached per browser), then tokenURI -> metadata name, matched
+        against the card name. Base metadata name is the drop title
+        (drop-mint.mjs: name = DROP.title from drops.json; verified
+        live on token 33, "Coffee Takes a Break").
+     Only the profile's main wallets are checked (cached horde_profile
+     row, horde_registration fallback); extra linked wallets in
+     profile_wallets are not covered. Legacy rows carry no config slug,
+     so they skip check 1; Growth From Death is the only legacy row and
+     its XRP taxon (66610) is in LEGACY_XRP_TAXON below. */
+  var CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+  var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+  var MUSE_XRP = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+  var XRPL_RPC = 'https://xrplcluster.com';
+  var LEGACY_XRP_TAXON = { 'growth-from-death': 66610 };
+  var BASE_RPC = ['https://base.publicnode.com', 'https://mainnet.base.org'];
+  var HORDE_BASE = '0x08C62d76fD4297715AEda1ef6EADf1A916978d11';
+  var BASE_DEPLOY_BLOCK = 62649834;
+  var BASE_TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+  /* A claimed button is dead: greyed, no timer repaint, no navigation.
+     The image link still goes to the drop page. */
+  grid.addEventListener('click', function(e){
+    var t = e.target;
+    while (t && t !== grid) {
+      if (t.classList && t.classList.contains('claimed')) { e.preventDefault(); return; }
+      t = t.parentNode;
+    }
+  });
+  function markClaimed(slug){
+    var btns = grid.querySelectorAll('a.claim-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      if (btn.getAttribute('data-slug') !== slug) continue;
+      if (btn.getAttribute('data-claimed')) return;
+      btn.setAttribute('data-claimed', '1');
+      btn.removeAttribute('data-timer');
+      btn.removeAttribute('data-launch');
+      btn.removeAttribute('data-free-end');
+      btn.classList.add('claimed');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.textContent = 'claimed';
+      return;
+    }
+  }
+  async function xrpl(method, params){
+    var r = await fetch(XRPL_RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: method, params: [params] }) });
+    var j = await r.json();
+    if (j.result && j.result.error) throw new Error(method + ': ' + JSON.stringify(j.result));
+    return j.result;
+  }
+  async function scanXrpTaxons(addr){
+    var held = {};
+    var marker = null, guard = 0;
+    while (guard++ < 10) {
+      var p = { account: addr, limit: 400 };
+      if (marker) p.marker = marker;
+      var res = await xrpl('account_nfts', p);
+      (res.account_nfts || []).forEach(function(n){
+        if (n.Issuer === MUSE_XRP && typeof n.NFTokenTaxon === 'number') held[n.NFTokenTaxon] = true;
+      });
+      marker = res.marker || null;
+      if (!marker) break;
+    }
+    return held;
+  }
+  async function baseRpc(method, params){
+    var body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params });
+    for (var i = 0; i < BASE_RPC.length; i++) {
+      try {
+        var r = await fetch(BASE_RPC[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body });
+        var j = await r.json();
+        if (j && j.error) throw new Error(j.error.message || 'rpc error');
+        if (j && j.result !== undefined) return j.result;
+      } catch (e) {}
+    }
+    throw new Error('base rpc down');
+  }
+  function padTopic(addr){ return '0x000000000000000000000000' + String(addr).toLowerCase().replace(/^0x/, ''); }
+  function decodeEthString(hex){
+    if (!hex || hex === '0x') return '';
+    var h = hex.slice(2);
+    if (h.length < 128) return '';
+    var len = parseInt(h.slice(64, 128), 16);
+    var dataHex = h.slice(128, 128 + len * 2);
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = parseInt(dataHex.slice(i * 2, i * 2 + 2), 16);
+    try { return new TextDecoder().decode(bytes); } catch (e) { return ''; }
+  }
+  async function baseBalanceOf(wallet){
+    var data = '0x70a08231' + padTopic(wallet).slice(2);
+    var res = await baseRpc('eth_call', [{ to: HORDE_BASE, data: data }, 'latest']);
+    return parseInt(res, 16) || 0;
+  }
+  async function baseTokenUri(id){
+    var data = '0xc87b56dd' + Number(id).toString(16).padStart(64, '0');
+    var res = await baseRpc('eth_call', [{ to: HORDE_BASE, data: data }, 'latest']);
+    return decodeEthString(res);
+  }
+  async function scanBaseOwned(wallet){
+    var addr = String(wallet).toLowerCase();
+    var owned = {};
+    var latest = parseInt(await baseRpc('eth_blockNumber', []), 16);
+    var from = BASE_DEPLOY_BLOCK;
+    try {
+      var cache = JSON.parse(localStorage.getItem('horde_base_scan_' + addr) || 'null');
+      if (cache && cache.toBlock && cache.toBlock >= from) {
+        from = cache.toBlock + 1;
+        (cache.ids || []).forEach(function(id){ owned[id] = true; });
+      }
+    } catch (e) {}
+    var CHUNK = 45000;
+    while (from <= latest) {
+      var to = Math.min(from + CHUNK - 1, latest);
+      var range = { fromBlock: '0x' + from.toString(16), toBlock: '0x' + to.toString(16), address: HORDE_BASE };
+      var inLogs = await baseRpc('eth_getLogs', [Object.assign({}, range, { topics: [BASE_TRANSFER_TOPIC, null, padTopic(addr)] })]);
+      var outLogs = await baseRpc('eth_getLogs', [Object.assign({}, range, { topics: [BASE_TRANSFER_TOPIC, padTopic(addr), null] })]);
+      inLogs.forEach(function(l){ owned[parseInt(l.topics[3], 16)] = true; });
+      outLogs.forEach(function(l){ delete owned[parseInt(l.topics[3], 16)]; });
+      from = to + 1;
+    }
+    try { localStorage.setItem('horde_base_scan_' + addr, JSON.stringify({ toBlock: latest, ids: Object.keys(owned) })); } catch (e) {}
+    return Object.keys(owned).map(function(x){ return parseInt(x, 10); }).sort(function(a, b){ return a - b; });
+  }
+  function checkBase(baseAddr, drops){
+    var byName = {};
+    drops.forEach(function(d){ if (d.name) byName[String(d.name).trim().toLowerCase()] = d.slug; });
+    baseBalanceOf(baseAddr).then(function(bal){
+      if (!bal) return null;
+      return scanBaseOwned(baseAddr);
+    }).then(function(ids){
+      if (!ids || !ids.length) return;
+      ids.forEach(function(id){
+        baseTokenUri(id).then(function(uri){
+          var cid = String(uri || '').replace(/^ipfs:\/\//, '');
+          if (!cid) return null;
+          return fetch('https://gateway.pinata.cloud/ipfs/' + cid).then(function(r){ return r.json(); });
+        }).then(function(mj){
+          if (!mj) return;
+          var nm = String(mj.name || '').trim().toLowerCase();
+          if (!nm && Array.isArray(mj.attributes)) {
+            var at = mj.attributes.find(function(a){ return a && /^title$/i.test(String(a.trait_type || '')); });
+            if (at) nm = String(at.value || '').trim().toLowerCase();
+          }
+          if (nm && byName[nm]) markClaimed(byName[nm]);
+        }).catch(function(){ /* one bad token never blocks the rest */ });
+      });
+    }).catch(function(){ /* Base down: buttons stay as they are */ });
+  }
+  function checkClaimed(idsBySlug, drops){
+    var token = '';
+    try { var s = JSON.parse(localStorage.getItem('horde_session') || 'null'); token = (s && s.token) || ''; } catch (e) {}
+    if (!token) return; /* Logged out: no checks, nothing changes. */
+    var prof = null;
+    try { prof = JSON.parse(localStorage.getItem('horde_profile') || 'null') || JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {}
+    var waxAddr = (prof && prof.wax && /^[a-z1-5.]{1,12}$/.test(prof.wax)) ? String(prof.wax).toLowerCase() : '';
+    var xrpAddr = (prof && prof.xrp && /^r[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(prof.xrp)) ? String(prof.xrp) : '';
+    var baseAddr = (prof && prof.base && /^0x[0-9a-fA-F]{40}$/.test(prof.base)) ? String(prof.base) : '';
+    /* 1. FREE, any chain (an unaccepted free XRP offer still sitting in
+       Muse's wallet counts: the claim row exists, the piece is theirs). */
+    Object.keys(idsBySlug).forEach(function(slug){
+      if (!idsBySlug[slug].cfg) return;
+      fetch(CLAIM_FN, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'status', drop: slug, token: token }) })
+        .then(function(r){ return r.json().catch(function(){ return null; }); })
+        .then(function(j){
+          if (j && j.ok && j.claimed && j.row && (j.row.status === 'pending' || j.row.status === 'minted')) markClaimed(slug);
+        })
+        .catch(function(){});
+    });
+    /* 2. WAX paid: any asset of the drop's template on the member's wallet. */
+    if (waxAddr) {
+      Object.keys(idsBySlug).forEach(function(slug){
+        var t = idsBySlug[slug].wax;
+        if (!t) return;
+        fetch('https://wax.api.atomicassets.io/atomicassets/v1/assets?owner=' + encodeURIComponent(waxAddr) + '&template_id=' + encodeURIComponent(t) + '&limit=1')
+          .then(function(r){ return r.json().catch(function(){ return null; }); })
+          .then(function(j){ if (j && j.success && j.data && j.data.length) markClaimed(slug); })
+          .catch(function(){});
+      });
+    }
+    /* 3. XRP paid: one scan, then flip every taxon the wallet holds. */
+    if (xrpAddr) {
+      scanXrpTaxons(xrpAddr).then(function(held){
+        Object.keys(idsBySlug).forEach(function(slug){
+          var tx = idsBySlug[slug].xrp;
+          if (tx != null && held[tx]) markClaimed(slug);
+        });
+      }).catch(function(){});
+    }
+    /* 4. BASE paid: lazy, after render; flips buttons as results land. */
+    if (baseAddr) checkBase(baseAddr, drops);
   }
   /* Drops come from data/drops.json (auto drops, newest first) merged with
      data/wax-drops.json + data/xrp-drops.json (legacy drops only: a row
@@ -136,6 +345,26 @@
      way, with plain Claim buttons and no timers. */
   Promise.all([loadJSON('data/drops.json'), loadJSON('data/wax-drops.json'), loadJSON('data/xrp-drops.json')]).then(function(res){
     var drops = DropsShared.mergeDrops(res[0] && res[0].drops, res[1], res[2]);
+    /* Per-drop identifiers the merged rows do not carry: WAX template
+       and XRP taxon, from the config for auto drops and the legacy
+       rows for the rest. cfg marks the slugs the live claim-drop
+       function knows, so the free status check only runs for those. */
+    var idsBySlug = {};
+    (res[0] && res[0].drops || []).forEach(function(d){
+      if (!d || !d.slug) return;
+      idsBySlug[d.slug] = { cfg: true, wax: d.wax_template || null, xrp: (typeof d.xrp_taxon === 'number') ? d.xrp_taxon : null };
+    });
+    (res[1] && res[1].drops || []).forEach(function(d){
+      var s = DropsShared.slugOf(d.claim_url);
+      if (!s || idsBySlug[s]) return;
+      idsBySlug[s] = { cfg: false, wax: d.template_id || null, xrp: null };
+    });
+    (res[2] && res[2].drops || []).forEach(function(d){
+      var s = DropsShared.slugOf(d.claim_url);
+      if (!s) return;
+      if (!idsBySlug[s]) idsBySlug[s] = { cfg: false, wax: null, xrp: null };
+      if (idsBySlug[s].xrp == null && LEGACY_XRP_TAXON[s]) idsBySlug[s].xrp = LEGACY_XRP_TAXON[s];
+    });
     if (!drops.length) { if (status) status.remove(); fallback.hidden = false; return; }
     if (status) status.remove();
     /* Counter load: live bucket first (DropsShared.liveCounterUrl),
@@ -151,7 +380,7 @@
     Promise.all(needed.map(function(d){ return loadCounter(d); })).then(function(counts){
       var counterByUrl = {};
       needed.forEach(function(d, i){ counterByUrl[d.claim_url] = counts[i]; });
-      render(drops, counterByUrl);
+      render(drops, counterByUrl, idsBySlug);
     });
   });
 })();
