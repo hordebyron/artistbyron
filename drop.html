@@ -62,6 +62,15 @@
   .pay-logo{height:72px;left:-22px}
   .chain-btn.pay-pill{font-size:1.2rem;padding-left:46px}
 }
+/* Hero pay buttons (v479, Byron 11 Dec 2026): the pay buttons moved up
+   under the badges, so they run compact: smaller text and logo, tighter
+   gap. The logo still overlaps the left edge, but only by 14px, inside
+   the 24px gap to the art. */
+.conq-copy .chain-btns{margin-top:12px;gap:8px}
+@media (min-width:760px){ .conq-copy .chain-btns{column-gap:32px} }
+.conq-copy .chain-btn.pay-pill{font-size:1.05rem;padding:10px 12px 10px 42px}
+.conq-copy .pay-logo{height:56px;left:-14px}
+@media (max-width:759px){ .conq-copy .chain-btn.pay-pill{font-size:1.05rem;padding-left:40px} .conq-copy .pay-logo{height:52px;left:-12px} }
 .free-btn{position:relative;display:flex;align-items:center;justify-content:center;border:2px solid var(--red) !important;border-radius:999px !important;background:#1c1c1c !important;color:#fff !important;font-weight:800;font-size:1.15rem;padding:14px 18px;width:100%;cursor:pointer}
 .free-btn:hover{border-color:#fff !important}
 /* Big countdown (v293): gold digits in the display font, red frame. */
@@ -83,7 +92,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=478">
+<link rel="stylesheet" href="style.css?v=479">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -103,8 +112,38 @@
       <p class="mint-count" id="conq-count">… of … minted</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="conq-bar-fill" style="width:0%"></div></div>
       <p class="small" id="conq-breakdown">… on WAX &middot; … on XRP &middot; … on Base &middot; … on Solana</p>
-      <div class="badges"><span class="badge" id="badge-supply">… editions</span><span class="badge">Horde Art Gallery</span><span class="badge" id="badge-chains">WAX, XRP, Base, Solana</span><span class="badge">One free for members</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
+      <div class="badges"><span class="badge" id="badge-supply">… editions</span><span class="badge">Horde Art Gallery</span><span class="badge" id="badge-chains">WAX, XRP, Base, Solana</span><span class="badge" id="badge-free">One free for members</span><span class="badge">Human-made, no AI</span></div>
       <p class="small" id="conq-note"><strong>Loading the drop…</strong></p>
+      <div class="chain-btns" id="hero-pay-btns">
+        <div class="chain-col">
+          <button class="btn chain-btn pay-pill" type="button" data-chain="wax" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">…</span></button>
+          <p class="small flow-status" id="wax-status" hidden></p>
+        </div>
+        <div class="chain-col">
+          <button class="btn chain-btn pay-pill" type="button" data-chain="dhc" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">…</span></button>
+          <p class="small flow-status" id="dhc-status" hidden></p>
+        </div>
+        <div class="chain-col">
+          <button class="btn chain-btn pay-pill" type="button" data-chain="xrp" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+          <p class="small flow-status" id="xrp-status" hidden></p>
+        </div>
+        <div class="chain-col">
+          <button class="btn chain-btn pay-pill" type="button" data-chain="horde" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+          <p class="small flow-status" id="horde-status" hidden></p>
+        </div>
+        <div class="chain-col">
+          <button class="btn chain-btn pay-pill" type="button" data-chain="sol" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+          <p class="small flow-status" id="sol-status" hidden></p>
+        </div>
+        <div class="chain-col">
+          <button class="btn chain-btn pay-pill" type="button" data-chain="base" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+          <p class="small flow-status" id="base-status" hidden></p>
+        </div>
+        <div class="chain-col" id="tezos-col" style="display:none">
+          <button class="btn chain-btn pay-pill" type="button" data-chain="tezos" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
+          <p class="small flow-status" id="tezos-status" hidden></p>
+        </div>
+      </div>
       <div class="conq-timer" id="conq-timer"><div class="conq-timer-label" id="conq-timer-label">Free ends in</div><div class="conq-timer-digits" id="conq-timer-digits"><span id="conq-t-h">0</span><em>h</em><span id="conq-t-m">00</span><em>m</em><span id="conq-t-s">00</span><em>s</em></div></div>
     </div>
   </div>
@@ -121,41 +160,6 @@
     <p class="small" id="free-status">Log in with your Horde profile to claim your free one.</p>
     <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
     <p class="small">No crypto? <a href="sticker-drops.html">Claim the sticker version</a>, same picture — free for the first 20, then 50&cent; after 72 hours.</p>
-  </section>
-
-  <section class="card buy-section" id="paid-section">
-    <h2>Or buy one</h2>
-    <p class="small">Anyone can buy, member or not. One pool across every chain. Prices are in the coin itself.</p>
-    <div class="chain-btns">
-      <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="wax" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">…</span></button>
-        <p class="small flow-status" id="wax-status" hidden></p>
-      </div>
-      <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="dhc" disabled><img class="pay-logo" src="art/dhc-skull.png" alt=""><span class="pay-price">…</span></button>
-        <p class="small flow-status" id="dhc-status" hidden></p>
-      </div>
-      <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="xrp" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
-        <p class="small flow-status" id="xrp-status" hidden></p>
-      </div>
-      <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="horde" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
-        <p class="small flow-status" id="horde-status" hidden></p>
-      </div>
-      <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="sol" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
-        <p class="small flow-status" id="sol-status" hidden></p>
-      </div>
-      <div class="chain-col">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="base" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
-        <p class="small flow-status" id="base-status" hidden></p>
-      </div>
-      <div class="chain-col" id="tezos-col" style="display:none">
-        <button class="btn chain-btn pay-pill" type="button" data-chain="tezos" disabled><img class="pay-logo" src="art/horde-h-icon.png" alt=""><span class="pay-price">…</span></button>
-        <p class="small flow-status" id="tezos-status" hidden></p>
-      </div>
-    </div>
   </section>
 
   <div class="info-grid" id="info-grid">
@@ -296,6 +300,10 @@ function imgFallback(im){
     // during the window it stays, so members still see the offer.
     var freeSection = document.getElementById('free-section');
     if (freeSection) freeSection.hidden = live && !open;
+    // Byron, 11 Dec 2026: the "One free for members" badge goes away
+    // with the free window, same as the free section.
+    var freeBadge = document.getElementById('badge-free');
+    if (freeBadge) freeBadge.style.display = (live && !open) ? 'none' : '';
     if (note) note.innerHTML = soldOut ? '<strong>Sold out.</strong> All ' + MAX_SUPPLY + ' ' + drop.title + ' pieces are minted.'
       : (!live ? '<strong>Opens ' + fmtShort(drop.free_launch) + '.</strong> The buttons below go live then.'
       : (!open ? '<strong>Live now.</strong> Tap your chain to buy.'
@@ -583,7 +591,7 @@ function imgFallback(im){
     if (countEl) countEl.textContent = totalMinted + ' of ' + MAX_SUPPLY + ' minted';
   }
   function showNoDrop(){
-    ['drop-top', 'free-section', 'paid-section', 'info-grid'].forEach(function(id){
+    ['drop-top', 'free-section', 'info-grid'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) el.hidden = true;
     });
