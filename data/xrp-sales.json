@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-10 09:42 UTC",
- "count": 17,
+ "generated_at": "2026-12-11 20:37 UTC",
+ "count": 16,
  "offers": [
   {
    "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE716C6A4A505E38605",
@@ -55,8 +55,8 @@
    "issuer_name": "Horde",
    "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
    "taxon": 5,
-   "name": "Lost in Contemplation",
-   "img": "https://ipfs.io/ipfs/bafybeigyfgmsjobjpqlwdawt7azyeh65upkp5us7e6zzmhxjkwy3zbre6e/thecontemplation.png"
+   "name": "",
+   "img": ""
   },
   {
    "token": "0018232831346F7B6FD99EA36D22F150F896E0F68C5D44A602FE533106152582",
@@ -71,20 +71,6 @@
    "taxon": 556,
    "name": "Simple Pumpkin Spice #114",
    "img": "https://ipfs.io/ipfs/Qmd96ddvCebJC1yQBVWrC6XDdFSQvZ9X7RAPRu8pvC9AkE"
-  },
-  {
-   "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE70EDFD85005E381BD",
-   "offer": "DA661660F61696A1E4D5119FC3EC5ED4D17964C36A51CA771245AA44DA830EEC",
-   "seller": "ra7ZMXiv1MgqtkK4sZZ3U2F7XVcg2sBNRk",
-   "price": {
-    "currency": "XRP",
-    "value": 4.75
-   },
-   "issuer_name": "Horde",
-   "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
-   "taxon": 8,
-   "name": "",
-   "img": ""
   },
   {
    "token": "0018232831346F7B6FD99EA36D22F150F896E0F68C5D44A6D532AD3706152580",
@@ -111,8 +97,8 @@
    "issuer_name": "Horde",
    "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
    "taxon": 247,
-   "name": "",
-   "img": ""
+   "name": "GN Moon #5",
+   "img": "https://ipfs.io/ipfs/QmaFGgWcBdtEY4SgceZYuXG9Fkzj9LqxoorwU59122cbYa"
   },
   {
    "token": "0018232831346F7B6FD99EA36D22F150F896E0F68C5D44A61BBE6CF706152540",
@@ -125,8 +111,8 @@
    "issuer_name": "ArtistByron",
    "issuer": "rnVwvg7GmJr2DJWXwWKTFHsox1FqcDwney",
    "taxon": 556,
-   "name": "Simple Pumpkin Spice #48",
-   "img": "https://ipfs.io/ipfs/QmWxSWyM1wFWEyZHAo6vugGqf54WNR5epNHzYzYjAU63EE"
+   "name": "",
+   "img": ""
   },
   {
    "token": "0018232831346F7B6FD99EA36D22F150F896E0F68C5D44A604D89FF60615253F",
@@ -167,8 +153,8 @@
    "issuer_name": "Horde",
    "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
    "taxon": 247,
-   "name": "King Corn #9",
-   "img": "https://ipfs.io/ipfs/Qmf854upEJ46GgEh8Vyo8DqacfeB8oqjqRxnpF2uRs3AQp"
+   "name": "",
+   "img": ""
   },
   {
    "token": "0018232831346F7B6FD99EA36D22F150F896E0F68C5D44A6498A12F106152542",
@@ -237,8 +223,8 @@
    "issuer_name": "Horde",
    "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
    "taxon": 666,
-   "name": "Horrible Horde Head #1",
-   "img": "https://ipfs.io/ipfs/QmTeDuvet1dzReLtojEe4md1MooRsFxDB5tUrXaD5geBfP"
+   "name": "",
+   "img": ""
   }
  ]
 }
