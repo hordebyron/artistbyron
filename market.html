@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=471">
+<link rel="stylesheet" href="style.css?v=483">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -25,6 +25,24 @@
 .cart-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .cart-total{font-weight:700}
 .cart-status{font-size:.9rem;min-height:1.2em;margin:.6em 0 0;color:#b9b9c4}
+/* Newest Drop strip cards (v483, Byron 11 Dec 2026): the same card as the
+   New Drops page, in the horizontal scroller, 5 across on laptop. The
+   .drops-strip scroller itself stays in style.css. */
+#drops-strip .nft-card{background:#14141b;border:1px solid #33333f;border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;flex:0 0 calc((100% - 4*14px)/5);scroll-snap-align:start;min-width:0}
+#drops-strip .nft-card .btn{margin-top:auto;width:100%}
+#drops-strip .claim-btn{font-size:1.05rem;padding:13px 15px}
+#drops-strip .nft-img{position:relative;overflow:hidden;border-radius:8px}
+#drops-strip .nft-img img{width:100%;height:auto;display:block;border-radius:8px}
+#drops-strip .ribbon{position:absolute;top:16px;left:-38px;width:150px;padding:5px 0;text-align:center;font-weight:700;font-size:.85rem;letter-spacing:.04em;transform:rotate(-45deg);z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+#drops-strip .ribbon-free{background:#28a745;color:#fff}
+#drops-strip .ribbon-left{background:#ffd166;color:#1a1a1a}
+#drops-strip .claim-btn.claimed{background:#3a3a44;color:#b9b9c4 !important;cursor:default}
+#drops-strip .claim-btn.claimed:hover{background:#3a3a44}
+#drops-strip .claim-btn.coming-soon{background:#e67e22;color:#fff}
+#drops-strip .claim-btn.coming-soon:hover{background:#d35400}
+#drops-strip .claim-btn.free-live{background:#28a745;color:#fff}
+#drops-strip .claim-btn.free-live:hover{background:#218838}
+@media(max-width:640px){#drops-strip .nft-card{flex:0 0 78%}}
 </style>
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
@@ -125,7 +143,7 @@
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 
-<script src="drops-shared.js?v=471"></script>
+<script src="drops-shared.js?v=483"></script>
 <script>
 var COLLS = [
   { id: 'byronartset1', label: 'Art of Byron' },
@@ -729,21 +747,49 @@ function loadDrops(){
     if (gen !== waxStripGen) return;
     try {
       box.innerHTML = '';
+      var now = Math.floor(Date.now() / 1000);
       drops.forEach(function(d){
-        var a = document.createElement('a');
-        a.className = 'drop-card';
-        a.href = d.claim_url;
-        if (/^https:/.test(d.claim_url)) { a.target = '_blank'; a.rel = 'noopener'; }
-        var ends = d.end_time ? 'Ends ' + fmtDropEnd(d.end_time) : 'No end date';
-        var claimed = (d.max_claimable != null) ? '<p class="mkt-meta">' + d.claimed + ' of ' + d.max_claimable + ' claimed</p>' : '';
-        var badge = d.badge ? '<p class="mkt-badge">' + esc(d.badge) + '</p>' : '';
-        a.innerHTML = badge + dropImg(d.image)
-          + '<p class="mkt-name">' + esc(d.name) + '</p>'
-          + '<p class="mkt-meta">' + esc(d.price_text) + '</p>' + claimed
-          + '<p class="mkt-meta">' + esc(ends) + '</p>';
-        box.appendChild(a);
+        var slug = '';
+        try { slug = window.DropsShared ? DropsShared.slugOf(d.claim_url) : ''; } catch (e) {}
+        var card = document.createElement('div');
+        card.className = 'nft-card';
+        var external = /^https?:\/\//.test(d.claim_url);
+        var btnAttrs = external ? ' target="_blank" rel="noopener"' : '';
+        /* Ribbon, same as new-drops: FREE MINT! while the free window is
+           live or upcoming, else N LEFT from the live claimed count
+           (SOLD OUT at 0 left). Legacy rows have no free window, so they
+           always show N LEFT. No name, price, count or end-date lines. */
+        var max = (typeof d.max_claimable === 'number') ? d.max_claimable : null;
+        var total = (typeof d.claimed === 'number') ? d.claimed : null;
+        var left = (max != null && total != null) ? (max - total) : null;
+        var leftText = (left != null) ? (left <= 0 ? 'SOLD OUT' : left + ' LEFT') : '';
+        var freeEnd = d.freeEnd || 0;
+        var isFree = (d.badge === 'FREE for members') && (!freeEnd || now < freeEnd);
+        var ribbonText = isFree ? 'FREE MINT!' : leftText;
+        var ribbonClass = isFree ? 'ribbon-free' : 'ribbon-left';
+        var ribbonAttrs = '';
+        if (freeEnd && d.badge === 'FREE for members') ribbonAttrs = ' data-free-end="' + freeEnd + '" data-left="' + esc(leftText) + '"';
+        var ribbon = ribbonText ? '<span class="ribbon ' + ribbonClass + '"' + ribbonAttrs + '>' + esc(ribbonText) + '</span>' : '';
+        /* Button: a collected state survives repaints via stripCollected
+           (paint runs again on every counter refresh). Otherwise a timer
+           button when the row carries launch/freeEnd, plain Claim for
+           legacy rows. tickStrip() paints the timer text and colours. */
+        var btnHtml;
+        var got = stripCollected[slug];
+        if (got) {
+          btnHtml = '<a class="btn claim-btn claimed" data-slug="' + esc(slug) + '" data-claimed="1" aria-disabled="true" href="' + esc(d.claim_url) + '"' + btnAttrs + '>collected on ' + esc(got) + '</a>';
+        } else {
+          var timerAttrs = '';
+          if (d.launch || d.freeEnd) timerAttrs = ' data-timer="1"' + (d.launch ? ' data-launch="' + d.launch + '"' : '') + (d.freeEnd ? ' data-free-end="' + d.freeEnd + '"' : '');
+          btnHtml = '<a class="btn claim-btn" data-slug="' + esc(slug) + '" href="' + esc(d.claim_url) + '"' + btnAttrs + timerAttrs + '>Claim</a>';
+        }
+        card.innerHTML =
+          (d.image ? '<div class="nft-img">' + ribbon + '<a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
+          btnHtml;
+        box.appendChild(card);
       });
       st.textContent = '';
+      tickStrip();
     } catch (e) { st.textContent = 'The newest drops could not load just now.'; }
   }
   paint();
@@ -813,6 +859,270 @@ function loadDrops(){
       })
       .catch(function(){ if (to) clearTimeout(to); });
   }
+  runStripChecks();
+}
+/* ---------- newest drop strip: New Drops card behaviour (v483) ----------
+   Same timer buttons and collected state as new-drops.html, adapted to the
+   strip: tickStrip() repaints every second ("Opens in" orange before
+   launch, "Ends in" green during the free window, "Claim" red after);
+   the four ownership checks flip a button to "collected on WAX/XRP/Base".
+   paint() rebuilds the strip on every counter refresh, so collected
+   results live in stripCollected (module scope) and paint() applies them.
+   The Base Transfer scan runs once per page load (stripBaseStarted): it
+   covers ~6.5M blocks and is fragile on public RPCs (0ddite case, 11 Dec
+   2026); hardening it is a separate task. Legacy rows (Growth From Death
+   only) carry no launch/freeEnd, so they get a plain Claim + N LEFT and
+   skip the free-status check. */
+var stripCollected = {};
+var stripBaseStarted = false;
+var stripTickStarted = false;
+var STRIP_CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+var STRIP_SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+var STRIP_MUSE_XRP = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+var STRIP_XRPL_RPC = 'https://xrplcluster.com';
+var STRIP_LEGACY_XRP_TAXON = { 'growth-from-death': 66610 };
+var STRIP_BASE_RPC = ['https://base.publicnode.com', 'https://mainnet.base.org'];
+var STRIP_HORDE_BASE = '0x08C62d76fD4297715AEda1ef6EADf1A916978d11';
+var STRIP_BASE_DEPLOY_BLOCK = 62649834;
+var STRIP_BASE_TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+function stripFmtLeft(sec){
+  if (sec < 0) sec = 0;
+  var h = Math.floor(sec / 3600); sec -= h * 3600;
+  var m = Math.floor(sec / 60); var s = sec - m * 60;
+  if (h > 0) return h + 'h ' + m + 'm ' + s + 's';
+  if (m > 0) return m + 'm ' + s + 's';
+  return s + 's';
+}
+function tickStrip(){
+  var box = document.getElementById('drops-strip');
+  if (!box) return;
+  var now = Math.floor(Date.now() / 1000);
+  Array.prototype.forEach.call(box.querySelectorAll('a[data-timer]'), function(btn){
+    if (btn.getAttribute('data-claimed')) return;
+    var launch = parseInt(btn.getAttribute('data-launch') || '0', 10);
+    var freeEnd = parseInt(btn.getAttribute('data-free-end') || '0', 10);
+    if (launch && now < launch) { btn.textContent = 'Opens in ' + stripFmtLeft(launch - now); btn.classList.add('coming-soon'); btn.classList.remove('free-live'); return; }
+    if (freeEnd && now < freeEnd) { btn.textContent = 'Ends in ' + stripFmtLeft(freeEnd - now); btn.classList.add('free-live'); btn.classList.remove('coming-soon'); return; }
+    btn.textContent = 'Claim';
+    btn.classList.remove('coming-soon'); btn.classList.remove('free-live');
+    btn.removeAttribute('data-timer');
+  });
+  Array.prototype.forEach.call(box.querySelectorAll('.ribbon[data-free-end]'), function(r){
+    var freeEnd = parseInt(r.getAttribute('data-free-end') || '0', 10);
+    if (freeEnd && now >= freeEnd) {
+      r.textContent = r.getAttribute('data-left') || 'CLAIM';
+      r.classList.remove('ribbon-free');
+      r.classList.add('ribbon-left');
+      r.removeAttribute('data-free-end');
+    }
+  });
+}
+if (!stripTickStarted) { stripTickStarted = true; setInterval(tickStrip, 1000); }
+/* A collected button is dead: greyed, no timer repaint, no navigation.
+   The image link still goes to the drop page. */
+(function(){
+  var box = document.getElementById('drops-strip');
+  if (!box) return;
+  box.addEventListener('click', function(e){
+    var t = e.target;
+    while (t && t !== box) {
+      if (t.classList && t.classList.contains('claimed')) { e.preventDefault(); return; }
+      t = t.parentNode;
+    }
+  });
+})();
+function stripChainLabel(chain){
+  var m = { wax: 'WAX', xrp: 'XRP', base: 'Base', tezos: 'Tezos', sol: 'Solana' };
+  return m[String(chain || '').toLowerCase()] || null;
+}
+function markStripCollected(slug, label){
+  if (slug) stripCollected[slug] = label || 'claimed';
+  var box = document.getElementById('drops-strip');
+  if (!box) return;
+  var btns = box.querySelectorAll('a.claim-btn');
+  for (var i = 0; i < btns.length; i++) {
+    var btn = btns[i];
+    if (btn.getAttribute('data-slug') !== slug) continue;
+    if (btn.getAttribute('data-claimed')) return;
+    btn.setAttribute('data-claimed', '1');
+    btn.removeAttribute('data-timer');
+    btn.removeAttribute('data-launch');
+    btn.removeAttribute('data-free-end');
+    btn.classList.add('claimed');
+    btn.classList.remove('coming-soon'); btn.classList.remove('free-live');
+    btn.setAttribute('aria-disabled', 'true');
+    btn.textContent = label ? ('collected on ' + label) : 'claimed';
+    return;
+  }
+}
+async function stripXrpl(method, params){
+  var r = await fetch(STRIP_XRPL_RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: method, params: [params] }) });
+  var j = await r.json();
+  if (j.result && j.result.error) throw new Error(method + ': ' + JSON.stringify(j.result));
+  return j.result;
+}
+async function stripScanXrpTaxons(addr){
+  var held = {};
+  var marker = null, guard = 0;
+  while (guard++ < 10) {
+    var p = { account: addr, limit: 400 };
+    if (marker) p.marker = marker;
+    var res = await stripXrpl('account_nfts', p);
+    (res.account_nfts || []).forEach(function(n){
+      if (n.Issuer === STRIP_MUSE_XRP && typeof n.NFTokenTaxon === 'number') held[n.NFTokenTaxon] = true;
+    });
+    marker = res.marker || null;
+    if (!marker) break;
+  }
+  return held;
+}
+async function stripBaseRpc(method, params){
+  var body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params });
+  for (var i = 0; i < STRIP_BASE_RPC.length; i++) {
+    try {
+      var r = await fetch(STRIP_BASE_RPC[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body });
+      var j = await r.json();
+      if (j && j.error) throw new Error(j.error.message || 'rpc error');
+      if (j && j.result !== undefined) return j.result;
+    } catch (e) {}
+  }
+  throw new Error('base rpc down');
+}
+function stripPadTopic(addr){ return '0x000000000000000000000000' + String(addr).toLowerCase().replace(/^0x/, ''); }
+function stripDecodeEthString(hex){
+  if (!hex || hex === '0x') return '';
+  var h = hex.slice(2);
+  if (h.length < 128) return '';
+  var len = parseInt(h.slice(64, 128), 16);
+  var dataHex = h.slice(128, 128 + len * 2);
+  var bytes = new Uint8Array(len);
+  for (var i = 0; i < len; i++) bytes[i] = parseInt(dataHex.slice(i * 2, i * 2 + 2), 16);
+  try { return new TextDecoder().decode(bytes); } catch (e) { return ''; }
+}
+async function stripBaseBalanceOf(wallet){
+  var data = '0x70a08231' + stripPadTopic(wallet).slice(2);
+  var res = await stripBaseRpc('eth_call', [{ to: STRIP_HORDE_BASE, data: data }, 'latest']);
+  return parseInt(res, 16) || 0;
+}
+async function stripBaseTokenUri(id){
+  var data = '0xc87b56dd' + Number(id).toString(16).padStart(64, '0');
+  var res = await stripBaseRpc('eth_call', [{ to: STRIP_HORDE_BASE, data: data }, 'latest']);
+  return stripDecodeEthString(res);
+}
+async function stripScanBaseOwned(wallet){
+  var addr = String(wallet).toLowerCase();
+  var owned = {};
+  var latest = parseInt(await stripBaseRpc('eth_blockNumber', []), 16);
+  var from = STRIP_BASE_DEPLOY_BLOCK;
+  try {
+    var cache = JSON.parse(localStorage.getItem('horde_base_scan_' + addr) || 'null');
+    if (cache && cache.toBlock && cache.toBlock >= from) {
+      from = cache.toBlock + 1;
+      (cache.ids || []).forEach(function(id){ owned[id] = true; });
+    }
+  } catch (e) {}
+  var CHUNK = 45000;
+  while (from <= latest) {
+    var to = Math.min(from + CHUNK - 1, latest);
+    var range = { fromBlock: '0x' + from.toString(16), toBlock: '0x' + to.toString(16), address: STRIP_HORDE_BASE };
+    var inLogs = await stripBaseRpc('eth_getLogs', [Object.assign({}, range, { topics: [STRIP_BASE_TRANSFER_TOPIC, null, stripPadTopic(addr)] })]);
+    var outLogs = await stripBaseRpc('eth_getLogs', [Object.assign({}, range, { topics: [STRIP_BASE_TRANSFER_TOPIC, stripPadTopic(addr), null] })]);
+    inLogs.forEach(function(l){ owned[parseInt(l.topics[3], 16)] = true; });
+    outLogs.forEach(function(l){ delete owned[parseInt(l.topics[3], 16)]; });
+    from = to + 1;
+  }
+  try { localStorage.setItem('horde_base_scan_' + addr, JSON.stringify({ toBlock: latest, ids: Object.keys(owned) })); } catch (e) {}
+  return Object.keys(owned).map(function(x){ return parseInt(x, 10); }).sort(function(a, b){ return a - b; });
+}
+function stripCheckBase(baseAddr, drops){
+  var byName = {};
+  drops.forEach(function(d){
+    if (!d.name) return;
+    var sl = '';
+    try { sl = window.DropsShared ? DropsShared.slugOf(d.claim_url) : ''; } catch (e) {}
+    if (sl) byName[String(d.name).trim().toLowerCase()] = sl;
+  });
+  stripBaseBalanceOf(baseAddr).then(function(bal){
+    if (!bal) return null;
+    return stripScanBaseOwned(baseAddr);
+  }).then(function(ids){
+    if (!ids || !ids.length) return;
+    ids.forEach(function(id){
+      stripBaseTokenUri(id).then(function(uri){
+        var cid = String(uri || '').replace(/^ipfs:\/\//, '');
+        if (!cid) return null;
+        return fetch('https://gateway.pinata.cloud/ipfs/' + cid).then(function(r){ return r.json(); });
+      }).then(function(mj){
+        if (!mj) return;
+        var nm = String(mj.name || '').trim().toLowerCase();
+        if (!nm && Array.isArray(mj.attributes)) {
+          var at = mj.attributes.find(function(a){ return a && /^title$/i.test(String(a.trait_type || '')); });
+          if (at) nm = String(at.value || '').trim().toLowerCase();
+        }
+        if (nm && byName[nm]) markStripCollected(byName[nm], 'Base');
+      }).catch(function(){ /* one bad token never blocks the rest */ });
+    });
+  }).catch(function(){ /* Base down: buttons stay as they are */ });
+}
+function runStripChecks(){
+  /* Same four checks as new-drops, against the strip's current rows.
+     Runs on every loadDrops (fallback, then config) so the config rows
+     get their free-status check; the Base scan is once per page load.
+     Logged out: no checks, nothing changes. A failed check leaves the
+     button exactly as it is. */
+  var token = '';
+  try { var s = JSON.parse(localStorage.getItem('horde_session') || 'null'); token = (s && s.token) || ''; } catch (e) {}
+  if (!token) return;
+  var prof = null;
+  try { prof = JSON.parse(localStorage.getItem('horde_profile') || 'null') || JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {}
+  var waxAddr = (prof && prof.wax && /^[a-z1-5.]{1,12}$/.test(prof.wax)) ? String(prof.wax).toLowerCase() : '';
+  var xrpAddr = (prof && prof.xrp && /^r[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(prof.xrp)) ? String(prof.xrp) : '';
+  var baseAddr = (prof && prof.base && /^0x[0-9a-fA-F]{40}$/.test(prof.base)) ? String(prof.base) : '';
+  var idsBySlug = {};
+  (WAX_DROPS || []).forEach(function(d){
+    var slug = '';
+    try { slug = window.DropsShared ? DropsShared.slugOf(d.claim_url) : ''; } catch (e) {}
+    if (!slug) return;
+    idsBySlug[slug] = {
+      /* Config rows carry launch/freeEnd from toWaxRow; fallback and
+         legacy rows do not, so they skip the free-status check. */
+      cfg: ('launch' in d),
+      wax: d.template_id || null,
+      xrp: (typeof d.xrp_taxon === 'number') ? d.xrp_taxon : (STRIP_LEGACY_XRP_TAXON[slug] || null)
+    };
+  });
+  /* 1. FREE, any chain. */
+  Object.keys(idsBySlug).forEach(function(slug){
+    if (!idsBySlug[slug].cfg) return;
+    fetch(STRIP_CLAIM_FN, { method: 'POST', headers: { apikey: STRIP_SB_KEY, Authorization: 'Bearer ' + STRIP_SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'status', drop: slug, token: token }) })
+      .then(function(r){ return r.json().catch(function(){ return null; }); })
+      .then(function(j){
+        if (j && j.ok && j.claimed && j.row && (j.row.status === 'pending' || j.row.status === 'minted')) markStripCollected(slug, stripChainLabel(j.row.chain));
+      })
+      .catch(function(){});
+  });
+  /* 2. WAX paid: any asset of the drop's template on the member's wallet. */
+  if (waxAddr) {
+    Object.keys(idsBySlug).forEach(function(slug){
+      var t = idsBySlug[slug].wax;
+      if (!t) return;
+      fetch('https://wax.api.atomicassets.io/atomicassets/v1/assets?owner=' + encodeURIComponent(waxAddr) + '&template_id=' + encodeURIComponent(t) + '&limit=1')
+        .then(function(r){ return r.json().catch(function(){ return null; }); })
+        .then(function(j){ if (j && j.success && j.data && j.data.length) markStripCollected(slug, 'WAX'); })
+        .catch(function(){});
+    });
+  }
+  /* 3. XRP paid: one scan, then flip every taxon the wallet holds. */
+  if (xrpAddr) {
+    stripScanXrpTaxons(xrpAddr).then(function(held){
+      Object.keys(idsBySlug).forEach(function(slug){
+        var tx = idsBySlug[slug].xrp;
+        if (tx != null && held[tx]) markStripCollected(slug, 'XRP');
+      });
+    }).catch(function(){});
+  }
+  /* 4. BASE paid: once per page load; flips buttons as results land. */
+  if (baseAddr && !stripBaseStarted) { stripBaseStarted = true; stripCheckBase(baseAddr, WAX_DROPS || []); }
 }
 loadDrops();
 

@@ -94,7 +94,13 @@
       name: d.title,
       price_text: waxPriceText(d),
       template_id: d.wax_template,
-      badge: badgeFor(d)
+      badge: badgeFor(d),
+      /* Strip parity with new-drops (v483): epoch seconds for the ribbon
+         and timer button, same as toNewDrop; xrp_taxon for the strip's
+         XRP ownership check. Additive only; no existing field changed. */
+      launch: epoch(d.free_launch),
+      freeEnd: epoch(d.free_end),
+      xrp_taxon: (typeof d.xrp_taxon === 'number') ? d.xrp_taxon : null
     };
   }
   /* One config drop -> one XRP strip row, same shape as the old inline
