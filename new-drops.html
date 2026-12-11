@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Drops — Artist Byron</title>
 <meta name="description" content="New drops, newest first. Free where it says so, otherwise pay in the coin of your chain.">
-<link rel="stylesheet" href="style.css?v=473">
+<link rel="stylesheet" href="style.css?v=474">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -29,14 +29,13 @@
 .claim-btn{font-size:1.05rem;padding:13px 15px}
 .nft-img{position:relative;overflow:hidden;border-radius:8px}
 .nft-img img{width:100%;height:auto;display:block;border-radius:8px}
-.nft-name{font-weight:700;font-size:1.35rem;margin:2px 0 10px}
 .ribbon{position:absolute;top:16px;left:-38px;width:150px;padding:5px 0;text-align:center;font-weight:700;font-size:.85rem;letter-spacing:.04em;transform:rotate(-45deg);z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.45)}
 .ribbon-free{background:#c1272d;color:#fff}
 .ribbon-left{background:#ffd166;color:#1a1a1a}
 .nft-sub{color:#b9b9c4;margin:0 0 10px;font-size:.95em}
 .nft-badge{color:#ffd166;margin:0 0 6px;font-size:.85em;font-weight:600}
 </style>
-<script src="drops-shared.js?v=473"></script>
+<script src="drops-shared.js?v=474"></script>
 <script>
 (function(){
   var grid = document.getElementById('drops-grid');
@@ -122,7 +121,6 @@
       var ribbon = ribbonText ? '<span class="ribbon ' + ribbonClass + '"' + ribbonAttrs + '>' + esc(ribbonText) + '</span>' : '';
       var showBadge = d.badge && d.badge !== 'FREE for members';
       card.innerHTML =
-        '<p class="nft-name">' + esc(d.name) + '</p>' +
         (d.image ? '<div class="nft-img">' + ribbon + '<a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
         (showBadge ? '<p class="nft-badge">' + esc(d.badge) + '</p>' : '') +
         '<a class="btn claim-btn" href="' + esc(d.claim_url) + '"' + btnAttrs + timerAttrs + '>Claim</a>';
