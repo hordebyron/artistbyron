@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=483">
+<link rel="stylesheet" href="style.css?v=484">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -143,7 +143,7 @@
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 
-<script src="drops-shared.js?v=483"></script>
+<script src="drops-shared.js?v=484"></script>
 <script>
 var COLLS = [
   { id: 'byronartset1', label: 'Art of Byron' },
@@ -978,13 +978,19 @@ async function stripScanXrpTaxons(addr){
 }
 async function stripBaseRpc(method, params){
   var body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params });
-  for (var i = 0; i < STRIP_BASE_RPC.length; i++) {
-    try {
-      var r = await fetch(STRIP_BASE_RPC[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body });
-      var j = await r.json();
-      if (j && j.error) throw new Error(j.error.message || 'rpc error');
-      if (j && j.result !== undefined) return j.result;
-    } catch (e) {}
+  /* Hardened 11 Dec 2026 (0ddite): the public RPCs rate-limit
+     (-32011) and reject wide ranges (-32701), so one try per RPC is not
+     enough. Up to 3 rounds over both RPCs with backoff; only then give up. */
+  for (var round = 0; round < 3; round++) {
+    for (var i = 0; i < STRIP_BASE_RPC.length; i++) {
+      try {
+        var r = await fetch(STRIP_BASE_RPC[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body });
+        var j = await r.json();
+        if (j && j.error) throw new Error(j.error.message || 'rpc error');
+        if (j && j.result !== undefined) return j.result;
+      } catch (e) {}
+    }
+    if (round < 2) await new Promise(function(res){ setTimeout(res, 1000 * (round + 1)); });
   }
   throw new Error('base rpc down');
 }
@@ -1013,25 +1019,71 @@ async function stripScanBaseOwned(wallet){
   var addr = String(wallet).toLowerCase();
   var owned = {};
   var latest = parseInt(await stripBaseRpc('eth_blockNumber', []), 16);
+  /* Hardened 11 Dec 2026 (0ddite): the old scan ran ~290 sequential
+     45k-block calls with zero tolerance, so one failed call aborted the
+     whole scan and banked nothing. Now: 10k-block chunks (probed 11 Dec:
+     publicnode takes 40k, mainnet.base.org rate-limits at any size, so
+     the retry below is what saves it), ONE eth_getLogs per chunk for all
+     of the contract's transfers, filtered client-side, with the cache
+     written after every chunk. A chunk that still fails is recorded in
+     gaps and retried first on the next run instead of aborting the scan.
+     Three failed chunks in a row stop this run; banked progress is kept.
+     Cache shape stays {toBlock, ids} plus gaps, so old banked scans
+     still load. */
+  var CHUNK = 10000;
   var from = STRIP_BASE_DEPLOY_BLOCK;
+  var highWater = STRIP_BASE_DEPLOY_BLOCK - 1;
+  var gaps = [];
   try {
     var cache = JSON.parse(localStorage.getItem('horde_base_scan_' + addr) || 'null');
     if (cache && cache.toBlock && cache.toBlock >= from) {
+      highWater = cache.toBlock;
       from = cache.toBlock + 1;
       (cache.ids || []).forEach(function(id){ owned[id] = true; });
+      gaps = (cache.gaps || []).filter(function(g){ return g && g.length === 2 && g[0] <= g[1]; });
     }
   } catch (e) {}
-  var CHUNK = 45000;
+  var me = stripPadTopic(addr);
+  function saveCache(){
+    try { localStorage.setItem('horde_base_scan_' + addr, JSON.stringify({ toBlock: highWater, ids: Object.keys(owned), gaps: gaps })); } catch (e) {}
+  }
+  async function scanChunk(cFrom, cTo){
+    var range = { fromBlock: '0x' + cFrom.toString(16), toBlock: '0x' + cTo.toString(16), address: STRIP_HORDE_BASE };
+    var logs = await stripBaseRpc('eth_getLogs', [Object.assign({}, range, { topics: [STRIP_BASE_TRANSFER_TOPIC] })]);
+    logs.forEach(function(l){
+      if (!l.topics || l.topics.length < 4) return;
+      var id = parseInt(l.topics[3], 16);
+      if (String(l.topics[2]).toLowerCase() === me) owned[id] = true;
+      if (String(l.topics[1]).toLowerCase() === me) delete owned[id];
+    });
+  }
+  var fails = 0;
+  /* Retry gaps from earlier runs first, oldest first. */
+  var kept = [];
+  for (var gi = 0; gi < gaps.length; gi++) {
+    if (fails >= 3) { kept.push(gaps[gi]); continue; }
+    try { await scanChunk(gaps[gi][0], gaps[gi][1]); fails = 0; }
+    catch (e) { kept.push(gaps[gi]); fails++; }
+  }
+  /* Gaps at or past the tail start are covered by the tail scan itself. */
+  gaps = kept.filter(function(g){ return g[1] < from; });
+  saveCache();
+  if (fails >= 3) return Object.keys(owned).map(function(x){ return parseInt(x, 10); }).sort(function(a, b){ return a - b; });
   while (from <= latest) {
     var to = Math.min(from + CHUNK - 1, latest);
-    var range = { fromBlock: '0x' + from.toString(16), toBlock: '0x' + to.toString(16), address: STRIP_HORDE_BASE };
-    var inLogs = await stripBaseRpc('eth_getLogs', [Object.assign({}, range, { topics: [STRIP_BASE_TRANSFER_TOPIC, null, stripPadTopic(addr)] })]);
-    var outLogs = await stripBaseRpc('eth_getLogs', [Object.assign({}, range, { topics: [STRIP_BASE_TRANSFER_TOPIC, stripPadTopic(addr), null] })]);
-    inLogs.forEach(function(l){ owned[parseInt(l.topics[3], 16)] = true; });
-    outLogs.forEach(function(l){ delete owned[parseInt(l.topics[3], 16)]; });
+    try {
+      await scanChunk(from, to);
+      fails = 0;
+      if (to > highWater) highWater = to;
+      saveCache();
+    } catch (e) {
+      gaps.push([from, to]);
+      saveCache();
+      if (++fails >= 3) break;
+    }
     from = to + 1;
   }
-  try { localStorage.setItem('horde_base_scan_' + addr, JSON.stringify({ toBlock: latest, ids: Object.keys(owned) })); } catch (e) {}
+  saveCache();
   return Object.keys(owned).map(function(x){ return parseInt(x, 10); }).sort(function(a, b){ return a - b; });
 }
 function stripCheckBase(baseAddr, drops){
