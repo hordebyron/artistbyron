@@ -104,7 +104,11 @@
     };
   }
   /* One config drop -> one XRP strip row, same shape as the old inline
-     entries (the XRP strip never carried collection/contract/template). */
+     entries (the XRP strip never carried collection/contract/template).
+     Strip parity with new-drops (v491): launch / freeEnd epoch seconds
+     for the ribbon and timer button, xrp_taxon for the strip's XRP
+     ownership check, template_id for the WAX ownership check. Additive
+     only; no existing field changed. */
   function toXrpRow(d) {
     return {
       claim_url: claimUrl(d),
@@ -114,7 +118,11 @@
       name: d.title,
       price_text: xrpPriceText(d),
       badge: badgeFor(d),
-      end_time: 0
+      end_time: 0,
+      launch: epoch(d.free_launch),
+      freeEnd: epoch(d.free_end),
+      xrp_taxon: (typeof d.xrp_taxon === 'number') ? d.xrp_taxon : null,
+      template_id: d.wax_template
     };
   }
   /* One config drop -> one new-drops card. launch / freeEnd are epoch
