@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Shop</title>
 <meta name="description" content="Buy Byron's NFTs direct, on the XRP Ledger, priced in $HORDE or XRP. No platform cut, the money goes straight to the seller.">
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=492">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="shortcut icon" href="favicon.ico">
 </head>
@@ -176,6 +176,18 @@ document.getElementById('checkBtn').addEventListener('click', async function () 
     location.href = 'index.html';
   });
   });
+})();
+</script>
+<!-- horde-crypto-gate: crypto nav links and crypto-only elements stay hidden until the visitor is logged in with a wallet on their profile (Byron, 24 Nov 2026) -->
+<script>
+(function () {
+  var w = null;
+  try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
+  if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
+  if (hasWallet) return;
+  document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
+  document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
 })();
 </script>
 <!-- horde-feedback: floating bug report / suggestion box -->

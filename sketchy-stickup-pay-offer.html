@@ -10,7 +10,7 @@
      atomically, paying the 56M $HORDE as the offer price. Price doubled 7 Dec 2026, 56,000,000 $HORDE.
 <title>Sketchy Stickup - get it with $HORDE</title>
 <meta name="description" content="Get Sketchy Stickup, ink on paper, with $HORDE on XRP. 56,000,000 $HORDE. Reserve your piece, then accept the offer in Xaman - no payment to send.">
-<link rel="stylesheet" href="style.css?v=447">
+<link rel="stylesheet" href="style.css?v=492">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -315,6 +315,18 @@ reserveBtn.addEventListener('click', reserve);
   var known = false;
   try { known = !!(localStorage.getItem('horde_profile') || localStorage.getItem('horde_registration')); } catch (e) {}
   if (known) links.forEach(function(a){ a.textContent = 'My Profile'; a.href = 'profile.html'; });
+})();
+</script>
+<!-- horde-crypto-gate: crypto nav links and crypto-only elements stay hidden until the visitor is logged in with a wallet on their profile (Byron, 24 Nov 2026) -->
+<script>
+(function () {
+  var w = null;
+  try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
+  if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
+  if (hasWallet) return;
+  document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
+  document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
 })();
 </script>
 </body>
