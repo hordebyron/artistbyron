@@ -65,12 +65,14 @@
 /* Hero pay buttons (v479, Byron 11 Dec 2026): the pay buttons moved up
    under the badges, so they run compact: smaller text and logo, tighter
    gap. The logo still overlaps the left edge, but only by 14px, inside
-   the 24px gap to the art. */
-.conq-copy .chain-btns{margin-top:12px;gap:8px}
-@media (min-width:760px){ .conq-copy .chain-btns{column-gap:32px} }
-.conq-copy .chain-btn.pay-pill{font-size:1.05rem;padding:10px 12px 10px 42px}
-.conq-copy .pay-logo{height:56px;left:-14px}
-@media (max-width:759px){ .conq-copy .chain-btn.pay-pill{font-size:1.05rem;padding-left:40px} .conq-copy .pay-logo{height:52px;left:-12px} }
+   the 24px gap to the art. Scoped to #hero-pay-btns, not .conq-copy,
+   so they stay compact when the free window is open and the buttons
+   sit below the free section instead (v487). */
+#hero-pay-btns{margin-top:12px;gap:8px}
+@media (min-width:760px){ #hero-pay-btns{column-gap:32px} }
+#hero-pay-btns .chain-btn.pay-pill{font-size:1.05rem;padding:10px 12px 10px 42px}
+#hero-pay-btns .pay-logo{height:56px;left:-14px}
+@media (max-width:759px){ #hero-pay-btns .chain-btn.pay-pill{font-size:1.05rem;padding-left:40px} #hero-pay-btns .pay-logo{height:52px;left:-12px} }
 .free-btn{position:relative;display:flex;align-items:center;justify-content:center;border:2px solid var(--red) !important;border-radius:999px !important;background:#1c1c1c !important;color:#fff !important;font-weight:800;font-size:1.15rem;padding:14px 18px;width:100%;cursor:pointer}
 .free-btn:hover{border-color:#fff !important}
 /* Big countdown (v293): gold digits in the display font, red frame. */
@@ -92,7 +94,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=479">
+<link rel="stylesheet" href="style.css?v=487">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -300,6 +302,25 @@ function imgFallback(im){
     // during the window it stays, so members still see the offer.
     var freeSection = document.getElementById('free-section');
     if (freeSection) freeSection.hidden = live && !open;
+    // Byron, 11 Dec 2026: while the free window is open the free
+    // section moves up into the hero (where the paid buttons sit) and
+    // the paid buttons move below it. Once the free window ends the
+    // paid buttons go back up and the free section goes away (hidden,
+    // as above). insertBefore is idempotent, so calling this on every
+    // render is safe; the timer and info grid never move, so they are
+    // the stable anchors.
+    var heroPayBtns = document.getElementById('hero-pay-btns');
+    var conqTimer = document.getElementById('conq-timer');
+    var infoGrid = document.getElementById('info-grid');
+    var conqCopy = conqTimer ? conqTimer.parentElement : null;
+    var mainEl = infoGrid ? infoGrid.parentElement : null;
+    if (live && open) {
+      if (freeSection && conqCopy && conqTimer) conqCopy.insertBefore(freeSection, conqTimer);
+      if (heroPayBtns && mainEl && infoGrid) mainEl.insertBefore(heroPayBtns, infoGrid);
+    } else {
+      if (heroPayBtns && conqCopy && conqTimer) conqCopy.insertBefore(heroPayBtns, conqTimer);
+      if (freeSection && mainEl && infoGrid) mainEl.insertBefore(freeSection, infoGrid);
+    }
     // Byron, 11 Dec 2026: the "One free for members" badge goes away
     // with the free window, same as the free section.
     var freeBadge = document.getElementById('badge-free');
@@ -307,7 +328,7 @@ function imgFallback(im){
     if (note) note.innerHTML = soldOut ? '<strong>Sold out.</strong> All ' + MAX_SUPPLY + ' ' + drop.title + ' pieces are minted.'
       : (!live ? '<strong>Opens ' + fmtShort(drop.free_launch) + '.</strong> The buttons below go live then.'
       : (!open ? '<strong>Live now.</strong> Tap your chain to buy.'
-      : '<strong>Live now.</strong> Tap your chain to buy, or claim your free one below.'));
+      : '<strong>Live now.</strong> Claim your free one, or tap your chain to buy below.'));
     var tezCol = document.getElementById('tezos-col');
     if (tezCol) tezCol.style.display = (PRICES && PRICES.xtz) ? '' : 'none';
     document.querySelectorAll('.chain-btn[data-chain]').forEach(function(btn){
