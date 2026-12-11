@@ -67,7 +67,7 @@
         "xtz": 20
       },
       "slug": "coffee-takes-a-break",
-      "status": "free",
+      "status": "paid",
       "supply": 20,
       "title": "Coffee Takes a Break",
       "wax_drops": {
@@ -145,7 +145,7 @@
         "xtz": 20
       },
       "slug": "outrageously-surprised",
-      "status": "paid",
+      "status": "doubled",
       "supply": 20,
       "title": "Outrageously Surprised",
       "wax_drops": {
