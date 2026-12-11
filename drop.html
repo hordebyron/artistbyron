@@ -73,6 +73,29 @@
 #hero-pay-btns .chain-btn.pay-pill{font-size:1.05rem;padding:10px 12px 10px 42px}
 #hero-pay-btns .pay-logo{height:56px;left:-14px}
 @media (max-width:759px){ #hero-pay-btns .chain-btn.pay-pill{font-size:1.05rem;padding-left:40px} #hero-pay-btns .pay-logo{height:52px;left:-12px} }
+/* Laptop hero reorder (v489, Byron 11 Dec 2026): on laptop the medium
+   line sits under the art, the badges sit under the medium, and the
+   paid buttons move up to where the badges were (right after the
+   minted breakdown). Phone is untouched: below 760px the page keeps
+   its current order. Done with grid placement, no DOM moves, so the
+   free/paid swap (v487) and the badge-free hide keep working: the
+   free section takes grid row 5, exactly where the paid buttons sit,
+   and only ever sits there while the paid buttons are out of the hero. */
+@media (min-width:760px){
+  .conq-top{display:grid;grid-template-columns:46% 1fr;column-gap:24px;row-gap:0;align-items:start}
+  .conq-top>a{grid-column:1;grid-row:1}
+  .conq-copy{display:contents}
+  #drop-medium{grid-column:1;grid-row:2;margin:10px 0 0}
+  .conq-copy .badges{grid-column:1;grid-row:3}
+  #drop-title{grid-column:2;grid-row:1}
+  #conq-count{grid-column:2;grid-row:2}
+  .mint-bar{grid-column:2;grid-row:3;align-self:end}
+  #conq-breakdown{grid-column:2;grid-row:4}
+  #hero-pay-btns{grid-column:2;grid-row:5}
+  #free-section{grid-column:2;grid-row:5}
+  #conq-note{grid-column:2;grid-row:6}
+  #conq-timer{grid-column:2;grid-row:7}
+}
 .free-btn{position:relative;display:flex;align-items:center;justify-content:center;border:2px solid var(--red) !important;border-radius:999px !important;background:#1c1c1c !important;color:#fff !important;font-weight:800;font-size:1.15rem;padding:14px 18px;width:100%;cursor:pointer}
 .free-btn:hover{border-color:#fff !important}
 /* Big countdown (v293): gold digits in the display font, red frame. */
@@ -94,7 +117,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=488">
+<link rel="stylesheet" href="style.css?v=489">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
