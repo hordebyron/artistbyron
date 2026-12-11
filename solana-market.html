@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solana Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on Solana. Horde pieces, sold by the people who hold them. Mint on demand from the Horde Art Gallery.">
-<link rel="stylesheet" href="style.css?v=441">
+<link rel="stylesheet" href="style.css?v=471">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -56,11 +56,11 @@
     <h2>How to buy</h2>
     <p>Nothing here is pre-minted. A piece is minted only when someone buys it, on the chain they pick.</p>
     <ol>
-      <li>Pick Minion 001 on the <a href="minion-001.html">mint page</a>.</li>
-      <li>Pay in SOL: 0.0069 SOL for registered Horde members, 0.0139 SOL for everyone else. Pay from your own wallet, never an exchange.</li>
-      <li>Let the minions know your receiving Solana address and the payment signature, and they'll mint the piece to your wallet. The piece is numbered Mint N of 100 in claim order across all four chains.</li>
+      <li>Pick a drop on the <a href="new-drops.html">New Drops</a> page, then pick Solana.</li>
+      <li>Pay the exact amount in SOL shown on the drop page. Pay from your own wallet, never an exchange.</li>
+      <li>Let the minions know your receiving Solana address and the payment signature, and they'll mint the piece to your wallet.</li>
     </ol>
-    <p class="btn-row"><a class="btn" href="minion-001.html">Mint Minion 001</a></p>
+    <p class="btn-row"><a class="btn" href="new-drops.html">See the live drops</a></p>
   </section>
 
   <section class="card">
@@ -98,23 +98,7 @@ function fmtDropEnd(ts){
 }
 /* The drop list lives here in the page, not in a fetch: paint from the
    saved list first. Update it whenever a drop opens or closes. */
-var SOL_DROPS = [
-  { claim_url: 'minion-001.html', claimed: 0, image: 'art/minion-001-noname.jpg', max_claimable: 100, name: 'Minion 001 NoName', price_text: '0.0069 SOL members / 0.0139 SOL everyone', badge: 'HORDE HISTORY', end_time: 0 }
-];
-/* Live counter bucket (6 Dec 2026): the minions publish the counter to
-   the public Supabase Storage bucket 'live' the moment they write the
-   counter file, so the count here is live with no GitHub push. Site
-   counter file is the fallback. The bucket files are public, no key
-   needed. */
-var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
-function loadMinionCounter(){
-  return fetch(LIVE_COUNTERS_URL + 'minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(function(rr){ if (!rr.ok) throw new Error('live counter ' + rr.status); return rr.json(); })
-    .catch(function(){
-      return fetch('data/minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(function(rr){ if (!rr.ok) throw new Error('counter file ' + rr.status); return rr.json(); });
-    });
-}
+var SOL_DROPS = [];
 function loadSolDrops(){
   var box = document.getElementById('sol-drops-strip');
   var st = document.getElementById('sol-drops-status');
@@ -145,19 +129,6 @@ function loadSolDrops(){
     } catch (e) { st.textContent = 'The newest drops could not load just now.'; }
   }
   paint();
-  /* The Solana claimed count comes from the live bucket first (the
-     solana field), the shared counter file second. If neither
-     arrives, the saved count stands. */
-  try {
-    loadMinionCounter()
-      .then(function(j){
-        var legs = (j && j.minted) || j;
-        var n = Number(legs && legs.solana) || 0;
-        SOL_DROPS.forEach(function(d){ if (d.name === 'Minion 001 NoName') d.claimed = n; });
-        paint();
-      })
-      .catch(function(){});
-  } catch (e) {}
 }
 loadSolDrops();
 

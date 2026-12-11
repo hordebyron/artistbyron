@@ -3,9 +3,9 @@
    Pure functions only, no DOM and no fetch, so the same code runs in the
    browser (window.DropsShared) and under node (module.exports) for tests.
    Rule: every drop value comes from drops.json. The only hardcoded drop
-   values left on the pages are the LEGACY rows (Minion 001, Growth From
-   Death, darkside, Bush Skull, Head Full of fLies), which are not in
-   drops.json by design (DESIGN.md) and are kept inline on each page. */
+   values left on the pages are the LEGACY rows (Growth From Death),
+   which are not in drops.json by design (DESIGN.md) and are kept inline
+   on each page. */
 (function (root, factory) {
   var api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -179,8 +179,7 @@
      then legacy rows from data/wax-drops.json and data/xrp-drops.json.
      A legacy row whose slug is a config drop is skipped: the config row
      wins, with its generic claim URL and its timers. Legacy rows are
-     never filtered by end_time: they stay until their entry is removed
-     (Head Full of fLies' end_time is already past, and it still shows). */
+     never filtered by end_time: they stay until their entry is removed. */
   function mergeDrops(cfgDrops, wax, xrp, nowMs) {
     var out = [], seen = {}, cfgSlugs = {};
     (cfgDrops || []).forEach(function (d) {

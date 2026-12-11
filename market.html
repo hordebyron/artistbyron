@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=456">
+<link rel="stylesheet" href="style.css?v=471">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -125,7 +125,7 @@
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 
-<script src="drops-shared.js?v=4"></script>
+<script src="drops-shared.js?v=471"></script>
 <script>
 var COLLS = [
   { id: 'byronartset1', label: 'Art of Byron' },
@@ -138,20 +138,6 @@ var AM = 'https://wax.api.atomicassets.io/atomicmarket/v2';
 var AA = 'https://wax.api.atomicassets.io/atomicassets/v1';
 var actor = null, kit = null, sess = null;
 
-/* Live counter bucket (6 Dec 2026): the minions publish the counter to
-   the public Supabase Storage bucket 'live' the moment they write the
-   counter file, so the count here is live with no GitHub push. Site
-   counter file is the fallback. The bucket files are public, no key
-   needed. */
-var LIVE_COUNTERS_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/counters/';
-function loadMinionCounter(){
-  return fetch(LIVE_COUNTERS_URL + 'minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(function(rr){ if (!rr.ok) throw new Error('live counter ' + rr.status); return rr.json(); })
-    .catch(function(){
-      return fetch('data/minion-001-counter.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(function(rr){ if (!rr.ok) throw new Error('counter file ' + rr.status); return rr.json(); });
-    });
-}
 /* Strip claim numbers (6 Dec 2026): the WAX strip showed the WAX leg
    only (Zombie 6 here, 15 everywhere else) because it read the template
    issued_supply and never the cross-chain counter. These two helpers
@@ -713,15 +699,11 @@ var WAX_AUTO_FALLBACK = [
   { claim_url: 'horde-of-the-rising-sun.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 24, end_time: 2000000000, image: 'art/horde-of-the-rising-sun.jpg', max_claimable: 20, name: 'Horde of the Rising Sun', price_text: '602 WAX / 1,956 DHC', template_id: 912779 }
 ];
 var WAX_LEGACY = [
-  { claim_url: 'growth-from-death.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 23, end_time: 2000000000, image: 'art/growth-from-death.jpg', max_claimable: 20, name: 'Growth From Death', price_text: '1,000 DHC', template_id: 912620, badge: 'DHC and $HORDE only' },
-  { claim_url: 'minion-001.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 19, end_time: 0, image: 'art/minion-001-noname.jpg', max_claimable: 100, name: 'Minion 001 NoName', price_text: '144.73 WAX / 289.45 WAX', template_id: 912505, badge: 'HORDE HISTORY' },
-  { claim_url: 'darkside.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 12, end_time: 2000000000, image: 'art/emerging-from-the-dark-side-of-white-strip.jpg', max_claimable: 42, name: 'emerging from the dark side of white', price_text: 'Free for founders Thu 10 AM, then 666 DHC / 100 WAX', template_id: 912479, badge: 'FREE for Founders' },
-  { claim_url: 'bush-skull.html', claimed: 0, collection: 'byronartset1', contract: 'hordedrop421', drop_id: 11, end_time: 2000000000, image: 'art/eye-2026-11-24-closeup-strip.jpg', max_claimable: 1, name: 'Bush Skull', price_text: '5,000 WAX', template_id: 912410, badge: '1 of 1, own the original' },
-  { claim_url: 'https://wax.atomichub.io/drops/92668', claimed: 2, collection: 'myhordeonwax', contract: 'atomicdropsx', drop_id: 92668, end_time: 1795888800, image: 'https://gateway.pinata.cloud/ipfs/QmNcuR7f7SAV97bByEaEzJNWKhADGf4UBNqhSGh3ywmKoo', max_claimable: 100, name: 'Head Full of fLies', price_text: '66.6 WAX', template_id: 912375 }
+  { claim_url: 'growth-from-death.html', claimed: 0, collection: 'myhordeonwax', contract: 'hordedrop421', drop_id: 23, end_time: 2000000000, image: 'art/growth-from-death.jpg', max_claimable: 20, name: 'Growth From Death', price_text: '1,000 DHC', template_id: 912620, badge: 'DHC and $HORDE only' }
 ];
 /* The live list: config rows (or the fallback above) first, newest first,
    then the legacy rows. Legacy rows are never filtered by end_time: they
-   stay until their entry is removed (fLies' end_time is already past). */
+   stay until their entry is removed. */
 var WAX_AUTO_ROWS = null;
 var waxStripGen = 0;
 function waxStripList(){
@@ -806,17 +788,7 @@ function loadDrops(){
           counterJob.then(function(total){
             if (typeof total === 'number') { done(total); return; }
             if (waxN == null) { done(null); return; }
-            if (d.template_id === 912505) {
-              loadMinionCounter()
-                .then(function(c){
-                  var legs = (c && c.minted) || c;
-                  var extra = (legs && typeof legs === 'object') ? ((legs.xrp || 0) + (legs.base || 0) + (legs.solana || 0)) : 0;
-                  done(waxN + extra);
-                })
-                .catch(function(){ done(waxN); });
-            } else {
-              done(waxN);
-            }
+            done(waxN);
           });
         })
         .catch(function(){ done(null); });
