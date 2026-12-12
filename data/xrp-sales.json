@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-12 01:40 UTC",
- "count": 17,
+ "generated_at": "2026-12-12 09:37 UTC",
+ "count": 18,
  "offers": [
   {
    "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE716C6A4A505E38605",
@@ -41,8 +41,8 @@
    "issuer_name": "Horde",
    "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
    "taxon": 999,
-   "name": "",
-   "img": ""
+   "name": "Big Paws",
+   "img": "https://ipfs.io/ipfs/bafybeibgjvjn6csmj2k2zpkczg74wo4jhsqexsudadjsczmd5rsdql5qb4/bigpaws.png"
   },
   {
    "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE739A1190005E3856A",
@@ -73,6 +73,20 @@
    "img": "https://ipfs.io/ipfs/Qmd96ddvCebJC1yQBVWrC6XDdFSQvZ9X7RAPRu8pvC9AkE"
   },
   {
+   "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE70EDFD85005E381BD",
+   "offer": "06F2BBCAE1FD5BFFF1C25E4704697F063B8268BEEF8075E0D72971429BBF1F06",
+   "seller": "rLSmWYzVGj9J1Wbz3239U9y9kKRDYfcSkV",
+   "price": {
+    "currency": "XRP",
+    "value": 4.75
+   },
+   "issuer_name": "Horde",
+   "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
+   "taxon": 8,
+   "name": "Sketch Cat #269",
+   "img": "https://ipfs.io/ipfs/bafybeif5jhh2nvk5tgycmzn3nxkmx7ki4gvkro5iejsq452knnqyhuntme/sketch-cat-#269.png"
+  },
+  {
    "token": "0018232831346F7B6FD99EA36D22F150F896E0F68C5D44A6D532AD3706152580",
    "offer": "9956390694E404A32045C4BF6C2A46FE08019999740ED8BCCF9E12EEAF30F246",
    "seller": "rHqkREFPruXpBTdnqup4GQ8eUFLcJk2Ung",
@@ -83,8 +97,8 @@
    "issuer_name": "ArtistByron",
    "issuer": "rnVwvg7GmJr2DJWXwWKTFHsox1FqcDwney",
    "taxon": 556,
-   "name": "",
-   "img": ""
+   "name": "Simple Pumpkin Spice #112",
+   "img": "https://ipfs.io/ipfs/QmRNx7spdtjP8aBATeazYVCEUoWxpBCcb6arpLaZH4NVB2"
   },
   {
    "token": "00082710DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE7E03D5F9705E380C5",
