@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=495">
+<link rel="stylesheet" href="style.css?v=496">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -42,14 +42,14 @@
   /* The newest drops take the full row. */
   .market-hero-row{display:grid;gap:16px}
   /* Newest Drop strip cards (v491, Byron 11 Dec 2026): the same card as
-     the WAX market strip (v483), in the horizontal scroller, 8 across
+     the WAX market strip (v483), in the horizontal scroller, 6 across
      on laptop. The .drops-strip scroller itself stays in style.css. */
-  #xrp-drops-strip .nft-card{background:#14141b;border:1px solid #33333f;border-radius:10px;padding:6px;text-align:center;display:flex;flex-direction:column;flex:0 0 calc((100% - 7*14px)/8);scroll-snap-align:start;min-width:0}
+  #xrp-drops-strip .nft-card{background:#14141b;border:1px solid #33333f;border-radius:10px;padding:6px;text-align:center;display:flex;flex-direction:column;flex:0 0 calc((100% - 5*14px)/6);scroll-snap-align:start;min-width:0}
   #xrp-drops-strip .nft-card .btn{margin-top:auto;width:100%}
-  #xrp-drops-strip .claim-btn{font-size:.8rem;padding:8px 6px}
+  #xrp-drops-strip .claim-btn{font-size:.95rem;padding:10px 8px}
   #xrp-drops-strip .nft-img{position:relative;overflow:hidden;border-radius:8px}
   #xrp-drops-strip .nft-img img{width:100%;height:auto;display:block;border-radius:8px}
-  #xrp-drops-strip .ribbon{position:absolute;top:10px;left:-34px;width:110px;padding:3px 0;text-align:center;font-weight:700;font-size:.62rem;letter-spacing:.03em;transform:rotate(-45deg);z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  #xrp-drops-strip .ribbon{position:absolute;top:13px;left:-36px;width:132px;padding:4px 0;text-align:center;font-weight:700;font-size:.75rem;letter-spacing:.04em;transform:rotate(-45deg);z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.45)}
   #xrp-drops-strip .ribbon-free{background:#28a745;color:#fff}
   #xrp-drops-strip .ribbon-left{background:#ffd166;color:#1a1a1a}
   #xrp-drops-strip .claim-btn.claimed{background:#3a3a44;color:#b9b9c4 !important;cursor:default}
@@ -58,7 +58,7 @@
   #xrp-drops-strip .claim-btn.coming-soon:hover{background:#d35400}
   #xrp-drops-strip .claim-btn.free-live{background:#28a745;color:#fff}
   #xrp-drops-strip .claim-btn.free-live:hover{background:#218838}
-  @media(max-width:640px){#xrp-drops-strip .nft-card{flex:0 0 38%}}
+  @media(max-width:640px){#xrp-drops-strip .nft-card{flex:0 0 46%}}
   /* Collection page, IMCollectibles-style: a banner, the name and
      description centred, a four-stat row, tabs, and a sort control. The
      item cards carry the name in gold on a dark strip, with the price
@@ -182,7 +182,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js" integrity="sha384-acWZn6DZtTePbDtlGERnidyUR6W0HY2cFZdiAhoq7g6fbZyIxnk68BrGphU0hNbi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
-<script src="drops-shared.js?v=495"></script>
+<script src="drops-shared.js?v=496"></script>
 <script>
 (function(){
   'use strict';
