@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=496">
+<link rel="stylesheet" href="style.css?v=497">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -182,7 +182,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js" integrity="sha384-acWZn6DZtTePbDtlGERnidyUR6W0HY2cFZdiAhoq7g6fbZyIxnk68BrGphU0hNbi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
-<script src="drops-shared.js?v=496"></script>
+<script src="drops-shared.js?v=497"></script>
 <script>
 (function(){
   'use strict';
@@ -1277,11 +1277,6 @@
           alt.innerHTML = 'or <a target="_blank" rel="noopener" href="https://bithomp.com/en/nft/' + esc(it.token) + '">view on Bithomp</a>';
           foot.appendChild(alt);
         }
-      } else {
-        var nl = document.createElement('p');
-        nl.className = 'small'; nl.style.margin = '0';
-        nl.textContent = 'Not listed. Ask Byron if you want this one.';
-        foot.appendChild(nl);
       }
       card.appendChild(foot);
       grid.appendChild(card);
