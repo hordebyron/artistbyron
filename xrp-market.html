@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=497">
+<link rel="stylesheet" href="style.css?v=498">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -182,7 +182,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js" integrity="sha384-acWZn6DZtTePbDtlGERnidyUR6W0HY2cFZdiAhoq7g6fbZyIxnk68BrGphU0hNbi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
-<script src="drops-shared.js?v=497"></script>
+<script src="drops-shared.js?v=498"></script>
 <script>
 (function(){
   'use strict';
@@ -1272,11 +1272,22 @@
           buy.textContent = 'Buy';
           buy.addEventListener('click', function(){ buyOffer(it.offer, buy); });
           foot.appendChild(buy);
+          var off = document.createElement('button');
+          off.className = 'btn ghost'; off.type = 'button'; off.style.marginLeft = '8px';
+          off.textContent = 'Offer';
+          off.addEventListener('click', function(){ makeOffer(it.token, it.offer.seller, it.name, off); });
+          foot.appendChild(off);
           var alt = document.createElement('p');
           alt.className = 'small'; alt.style.margin = '6px 0 0';
           alt.innerHTML = 'or <a target="_blank" rel="noopener" href="https://bithomp.com/en/nft/' + esc(it.token) + '">view on Bithomp</a>';
           foot.appendChild(alt);
         }
+      } else if (it.nft && it.nft.holder && it.nft.holder !== myAddr) {
+        var mo = document.createElement('button');
+        mo.className = 'btn ghost'; mo.type = 'button';
+        mo.textContent = 'Make offer';
+        mo.addEventListener('click', function(){ makeOffer(it.token, it.nft.holder, it.name, mo); });
+        foot.appendChild(mo);
       }
       card.appendChild(foot);
       grid.appendChild(card);
@@ -1351,6 +1362,36 @@
         renderWall();
       })
       .catch(function(){ /* offers + house-held stay as they are */ });
+  }
+  async function makeOffer(token, owner, name, btn){
+    if (busy) return;
+    var label = name || 'this piece';
+    var raw = window.prompt('Your offer in XRP for ' + label + ':', '');
+    if (raw === null) return;
+    var v = parseFloat(String(raw).replace(/,/g, ''));
+    if (!isFinite(v) || v <= 0) { txStatus.textContent = 'That offer amount did not make sense. Nothing was sent.'; return; }
+    var drops = String(Math.round(v * 1000000));
+    if (!myAddr) {
+      txStatus.textContent = 'Scan the code with Xaman to offer ' + fmtNum(v) + ' XRP for ' + label + '.';
+      try { await connect('xaman'); } catch (e) { /* connect() already reports */ }
+      if (!myAddr) {
+        txStatus.textContent = 'The offer did not go through. Nothing was spent. Tap Offer to try again.';
+        return;
+      }
+    }
+    if (owner === myAddr) { txStatus.textContent = 'That piece is already in your wallet.'; return; }
+    busy = true; btn.disabled = true;
+    var oldText = btn.textContent; btn.textContent = 'Opening wallet\u2026';
+    txStatus.textContent = 'Your wallet is asking you to approve offering ' + fmtNum(v) + ' XRP for ' + label + '. The XRP only moves if the holder accepts.';
+    try {
+      await kitSign({ TransactionType: 'NFTokenCreateOffer', Account: myAddr, Owner: owner, NFTokenID: token, Amount: drops }, 'createNFTOffer');
+      txStatus.textContent = 'Offer sent. ' + fmtNum(v) + ' XRP for ' + label + ' is on the ledger for the holder to accept or ignore.';
+      btn.textContent = 'Offer sent';
+    } catch (e) {
+      txStatus.textContent = 'The offer did not go through. Nothing was spent. ' + (e && e.message ? e.message : '');
+      btn.disabled = false; btn.textContent = oldText;
+    }
+    busy = false;
   }
   async function buyOffer(o, btn){
     if (busy) return;
