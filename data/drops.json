@@ -67,7 +67,7 @@
         "xtz": 20
       },
       "slug": "tall-fungi",
-      "status": "free",
+      "status": "paid",
       "supply": 20,
       "title": "Tall Fungi",
       "wax_drops": {
@@ -145,7 +145,7 @@
         "xtz": 20
       },
       "slug": "good-vibes-guy",
-      "status": "paid",
+      "status": "doubled",
       "supply": 20,
       "title": "Good Vibes Guy",
       "wax_drops": {
