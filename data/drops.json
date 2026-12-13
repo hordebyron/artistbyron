@@ -1,6 +1,45 @@
 {
   "drops": [
     {
+      "art_cid": "QmfG2ftmho8bYf6L2kL2ChqWFLaC5e94xxbmsuR9dS9FZF",
+      "counter_file": "data/serene-scene-counter.json",
+      "double_at": "2026-12-16T14:00:00-05:00",
+      "free_end": "2026-12-14T14:00:00-05:00",
+      "free_launch": "2026-12-13T14:00:00-05:00",
+      "info": "Just a quiet moment in the apocalypse",
+      "lifecycle": "auto",
+      "medium": "ink on paper",
+      "prices": {
+        "dhc": 1900,
+        "eth": 0.0006,
+        "horde": 28000000,
+        "sol": 0.0136,
+        "wax": 300,
+        "xrp": 1.05,
+        "xtz": 10
+      },
+      "prices_doubled": {
+        "dhc": 3800,
+        "eth": 0.0012,
+        "horde": 56000000,
+        "sol": 0.0272,
+        "wax": 600,
+        "xrp": 2.1,
+        "xtz": 20
+      },
+      "slug": "serene-scene",
+      "status": "free",
+      "supply": 20,
+      "title": "Serene Scene",
+      "wax_drops": {
+        "dhc": 51,
+        "wax": 50
+      },
+      "wax_template": 913312,
+      "xrp_memo": "SERENE-SCENE",
+      "xrp_taxon": 66623
+    },
+    {
       "art_cid": "QmQ8s4MBXvNRwqEwR7xANhwR1GwPNRhRDdNjwwWzAzsnRC",
       "counter_file": "data/cat-controlled-counter.json",
       "double_at": "2026-12-15T14:00:00-05:00",
