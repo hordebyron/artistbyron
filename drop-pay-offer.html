@@ -19,7 +19,7 @@
      never a direct table write from the browser. -->
 <title>Get it with $HORDE - Artist Byron</title>
 <meta id="meta-desc" name="description" content="Get a Horde drop with $HORDE on XRP. Reserve your piece, then accept the offer in Xaman - no payment to send.">
-<link rel="stylesheet" href="style.css?v=492">
+<link rel="stylesheet" href="style.css?v=506">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -354,6 +354,7 @@ fetch('data/drops.json?t=' + Date.now()).then(function(r){
   }
   var backHref = 'drop.html?d=' + DROP_SLUG;
   document.querySelectorAll('.back-link').forEach(function(a){ a.href = backHref; });
+  if (DROP_CFG.status === 'closed' || DROP_CFG.paid_off) { reserveBtn.disabled = true; reserveBtn.textContent = 'Closed'; reserveStatus.textContent = 'Closed. This piece is no longer for sale.'; setText('info-amount','Closed'); setText('accept-price-line','This piece is closed and no longer for sale.'); return; }
   reserveBtn.disabled = false;
   reserveStatus.textContent = 'Ready.';
   try {

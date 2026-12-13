@@ -37,7 +37,8 @@
       },
       "wax_template": 913312,
       "xrp_memo": "SERENE-SCENE",
-      "xrp_taxon": 66623
+      "xrp_taxon": 66623,
+      "paid_off": true
     },
     {
       "art_cid": "QmQ8s4MBXvNRwqEwR7xANhwR1GwPNRhRDdNjwwWzAzsnRC",
@@ -67,7 +68,7 @@
         "xtz": 20
       },
       "slug": "cat-controlled",
-      "status": "paid",
+      "status": "closed",
       "supply": 20,
       "title": "Cat Controlled",
       "wax_drops": {
@@ -76,7 +77,8 @@
       },
       "wax_template": 913194,
       "xrp_memo": "CAT-CONTROLLED",
-      "xrp_taxon": 66622
+      "xrp_taxon": 66622,
+      "paid_off": true
     },
     {
       "art_cid": "QmbQo1UdsRVuvVVtgct8ZZXNzESh69MnaxCHGZLKhcxyr5",
@@ -106,7 +108,7 @@
         "xtz": 20
       },
       "slug": "tall-fungi",
-      "status": "paid",
+      "status": "closed",
       "supply": 20,
       "title": "Tall Fungi",
       "wax_drops": {
@@ -115,7 +117,8 @@
       },
       "wax_template": 913186,
       "xrp_memo": "TALL-FUNGI",
-      "xrp_taxon": 66621
+      "xrp_taxon": 66621,
+      "paid_off": true
     },
     {
       "art_cid": "QmX8m5BUiufD2RXAahz5PC1f9KZaPZhTfGQhXCsL7BaRFW",
@@ -145,7 +148,7 @@
         "xtz": 20
       },
       "slug": "coffee-takes-a-break",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "Coffee Takes a Break",
       "wax_drops": {
@@ -154,7 +157,8 @@
       },
       "wax_template": 913175,
       "xrp_memo": "COFFEE-TAKES-A-BREAK",
-      "xrp_taxon": 66620
+      "xrp_taxon": 66620,
+      "paid_off": true
     },
     {
       "art_cid": "QmZLBVZXedkNrEEqRujKk1rJUfecwacAB5zVHien5kogzb",
@@ -184,7 +188,7 @@
         "xtz": 20
       },
       "slug": "good-vibes-guy",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "Good Vibes Guy",
       "wax_drops": {
@@ -193,7 +197,8 @@
       },
       "wax_template": 913153,
       "xrp_memo": "GOOD-VIBES-GUY",
-      "xrp_taxon": 66619
+      "xrp_taxon": 66619,
+      "paid_off": true
     },
     {
       "art_cid": "QmSiys5FG7rN3qkEDpXtN7ep5E2bkDdnu2EoxQit9FRTjV",
@@ -223,7 +228,7 @@
         "xtz": 20
       },
       "slug": "outrageously-surprised",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "Outrageously Surprised",
       "wax_drops": {
@@ -232,7 +237,8 @@
       },
       "wax_template": 913137,
       "xrp_memo": "OUTRAGEOUSLY-SURPRISED",
-      "xrp_taxon": 66618
+      "xrp_taxon": 66618,
+      "paid_off": true
     },
     {
       "art_cid": "QmTkBe9roH5hjyNMb2rpe5oPZV82ziVfBjzQEKASPXf3Wf",
@@ -260,7 +266,7 @@
         "xrp": 2.1
       },
       "slug": "empty-thoughts",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "Empty Thoughts",
       "wax_drops": {
@@ -269,7 +275,8 @@
       },
       "wax_template": 912926,
       "xrp_memo": "EMPTY-THOUGHTS",
-      "xrp_taxon": 66617
+      "xrp_taxon": 66617,
+      "paid_off": true
     },
     {
       "art_cid": "QmNbYUNfCn1DYHsv3wGfiExyQR7BPUMoZ9iyMaHu98mDe2",
@@ -297,7 +304,7 @@
         "xrp": 2.1
       },
       "slug": "you-will-smile",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "You Will SMILE!",
       "wax_drops": {
@@ -306,7 +313,8 @@
       },
       "wax_template": 912904,
       "xrp_memo": "YOU-WILL-SMILE",
-      "xrp_taxon": 66616
+      "xrp_taxon": 66616,
+      "paid_off": true
     },
     {
       "art_cid": "Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp",
@@ -334,7 +342,7 @@
         "xrp": 2.1
       },
       "slug": "zombie-cat-cluster",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "Zombie Cat Cluster",
       "wax_drops": {
@@ -343,7 +351,8 @@
       },
       "wax_template": 912891,
       "xrp_memo": "ZOMBIE-CAT-CLUSTER",
-      "xrp_taxon": 66615
+      "xrp_taxon": 66615,
+      "paid_off": true
     },
     {
       "art_cid": "QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB",
@@ -371,7 +380,7 @@
         "xrp": 2.1
       },
       "slug": "sketchy-stickup",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "Sketchy Stickup",
       "wax_drops": {
@@ -380,7 +389,8 @@
       },
       "wax_template": 912849,
       "xrp_memo": "SKETCHY-STICKUP",
-      "xrp_taxon": 66614
+      "xrp_taxon": 66614,
+      "paid_off": true
     },
     {
       "art_cid": "QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF",
@@ -408,7 +418,7 @@
         "xrp": 2.1
       },
       "slug": "conqueror",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "Conqueror",
       "wax_drops": {
@@ -417,7 +427,8 @@
       },
       "wax_template": 912821,
       "xrp_memo": "CONQUEROR",
-      "xrp_taxon": 66613
+      "xrp_taxon": 66613,
+      "paid_off": true
     },
     {
       "art_cid": "QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ",
@@ -446,7 +457,7 @@
         "xrp": 2.1
       },
       "slug": "mogging",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "Mogging",
       "wax_drops": {
@@ -455,7 +466,8 @@
       },
       "wax_template": 912812,
       "xrp_memo": "MOGGING",
-      "xrp_taxon": 66612
+      "xrp_taxon": 66612,
+      "paid_off": true
     },
     {
       "art_cid": "Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR",
@@ -484,7 +496,7 @@
         "xrp": 2.1
       },
       "slug": "nattering-natterers",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "the Nattering Natterers",
       "wax_drops": {
@@ -493,7 +505,8 @@
       },
       "wax_template": 912806,
       "xrp_memo": "NATTERING-NATTERERS",
-      "xrp_taxon": 66612
+      "xrp_taxon": 66612,
+      "paid_off": true
     },
     {
       "art_cid": "QmX6QLZkRowkvradVDpAvY7akd9bxfQ49qu9kAkt4wHmCN",
@@ -521,7 +534,7 @@
         "xrp": 2.14
       },
       "slug": "horde-of-the-rising-sun",
-      "status": "doubled",
+      "status": "closed",
       "supply": 20,
       "title": "Horde of the Rising Sun",
       "wax_drops": {
@@ -530,7 +543,8 @@
       },
       "wax_template": 912779,
       "xrp_memo": "RISING-SUN",
-      "xrp_taxon": 66611
+      "xrp_taxon": 66611,
+      "paid_off": true
     },
     {
       "art_cid": "QmcDJGqjMW3K2mvyi3iekYwP4W7zWS6Pbq8EcBjBzvhEL9",

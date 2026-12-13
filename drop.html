@@ -117,7 +117,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=490">
+<link rel="stylesheet" href="style.css?v=506">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -316,8 +316,12 @@ function imgFallback(im){
     if (span) span.textContent = label;
     else if (btn) btn.textContent = label;
   }
+  function heroPayBtnsEarly(){ return document.getElementById('hero-pay-btns'); }
   function renderButtons(){
     var soldOut = totalMinted >= MAX_SUPPLY;
+    var paidOff = !!(drop && (drop.paid_off || drop.status === 'closed'));
+    var closed = !!(drop && drop.status === 'closed');
+    if (paidOff && heroPayBtnsEarly()) heroPayBtnsEarly().style.display = 'none';
     var live = isLive();
     var open = freeOpen();
     // Byron, 11 Dec 2026: once the free window has ended the whole
@@ -348,10 +352,11 @@ function imgFallback(im){
     // with the free window, same as the free section.
     var freeBadge = document.getElementById('badge-free');
     if (freeBadge) freeBadge.style.display = (live && !open) ? 'none' : '';
-    if (note) note.innerHTML = soldOut ? '<strong>Sold out.</strong> All ' + MAX_SUPPLY + ' ' + drop.title + ' pieces are minted.'
+    if (note) note.innerHTML = closed ? '<strong>Closed.</strong> The free window has ended and this piece is no longer for sale.'
+      : soldOut ? '<strong>Sold out.</strong> All ' + MAX_SUPPLY + ' ' + drop.title + ' pieces are minted.'
       : (!live ? '<strong>Opens ' + fmtShort(drop.free_launch) + '.</strong> The buttons below go live then.'
-      : (!open ? '<strong>Live now.</strong> Tap your chain to buy.'
-      : '<strong>Live now.</strong> Claim your free one, or tap your chain to buy below.'));
+      : (!open ? '<strong>Closed.</strong> The free window has ended.'
+      : '<strong>Live now.</strong> Claim your free one below.'));
     var tezCol = document.getElementById('tezos-col');
     if (tezCol) tezCol.style.display = (PRICES && PRICES.xtz) ? '' : 'none';
     document.querySelectorAll('.chain-btn[data-chain]').forEach(function(btn){
@@ -377,7 +382,8 @@ function imgFallback(im){
     });
     if (freeStatus) {
       if (soldOut) freeStatus.textContent = 'Sold out. All ' + MAX_SUPPLY + ' are minted.';
-      else if (!open) freeStatus.textContent = drop.status === 'doubled'
+      else if (!open) freeStatus.textContent = (closed || paidOff) ? 'The free window has ended. This piece is closed and no longer for sale.'
+        : drop.status === 'doubled'
         ? 'The free window has ended. The price has doubled, and the piece is still for sale until it sells out.'
         : 'The free window has ended. The piece is still for sale at the paid price until ' + fmtDay(drop.double_at) + ', then the price doubles.';
       else if (!live) freeStatus.textContent = 'Opens ' + fmtShort(drop.free_launch) + '. Log in with your Horde profile to claim your free one.';

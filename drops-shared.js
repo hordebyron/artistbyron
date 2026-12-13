@@ -58,17 +58,21 @@
     return !!d && d.status !== 'soldout' && !d.test && isDisplayable(d, nowMs);
   }
   function waxPriceText(d) {
+    if (d.status === 'closed') return 'Closed';
+    if (d.paid_off) return 'Free for members';
     var p = currentPrices(d);
     return fmtInt(p.wax) + ' WAX / ' + fmtInt(p.dhc) + ' DHC';
   }
   function xrpPriceText(d) {
+    if (d.status === 'closed') return 'Closed';
+    if (d.paid_off) return 'Free for members';
     var p = currentPrices(d);
     return fmtXrp(p.xrp) + ' XRP / ' + fmtInt(p.horde) + ' $HORDE';
   }
   /* FREE badge from config status + dates: status free -> FREE badge;
      paid / doubled -> no FREE badge. */
   function badgeFor(d) {
-    return d.status === 'free' ? 'FREE for members' : '';
+    return d.status === 'free' ? 'FREE for members' : (d.status === 'closed' ? 'Closed' : '');
   }
   function claimUrl(d) {
     return 'drop.html?d=' + d.slug;
