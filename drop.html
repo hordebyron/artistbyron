@@ -117,7 +117,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=507">
+<link rel="stylesheet" href="style.css?v=508">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -318,7 +318,7 @@ function imgFallback(im){
   }
   function heroPayBtnsEarly(){ return document.getElementById('hero-pay-btns'); }
   function renderButtons(){
-    var soldOut = totalMinted >= MAX_SUPPLY;
+    var soldOut = !(drop && drop.uncapped) && totalMinted >= MAX_SUPPLY;
     var paidOff = !!(drop && (drop.paid_off || drop.status === 'closed'));
     var closed = !!(drop && drop.status === 'closed');
     if (paidOff && heroPayBtnsEarly()) heroPayBtnsEarly().style.display = 'none';
@@ -433,9 +433,9 @@ function imgFallback(im){
     }
     if (gotLive) { lastXrp = xrp; lastBase = base; lastSol = sol; lastTez = tez; }
     totalMinted = wax + xrp + base + sol + tez;
-    if (totalMinted > MAX_SUPPLY) totalMinted = MAX_SUPPLY;
-    if (countEl) countEl.textContent = totalMinted + ' of ' + MAX_SUPPLY + ' minted';
-    if (barFill) barFill.style.width = (totalMinted / MAX_SUPPLY * 100) + '%';
+    if (!(drop && drop.uncapped) && totalMinted > MAX_SUPPLY) totalMinted = MAX_SUPPLY;
+    if (countEl) countEl.textContent = (drop && drop.uncapped) ? totalMinted + ' claimed' : totalMinted + ' of ' + MAX_SUPPLY + ' minted';
+    if (barFill) barFill.style.width = (drop && drop.uncapped) ? '100%' : (totalMinted / MAX_SUPPLY * 100) + '%';
     if (breakdownEl) breakdownEl.textContent = wax + ' on WAX \u00b7 ' + xrp + ' on XRP \u00b7 ' + base + ' on Base \u00b7 ' + sol + ' on Solana' + ((PRICES && PRICES.xtz) ? ' \u00b7 ' + tez + ' on Tezos' : '');
     renderButtons();
   }
@@ -622,13 +622,18 @@ function imgFallback(im){
     if (freeIntro && PRICES && PRICES.xtz) freeIntro.textContent = 'One free piece per member, and it is your pick of chain: XRP, WAX, Base or Tezos. Once you pick one, that is your free one, the other chains stay paid. Free is not possible on Solana yet.';
     setText('drop-title', drop.title);
     setText('drop-medium', drop.medium);
-    setText('badge-supply', MAX_SUPPLY + ' editions');
+    setText('badge-supply', drop.uncapped ? 'Free for 24 hours' : MAX_SUPPLY + ' editions');
     setText('trait-title', drop.title);
     setText('trait-info', drop.info);
     setText('trait-medium', drop.medium);
-    setText('trait-mint', '1 of ' + MAX_SUPPLY + ', in claim order');
-    setText('pool-text', 'One shared pool of ' + MAX_SUPPLY + ' across ' + chainsTxt + ', free claims included. Every claim on any chain counts against the same ' + MAX_SUPPLY + ', and when it hits zero the piece closes everywhere at once.');
-    setText('minted-text', 'Nothing here is pre-minted. A piece is minted only when someone claims or buys it, numbered 1 of ' + MAX_SUPPLY + ' to ' + MAX_SUPPLY + ' of ' + MAX_SUPPLY + ' in claim order. The free ones come from the same ' + MAX_SUPPLY + '.');
+    setText('trait-mint', drop.uncapped ? 'Numbered in claim order' : '1 of ' + MAX_SUPPLY + ', in claim order');
+    if (drop.uncapped) {
+      setText('pool-text', 'Free for members for 24 hours across ' + chainsTxt + '. There is no set edition size: however many claim in the 24 hours is the edition, then it closes for good.');
+      setText('minted-text', 'Nothing here is pre-minted. A piece is minted only when someone claims it, numbered in claim order.');
+    } else {
+      setText('pool-text', 'One shared pool of ' + MAX_SUPPLY + ' across ' + chainsTxt + ', free claims included. Every claim on any chain counts against the same ' + MAX_SUPPLY + ', and when it hits zero the piece closes everywhere at once.');
+      setText('minted-text', 'Nothing here is pre-minted. A piece is minted only when someone claims or buys it, numbered 1 of ' + MAX_SUPPLY + ' to ' + MAX_SUPPLY + ' of ' + MAX_SUPPLY + ' in claim order. The free ones come from the same ' + MAX_SUPPLY + '.');
+    }
     var img = document.getElementById('art-img');
     var link = document.getElementById('art-link');
     if (img) {
@@ -638,7 +643,9 @@ function imgFallback(im){
       img.alt = drop.title + ', ' + drop.medium;
     }
     if (link) link.href = 'https://gateway.pinata.cloud/ipfs/' + drop.art_cid;
-    if (countEl) countEl.textContent = totalMinted + ' of ' + MAX_SUPPLY + ' minted';
+    if (meta && drop.uncapped) meta.setAttribute('content', drop.title + ', ' + drop.medium + '. Free for members for 24 hours, however many claim is the edition size.');
+    if (freeIntro && drop.paid_off) freeIntro.textContent = 'One free piece per member, and it is your pick of chain: XRP, WAX, Base or Tezos. Free for 24 hours, then it closes for good.';
+    if (countEl) countEl.textContent = drop.uncapped ? totalMinted + ' claimed' : totalMinted + ' of ' + MAX_SUPPLY + ' minted';
   }
   function showNoDrop(){
     ['drop-top', 'free-section', 'info-grid'].forEach(function(id){
@@ -664,8 +671,8 @@ function imgFallback(im){
     MAX_SUPPLY = drop.supply;
     COUNTER_FILE = drop.counter_file;
     WAX_CFG = {
-      wax: { drop: drop.wax_drops.wax, price: waxQty(PRICES.wax, 'WAX'), contract: 'eosio.token', symbol: 'WAX', statusId: 'wax-status' },
-      dhc: { drop: drop.wax_drops.dhc, price: waxQty(PRICES.dhc, 'DHC'), contract: 'dahordescoin', symbol: 'DHC', statusId: 'dhc-status' }
+      wax: { drop: drop.wax_drops ? drop.wax_drops.wax : null, price: waxQty(PRICES.wax, 'WAX'), contract: 'eosio.token', symbol: 'WAX', statusId: 'wax-status' },
+      dhc: { drop: drop.wax_drops ? drop.wax_drops.dhc : null, price: waxQty(PRICES.dhc, 'DHC'), contract: 'dahordescoin', symbol: 'DHC', statusId: 'dhc-status' }
     };
     PAY_LABEL = {
       wax: fmtInt(PRICES.wax) + ' WAX', dhc: fmtInt(PRICES.dhc) + ' DHC',
@@ -686,9 +693,7 @@ function imgFallback(im){
     setInterval(refreshCount, 60000);
     tickTimer();
     setInterval(tickTimer, 1000);
-    checkWaxDrop(WAX_CFG.wax);
-    checkWaxDrop(WAX_CFG.dhc);
-    setInterval(function(){ checkWaxDrop(WAX_CFG.wax); checkWaxDrop(WAX_CFG.dhc); }, 60000);
+    if (WAX_CFG.wax.drop) { checkWaxDrop(WAX_CFG.wax); checkWaxDrop(WAX_CFG.dhc); setInterval(function(){ checkWaxDrop(WAX_CFG.wax); checkWaxDrop(WAX_CFG.dhc); }, 60000); }
   }).catch(function(){
     if (note) note.innerHTML = '<strong>Could not load this drop.</strong> Try again in a bit.';
     document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){ btn.disabled = true; });

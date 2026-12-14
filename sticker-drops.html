@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Drops - Artist Byron</title>
 <meta name="description" content="Daily stickers from Byron's drops. Free for the first 20, then 50 cents after 72 hours.">
-<link rel="stylesheet" href="style.css?v=410">
+<link rel="stylesheet" href="style.css?v=508">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -276,7 +276,7 @@
       if (bi) { bi.src = cfg.img; bi.alt = (cfg.title || '') + ', ' + (cfg.medium || 'ink on paper'); }
     }
     if (cfg.title) document.getElementById('door-title').textContent = cfg.title;
-    if (cfg.editions) document.getElementById('door-editions').textContent = cfg.editions + ' editions';
+    if (cfg.uncapped) document.getElementById('door-editions').textContent = 'Free for 24 hours'; else if (cfg.editions) document.getElementById('door-editions').textContent = cfg.editions + ' editions';
     if (cfg.drop_page) document.getElementById('door-link').href = cfg.drop_page;
     /* Re-assert the door split on every render. */
     applyDoorSplit();

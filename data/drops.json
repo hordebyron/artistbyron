@@ -1,6 +1,45 @@
 {
   "drops": [
     {
+      "art_cid": "QmSVQayqRyeXvFhDsb9bHXAEAmiCWqHVLWswpXCrZh2f5Q",
+      "counter_file": "data/morning-conflict-counter.json",
+      "double_at": "2026-12-16T14:00:00-05:00",
+      "free_end": "2026-12-15T14:00:00-05:00",
+      "free_launch": "2026-12-14T14:00:00-05:00",
+      "info": "Some days are a struggle",
+      "lifecycle": "auto",
+      "medium": "ink on paper",
+      "notes": "Uncapped 24h free test (Byron 13-14 Dec 2026): free members Mon 14 Dec 14:00 to Tue 15 Dec 14:00 EST, however many claim is the edition size, then closed for good. supply 666 is the standing ceiling only. No paid leg ever: prices are validator placeholders, paid_off true, wax_drops null (no hordedrop421 rows created). double_at is a placeholder, never used.",
+      "paid_off": true,
+      "prices": {
+        "dhc": 1900,
+        "eth": 0.0006,
+        "horde": 28000000,
+        "sol": 0.0136,
+        "wax": 300,
+        "xrp": 1.05,
+        "xtz": 10
+      },
+      "prices_doubled": {
+        "dhc": 3800,
+        "eth": 0.0012,
+        "horde": 56000000,
+        "sol": 0.0272,
+        "wax": 600,
+        "xrp": 2.1,
+        "xtz": 20
+      },
+      "slug": "morning-conflict",
+      "status": "free",
+      "supply": 666,
+      "title": "Morning Conflict",
+      "uncapped": true,
+      "wax_drops": null,
+      "wax_template": 913366,
+      "xrp_memo": "MORNING-CONFLICT",
+      "xrp_taxon": 66624
+    },
+    {
       "art_cid": "QmfG2ftmho8bYf6L2kL2ChqWFLaC5e94xxbmsuR9dS9FZF",
       "counter_file": "data/serene-scene-counter.json",
       "double_at": "2026-12-16T14:00:00-05:00",
@@ -9,6 +48,7 @@
       "info": "Just a quiet moment in the apocalypse",
       "lifecycle": "auto",
       "medium": "ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -37,8 +77,7 @@
       },
       "wax_template": 913312,
       "xrp_memo": "SERENE-SCENE",
-      "xrp_taxon": 66623,
-      "paid_off": true
+      "xrp_taxon": 66623
     },
     {
       "art_cid": "QmQ8s4MBXvNRwqEwR7xANhwR1GwPNRhRDdNjwwWzAzsnRC",
@@ -49,6 +88,7 @@
       "info": "when the apocalypse hits the cats will drive",
       "lifecycle": "auto",
       "medium": "ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -77,8 +117,7 @@
       },
       "wax_template": 913194,
       "xrp_memo": "CAT-CONTROLLED",
-      "xrp_taxon": 66622,
-      "paid_off": true
+      "xrp_taxon": 66622
     },
     {
       "art_cid": "QmbQo1UdsRVuvVVtgct8ZZXNzESh69MnaxCHGZLKhcxyr5",
@@ -89,6 +128,7 @@
       "info": "It's just a tall thin fungi - eat at your own risk",
       "lifecycle": "auto",
       "medium": "ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -117,8 +157,7 @@
       },
       "wax_template": 913186,
       "xrp_memo": "TALL-FUNGI",
-      "xrp_taxon": 66621,
-      "paid_off": true
+      "xrp_taxon": 66621
     },
     {
       "art_cid": "QmX8m5BUiufD2RXAahz5PC1f9KZaPZhTfGQhXCsL7BaRFW",
@@ -129,6 +168,7 @@
       "info": "Smoke 'em if you got 'em",
       "lifecycle": "auto",
       "medium": "ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -157,8 +197,7 @@
       },
       "wax_template": 913175,
       "xrp_memo": "COFFEE-TAKES-A-BREAK",
-      "xrp_taxon": 66620,
-      "paid_off": true
+      "xrp_taxon": 66620
     },
     {
       "art_cid": "QmZLBVZXedkNrEEqRujKk1rJUfecwacAB5zVHien5kogzb",
@@ -169,6 +208,7 @@
       "info": "I keep smiling they keep hating",
       "lifecycle": "auto",
       "medium": "ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -197,8 +237,7 @@
       },
       "wax_template": 913153,
       "xrp_memo": "GOOD-VIBES-GUY",
-      "xrp_taxon": 66619,
-      "paid_off": true
+      "xrp_taxon": 66619
     },
     {
       "art_cid": "QmSiys5FG7rN3qkEDpXtN7ep5E2bkDdnu2EoxQit9FRTjV",
@@ -209,6 +248,7 @@
       "info": "Ya Scared the gums of 'im",
       "lifecycle": "auto",
       "medium": "ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -237,8 +277,7 @@
       },
       "wax_template": 913137,
       "xrp_memo": "OUTRAGEOUSLY-SURPRISED",
-      "xrp_taxon": 66618,
-      "paid_off": true
+      "xrp_taxon": 66618
     },
     {
       "art_cid": "QmTkBe9roH5hjyNMb2rpe5oPZV82ziVfBjzQEKASPXf3Wf",
@@ -249,6 +288,7 @@
       "info": "the calm before the storm",
       "lifecycle": "auto",
       "medium": "ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -275,8 +315,7 @@
       },
       "wax_template": 912926,
       "xrp_memo": "EMPTY-THOUGHTS",
-      "xrp_taxon": 66617,
-      "paid_off": true
+      "xrp_taxon": 66617
     },
     {
       "art_cid": "QmNbYUNfCn1DYHsv3wGfiExyQR7BPUMoZ9iyMaHu98mDe2",
@@ -287,6 +326,7 @@
       "info": "Smiling is not mandatory but it is enforced.",
       "lifecycle": "auto",
       "medium": "ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -313,8 +353,7 @@
       },
       "wax_template": 912904,
       "xrp_memo": "YOU-WILL-SMILE",
-      "xrp_taxon": 66616,
-      "paid_off": true
+      "xrp_taxon": 66616
     },
     {
       "art_cid": "Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp",
@@ -325,6 +364,7 @@
       "info": "Which came first, the zombie or the cat",
       "lifecycle": "manual",
       "medium": "Ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -351,8 +391,7 @@
       },
       "wax_template": 912891,
       "xrp_memo": "ZOMBIE-CAT-CLUSTER",
-      "xrp_taxon": 66615,
-      "paid_off": true
+      "xrp_taxon": 66615
     },
     {
       "art_cid": "QmQu8BsoThPp6ZoCHN3J31v5kEz65YCU22XsKFyFbQkAZB",
@@ -363,6 +402,7 @@
       "info": "Stick 'em up - way up!",
       "lifecycle": "manual",
       "medium": "Ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -389,8 +429,7 @@
       },
       "wax_template": 912849,
       "xrp_memo": "SKETCHY-STICKUP",
-      "xrp_taxon": 66614,
-      "paid_off": true
+      "xrp_taxon": 66614
     },
     {
       "art_cid": "QmVUGRQ7QZNAdatRwedcjM6zhAyR8Xtrp2a1TGarXMnQjF",
@@ -401,6 +440,7 @@
       "info": "When giants fall we stand on their skulls",
       "lifecycle": "manual",
       "medium": "Ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.0006,
@@ -427,8 +467,7 @@
       },
       "wax_template": 912821,
       "xrp_memo": "CONQUEROR",
-      "xrp_taxon": 66613,
-      "paid_off": true
+      "xrp_taxon": 66613
     },
     {
       "art_cid": "QmcugrW5gED1k68PUzxd4BgNmbNbzVZv3N8YoaCwCrPhWZ",
@@ -440,6 +479,7 @@
       "lifecycle": "manual",
       "medium": "Ink on paper",
       "notes": "Paid window and doubling assumed from the Natterers pattern, not re-confirmed by Byron in his own words. Taxon 66612 is shared with Natterers (grandfathered). Base price is 0.000601 ETH (audit fix, 3 Dec 2026), NOT 0.0006.",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.000601,
@@ -466,8 +506,7 @@
       },
       "wax_template": 912812,
       "xrp_memo": "MOGGING",
-      "xrp_taxon": 66612,
-      "paid_off": true
+      "xrp_taxon": 66612
     },
     {
       "art_cid": "Qmc2tnR7DynCjUDRNCT2gVxPL63v3BchXFb7eJ4ToV7YfR",
@@ -479,6 +518,7 @@
       "lifecycle": "manual",
       "medium": "Ink on paper",
       "notes": "Taxon 66612 is shared with Mogging (grandfathered). Base price is 0.000602 ETH (audit fix, 3 Dec 2026), NOT 0.0006.",
+      "paid_off": true,
       "prices": {
         "dhc": 1900,
         "eth": 0.000602,
@@ -505,8 +545,7 @@
       },
       "wax_template": 912806,
       "xrp_memo": "NATTERING-NATTERERS",
-      "xrp_taxon": 66612,
-      "paid_off": true
+      "xrp_taxon": 66612
     },
     {
       "art_cid": "QmX6QLZkRowkvradVDpAvY7akd9bxfQ49qu9kAkt4wHmCN",
@@ -517,6 +556,7 @@
       "info": "The sun always smiles on the Horde",
       "lifecycle": "manual",
       "medium": "Ink on paper",
+      "paid_off": true,
       "prices": {
         "dhc": 978,
         "eth": 0.000609,
@@ -543,8 +583,7 @@
       },
       "wax_template": 912779,
       "xrp_memo": "RISING-SUN",
-      "xrp_taxon": 66611,
-      "paid_off": true
+      "xrp_taxon": 66611
     },
     {
       "art_cid": "QmcDJGqjMW3K2mvyi3iekYwP4W7zWS6Pbq8EcBjBzvhEL9",
