@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-12 18:38 UTC",
- "count": 17,
+ "generated_at": "2026-12-14 09:40 UTC",
+ "count": 16,
  "offers": [
   {
    "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE716C6A4A505E38605",
@@ -71,20 +71,6 @@
    "taxon": 556,
    "name": "Simple Pumpkin Spice #114",
    "img": "https://ipfs.io/ipfs/Qmd96ddvCebJC1yQBVWrC6XDdFSQvZ9X7RAPRu8pvC9AkE"
-  },
-  {
-   "token": "001932C8DCA1279CEDC5E2C3FDC71C26C3652B682AC1BBE70EDFD85005E381BD",
-   "offer": "06F2BBCAE1FD5BFFF1C25E4704697F063B8268BEEF8075E0D72971429BBF1F06",
-   "seller": "rLSmWYzVGj9J1Wbz3239U9y9kKRDYfcSkV",
-   "price": {
-    "currency": "XRP",
-    "value": 4.75
-   },
-   "issuer_name": "Horde",
-   "issuer": "rMf25RxNs7kXEASdhphjw3xfLkY9pqNubf",
-   "taxon": 8,
-   "name": "Sketch Cat #269",
-   "img": "https://ipfs.io/ipfs/bafybeif5jhh2nvk5tgycmzn3nxkmx7ki4gvkro5iejsq452knnqyhuntme/sketch-cat-#269.png"
   },
   {
    "token": "0018232831346F7B6FD99EA36D22F150F896E0F68C5D44A6D532AD3706152580",
