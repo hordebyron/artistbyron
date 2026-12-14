@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=508">
+<link rel="stylesheet" href="style.css?v=512">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -129,6 +129,11 @@
     <p id="sales-back" hidden><button class="btn ghost" type="button" id="sales-back-btn">&larr; All collections</button></p>
     <p style="margin:6px 0">
       <input type="text" id="sales-search" placeholder="Search by name or seller" autocomplete="off" style="max-width:240px">
+      <select id="sales-sort" aria-label="Sort pieces" style="max-width:190px">
+        <option value="collections">Collections</option>
+        <option value="newest">Newest mint</option>
+        <option value="lowest">Lowest price</option>
+      </select>
     </p>
     <p class="small" id="sales-status">Loading the market…</p>
     <div id="sales-grid" class="mkt-grid"></div>
@@ -1145,6 +1150,7 @@
     c.listed.forEach(function(o){ items.push({ kind: 'listed', offer: o, price: xrpPrice(o.price), name: o.name || '', img: o.img || '', token: o.token }); });
     c.unlisted.forEach(function(n){ items.push({ kind: 'unlisted', nft: n, price: Infinity, name: n.name || '', img: n.img || '', token: n.token }); });
     items.sort(function(a, b){
+      if (detailSort === 'newest') return tokenSerial(b.token) - tokenSerial(a.token);
       var ap = (a.price === Infinity) ? 1 : 0, bp = (b.price === Infinity) ? 1 : 0;
       if (ap !== bp) return ap - bp;
       if (detailSort === 'high') { if (a.price !== b.price) return b.price - a.price; }
@@ -1225,7 +1231,7 @@
     sortRow.className = 'coll-sort';
     var sel = document.createElement('select');
     sel.setAttribute('aria-label', 'Sort pieces');
-    [['listed', 'Listed First'], ['low', 'Price Low-High'], ['high', 'Price High-Low']].forEach(function(op){
+    [['listed', 'Listed First'], ['newest', 'Newest Mint'], ['low', 'Price Low-High'], ['high', 'Price High-Low']].forEach(function(op){
       var o = document.createElement('option');
       o.value = op[0]; o.textContent = op[1];
       if (detailSort === op[0]) o.selected = true;
@@ -1296,8 +1302,68 @@
     });
     if (moreBtn) moreBtn.hidden = items.length <= wallShown;
   }
+  function tokenSerial(t){ var n = parseInt(String(t || '').slice(-8), 16); return isNaN(n) ? 0 : n; }
+  var wallSort = 'collections';
+  function renderFlatOffers(){
+    document.getElementById('coll-head').innerHTML = '';
+    var q = (searchEl.value || '').toLowerCase();
+    var list = offers.slice();
+    if (q) list = list.filter(function(o){ return (o.name || '').toLowerCase().indexOf(q) !== -1 || (o.seller || '').toLowerCase().indexOf(q) !== -1; });
+    if (wallSort === 'newest') list.sort(function(a, b){ return tokenSerial(b.token) - tokenSerial(a.token); });
+    else list.sort(function(a, b){ return xrpPrice(a.price) - xrpPrice(b.price); });
+    statusEl.textContent = list.length + ' piece' + (list.length === 1 ? '' : 's') + ' for sale, ' + (wallSort === 'newest' ? 'newest mint first.' : 'lowest price first.');
+    grid.innerHTML = '';
+    list.slice(0, wallShown).forEach(function(o){
+      var card = document.createElement('div');
+      card.className = 'mkt-card coll-card';
+      var img = document.createElement('img');
+      img.alt = ''; img.className = 'mkt-img';
+      if (o.img) raceImg(img, o.img); else img.style.visibility = 'hidden';
+      card.appendChild(img);
+      var badge = document.createElement('div');
+      badge.className = 'price-badge';
+      badge.textContent = priceText(o.price);
+      card.appendChild(badge);
+      var nm = document.createElement('p');
+      nm.className = 'mkt-name';
+      nm.textContent = o.name || 'Untitled piece';
+      card.appendChild(nm);
+      var sl = document.createElement('p');
+      sl.className = 'mkt-meta';
+      sl.textContent = 'seller ' + shortAddr(o.seller) + ' \u00b7 ' + o.issuer_name;
+      card.appendChild(sl);
+      var foot = document.createElement('div');
+      foot.className = 'mkt-foot';
+      var pr = document.createElement('p');
+      pr.className = 'mkt-price';
+      pr.textContent = priceText(o.price);
+      foot.appendChild(pr);
+      if ((myAddr || linkedXrp) && o.seller === (myAddr || linkedXrp)) {
+        var mine = document.createElement('p');
+        mine.className = 'small'; mine.style.margin = '0';
+        mine.textContent = 'Your listing. Manage it under Sell your pieces.';
+        foot.appendChild(mine);
+      } else {
+        var buy = document.createElement('button');
+        buy.className = 'btn'; buy.type = 'button';
+        buy.textContent = 'Buy';
+        buy.addEventListener('click', function(){ buyOffer(o, buy); });
+        foot.appendChild(buy);
+        var off = document.createElement('button');
+        off.className = 'btn ghost'; off.type = 'button'; off.style.marginLeft = '8px';
+        off.textContent = 'Offer';
+        off.addEventListener('click', function(){ makeOffer(o.token, o.seller, o.name, off); });
+        foot.appendChild(off);
+      }
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+    var moreBtn = document.getElementById('sales-more');
+    if (moreBtn) moreBtn.hidden = list.length <= wallShown;
+  }
   function renderWall(){
     if (openCollection) { renderCollectionDetail(); return; }
+    if (wallSort === 'newest' || wallSort === 'lowest') { renderFlatOffers(); return; }
     renderCollections();
   }
   /* The pieces the house wallets still hold, so a collection can show
@@ -1430,6 +1496,8 @@
     renderWall();
   });
   searchEl.addEventListener('input', function(){ wallShown = 24; renderWall(); });
+  var sortEl = document.getElementById('sales-sort');
+  if (sortEl) sortEl.addEventListener('change', function(){ wallSort = sortEl.value; openCollection = ''; document.getElementById('sales-back').hidden = true; wallShown = 24; renderWall(); });
   document.getElementById('sales-more').addEventListener('click', function(){ wallShown += 24; renderWall(); });
   fetch('data/xrp-sales.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(async function(j){
     offers = j.offers || [];
