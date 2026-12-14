@@ -7,7 +7,7 @@
 <meta name="description" content="Artist Byron, Canadian horror artist in ink and paint for 20 years. Zombies, skulls, creepy portraits.">
 
 
-<link rel="stylesheet" href="style.css?v=508">
+<link rel="stylesheet" href="style.css?v=511">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -550,8 +550,8 @@
       var legs = (dd && dd.minted) || dd;
       if (legs && typeof legs.total === 'number') {
         var hasTez = !!(window.DropsShared && DropsShared.currentPrices(d).xtz);
-        c.textContent = legs.total + ' of ' + d.supply + ' minted';
-        if (bar) bar.style.width = Math.min(100, legs.total / d.supply * 100) + '%';
+        c.textContent = d.uncapped ? legs.total + ' claimed' : legs.total + ' of ' + d.supply + ' minted';
+        if (bar) bar.style.width = d.uncapped ? '100%' : Math.min(100, legs.total / d.supply * 100) + '%';
         if (br) br.innerHTML = (legs.wax || 0) + ' on WAX &middot; ' + (legs.xrp || 0) + ' on XRP &middot; ' + (legs.base || 0) + ' on Base &middot; ' + (legs.solana || 0) + ' on Solana' + (hasTez ? ' &middot; ' + (legs.tezos || 0) + ' on Tezos' : '');
       }
     }
