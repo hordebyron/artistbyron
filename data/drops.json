@@ -1,6 +1,45 @@
 {
   "drops": [
     {
+      "art_cid": "QmbuqdJTeeAJoY7SaBE4rFVDA6tExcGSAWLHqHqvQ9qw7t",
+      "counter_file": "data/oveerthinking-overload-counter.json",
+      "double_at": "2026-12-17T14:00:00-05:00",
+      "free_end": "2026-12-16T14:00:00-05:00",
+      "free_launch": "2026-12-15T14:00:00-05:00",
+      "info": "Big brain thinking big things about everything.",
+      "lifecycle": "auto",
+      "medium": "ink on paper",
+      "notes": "Uncapped 24h free drop (Byron confirmed 14 Dec 2026 20:56 EST): free members Tue 15 Dec 14:00 to Wed 16 Dec 14:00 EST, however many claim is the edition size, then closed for good. supply 666 is the standing ceiling only. No paid leg ever: prices are validator placeholders, paid_off true, wax_drops null (no hordedrop421 rows created). double_at is a placeholder, never used.",
+      "paid_off": true,
+      "prices": {
+        "dhc": 1900,
+        "eth": 0.0006,
+        "horde": 28000000,
+        "sol": 0.0136,
+        "wax": 300,
+        "xrp": 1.05,
+        "xtz": 10
+      },
+      "prices_doubled": {
+        "dhc": 3800,
+        "eth": 0.0012,
+        "horde": 56000000,
+        "sol": 0.0272,
+        "wax": 600,
+        "xrp": 2.1,
+        "xtz": 20
+      },
+      "slug": "oveerthinking-overload",
+      "status": "free",
+      "supply": 666,
+      "title": "Oveerthinking Overload",
+      "uncapped": true,
+      "wax_drops": null,
+      "wax_template": 913368,
+      "xrp_memo": "OVEERTHINKING-OVERLOAD",
+      "xrp_taxon": 66625
+    },
+    {
       "art_cid": "QmSVQayqRyeXvFhDsb9bHXAEAmiCWqHVLWswpXCrZh2f5Q",
       "counter_file": "data/morning-conflict-counter.json",
       "double_at": "2026-12-16T14:00:00-05:00",
