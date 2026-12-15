@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=513">
+<link rel="stylesheet" href="style.css?v=515">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -215,7 +215,12 @@
     66609: 'Minion 001', 66610: 'Growth From Death',
     66611: 'Horde of the Rising Sun', 66612: 'Horde Art Gallery',
     66613: 'Conqueror', 66614: 'Sketchy Stickup',
-    66615: 'Zombie Cat Cluster', 66616: 'You Will SMILE!'
+    66615: 'Zombie Cat Cluster', 66616: 'You Will SMILE!',
+    66617: 'Empty Thoughts', 66618: 'Outrageously Surprised',
+    66619: 'Good Vibes Guy', 66620: 'Coffee Takes a Break',
+    66621: 'Tall Fungi', 66622: 'Cat Controlled',
+    66623: 'Serene Scene', 66624: 'Morning Conflict',
+    66625: 'Oveerthinking Overload', 555: 'Skullskullskulls'
   };
 
   /* The strip is config drops (data/drops.json) + legacy drops (kept inline
@@ -713,7 +718,10 @@
   var HORDE_HEX = '24484F5244450000000000000000000000000000';
   var HORDE_ISSUER = 'rwdZkUex3qhVdEHCoX9bno2gVe411LLfeR';
   var XAMAN_API_KEY = '09e6660d-6fce-4f1c-991f-7b0497ef709d';
-  var RPC_URLS = ['https://xrplcluster.com/', 'https://s1.ripple.com:51234/'];
+  var RPC_URLS = ['https://xrplcluster.com/', 'https://s1.ripple.com:51234/', 'https://s2.ripple.com:51234/'];
+  /* nfts_by_issuer only exists on the Ripple Clio servers; xrplcluster
+     answers unknownCmd, so the live pull goes straight to s1/s2. */
+  var CLIO_URLS = ['https://s1.ripple.com:51234/', 'https://s2.ripple.com:51234/'];
   var RIPPLE_EPOCH = 946684800;
 
   var grid = document.getElementById('sales-grid');
@@ -774,16 +782,20 @@
   function fmtNum(v){ var n = Math.round(Number(v) * 1000000) / 1000000; return String(n); }
   function nowRipple(){ return Math.floor(Date.now() / 1000) - RIPPLE_EPOCH; }
 
-  async function rpc(method, params){
+  async function rpc(method, params, urls){
+    var list = urls || RPC_URLS;
     var lastErr = null;
-    for (var i = 0; i < RPC_URLS.length; i++) {
+    for (var i = 0; i < list.length; i++) {
+      var ctl = null, timer = null;
+      try { ctl = new AbortController(); timer = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 12000); } catch (e) {}
       try {
-        var r = await fetch(RPC_URLS[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: method, params: [params] }) });
+        var r = await fetch(list[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: method, params: [params] }), signal: ctl ? ctl.signal : undefined });
         var j = await r.json();
         if (!j.result) throw new Error('ledger did not answer');
         if (j.result.error) throw new Error(j.result.error_message || j.result.error);
         return j.result;
       } catch (e) { lastErr = e; }
+      finally { if (timer) clearTimeout(timer); }
     }
     throw lastErr || new Error('ledger did not answer');
   }
@@ -989,7 +1001,7 @@
       if ((x.nft_offer_index || '').toUpperCase() !== (o.offer || '').toUpperCase()) continue;
       if (x.destination) return null;
       if (x.expiration && x.expiration < nowRipple()) return null;
-      return { token: o.token, offer: x.nft_offer_index, seller: x.owner, price: priceFromAmount(x.amount), issuer_name: o.issuer_name, issuer: o.issuer, taxon: o.taxon, name: o.name, img: o.img, live: true };
+      return { token: o.token, offer: x.nft_offer_index, seller: x.owner, price: priceFromAmount(x.amount), issuer_name: o.issuer_name, issuer: o.issuer, taxon: o.taxon, name: o.name, img: o.img, mint_ledger: o.mint_ledger || 0, live: true };
     }
     return null;
   }
@@ -1001,6 +1013,130 @@
     var after = offers.map(function(o){ return o.offer; }).join(',');
     if (before !== after) { renderWall(); }
     if (!keepNote) updatedEl.textContent = (gatheredAt ? 'Wall gathered ' + gatheredAt + '. ' : '') + 'Every offer on this wall was checked against the ledger just now, so what you see is really for sale.';
+  }
+  /* ---------- live pull (v515): the wall gathers itself ----------
+     The page paints instantly from data/xrp-sales.json, verifies those
+     offers, then discovers every live public offer straight from the
+     ledger in the background and swaps it in. That replaces the old
+     background scan job. Same rules the scanner used: Byron's three
+     issuers plus Horde Tacos, taxon 66603 (Holiday Loot Crate) never
+     shown, public offers only (no Destination, price above zero, not
+     expired). Enumeration pages cap at 100 on the Clio servers, so the
+     page guards are generous: a short guard silently truncates the
+     Horde issuer, and one seller holds over 4,000 offers. If discovery
+     fails or comes back short, verified fallback offers are merged in,
+     so a card never vanishes on a bad pull. Name, image and mint
+     ledger are cached in localStorage by token, so a piece we already
+     know never goes blank and newest-first stays by real mint ledger. */
+  var EXCLUDED_TAXONS = { 66603: true };
+  var metaCache = {};
+  try { metaCache = JSON.parse(localStorage.getItem('horde_xrp_meta') || '{}') || {}; } catch (e) { metaCache = {}; }
+  function saveMetaCache(){ try { localStorage.setItem('horde_xrp_meta', JSON.stringify(metaCache)); } catch (e) {} }
+  async function enumIssuer(acct, label, taxon, tokens, owners, startAt){
+    var urls = startAt ? [CLIO_URLS[1], CLIO_URLS[0]] : CLIO_URLS;
+    var marker = null, guard = 0;
+    while (guard++ < 200) {
+      var p = { issuer: acct, limit: 400 };
+      if (taxon != null) p.nft_taxon = taxon;
+      if (marker) p.marker = marker;
+      var res = await rpc('nfts_by_issuer', p, urls);
+      (res.nfts || []).forEach(function(n){
+        if (n.is_burned) return;
+        if (EXCLUDED_TAXONS[n.nft_taxon]) return;
+        tokens[n.nft_id] = { issuer_name: label, issuer: acct, taxon: n.nft_taxon, uri: n.uri || '' };
+        owners[n.owner] = true;
+      });
+      marker = res.marker;
+      if (!marker) break;
+    }
+  }
+  async function livePullOffers(){
+    var tokens = {}, owners = {};
+    var jobs = Object.keys(ISSUERS).map(function(acct, i){
+      return enumIssuer(acct, ISSUERS[acct], null, tokens, owners, i % 2);
+    });
+    jobs.push(enumIssuer(TACO_ISSUER, 'Horde Tacos', TACO_TAXON, tokens, owners, 1));
+    await Promise.all(jobs);
+    var ownerList = Object.keys(owners);
+    if (!ownerList.length) throw new Error('no owners found');
+    var failures = 0;
+    var perOwner = await pool(ownerList, 16, async function(acct){
+      var out = [], marker = null, guard = 0;
+      while (guard++ < 100) {
+        var p = { account: acct, limit: 400, type: 'nft_offer' };
+        if (marker) p.marker = marker;
+        var res;
+        try { res = await rpc('account_objects', p); }
+        catch (e) { failures++; return out; }
+        (res.account_objects || []).forEach(function(o){
+          if (!((o.Flags || 0) & 1)) return;
+          var tk = tokens[o.NFTokenID];
+          if (!tk) return;
+          if (o.Destination) return;
+          if (o.Expiration && o.Expiration < nowRipple()) return;
+          var price = priceFromAmount(o.Amount);
+          if (!(price.value > 0)) return;
+          if (EXCLUDED_TAXONS[tk.taxon]) return;
+          out.push({ token: o.NFTokenID, offer: o.index, seller: acct, price: price, issuer_name: tk.issuer_name, issuer: tk.issuer, taxon: tk.taxon, uri: tk.uri, name: '', img: '', mint_ledger: 0, live: true });
+        });
+        marker = res.marker;
+        if (!marker) break;
+      }
+      return out;
+    });
+    var found = [];
+    perOwner.forEach(function(list){ if (list) found = found.concat(list); });
+    return { offers: found, failures: failures };
+  }
+  async function fillOfferMeta(list, fallbackByToken){
+    await pool(list, 6, async function(o){
+      var fb = fallbackByToken[o.token] || {};
+      var cached = metaCache[o.token] || {};
+      o.name = fb.name || cached.name || '';
+      o.img = fb.img || cached.img || '';
+      o.mint_ledger = fb.mint_ledger || cached.mint_ledger || 0;
+      if ((!o.name || !o.img) && o.uri) {
+        var m = await fetchMeta(o.uri);
+        if (m.name) o.name = m.name;
+        if (m.img) o.img = m.img;
+      }
+      if (!o.mint_ledger) {
+        try { var info = await rpc('nft_info', { nft_id: o.token }); o.mint_ledger = info.ledger_index || 0; } catch (e) {}
+      }
+      if (o.name || o.img || o.mint_ledger) {
+        metaCache[o.token] = { name: o.name, img: o.img, mint_ledger: o.mint_ledger };
+      }
+      delete o.uri;
+      return o;
+    });
+    saveMetaCache();
+  }
+  async function liveRefreshWall(){
+    var fallback = offers.slice();
+    var fallbackByToken = {};
+    fallback.forEach(function(o){ fallbackByToken[o.token] = o; });
+    try {
+      var result = await livePullOffers();
+      var live = result.offers;
+      if (!live.length) throw new Error('live pull found nothing');
+      var liveIds = {};
+      live.forEach(function(o){ liveIds[o.offer] = true; });
+      /* Merge in verified fallback offers the pull missed, so a short
+         enumeration never drops a piece that is really for sale. */
+      fallback.forEach(function(o){ if (!liveIds[o.offer]) live.push(o); });
+      await fillOfferMeta(live, fallbackByToken);
+      live.sort(function(a, b){
+        var ax = a.price.currency !== 'XRP', bx = b.price.currency !== 'XRP';
+        if (ax !== bx) return ax ? 1 : -1;
+        return (a.price.value || 0) - (b.price.value || 0);
+      });
+      offers = live;
+      renderWall();
+      updatedEl.textContent = 'Live from the XRP ledger just now. Every offer on this wall is really for sale.';
+    } catch (e) {
+      /* Fallback wall stays, already verified offer by offer. */
+      updatedEl.textContent = (gatheredAt ? 'Wall gathered ' + gatheredAt + '. ' : '') + 'Every offer on this wall was checked against the ledger just now, so what you see is really for sale.';
+    }
   }
   /* ---------- the market, collections first ----------
      A collection is one issuer + one taxon. Byron's order: the Horde
@@ -1505,6 +1641,7 @@
     if (gatheredAt) updatedEl.textContent = 'Wall gathered ' + gatheredAt + '. Checking every offer against the ledger…';
     renderWall();
     await refreshWall();
+    liveRefreshWall();
     loadHouseWallets();
     loadFullCollections();
   }).catch(function(){ statusEl.textContent = 'The market could not load just now. Try again in a bit.'; });
