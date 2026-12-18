@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Market · Artist Byron</title>
 <meta name="description" content="The Horde's own secondary market on XRP. Buy and sell Byron pieces right here, signed in your wallet, settled on the ledger. No marketplace cut.">
-<link rel="stylesheet" href="style.css?v=524">
+<link rel="stylesheet" href="style.css?v=526">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -241,7 +241,7 @@
   ];
   var XRP_LEGACY = [
     { claim_url: 'https://edge-of-the-world.scottlongman8.chatgpt.site/works/9d93baf1-affb-4f74-9327-025c20ea45a4/', claimed: 0, image: 'https://edge-of-the-world.scottlongman8.chatgpt.site/works/9d93baf1-affb-4f74-9327-025c20ea45a4/image', max_claimable: 1, name: 'Fungi Rebirth', price_text: '13 XRP', badge: '1 of 1', end_time: 0 },
-    { claim_url: 'growth-from-death.html', claimed: 0, image: 'art/growth-from-death.jpg', max_claimable: 20, name: 'Growth From Death', price_text: '19,000,000 $HORDE', badge: 'DHC and $HORDE only', end_time: 0, template_id: 912620, xrp_taxon: 66610 }
+    { claim_url: 'growth-from-death.html', claimed: 0, image: 'art/growth-from-death.jpg', max_claimable: 20, name: 'Growth From Death', price_text: '19,000,000 $HORDE', end_time: 0, template_id: 912620, xrp_taxon: 66610 }
   ];
   /* The live list: config rows (or the fallback above) first, newest
      first, then the legacy rows. Legacy rows are never filtered by
@@ -297,11 +297,12 @@
            legacy rows. tickStrip() paints the timer text and colours. */
         var btnHtml;
         var got = stripCollected[slug];
-        /* Byron, 17 Dec 2026: closed card = image + Closed label only,
-           no Claim button, no LEFT ribbon. */
+        /* Byron, 18 Dec 2026: title under the image instead of a Closed
+           label. Closed card = image + title only, no Claim button,
+           no LEFT ribbon. */
         var closed = window.DropsShared ? DropsShared.isClosedRow(d) : (d.price_text === 'Closed' || d.badge === 'Closed');
         if (closed) {
-          btnHtml = '<p class="nft-badge">Closed</p>';
+          btnHtml = '';
         } else if (got) {
           btnHtml = '<a class="btn claim-btn claimed" data-slug="' + esc(slug) + '" data-claimed="1" aria-disabled="true" href="' + esc(d.claim_url) + '"' + btnAttrs + '>collected on ' + esc(got) + '</a>';
         } else {
@@ -312,6 +313,7 @@
         var ci = window.DropsShared ? DropsShared.cardImage(d) : { src: d.image, fallback: '' };
         card.innerHTML =
           (ci.src ? '<div class="nft-img">' + ribbon + '<a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(ci.src) + '"' + (ci.fallback ? ' data-fb="' + esc(ci.fallback) + '"' : '') + ' onerror="if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0)this.src=this.dataset.fb" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
+          '<p class="nft-badge">' + esc(d.name) + '</p>' +
           btnHtml;
         box.appendChild(card);
       });
