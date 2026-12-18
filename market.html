@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horde Market · Artist Byron</title>
 <meta name="description" content="The Horde secondary market on WAX. Horde pieces, sold by the people who hold them. The market contract settles every sale.">
-<link rel="stylesheet" href="style.css?v=508">
+<link rel="stylesheet" href="style.css?v=524">
 <style>
 /* WAX market basket: one basket, one signature buys it all. */
 .cart-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0}
@@ -35,6 +35,7 @@
 #drops-strip .nft-img img{width:100%;height:auto;display:block;border-radius:8px}
 #drops-strip .ribbon{position:absolute;top:16px;left:-38px;width:150px;padding:5px 0;text-align:center;font-weight:700;font-size:.85rem;letter-spacing:.04em;transform:rotate(-45deg);z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.45)}
 #drops-strip .ribbon-free{background:#28a745;color:#fff}
+#drops-strip .nft-badge{color:#ffd166;margin:8px 0 0;font-size:.9em;font-weight:600}
 #drops-strip .ribbon-left{background:#ffd166;color:#1a1a1a}
 #drops-strip .claim-btn.claimed{background:#3a3a44;color:#b9b9c4 !important;cursor:default}
 #drops-strip .claim-btn.claimed:hover{background:#3a3a44}
@@ -143,7 +144,7 @@
 </div>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="profile.html">My Horde Profile</a> &middot; <a href="register.html">Register</a> &middot; <a href="holders.html">Leaderboard</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 
-<script src="drops-shared.js?v=508"></script>
+<script src="drops-shared.js?v=524"></script>
 <script>
 var COLLS = [
   { id: 'byronartset1', label: 'Art of Byron' },
@@ -765,10 +766,10 @@ function loadDrops(){
         var leftText = (left != null) ? (left <= 0 ? 'SOLD OUT' : left + ' LEFT') : '';
         var freeEnd = d.freeEnd || 0;
         var isFree = (d.badge === 'FREE for members') && (!freeEnd || now < freeEnd);
-        var ribbonText = isFree ? 'FREE MINT!' : leftText;
-        var ribbonClass = isFree ? 'ribbon-free' : 'ribbon-left';
+        var ribbonText = isFree ? 'FREE MINT!' : ''; /* Byron 17 Dec 2026: no N LEFT ribbon */
+        var ribbonClass = 'ribbon-free';
         var ribbonAttrs = '';
-        if (freeEnd && d.badge === 'FREE for members') ribbonAttrs = ' data-free-end="' + freeEnd + '" data-left="' + esc(leftText) + '"';
+        if (freeEnd && d.badge === 'FREE for members') ribbonAttrs = ' data-free-end="' + freeEnd + '"';
         var ribbon = ribbonText ? '<span class="ribbon ' + ribbonClass + '"' + ribbonAttrs + '>' + esc(ribbonText) + '</span>' : '';
         /* Button: a collected state survives repaints via stripCollected
            (paint runs again on every counter refresh). Otherwise a timer
@@ -776,15 +777,21 @@ function loadDrops(){
            legacy rows. tickStrip() paints the timer text and colours. */
         var btnHtml;
         var got = stripCollected[slug];
-        if (got) {
+        /* Byron, 17 Dec 2026: closed card = image + Closed label only,
+           no Claim button, no LEFT ribbon. */
+        var closed = window.DropsShared ? DropsShared.isClosedRow(d) : (d.price_text === 'Closed' || d.badge === 'Closed');
+        if (closed) {
+          btnHtml = '<p class="nft-badge">Closed</p>';
+        } else if (got) {
           btnHtml = '<a class="btn claim-btn claimed" data-slug="' + esc(slug) + '" data-claimed="1" aria-disabled="true" href="' + esc(d.claim_url) + '"' + btnAttrs + '>collected on ' + esc(got) + '</a>';
         } else {
           var timerAttrs = '';
           if (d.launch || d.freeEnd) timerAttrs = ' data-timer="1"' + (d.launch ? ' data-launch="' + d.launch + '"' : '') + (d.freeEnd ? ' data-free-end="' + d.freeEnd + '"' : '');
           btnHtml = '<a class="btn claim-btn" data-slug="' + esc(slug) + '" href="' + esc(d.claim_url) + '"' + btnAttrs + timerAttrs + '>Claim</a>';
         }
+        var ci = window.DropsShared ? DropsShared.cardImage(d) : { src: d.image, fallback: '' };
         card.innerHTML =
-          (d.image ? '<div class="nft-img">' + ribbon + '<a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
+          (ci.src ? '<div class="nft-img">' + ribbon + '<a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(ci.src) + '"' + (ci.fallback ? ' data-fb="' + esc(ci.fallback) + '"' : '') + ' onerror="if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0)this.src=this.dataset.fb" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
           btnHtml;
         box.appendChild(card);
       });
@@ -910,10 +917,7 @@ function tickStrip(){
   Array.prototype.forEach.call(box.querySelectorAll('.ribbon[data-free-end]'), function(r){
     var freeEnd = parseInt(r.getAttribute('data-free-end') || '0', 10);
     if (freeEnd && now >= freeEnd) {
-      r.textContent = r.getAttribute('data-left') || 'CLAIM';
-      r.classList.remove('ribbon-free');
-      r.classList.add('ribbon-left');
-      r.removeAttribute('data-free-end');
+      r.remove(); /* free window over: ribbon gone, no LEFT banner */
     }
   });
 }

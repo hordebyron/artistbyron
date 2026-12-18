@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Drops — Artist Byron</title>
 <meta name="description" content="New drops, newest first. Free where it says so, otherwise pay in the coin of your chain.">
-<link rel="stylesheet" href="style.css?v=508">
+<link rel="stylesheet" href="style.css?v=524">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@
 .claim-btn.free-live{background:#28a745;color:#fff}
 .claim-btn.free-live:hover{background:#218838}
 </style>
-<script src="drops-shared.js?v=508"></script>
+<script src="drops-shared.js?v=524"></script>
 <script>
 (function(){
   var grid = document.getElementById('drops-grid');
@@ -88,10 +88,7 @@
     Array.prototype.forEach.call(grid.querySelectorAll('.ribbon[data-free-end]'), function(r){
       var freeEnd = parseInt(r.getAttribute('data-free-end') || '0', 10);
       if (freeEnd && now >= freeEnd) {
-        r.textContent = r.getAttribute('data-left') || 'CLAIM';
-        r.classList.remove('ribbon-free');
-        r.classList.add('ribbon-left');
-        r.removeAttribute('data-free-end');
+        r.remove(); /* free window over: ribbon gone, no LEFT banner */
       }
     });
   }
@@ -124,16 +121,20 @@
          window closes (see tick). */
       var freeEnd = d.freeEnd || 0;
       var isFree = (d.badge === 'FREE for members') && (!freeEnd || now < freeEnd);
-      var ribbonText = isFree ? 'FREE MINT!' : leftText;
-      var ribbonClass = isFree ? 'ribbon-free' : 'ribbon-left';
+      var ribbonText = isFree ? 'FREE MINT!' : ''; /* Byron 17 Dec 2026: no N LEFT ribbon */
+      var ribbonClass = 'ribbon-free';
       var ribbonAttrs = '';
-      if (freeEnd && d.badge === 'FREE for members') ribbonAttrs = ' data-free-end="' + freeEnd + '" data-left="' + esc(leftText) + '"';
+      if (freeEnd && d.badge === 'FREE for members') ribbonAttrs = ' data-free-end="' + freeEnd + '"';
       var ribbon = ribbonText ? '<span class="ribbon ' + ribbonClass + '"' + ribbonAttrs + '>' + esc(ribbonText) + '</span>' : '';
       var showBadge = d.badge && d.badge !== 'FREE for members';
+      /* Byron, 17 Dec 2026: a closed card is image + Closed label only.
+         No red Claim button, no LEFT ribbon. Live drops keep Claim. */
+      var closed = window.DropsShared ? DropsShared.isClosedRow(d) : (d.badge === 'Closed');
+      var ci = window.DropsShared ? DropsShared.cardImage(d) : { src: d.image, fallback: '' };
       card.innerHTML =
-        (d.image ? '<div class="nft-img">' + ribbon + '<a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
+        (ci.src ? '<div class="nft-img">' + ribbon + '<a href="' + esc(d.claim_url) + '"' + btnAttrs + ' aria-label="See the drop: ' + esc(d.name) + '"><img src="' + esc(ci.src) + '"' + (ci.fallback ? ' data-fb="' + esc(ci.fallback) + '"' : '') + ' onerror="if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0)this.src=this.dataset.fb" alt="' + esc(d.name) + '" loading="lazy"></a></div>' : '') +
         (showBadge ? '<p class="nft-badge">' + esc(d.badge) + '</p>' : '') +
-        '<a class="btn claim-btn" data-slug="' + esc(d.slug) + '" href="' + esc(d.claim_url) + '"' + btnAttrs + timerAttrs + '>Claim</a>';
+        (closed ? '' : '<a class="btn claim-btn" data-slug="' + esc(d.slug) + '" href="' + esc(d.claim_url) + '"' + btnAttrs + timerAttrs + '>Claim</a>');
       grid.appendChild(card);
     });
     tick();

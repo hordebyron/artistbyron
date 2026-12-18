@@ -21,6 +21,29 @@
   function ipfsUrl(cid) {
     return cid ? 'https://gateway.pinata.cloud/ipfs/' + cid : '';
   }
+  /* Card images (17 Dec 2026): the Pinata gateway takes ~7s per image,
+     so a grid of cards breaks. Cards use a local 800px thumb
+     (thumbs/<slug>-800.jpg in the public live bucket, uploaded at build
+     time; binaries cannot go through the GitHub push tool) and fall back
+     to the gateway original if the thumb is missing. */
+  function thumbForSlug(slug) {
+    return (slug && /^[a-z0-9-]+$/.test(slug)) ? 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/thumbs/' + slug + '-800.jpg' : '';
+  }
+  function cardImage(row) {
+    var img = (row && row.image) || '';
+    var fb = (row && row.image_fallback) || '';
+    if (/gateway\.pinata\.cloud\/ipfs\//.test(img)) {
+      var slug = row.slug || slugOf(row.claim_url);
+      var thumb = thumbForSlug(slug);
+      if (thumb) return { src: thumb, fallback: img };
+    }
+    return { src: img, fallback: fb };
+  }
+  /* Closed card (Byron, 17 Dec 2026): image + Closed label only, no
+     Claim button, no LEFT ribbon. */
+  function isClosedRow(row) {
+    return !!row && (row.badge === 'Closed' || row.price_text === 'Closed');
+  }
   function fmtInt(n) {
     var v = Number(n);
     if (!isFinite(v)) return String(n == null ? '' : n);
@@ -93,7 +116,8 @@
       contract: 'hordedrop421',
       drop_id: d.wax_drops ? d.wax_drops.wax : null,
       end_time: FAR_FUTURE,
-      image: ipfsUrl(d.art_cid),
+      image: thumbForSlug(d.slug) || ipfsUrl(d.art_cid),
+      image_fallback: ipfsUrl(d.art_cid),
       max_claimable: d.uncapped ? null : d.supply,
       name: d.title,
       price_text: waxPriceText(d),
@@ -117,7 +141,8 @@
     return {
       claim_url: claimUrl(d),
       claimed: 0,
-      image: ipfsUrl(d.art_cid),
+      image: thumbForSlug(d.slug) || ipfsUrl(d.art_cid),
+      image_fallback: ipfsUrl(d.art_cid),
       max_claimable: d.uncapped ? null : d.supply,
       name: d.title,
       price_text: xrpPriceText(d),
@@ -135,7 +160,8 @@
     return {
       slug: d.slug,
       claim_url: claimUrl(d),
-      image: ipfsUrl(d.art_cid),
+      image: thumbForSlug(d.slug) || ipfsUrl(d.art_cid),
+      image_fallback: ipfsUrl(d.art_cid),
       name: d.title,
       badge: badgeFor(d),
       max_claimable: d.uncapped ? null : d.supply,
@@ -224,6 +250,7 @@
           slug: slugOf(d.claim_url),
           claim_url: d.claim_url,
           image: d.image || '',
+          image_fallback: d.image_fallback || '',
           name: d.name || d.claim_url,
           badge: d.badge || '',
           max_claimable: d.max_claimable,
@@ -265,6 +292,9 @@
     DISPLAY_GATE_MS: DISPLAY_GATE_MS,
     isDisplayable: isDisplayable,
     ipfsUrl: ipfsUrl,
+    thumbForSlug: thumbForSlug,
+    cardImage: cardImage,
+    isClosedRow: isClosedRow,
     fmtInt: fmtInt,
     fmtXrp: fmtXrp,
     currentPrices: currentPrices,
