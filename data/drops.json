@@ -2,7 +2,7 @@
   "drops": [
     {
       "art_cid": "QmVeEfzppQ1vGS4sZmAvTRmLS5fY7qKaSVutEpnU5WiWqB",
-      "counter_file": "data/chiling-counter.json",
+      "counter_file": "data/chilling-counter.json",
       "double_at": "2026-12-21T14:00:00-05:00",
       "free_end": "2026-12-20T14:00:00-05:00",
       "free_launch": "2026-12-19T14:00:00-05:00",
@@ -29,14 +29,14 @@
         "xrp": 2.1,
         "xtz": 20
       },
-      "slug": "chiling",
+      "slug": "chilling",
       "status": "free",
       "supply": 666,
-      "title": "Chiling",
+      "title": "Chilling",
       "uncapped": true,
       "wax_drops": null,
       "wax_template": 913594,
-      "xrp_memo": "CHILING",
+      "xrp_memo": "CHILLING",
       "xrp_taxon": 66629
     },
     {
