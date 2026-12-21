@@ -1,6 +1,45 @@
 {
   "drops": [
     {
+      "art_cid": "QmamTuX5cmtz1z3qREESrhmjPHrcp1Qx7fuzZkB4kQMQGY",
+      "counter_file": "data/clouded-start-counter.json",
+      "double_at": "2026-12-23T14:00:00-05:00",
+      "free_end": "2026-12-22T14:00:00-05:00",
+      "free_launch": "2026-12-21T14:00:00-05:00",
+      "info": "So many things to do but nothing gets done",
+      "lifecycle": "auto",
+      "medium": "Ink on paper",
+      "notes": "Uncapped 24h free drop (Byron confirmed 21 Dec 2026 12:38 EST): free members Mon 21 Dec 14:00 to Tue 22 Dec 14:00 EST, however many claim is the edition size, then closed for good. supply 666 is the standing ceiling only. No paid leg ever: prices are validator placeholders, paid_off true, wax_drops null (no hordedrop421 rows created). double_at is a placeholder, never used.",
+      "paid_off": true,
+      "prices": {
+        "dhc": 1900,
+        "eth": 0.0006,
+        "horde": 28000000,
+        "sol": 0.0136,
+        "wax": 300,
+        "xrp": 1.05,
+        "xtz": 10
+      },
+      "prices_doubled": {
+        "dhc": 3800,
+        "eth": 0.0012,
+        "horde": 56000000,
+        "sol": 0.0272,
+        "wax": 600,
+        "xrp": 2.1,
+        "xtz": 20
+      },
+      "slug": "clouded-start",
+      "status": "free",
+      "supply": 666,
+      "title": "Clouded Start",
+      "uncapped": true,
+      "wax_drops": null,
+      "wax_template": 913608,
+      "xrp_memo": "CLOUDED-START",
+      "xrp_taxon": 66631
+    },
+    {
       "art_cid": "QmazmxST1F6myedTnFuVB354kjhhY1xnxQdMQEknwq8SXg",
       "counter_file": "data/sunday-session-counter.json",
       "double_at": "2026-12-22T14:00:00-05:00",
