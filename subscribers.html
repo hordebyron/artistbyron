@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Subscribers - Artist Byron</title>
 <meta name="description" content="Locked content for Shambler and Ghoul subscribers: sketchbook pages, wallpapers, colouring pages, process photos and first looks.">
-<link rel="stylesheet" href="style.css?v=545">
+<link rel="stylesheet" href="style.css?v=546">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -15,6 +15,18 @@
 <main class="wrap">
   <h1>Subscribers</h1>
   <p>This is the locked room for Shambler and Ghoul subscribers. Sketchbook pages, wallpapers, colouring pages, process photos and first looks live here, only for subscribers.</p>
+
+  <section class="card">
+    <h2>Preview this page as</h2>
+    <p class="small">For Byron checking the doors. Preview only, no real content opens here.</p>
+    <div class="btn-row">
+      <a class="btn ghost" href="subscribers.html?view=guest">New person, not logged in</a>
+      <a class="btn ghost" href="subscribers.html?view=member">Logged in, no crypto</a>
+      <a class="btn ghost" href="subscribers.html?view=subscriber">Subscriber</a>
+      <a class="btn ghost" href="subscribers.html">My real view</a>
+    </div>
+    <p id="preview-msg" class="small"></p>
+  </section>
 
   <section class="card" id="locked-box">
     <h2>Locked content</h2>
@@ -157,5 +169,28 @@
 </script>
 
 <script data-goatcounter="https://artistbyron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var view=new URLSearchParams(location.search).get('view');
+  if(!view) return;
+  var msg=document.getElementById('preview-msg');
+  var lock=document.getElementById('lock-msg');
+  var content=document.getElementById('content-box');
+  if(view==='guest'){
+    msg.textContent='Preview: new person, not logged in. They see the locked room and the join door, nothing else.';
+    lock.textContent='Log in with the email you subscribed with, and your content unlocks here.';
+    content.hidden=true;
+  } else if(view==='member'){
+    msg.textContent='Preview: logged in member with no crypto. Subscribing never needs a wallet, card and PayPal are the main door.';
+    lock.textContent='You are logged in. No wallet needed here, ever. Subscribe by card or PayPal and your content unlocks on this page.';
+    content.hidden=true;
+  } else if(view==='subscriber'){
+    msg.textContent='Preview: paid subscriber. Their pack list shows below, real files open through private links after the server check.';
+    lock.textContent='Subscription active. Your content is below.';
+    content.hidden=false;
+    document.getElementById('welcome-msg').textContent='Welcome in, subscriber.';
+  }
+})();
+</script>
 </body>
 </html>
