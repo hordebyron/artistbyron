@@ -1,6 +1,45 @@
 {
   "drops": [
     {
+      "art_cid": "QmVZETXmA84dsnG73wrS8EvBGqwaT71CtxGNy4vB7tsVD3",
+      "counter_file": "data/pre-holiday-rage-counter.json",
+      "double_at": "2026-12-26T14:00:00-05:00",
+      "free_end": "2026-12-25T14:00:00-05:00",
+      "free_launch": "2026-12-24T14:00:00-05:00",
+      "info": "Mentally giving every crazy holiday shopper and winter driver the finger.",
+      "lifecycle": "auto",
+      "medium": "Ink on paper",
+      "notes": "Uncapped 24h free drop (Byron confirmed 23 Dec 2026 13:08 EST): free members Thu 24 Dec 14:00 to Fri 25 Dec 14:00 EST, however many claim is the edition size, then closed for good. supply 666 is the standing ceiling only. No paid leg ever: prices are validator placeholders, paid_off true, wax_drops null (no hordedrop421 rows created). double_at is a placeholder, never used.",
+      "paid_off": true,
+      "prices": {
+        "dhc": 1900,
+        "eth": 0.0006,
+        "horde": 28000000,
+        "sol": 0.0136,
+        "wax": 300,
+        "xrp": 1.05,
+        "xtz": 10
+      },
+      "prices_doubled": {
+        "dhc": 3800,
+        "eth": 0.0012,
+        "horde": 56000000,
+        "sol": 0.0272,
+        "wax": 600,
+        "xrp": 2.1,
+        "xtz": 20
+      },
+      "slug": "pre-holiday-rage",
+      "status": "free",
+      "supply": 666,
+      "title": "Pre Holiday Rage",
+      "uncapped": true,
+      "wax_drops": null,
+      "wax_template": 913762,
+      "xrp_memo": "PRE-HOLIDAY-RAGE",
+      "xrp_taxon": 66634
+    },
+    {
       "art_cid": "QmdAErF1VTR3nceG3xWRGXEvdshzzJgjb1Be43Mqb38aaR",
       "counter_file": "data/back-alley-trio-counter.json",
       "double_at": "2026-12-25T14:00:00-05:00",
