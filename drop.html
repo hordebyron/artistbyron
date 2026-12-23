@@ -274,16 +274,18 @@ function imgFallback(im){
     return h + ':' + (p.mi < 10 ? '0' : '') + p.mi + ' ' + (p.h < 12 ? 'AM' : 'PM');
   }
   function weekday(p){ return DAYS[new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay()]; }
-  function fmtShort(iso){ /* "Friday 4 December at 2:00 PM" */
-    var p = parseWall(iso);
-    if (!p) return '';
-    return weekday(p) + ' ' + p.d + ' ' + MONTHS[p.mo - 1] + ' at ' + fmtTime(p);
+  function fmtShort(iso){ /* viewer local: "Friday 25 December at 12:00 AM CST" */
+    var dt = new Date(iso);
+    if (isNaN(dt)) return '';
+    var tz = '';
+    try { tz = ' ' + new Intl.DateTimeFormat('en-CA',{timeZoneName:'short'}).formatToParts(dt).find(function(x){return x.type==='timeZoneName';}).value; } catch(e){}
+    return DAYS[dt.getDay()] + ' ' + dt.getDate() + ' ' + MONTHS[dt.getMonth()] + ' at ' + fmtTime({h:dt.getHours(),mi:dt.getMinutes()}) + tz + ' your time';
   }
-  function fmtDay(iso){ /* "6 Dec 2 PM" */
-    var p = parseWall(iso);
-    if (!p) return '';
-    var h = p.h % 12 || 12;
-    return p.d + ' ' + MONTHS[p.mo - 1].slice(0, 3) + ' ' + h + ' ' + (p.h < 12 ? 'AM' : 'PM');
+  function fmtDay(iso){
+    var dt = new Date(iso);
+    if (isNaN(dt)) return '';
+    var h = dt.getHours() % 12 || 12;
+    return dt.getDate() + ' ' + MONTHS[dt.getMonth()].slice(0, 3) + ' ' + h + ' ' + (dt.getHours() < 12 ? 'AM' : 'PM');
   }
   /* --- Price display: integers get thousands separators, decimals
      print as written in the config, $HORDE prints in millions. --- */
