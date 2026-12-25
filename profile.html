@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=467">
+<link rel="stylesheet" href="style.css?v=561">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -314,6 +314,17 @@
           <p><label for="pf-sol">Solana wallet</label>
           <input type="text" id="pf-sol" placeholder="Your Solana address" autocomplete="off" spellcheck="false" maxlength="44">
           <span class="small">Free mints on Solana get sent to this wallet.</span></p>
+<p><label for="pf-preferred-currency">How you like to pay</label>
+<select id="pf-preferred-currency">
+  <option value="usd">Card, US dollars</option>
+  <option value="xrp">XRP</option>
+  <option value="wax">WAX</option>
+  <option value="eth">ETH on Base</option>
+  <option value="sol">SOL (not open yet)</option>
+  <option value="xtz">XTZ (not open yet)</option>
+</select>
+<span class="small">Buy buttons will offer this first, like "Buy now, $17 worth of XRP". Prices stay in US dollars and the exact amount shows before you pay. It follows you across devices.</span></p>
+<p class="small" id="pf-preferred-currency-status" aria-live="polite"></p>
           <p><strong>What other people see</strong><br><span class="small">It starts off. Only you see the full thing until you switch it on.</span></p>
           <p><label><input type="checkbox" id="pf-show-pieces"> Show my piece count and level on my public profile</label></p>
           <p><button class="btn" type="submit">Save</button></p>
@@ -1999,6 +2010,90 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
 })();
 </script>
 
+<script>
+(function () {
+  var sel = document.getElementById('pf-preferred-currency');
+  var status = document.getElementById('pf-preferred-currency-status');
+  if (!sel) return;
+  var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
+  var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+  var ALLOWED = ['usd', 'xrp', 'wax', 'eth', 'sol', 'xtz'];
+
+  function parse(key) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
+    catch (e) { return null; }
+  }
+  function clean(v) {
+    v = String(v || '').trim().toLowerCase();
+    return ALLOWED.indexOf(v) >= 0 ? v : null;
+  }
+  function mirrorDevice(value) {
+    try { localStorage.setItem('horde_preferred_currency', value); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent('horde:preferred-currency', { detail: { currency: value } })); } catch (e) {}
+  }
+  function mirrorProfile(value) {
+    mirrorDevice(value);
+    try {
+      var c = parse('horde_profile');
+      if (c) { c.preferred_currency = value; localStorage.setItem('horde_profile', JSON.stringify(c)); }
+    } catch (e) {}
+  }
+
+  /* Prefill: profile copy wins, then the device pick, then dollars. */
+  var prof = parse('horde_profile');
+  var initial = clean(prof && prof.preferred_currency);
+  if (!initial) { try { initial = clean(localStorage.getItem('horde_preferred_currency')); } catch (e) {} }
+  sel.value = initial || 'usd';
+
+  sel.addEventListener('change', async function () {
+    var value = clean(sel.value) || 'usd';
+    var sess = parse('horde_session');
+    if (!sess || !sess.token) {
+      mirrorDevice(value);
+      if (status) status.textContent = 'Saved on this device only. Log in and pick again to save it to your profile.';
+      return;
+    }
+    sel.disabled = true;
+    if (status) status.textContent = 'Saving...';
+    try {
+      var res;
+      if (typeof checkerPost === 'function') {
+        res = await checkerPost({ action: 'save', token: sess.token, fields: { preferred_currency: value } });
+      } else {
+        var ctl = new AbortController();
+        var t = setTimeout(function () { ctl.abort(); }, 20000);
+        try {
+          var r = await fetch(SB_URL + '/functions/v1/update-profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+            body: JSON.stringify({ action: 'save', token: sess.token, fields: { preferred_currency: value } }),
+            signal: ctl.signal
+          });
+          res = await r.json();
+        } finally { clearTimeout(t); }
+      }
+      if (res && res.ok && Array.isArray(res.saved) &&
+          res.saved.indexOf('preferred_currency') >= 0) {
+        mirrorProfile(value);
+        if (status) status.textContent = 'Saved to your profile. Buy buttons will offer this first, on every device.';
+      } else if (res && res.error === 'Not logged in.') {
+        mirrorDevice(value);
+        if (status) status.textContent = 'Saved on this device only. Your unlock has expired here. Unlock above, then pick again to save it to your profile.';
+      } else {
+        /* Server refused or could not save (for example the profile
+           column is not switched on yet): keep the device pick, say
+           plainly that the profile did not get it. */
+        mirrorDevice(value);
+        if (status) status.textContent = 'Saved on this device only. It did not save to your profile yet, so it will not follow you to other devices. Try again in a minute.';
+      }
+    } catch (err) {
+      mirrorDevice(value);
+      if (status) status.textContent = 'Saved on this device only. We could not reach your profile just now, so it will not follow you to other devices yet. Try again in a minute.';
+    }
+    sel.disabled = false;
+  });
+})();
+</script>
 <script data-goatcounter="https://artistbyron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

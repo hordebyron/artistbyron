@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop - Artist Byron</title>
-<meta name="description" content="Shop Artist Byron: original paintings, stickers, pins and memberships. Every card buys right here by card.">
+<meta name="description" content="Shop Artist Byron: original paintings, stickers, pins and memberships. Prices in US dollars. Pay by card, PayPal, XRP, WAX or ETH on Base.">
 <style>
 .prod img{width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--line);display:block;margin-bottom:10px}
 .prod h3{margin-top:0}
@@ -12,15 +12,8 @@
 .prod-img{cursor:pointer}
 .prod-img:hover{outline:2px solid var(--red);outline-offset:2px}
 /* Merch buy rows: one dropdown picks the variant, one button buys it. */
-.buy-select, .crypto-select, .chain-select, .item-select, .tier-select{flex:1 1 100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font:inherit;font-size:.95rem}
-/* Simple crypto checkout: Yes/No, chain, price, Pay. */
-.crypto-ask{font-weight:600}
-.crypto-yn{padding:8px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
-.crypto-yn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
-.crypto-yes p{margin:.55em 0}
-.crypto-result img.qr{width:220px;height:220px;display:block;margin:10px auto;background:#fff;padding:8px;border-radius:8px}
-.crypto-result .big{font-size:1.15rem;font-weight:700}
-/* NFT opt-in beside the crypto buy button. */
+.buy-select{flex:1 1 100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font:inherit;font-size:.95rem}
+/* NFT opt-in beside the buy button. */
 .nft-opt{display:flex;align-items:center;gap:6px;font-size:.95rem;cursor:pointer}
 .nft-opt input{width:18px;height:18px;accent-color:var(--red)}
 /* "Pick your own designs" sits at the top of the sticker card, big. */
@@ -35,7 +28,7 @@
 .mkt-modal-box .prod-details{display:block}
 .mkt-modal-box .shop-modal-img{width:100%;max-height:52vh;object-fit:contain;background:var(--panel2);border-radius:10px;margin-bottom:10px}
 </style>
-<link rel="stylesheet" href="style.css?v=544">
+<link rel="stylesheet" href="style.css?v=561">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -44,100 +37,65 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html" class="active">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1>Shop</h1>
-  <p>Everything here is physical and ships from Byron's desk. Every card buys right here by card, no hunting through another shop. Tap a card to see it bigger, with the full story and the buy buttons. Prices are in Canadian dollars, and the US dollar figure beside each one is a close estimate at today's rate.</p>
+  <p>Everything here is physical and ships from Byron's desk. Tap a card to see it bigger, with the full story and the buy button. Prices are in US dollars, shipping included where the card says so. One buy button takes card, PayPal, XRP, WAX and ETH on Base, and the exact crypto amount is shown before your wallet opens.</p>
 
   <div class="badges"><span class="badge">Original, one of one</span><span class="badge">Ships from Canada and the USA</span><span class="badge">Secure checkout</span><span class="badge">Human-made, no AI</span></div>
 
   <h2 id="merch">Merch</h2>
   <div class="card-grid">
-    <section class="card prod">
-      <img class="prod-img" src="art/stickers.jpg" alt="Byron's stickers">
+    <section class="card prod" id="stickers" data-buy-item="stickers" data-buy-title="STICKERS!!" data-buy-note="Shipping included, worldwide." data-buy-physical="yes">
+      <a class="prod-img-link" href="#stickers" aria-label="STICKERS!!, see more"><img class="prod-img" src="art/stickers.jpg" alt="Byron's stickers"></a>
       <h3>STICKERS!!</h3>
       <p><a class="btn pick-btn" href="stickers.html">Pick your own designs</a></p>
-      <p class="price">from CA$5 &middot; about US$3.50, shipping included</p>
+      <p class="price">from US$3.50, shipping included</p>
       <p>Packs of three, five or ten, or a single sticker. Zombie and skull stickers from Byron's art.</p>
-      <p class="btn-row card-pay-row"><select class="buy-select" aria-label="Choose a sticker pack"><option value="https://buy.stripe.com/6oU4gAgrYdrJfd46Hf8IU1h">1 sticker &middot; CA$5</option><option value="https://buy.stripe.com/5kQdRagrY87p6Gy8Pn8IU1i">Pack of 3 &middot; CA$11</option><option value="https://buy.stripe.com/7sYfZifnU4Vd7KC0iR8IU1j">Pack of 5 &middot; CA$13</option><option value="https://buy.stripe.com/4gM4gA5NkdrJc0S8Pn8IU1k">Pack of 10 &middot; CA$19</option><option value="https://buy.stripe.com/cNifZib7EevNaWO7Lj8IU1l">Pack of 50 &middot; CA$75</option><option value="https://buy.stripe.com/aFabJ20t0afx2qic1z8IU1m">Pack of 100 &middot; CA$125</option></select><a class="btn buy-btn" href="https://buy.stripe.com/6oU4gAgrYdrJfd46Hf8IU1h">Pay by card</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/TGGJG6ERUGN2C" aria-label="Pay with PayPal"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span></a></p>
-      <p class="crypto-ask crypto-gated" hidden>Paying with crypto? <button type="button" class="crypto-yn" data-yn="no" aria-pressed="true">No</button><button type="button" class="crypto-yn" data-yn="yes" aria-pressed="false">Yes</button></p>
-      <div class="crypto-yes" hidden data-pay-block>
-      <p class="btn-row"><select class="chain-select" aria-label="Choose a chain"><option value="wax">WAX</option><option value="xrp">XRP</option><option value="eth">ETH</option><option value="btc">BTC</option><option value="sol">SOL</option></select><select class="item-select" aria-label="Choose what you want"></select></p>
-      <p class="price crypto-price"></p>
-      <p><label class="nft-opt"><input type="checkbox" class="nft-check"> Add the NFT, free</label></p>
-      <p class="btn-row"><button class="btn crypto-pay" type="button">Pay</button></p>
-      <div class="crypto-result" hidden></div>
-      <select class="crypto-select" hidden aria-hidden="true" tabindex="-1"><option value="wax" data-amount="1,030" data-denom="WAX" data-wallet="hordesmuse42" data-memo="STICKERS-1" data-item="1 sticker">1 sticker &middot; 1,030 WAX</option><option value="xrp" data-amount="4.12" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="STICKERS-1" data-item="1 sticker">1 sticker &middot; 4.12 XRP</option><option value="wax" data-amount="2,369" data-denom="WAX" data-wallet="hordesmuse42" data-memo="STICKERS-3" data-item="Pack of 3">Pack of 3 &middot; 2,369 WAX</option><option value="xrp" data-amount="8.24" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="STICKERS-3" data-item="Pack of 3">Pack of 3 &middot; 8.24 XRP</option><option value="wax" data-amount="2,781" data-denom="WAX" data-wallet="hordesmuse42" data-memo="STICKERS-5" data-item="Pack of 5">Pack of 5 &middot; 2,781 WAX</option><option value="xrp" data-amount="10.3" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="STICKERS-5" data-item="Pack of 5">Pack of 5 &middot; 10.3 XRP</option><option value="wax" data-amount="4,120" data-denom="WAX" data-wallet="hordesmuse42" data-memo="STICKERS-10" data-item="Pack of 10">Pack of 10 &middot; 4,120 WAX</option><option value="xrp" data-amount="14.42" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="STICKERS-10" data-item="Pack of 10">Pack of 10 &middot; 14.42 XRP</option><option value="wax" data-amount="16,223" data-denom="WAX" data-wallet="hordesmuse42" data-memo="STICKERS-50" data-item="Pack of 50">Pack of 50 &middot; 16,223 WAX</option><option value="xrp" data-amount="57.68" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="STICKERS-50" data-item="Pack of 50">Pack of 50 &middot; 57.68 XRP</option><option value="wax" data-amount="27,038" data-denom="WAX" data-wallet="hordesmuse42" data-memo="STICKERS-100" data-item="Pack of 100">Pack of 100 &middot; 27,038 WAX</option><option value="xrp" data-amount="95.79" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="STICKERS-100" data-item="Pack of 100">Pack of 100 &middot; 95.79 XRP</option><option value="eth" data-amount="0.002" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="STICKERS-1" data-item="1 sticker">1 sticker &middot; 0.002 ETH</option><option value="btc" data-amount="0.000062" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="STICKERS-1" data-item="1 sticker">1 sticker &middot; 0.000062 BTC</option><option value="sol" data-amount="0.025" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="STICKERS-1" data-item="1 sticker">1 sticker &middot; 0.025 SOL</option><option value="eth" data-amount="0.0045" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="STICKERS-3" data-item="Pack of 3">Pack of 3 &middot; 0.0045 ETH</option><option value="btc" data-amount="0.000134" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="STICKERS-3" data-item="Pack of 3">Pack of 3 &middot; 0.000134 BTC</option><option value="sol" data-amount="0.055" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="STICKERS-3" data-item="Pack of 3">Pack of 3 &middot; 0.055 SOL</option><option value="eth" data-amount="0.0053" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="STICKERS-5" data-item="Pack of 5">Pack of 5 &middot; 0.0053 ETH</option><option value="btc" data-amount="0.000155" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="STICKERS-5" data-item="Pack of 5">Pack of 5 &middot; 0.000155 BTC</option><option value="sol" data-amount="0.065" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="STICKERS-5" data-item="Pack of 5">Pack of 5 &middot; 0.065 SOL</option><option value="eth" data-amount="0.0077" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="STICKERS-10" data-item="Pack of 10">Pack of 10 &middot; 0.0077 ETH</option><option value="btc" data-amount="0.000227" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="STICKERS-10" data-item="Pack of 10">Pack of 10 &middot; 0.000227 BTC</option><option value="sol" data-amount="0.094" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="STICKERS-10" data-item="Pack of 10">Pack of 10 &middot; 0.094 SOL</option><option value="eth" data-amount="0.0301" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="STICKERS-50" data-item="Pack of 50">Pack of 50 &middot; 0.0301 ETH</option><option value="btc" data-amount="0.000876" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="STICKERS-50" data-item="Pack of 50">Pack of 50 &middot; 0.000876 BTC</option><option value="sol" data-amount="0.368" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="STICKERS-50" data-item="Pack of 50">Pack of 50 &middot; 0.368 SOL</option><option value="eth" data-amount="0.0501" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="STICKERS-100" data-item="Pack of 100">Pack of 100 &middot; 0.0501 ETH</option><option value="btc" data-amount="0.001453" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="STICKERS-100" data-item="Pack of 100">Pack of 100 &middot; 0.001453 BTC</option><option value="sol" data-amount="0.613" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="STICKERS-100" data-item="Pack of 100">Pack of 100 &middot; 0.613 SOL</option></select>
-      </div>
-      <p class="small card-pay-note">This opens Stripe's secure checkout. PayPal takes all six pack sizes, including 50 and 100.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose a sticker pack"><option value="sticker-1" data-price-usd="3.50" data-label="1 sticker">1 sticker &middot; US$3.50</option><option value="sticker-3" data-price-usd="7.50" data-label="Pack of 3">Pack of 3 &middot; US$7.50</option><option value="sticker-5" data-price-usd="9" data-label="Pack of 5">Pack of 5 &middot; US$9</option><option value="sticker-10" data-price-usd="13" data-label="Pack of 10">Pack of 10 &middot; US$13</option><option value="sticker-50" data-price-usd="52" data-label="Pack of 50">Pack of 50 &middot; US$52</option><option value="sticker-100" data-price-usd="87" data-label="Pack of 100">Pack of 100 &middot; US$87</option></select></p>
+      <p><label>Your design picks <span class="small">(the number line from the design picker)</span><br><input type="text" data-buy-field="designs" data-buy-label="Your design picks" placeholder="e.g. 3, 7, 12" autocomplete="off" style="width:100%"></label></p><p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/zombie-pin.jpg" alt="Zombie enamel pin">
+    <section class="card prod" id="zombie-pin" data-buy-item="zombie-pin" data-buy-title="Zombie Enamel Pin" data-buy-note="Shipping included. 19 left." data-buy-physical="yes">
+      <a class="prod-img-link" href="#zombie-pin" aria-label="Zombie Enamel Pin, see more"><img class="prod-img" src="art/zombie-pin.jpg" alt="Zombie enamel pin"></a>
       <h3>Zombie Enamel Pin</h3>
-      <p class="price">from CA$23.95 &middot; about US$17, shipping included</p>
-      <p>The colourful green zombie, as a pin. Or get the pin and lanyard together below and save CA$7. <span class="only">19 left</span></p>
-      <p class="btn-row card-pay-row"><select class="buy-select" aria-label="Choose pin and shipping"><option value="https://buy.stripe.com/aFa28sa3A0EX6Gy3v38IU07" data-paypal="https://www.paypal.com/ncp/payment/4V5L2N8CSHLGC">Pin only, USA &middot; CA$23.95</option><option value="https://buy.stripe.com/00w3cwb7EbjBc0S5Db8IU08" data-paypal="https://www.paypal.com/ncp/payment/EFW3REBGN76AY">Pin only, Canada &middot; CA$26.95</option><option value="https://buy.stripe.com/6oU00k2B8gDVgh82qZ8IU0b" data-paypal="https://www.paypal.com/ncp/payment/NQFA4A4NQWHPJ">Pin + lanyard, USA &middot; CA$29.95</option><option value="https://buy.stripe.com/14A28sejQ5Zhgh87Lj8IU0c" data-paypal="https://www.paypal.com/ncp/payment/TSNT89SE3FT4A">Pin + lanyard, Canada &middot; CA$32.95</option></select><a class="btn buy-btn" href="https://buy.stripe.com/aFa28sa3A0EX6Gy3v38IU07">Pay by card</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/4V5L2N8CSHLGC" aria-label="Pay with PayPal"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span></a></p>
-      <p class="crypto-ask crypto-gated" hidden>Paying with crypto? <button type="button" class="crypto-yn" data-yn="no" aria-pressed="true">No</button><button type="button" class="crypto-yn" data-yn="yes" aria-pressed="false">Yes</button></p>
-      <div class="crypto-yes" hidden data-pay-block>
-      <p class="btn-row"><select class="chain-select" aria-label="Choose a chain"><option value="wax">WAX</option><option value="xrp">XRP</option><option value="eth">ETH</option><option value="btc">BTC</option><option value="sol">SOL</option></select><select class="item-select" aria-label="Choose what you want"></select></p>
-      <p class="price crypto-price"></p>
-      <p><label class="nft-opt"><input type="checkbox" class="nft-check"> Add the NFT, free</label></p>
-      <p class="btn-row"><button class="btn crypto-pay" type="button">Pay</button></p>
-      <div class="crypto-result" hidden></div>
-      <select class="crypto-select" hidden aria-hidden="true" tabindex="-1"><option value="wax" data-amount="5,253" data-denom="WAX" data-wallet="hordesmuse42" data-memo="ZOMBIE-PIN" data-item="Zombie Enamel Pin">Pin only &middot; 5,253 WAX</option><option value="xrp" data-amount="18.54" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="ZOMBIE-PIN" data-item="Zombie Enamel Pin">Pin only &middot; 18.54 XRP</option><option value="wax" data-amount="6,489" data-denom="WAX" data-wallet="hordesmuse42" data-memo="ZOMBIE-PIN-LANYARD" data-item="Zombie Enamel Pin + lanyard">Pin + lanyard &middot; 6,489 WAX</option><option value="xrp" data-amount="23.69" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="ZOMBIE-PIN-LANYARD" data-item="Zombie Enamel Pin + lanyard">Pin + lanyard &middot; 23.69 XRP</option><option value="eth" data-amount="0.0097" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="ZOMBIE-PIN" data-item="Zombie Enamel Pin">Pin only &middot; 0.0097 ETH</option><option value="btc" data-amount="0.000279" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="ZOMBIE-PIN" data-item="Zombie Enamel Pin">Pin only &middot; 0.000279 BTC</option><option value="sol" data-amount="0.119" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="ZOMBIE-PIN" data-item="Zombie Enamel Pin">Pin only &middot; 0.119 SOL</option><option value="eth" data-amount="0.0122" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="ZOMBIE-PIN-LANYARD" data-item="Zombie Enamel Pin + lanyard">Pin + lanyard &middot; 0.0122 ETH</option><option value="btc" data-amount="0.000351" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="ZOMBIE-PIN-LANYARD" data-item="Zombie Enamel Pin + lanyard">Pin + lanyard &middot; 0.000351 BTC</option><option value="sol" data-amount="0.15" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="ZOMBIE-PIN-LANYARD" data-item="Zombie Enamel Pin + lanyard">Pin + lanyard &middot; 0.15 SOL</option></select>
-      </div>
-      <p class="small">This opens Stripe's secure checkout.</p>
+      <p class="price">from US$17, shipping included</p>
+      <p>The colourful green zombie, as a pin. Or get the pin and lanyard together below and save US$5. <span class="only">19 left</span></p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose pin and shipping"><option value="zombie-pin-usa" data-price-usd="17" data-label="Pin only, USA">Pin only, USA &middot; US$17</option><option value="zombie-pin-canada" data-price-usd="19" data-label="Pin only, Canada">Pin only, Canada &middot; US$19</option><option value="zombie-pin-lanyard-usa" data-price-usd="21" data-label="Pin + lanyard, USA">Pin + lanyard, USA &middot; US$21</option><option value="zombie-pin-lanyard-canada" data-price-usd="23" data-label="Pin + lanyard, Canada">Pin + lanyard, Canada &middot; US$23</option></select></p>
+      <p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/logo-pin.jpg" alt="Horde logo enamel pin">
+    <section class="card prod" id="logo-pin" data-buy-item="logo-pin" data-buy-title="Horde Logo Enamel Pin" data-buy-note="Shipping included. 20 left." data-buy-physical="yes">
+      <a class="prod-img-link" href="#logo-pin" aria-label="Horde Logo Enamel Pin, see more"><img class="prod-img" src="art/logo-pin.jpg" alt="Horde logo enamel pin"></a>
       <h3>Horde Logo Enamel Pin</h3>
-      <p class="price">from CA$23.95 &middot; about US$17, shipping included</p>
+      <p class="price">from US$17, shipping included</p>
       <p>The red Horde H, as a pin. <span class="only">20 left</span></p>
-      <p class="btn-row card-pay-row"><select class="buy-select" aria-label="Choose pin and shipping"><option value="https://buy.stripe.com/3cIeVea3A9bt7KC2qZ8IU09" data-paypal="https://www.paypal.com/ncp/payment/ULEXK3J7ZCTWQ">USA &middot; CA$23.95</option><option value="https://buy.stripe.com/28E4gA6RoevN9SK0iR8IU0a" data-paypal="https://www.paypal.com/ncp/payment/K8QMELM7R7NFY">Canada &middot; CA$26.95</option></select><a class="btn buy-btn" href="https://buy.stripe.com/3cIeVea3A9bt7KC2qZ8IU09">Pay by card</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/ULEXK3J7ZCTWQ" aria-label="Pay with PayPal"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span></a></p>
-      <p class="crypto-ask crypto-gated" hidden>Paying with crypto? <button type="button" class="crypto-yn" data-yn="no" aria-pressed="true">No</button><button type="button" class="crypto-yn" data-yn="yes" aria-pressed="false">Yes</button></p>
-      <div class="crypto-yes" hidden data-pay-block>
-      <p class="btn-row"><select class="chain-select" aria-label="Choose a chain"><option value="wax">WAX</option><option value="xrp">XRP</option><option value="eth">ETH</option><option value="btc">BTC</option><option value="sol">SOL</option></select><select class="item-select" aria-label="Choose what you want"></select></p>
-      <p class="price crypto-price"></p>
-      <p><label class="nft-opt"><input type="checkbox" class="nft-check"> Add the NFT, free</label></p>
-      <p class="btn-row"><button class="btn crypto-pay" type="button">Pay</button></p>
-      <div class="crypto-result" hidden></div>
-      <select class="crypto-select" hidden aria-hidden="true" tabindex="-1"><option value="wax" data-amount="5,253" data-denom="WAX" data-wallet="hordesmuse42" data-memo="LOGO-PIN" data-item="Horde Logo Enamel Pin">5,253 WAX</option><option value="xrp" data-amount="18.54" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="LOGO-PIN" data-item="Horde Logo Enamel Pin">18.54 XRP</option><option value="eth" data-amount="0.0097" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="LOGO-PIN" data-item="Horde Logo Enamel Pin">0.0097 ETH</option><option value="btc" data-amount="0.000279" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="LOGO-PIN" data-item="Horde Logo Enamel Pin">0.000279 BTC</option><option value="sol" data-amount="0.119" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="LOGO-PIN" data-item="Horde Logo Enamel Pin">0.119 SOL</option></select>
-      </div>
-      <p class="small">This opens Stripe's secure checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose pin and shipping"><option value="horde-pin-usa" data-price-usd="17" data-label="USA">USA &middot; US$17</option><option value="horde-pin-canada" data-price-usd="19" data-label="Canada">Canada &middot; US$19</option></select></p>
+      <p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/christmas-tree-pin.png" alt="Zombie Christmas Tree enamel pin">
+    <section class="card prod" id="christmas-tree-pin" data-buy-item="christmas-tree-pin" data-buy-title="Zombie Christmas Tree Pin" data-buy-note="Free shipping. 13 left." data-buy-physical="yes">
+      <a class="prod-img-link" href="#christmas-tree-pin" aria-label="Zombie Christmas Tree Pin, see more"><img class="prod-img" src="art/christmas-tree-pin.png" alt="Zombie Christmas Tree enamel pin"></a>
       <h3>Zombie Christmas Tree Pin</h3>
-      <p class="price">from $15 USD &middot; $22 CAD, free shipping</p>
-      <p>The Christmas tree, as a pin. About 2 inches tall, two pin posts. <span class="only">13 left</span><span class="crypto-gated" hidden> Crypto buyers can pay in WAX or XRP, and the NFT is free with the pin if you want it.</span></p>
-      <p class="btn-row card-pay-row"><select class="buy-select" aria-label="Choose pin and shipping"><option value="https://buy.stripe.com/dRmeVe5Nk9btc0S6Hf8IU0V" data-paypal="https://www.paypal.com/ncp/payment/79KQJVZAY7GZS">USA &middot; $15 USD</option><option value="https://buy.stripe.com/dRm14o4JggDVc0Sc1z8IU0W" data-paypal="https://www.paypal.com/ncp/payment/4SKYZBDAYFDF4">Canada &middot; $22 CAD</option></select><a class="btn buy-btn" href="https://buy.stripe.com/dRmeVe5Nk9btc0S6Hf8IU0V">Pay by card</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/79KQJVZAY7GZS" aria-label="Pay with PayPal"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span></a></p>
-      <p class="crypto-ask crypto-gated" hidden>Paying with crypto? <button type="button" class="crypto-yn" data-yn="no" aria-pressed="true">No</button><button type="button" class="crypto-yn" data-yn="yes" aria-pressed="false">Yes</button></p>
-      <div class="crypto-yes" hidden data-pay-block>
-      <p class="btn-row"><select class="chain-select" aria-label="Choose a chain"><option value="wax">WAX</option><option value="xrp">XRP</option><option value="eth">ETH</option><option value="btc">BTC</option><option value="sol">SOL</option></select><select class="item-select" aria-label="Choose what you want"></select></p>
-      <p class="price crypto-price"></p>
-      <p><label class="nft-opt"><input type="checkbox" class="nft-check"> Add the NFT, free</label></p>
-      <p class="btn-row"><button class="btn crypto-pay" type="button">Pay</button></p>
-      <div class="crypto-result" hidden></div>
-      <select class="crypto-select" hidden aria-hidden="true" tabindex="-1"><option value="wax" data-amount="4,635" data-denom="WAX" data-wallet="hordesmuse42" data-memo="PIN" data-item="Zombie Christmas Tree Pin">4,635 WAX</option><option value="xrp" data-amount="16.48" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="PIN" data-item="Zombie Christmas Tree Pin">16.48 XRP</option><option value="eth" data-amount="0.0086" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="PIN" data-item="Zombie Christmas Tree Pin">0.0086 ETH</option><option value="btc" data-amount="0.000248" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="PIN" data-item="Zombie Christmas Tree Pin">0.000248 BTC</option><option value="sol" data-amount="0.105" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="PIN" data-item="Zombie Christmas Tree Pin">0.105 SOL</option></select>
-      </div>
-      <p class="small">This opens Stripe's secure checkout.</p>
+      <p class="price">US$15, free shipping</p>
+      <p>The Christmas tree, as a pin. About 2 inches tall, two pin posts. <span class="only">13 left</span> The NFT is free with the pin if you want it.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose pin and shipping"><option value="xmas-pin-usa" data-price-usd="15" data-label="USA">USA &middot; US$15</option><option value="xmas-pin-canada" data-price-usd="15" data-label="Canada">Canada &middot; US$15</option></select></p>
+      <p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/lanyard.jpg" alt="The Horde lanyard">
+    <section class="card prod" id="lanyard" data-buy-item="lanyard" data-buy-title="The Horde Lanyard" data-buy-note="Shipping included." data-buy-physical="yes">
+      <a class="prod-img-link" href="#lanyard" aria-label="The Horde Lanyard, see more"><img class="prod-img" src="art/lanyard.jpg" alt="The Horde lanyard"></a>
       <h3>The Horde Lanyard</h3>
-      <p class="price">from CA$13 &middot; about US$9, shipping included</p>
+      <p class="price">from US$9, shipping included</p>
       <p>Black lanyard printed with red THE HORDE lettering.</p>
-      <p class="btn-row card-pay-row"><select class="buy-select" aria-label="Choose lanyard and shipping"><option value="https://buy.stripe.com/fZu14o2B8drJ4yq5Db8IU0d" data-paypal="https://www.paypal.com/ncp/payment/J737B5YLCWLJW">USA &middot; CA$13</option><option value="https://buy.stripe.com/6oU6oI0t0fzRe908Pn8IU0e" data-paypal="https://www.paypal.com/ncp/payment/C5DQZR9Z6JE4G">Canada &middot; CA$16</option></select><a class="btn buy-btn" href="https://buy.stripe.com/fZu14o2B8drJ4yq5Db8IU0d">Pay by card</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/J737B5YLCWLJW" aria-label="Pay with PayPal"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span></a></p>
-      <p class="crypto-ask crypto-gated" hidden>Paying with crypto? <button type="button" class="crypto-yn" data-yn="no" aria-pressed="true">No</button><button type="button" class="crypto-yn" data-yn="yes" aria-pressed="false">Yes</button></p>
-      <div class="crypto-yes" hidden data-pay-block>
-      <p class="btn-row"><select class="chain-select" aria-label="Choose a chain"><option value="wax">WAX</option><option value="xrp">XRP</option><option value="eth">ETH</option><option value="btc">BTC</option><option value="sol">SOL</option></select><select class="item-select" aria-label="Choose what you want"></select></p>
-      <p class="price crypto-price"></p>
-      <p><label class="nft-opt"><input type="checkbox" class="nft-check"> Add the NFT, free</label></p>
-      <p class="btn-row"><button class="btn crypto-pay" type="button">Pay</button></p>
-      <div class="crypto-result" hidden></div>
-      <select class="crypto-select" hidden aria-hidden="true" tabindex="-1"><option value="wax" data-amount="2,781" data-denom="WAX" data-wallet="hordesmuse42" data-memo="LANYARD" data-item="The Horde Lanyard">2,781 WAX</option><option value="xrp" data-amount="10.3" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="LANYARD" data-item="The Horde Lanyard">10.3 XRP</option><option value="eth" data-amount="0.0052" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="LANYARD" data-item="The Horde Lanyard">0.0052 ETH</option><option value="btc" data-amount="0.000155" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="LANYARD" data-item="The Horde Lanyard">0.000155 BTC</option><option value="sol" data-amount="0.063" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="LANYARD" data-item="The Horde Lanyard">0.063 SOL</option></select>
-      </div>
-      <p class="small">This opens Stripe's secure checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose lanyard and shipping"><option value="lanyard-usa" data-price-usd="9" data-label="USA">USA &middot; US$9</option><option value="lanyard-canada" data-price-usd="11" data-label="Canada">Canada &middot; US$11</option></select></p>
+      <p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod">
-      <img class="prod-img" src="art/stickers/cthulhukitty.jpg" alt="Byron's magnets">
+      <a class="prod-img-link" href="magnets.html" aria-label="Magnets, pick your own designs"><img class="prod-img" src="art/stickers/cthulhukitty.jpg" alt="Byron's magnets"></a>
       <h3>Magnets</h3>
       <p><a class="btn pick-btn" href="magnets.html">Pick your own designs</a></p>
       <p class="price">Price coming soon</p>
@@ -147,116 +105,117 @@
 
   <h3 id="shirts">Shirts</h3>
   <div class="card-grid">
-    <section class="card prod">
-      <img class="prod-img" src="art/shirt.jpg" alt="Custom Horde t-shirt">
+    <section class="card prod" id="shirt" data-buy-item="shirt" data-buy-title="Custom T-Shirt" data-buy-note="Shipping included. Free in the USA, more elsewhere, already in the price." data-buy-physical="yes">
+      <a class="prod-img-link" href="#shirt" aria-label="Custom T-Shirt, see more"><img class="prod-img" src="art/shirt.jpg" alt="Custom Horde t-shirt"></a>
       <h3>Custom T-Shirt</h3>
       <p><a class="btn pick-btn" href="shirts.html">Pick your design</a></p>
-      <p class="price">from CA$27 &middot; about US$19, shipping included</p>
-      <p>Pick your design, your shirt colour and your size, and Byron's zombie art goes on it. Tell us your size, colour and design pick at checkout.</p>
-      <p class="btn-row card-pay-row"><select class="buy-select" aria-label="Choose t-shirt and shipping"><option value="https://buy.stripe.com/3cI14ogrY73l1me8Pn8IU0f" data-paypal="https://www.paypal.com/ncp/payment/P6KBG9MLETH8U">USA &middot; CA$27</option><option value="https://buy.stripe.com/3cI4gAejQ0EX6Gy0iR8IU0g" data-paypal="https://www.paypal.com/ncp/payment/VNQLJ8XWSVLKG">Elsewhere &middot; CA$37</option></select><a class="btn buy-btn" href="https://buy.stripe.com/3cI14ogrY73l1me8Pn8IU0f">Pay by card</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/P6KBG9MLETH8U" aria-label="Pay with PayPal"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span></a></p>
-      <p class="crypto-ask crypto-gated" hidden>Paying with crypto? <button type="button" class="crypto-yn" data-yn="no" aria-pressed="true">No</button><button type="button" class="crypto-yn" data-yn="yes" aria-pressed="false">Yes</button></p>
-      <div class="crypto-yes" hidden data-pay-block>
-      <p class="btn-row"><select class="chain-select" aria-label="Choose a chain"><option value="wax">WAX</option><option value="xrp">XRP</option><option value="eth">ETH</option><option value="btc">BTC</option><option value="sol">SOL</option></select><select class="item-select" aria-label="Choose what you want"></select></p>
-      <p class="price crypto-price"></p>
-      <p><label class="nft-opt"><input type="checkbox" class="nft-check"> Add the NFT, free</label></p>
-      <p class="btn-row"><button class="btn crypto-pay" type="button">Pay</button></p>
-      <div class="crypto-result" hidden></div>
-      <select class="crypto-select" hidden aria-hidden="true" tabindex="-1"><option value="wax" data-amount="5,871" data-denom="WAX" data-wallet="hordesmuse42" data-memo="SHIRT" data-item="Custom T-Shirt">5,871 WAX</option><option value="xrp" data-amount="20.6" data-denom="XRP" data-wallet="rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH" data-memo="SHIRT" data-item="Custom T-Shirt">20.6 XRP</option><option value="eth" data-amount="0.011" data-denom="ETH" data-wallet="0xa0a290233b72232687055Cf9A01C0A30Ec42950D" data-memo="SHIRT" data-item="Custom T-Shirt">0.011 ETH</option><option value="btc" data-amount="0.00032" data-denom="BTC" data-wallet="bc1qxg66m434dapvz0snfym9h0zquhxl4tjj8rwwzm" data-memo="SHIRT" data-item="Custom T-Shirt">0.00032 BTC</option><option value="sol" data-amount="0.134" data-denom="SOL" data-wallet="JCEcDz3p6piPJdeTCnwhHENZhT31ntvFRaS1b4ZvmJV9" data-memo="SHIRT" data-item="Custom T-Shirt">0.134 SOL</option></select>
-      </div>
-      <p class="small">This opens Stripe's secure checkout.</p>
+      <p class="price">from US$19, shipping included</p>
+      <p>Pick your design, your shirt colour and your size, and Byron's zombie art goes on it. Your size, colour and design pick go in at checkout, right on this card.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose t-shirt and shipping"><option value="shirt-usa" data-price-usd="19" data-label="USA">USA &middot; US$19</option><option value="shirt-elsewhere" data-price-usd="26" data-label="Elsewhere">Elsewhere &middot; US$26</option></select></p>
+      <p><label>Your design pick <span class="small">(from the design picker)</span><br><input type="text" data-buy-field="design" data-buy-label="Your design pick" data-buy-required placeholder="Design name or number" autocomplete="off" style="width:100%"></label></p><p><label>Shirt size<br><input type="text" data-buy-field="size" data-buy-label="Shirt size" data-buy-required placeholder="e.g. Large" autocomplete="off" style="width:100%"></label></p><p><label>Shirt colour<br><input type="text" data-buy-field="colour" data-buy-label="Shirt colour" data-buy-required placeholder="e.g. Black" autocomplete="off" style="width:100%"></label></p><p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
   </div>
 
   <h2 id="original-art">Original paintings</h2>
   <p>One of each. When a painting sells, it is gone, and the buyer owns the original. Trackable shipping included in the price for Canadian Orders. Standard shipping everywhere else. If you require tracked shipping to your country there might be an additional shipping fee</p>
   <div class="card-grid">
-    <section class="card prod">
-      <img class="prod-img" src="art/blazing.jpg" alt="Blazing, original painting">
+    <section class="card prod" id="blazing" data-buy-item="painting-blazing" data-buy-title="Blazing" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
+      <a class="prod-img-link" href="#blazing" aria-label="Blazing, see more"><img class="prod-img" src="art/blazing.jpg" alt="Blazing, original painting"></a>
       <h3>Blazing</h3>
-      <p class="price" data-full="Canada CA$295 &mdash; Everywhere else CA$320">CA$295</p>
+      <p class="price" data-full="Canada US$205, everywhere else US$222">US$205</p>
       <p>Trackable shipping included in the price for Canadian Orders. Standard shipping everywhere else. If you require tracked shipping to your country there might be an additional shipping fee</p>
       <p>8x10 inch mixed media on stretched canvas. <span class="only">Only 1</span></p>
       <p><span class="sig">Signed by Byron. Original, one of one, not a print.</span></p>
-      <p class="btn-row"><a class="btn" href="https://buy.stripe.com/9B614odfM9bt6Gy9Tr8IU0X">Pay by card &mdash; Canada &middot; CA$295</a><a class="btn" href="https://buy.stripe.com/4gMdRaa3A2N51me0iR8IU0Y">Pay by card &mdash; Elsewhere &middot; CA$320</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/BCD6EXFVMDLPN" aria-label="Pay with PayPal &mdash; Canada &middot; CA$295"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Canada &middot; CA$295</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/KQRH9WHQT6RR2" aria-label="Pay with PayPal &mdash; Elsewhere &middot; CA$320"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Elsewhere &middot; CA$320</a></p>
-      <p class="small">This opens Stripe's secure checkout.</p>
-      <p class="small">PayPal buyers, name the painting in the note at checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-blazing-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-blazing-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
+      
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/i-feel-fine.jpg" alt="I Feel Fine, original painting">
+    <section class="card prod" id="i-feel-fine" data-buy-item="painting-i-feel-fine" data-buy-title="I Feel Fine" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
+      <a class="prod-img-link" href="#i-feel-fine" aria-label="I Feel Fine, see more"><img class="prod-img" src="art/i-feel-fine.jpg" alt="I Feel Fine, original painting"></a>
       <h3>I Feel Fine</h3>
-      <p class="price" data-full="Canada CA$295 &mdash; Everywhere else CA$320">CA$295</p>
+      <p class="price" data-full="Canada US$205, everywhere else US$222">US$205</p>
       <p>Trackable shipping included in the price for Canadian Orders. Standard shipping everywhere else. If you require tracked shipping to your country there might be an additional shipping fee</p>
       <p>8x10 inch mixed media. <span class="only">Only 1</span></p>
       <p><span class="sig">Signed by Byron. Original, one of one, not a print.</span></p>
-      <p class="btn-row"><a class="btn" href="https://buy.stripe.com/14A3cw4Jgafx1me0iR8IU0Z">Pay by card &mdash; Canada &middot; CA$295</a><a class="btn" href="https://buy.stripe.com/dRmcN6cbIfzR2qi7Lj8IU10">Pay by card &mdash; Elsewhere &middot; CA$320</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/BCD6EXFVMDLPN" aria-label="Pay with PayPal &mdash; Canada &middot; CA$295"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Canada &middot; CA$295</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/KQRH9WHQT6RR2" aria-label="Pay with PayPal &mdash; Elsewhere &middot; CA$320"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Elsewhere &middot; CA$320</a></p>
-      <p class="small">This opens Stripe's secure checkout.</p>
-      <p class="small">PayPal buyers, name the painting in the note at checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-i-feel-fine-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-i-feel-fine-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
+      
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/overthinking-brain.jpg" alt="The Overthinking Brain, original painting">
+    <section class="card prod" id="overthinking-brain" data-buy-item="painting-overthinking-brain" data-buy-title="The Overthinking Brain" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
+      <a class="prod-img-link" href="#overthinking-brain" aria-label="The Overthinking Brain, see more"><img class="prod-img" src="art/overthinking-brain.jpg" alt="The Overthinking Brain, original painting"></a>
       <h3>The Overthinking Brain</h3>
-      <p class="price" data-full="Canada CA$295 &mdash; Everywhere else CA$320">CA$295</p>
+      <p class="price" data-full="Canada US$205, everywhere else US$222">US$205</p>
       <p>Trackable shipping included in the price for Canadian Orders. Standard shipping everywhere else. If you require tracked shipping to your country there might be an additional shipping fee</p>
       <p>8x10 inch mixed media. <span class="only">Only 1</span></p>
       <p><span class="sig">Signed by Byron. Original, one of one, not a print.</span></p>
-      <p class="btn-row"><a class="btn" href="https://buy.stripe.com/aFacN6fnUcnF3um7Lj8IU13">Pay by card &mdash; Canada &middot; CA$295</a><a class="btn" href="https://buy.stripe.com/fZu28scbI2N53umd5D8IU14">Pay by card &mdash; Elsewhere &middot; CA$320</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/BCD6EXFVMDLPN" aria-label="Pay with PayPal &mdash; Canada &middot; CA$295"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Canada &middot; CA$295</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/KQRH9WHQT6RR2" aria-label="Pay with PayPal &mdash; Elsewhere &middot; CA$320"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Elsewhere &middot; CA$320</a></p>
-      <p class="small">This opens Stripe's secure checkout.</p>
-      <p class="small">PayPal buyers, name the painting in the note at checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-overthinking-brain-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-overthinking-brain-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
+      
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/gallery/spiral-eyes-skull-rainbow.jpg" alt="Skull with two big spiral eyes on a rainbow striped background, painting">
+    <section class="card prod" id="in-your-face" data-buy-item="painting-in-your-face" data-buy-title="In Your Face" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
+      <a class="prod-img-link" href="#in-your-face" aria-label="In Your Face, see more"><img class="prod-img" src="art/gallery/spiral-eyes-skull-rainbow.jpg" alt="Skull with two big spiral eyes on a rainbow striped background, painting"></a>
       <h3>In Your Face</h3>
-      <p class="price" data-full="Canada CA$295 &mdash; Everywhere else CA$320">CA$295</p>
+      <p class="price" data-full="Canada US$205, everywhere else US$222">US$205</p>
       <p>Trackable shipping included in the price for Canadian Orders. Standard shipping everywhere else. If you require tracked shipping to your country there might be an additional shipping fee</p>
       <p>8x10 inch mixed media. <span class="only">Only 1</span></p>
       <p><span class="sig">Signed by Byron. Original, one of one, not a print.</span></p>
-      <p class="btn-row"><a class="btn" href="https://buy.stripe.com/aFa7sM0t073l2qi8Pn8IU15">Pay by card &mdash; Canada &middot; CA$295</a><a class="btn" href="https://buy.stripe.com/3cI8wQ8Zw2N5fd42qZ8IU16">Pay by card &mdash; Elsewhere &middot; CA$320</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/BCD6EXFVMDLPN" aria-label="Pay with PayPal &mdash; Canada &middot; CA$295"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Canada &middot; CA$295</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/KQRH9WHQT6RR2" aria-label="Pay with PayPal &mdash; Elsewhere &middot; CA$320"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Elsewhere &middot; CA$320</a></p>
-      <p class="small">This opens Stripe's secure checkout.</p>
-      <p class="small">PayPal buyers, name the painting in the note at checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-in-your-face-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-in-your-face-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
+      
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/gallery/gold-skull-blue-background.jpg" alt="Gold skull with a green eye on a deep blue background, painting">
+    <section class="card prod" id="skull-on-blue" data-buy-item="painting-skull-on-blue" data-buy-title="Skull on Blue" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
+      <a class="prod-img-link" href="#skull-on-blue" aria-label="Skull on Blue, see more"><img class="prod-img" src="art/gallery/gold-skull-blue-background.jpg" alt="Gold skull with a green eye on a deep blue background, painting"></a>
       <h3>Skull on Blue</h3>
-      <p class="price" data-full="Canada CA$295 &mdash; Everywhere else CA$320">CA$295</p>
+      <p class="price" data-full="Canada US$205, everywhere else US$222">US$205</p>
       <p>Trackable shipping included in the price for Canadian Orders. Standard shipping everywhere else. If you require tracked shipping to your country there might be an additional shipping fee</p>
       <p>8x10 inch mixed media. <span class="only">Only 1</span></p>
       <p><span class="sig">Signed by Byron. Original, one of one, not a print.</span></p>
-      <p class="btn-row"><a class="btn" href="https://buy.stripe.com/14A4gA6RobjB7KCc1z8IU11">Pay by card &mdash; Canada &middot; CA$295</a><a class="btn" href="https://buy.stripe.com/3cI5kE3FcbjB8OG6Hf8IU12">Pay by card &mdash; Elsewhere &middot; CA$320</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/BCD6EXFVMDLPN" aria-label="Pay with PayPal &mdash; Canada &middot; CA$295"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Canada &middot; CA$295</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/KQRH9WHQT6RR2" aria-label="Pay with PayPal &mdash; Elsewhere &middot; CA$320"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Elsewhere &middot; CA$320</a></p>
-      <p class="small">This opens Stripe's secure checkout.</p>
-      <p class="small">PayPal buyers, name the painting in the note at checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-skull-on-blue-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-skull-on-blue-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
+      
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/gallery/green-skull-pink-background.jpg" alt="Green skull painting on a pink background">
+    <section class="card prod" id="joy-on-pink" data-buy-item="painting-joy-on-pink" data-buy-title="Joy on Pink" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
+      <a class="prod-img-link" href="#joy-on-pink" aria-label="Joy on Pink, see more"><img class="prod-img" src="art/gallery/green-skull-pink-background.jpg" alt="Green skull painting on a pink background"></a>
       <h3>Joy on Pink</h3>
-      <p class="price" data-full="Canada CA$315 &mdash; Everywhere else CA$340">CA$315</p>
+      <p class="price" data-full="Canada US$218, everywhere else US$235">US$218</p>
       <p>Trackable shipping included in the price for Canadian Orders. Standard shipping everywhere else. If you require tracked shipping to your country there might be an additional shipping fee</p>
       <p>9x12 inch stretched canvas. <span class="only">Only 1</span></p>
       <p><span class="sig">Signed by Byron. Original, one of one, not a print.</span></p>
-      <p class="btn-row"><a class="btn" href="https://buy.stripe.com/9B6cN6ejQgDVgh87Lj8IU17">Pay by card &mdash; Canada &middot; CA$315</a><a class="btn" href="https://buy.stripe.com/5kQcN68Zw3R97KC2qZ8IU18">Pay by card &mdash; Elsewhere &middot; CA$340</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/A5DE2H78PGRN4" aria-label="Pay with PayPal &mdash; Canada &middot; CA$315"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Canada &middot; CA$315</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/QPXQMCVHRZ3XY" aria-label="Pay with PayPal &mdash; Elsewhere &middot; CA$340"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Elsewhere &middot; CA$340</a></p>
-      <p class="small">This opens Stripe's secure checkout.</p>
-      <p class="small">PayPal buyers, name the painting in the note at checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-joy-on-pink-canada" data-price-usd="218" data-label="Canada">Canada &middot; US$218</option><option value="painting-joy-on-pink-elsewhere" data-price-usd="235" data-label="Elsewhere">Elsewhere &middot; US$235</option></select></p>
+      
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/the-gaze.jpg" alt="The Gaze, original painting">
+    <section class="card prod" id="the-gaze" data-buy-item="painting-the-gaze" data-buy-title="The Gaze" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
+      <a class="prod-img-link" href="#the-gaze" aria-label="The Gaze, see more"><img class="prod-img" src="art/the-gaze.jpg" alt="The Gaze, original painting"></a>
       <h3>The Gaze</h3>
-      <p class="price" data-full="Canada CA$315 &mdash; Everywhere else CA$340">CA$315</p>
+      <p class="price" data-full="Canada US$218, everywhere else US$235">US$218</p>
       <p>Trackable shipping included in the price for Canadian Orders. Standard shipping everywhere else. If you require tracked shipping to your country there might be an additional shipping fee</p>
       <p>9x12 inch stretched canvas. <span class="only">Only 1</span></p>
       <p><span class="sig">Signed by Byron. Original, one of one, not a print.</span></p>
-      <p class="btn-row"><a class="btn" href="https://buy.stripe.com/5kQ00kcbIbjB6Gy6Hf8IU19">Pay by card &mdash; Canada &middot; CA$315</a><a class="btn" href="https://buy.stripe.com/14A3cwb7EbjB2qighP8IU1a">Pay by card &mdash; Elsewhere &middot; CA$340</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/A5DE2H78PGRN4" aria-label="Pay with PayPal &mdash; Canada &middot; CA$315"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Canada &middot; CA$315</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/QPXQMCVHRZ3XY" aria-label="Pay with PayPal &mdash; Elsewhere &middot; CA$340"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Elsewhere &middot; CA$340</a></p>
-      <p class="small">This opens Stripe's secure checkout.</p>
-      <p class="small">PayPal buyers, name the painting in the note at checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-the-gaze-canada" data-price-usd="218" data-label="Canada">Canada &middot; US$218</option><option value="painting-the-gaze-elsewhere" data-price-usd="235" data-label="Elsewhere">Elsewhere &middot; US$235</option></select></p>
+      
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
-    <section class="card prod">
-      <img class="prod-img" src="art/dark-slant.jpg" alt="Dark Slant, original painting">
+    <section class="card prod" id="dark-slant" data-buy-item="painting-dark-slant" data-buy-title="Dark Slant" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
+      <a class="prod-img-link" href="#dark-slant" aria-label="Dark Slant, see more"><img class="prod-img" src="art/dark-slant.jpg" alt="Dark Slant, original painting"></a>
       <h3>Dark Slant</h3>
-      <p class="price" data-full="Canada CA$295 &mdash; Everywhere else CA$320">CA$295</p>
+      <p class="price" data-full="Canada US$205, everywhere else US$222">US$205</p>
       <p>Trackable shipping included in the price for Canadian Orders. Standard shipping everywhere else. If you require tracked shipping to your country there might be an additional shipping fee</p>
       <p>8x10 inch mixed media. <span class="only">Only 1</span></p>
       <p><span class="sig">Signed by Byron. Original, one of one, not a print.</span></p>
-      <p class="btn-row"><a class="btn" href="https://buy.stripe.com/7sY9AU5Nk73lc0Se9H8IU1b">Pay by card &mdash; Canada &middot; CA$295</a><a class="btn" href="https://buy.stripe.com/eVqdRa7Vs9bte909Tr8IU1c">Pay by card &mdash; Elsewhere &middot; CA$320</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/BCD6EXFVMDLPN" aria-label="Pay with PayPal &mdash; Canada &middot; CA$295"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Canada &middot; CA$295</a><a class="btn paypal" href="https://www.paypal.com/ncp/payment/KQRH9WHQT6RR2" aria-label="Pay with PayPal &mdash; Elsewhere &middot; CA$320"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> Elsewhere &middot; CA$320</a></p>
-      <p class="small">This opens Stripe's secure checkout.</p>
-      <p class="small">PayPal buyers, name the painting in the note at checkout.</p>
+      <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-dark-slant-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-dark-slant-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
+      
+      <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
   </div>
 
@@ -271,7 +230,7 @@
   </div>
 
   <h2>Memberships</h2>
-  <p>Monthly support, sketchbook pages, wallpapers and first look at originals. Join on our site:</p>
+  <p>Monthly support, sketchbook pages, wallpapers and first look at originals. Memberships stay on the subscribe page for now, they are not on the buy button yet. Join on our site:</p>
   <div class="card-grid">
     <section class="card prod">
       <h3>Shambler</h3>
@@ -297,7 +256,7 @@
   </section>
 
   <p>Just want to throw a few dollars in the hat? <a href="https://ko-fi.com/artistbyron">Buy Byron a coffee, CA$3 (about US$2)</a>.</p>
-  <p class="small">Shipping is inside the price at checkout: originals free in Canada, CA$25 elsewhere; stickers CA$1 worldwide; shirts CA$10 worldwide, free in the USA; pins and lanyard free in the USA, CA$3 in Canada.</p>
+  <p class="small">Shipping is inside the price you see: originals free in Canada and more elsewhere, stickers worldwide, shirts free in the USA, pins and lanyard free in the USA and a little more in Canada. The price on the card is the price at checkout.</p>
 
   <div id="shop-modal" class="mkt-modal">
     <div class="mkt-modal-box" role="dialog" aria-modal="true">
@@ -308,502 +267,6 @@
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script src="script.js"></script>
-<script>
-/* Simple crypto checkout (Byron, 26 Nov 2026): Yes/No, chain, price, Pay.
-   Pay triggers the wallet in-page. The QR is only a fallback when no wallet
-   is detected in the browser. Prices, wallets and memos come from the page's
-   own crypto options; nothing is re-priced here. */
-(function(){
-  function esc(s){
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-  function setR(result, html, my){
-    if (my !== undefined && result._attempt !== my) return;
-    result.innerHTML = html;
-  }
-  function hexEncode(s){
-    var h = '';
-    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i).toString(16); h += (c.length < 2 ? '0' : '') + c; }
-    return h.toUpperCase();
-  }
-  function decToBase(amountStr, decimals){
-    var parts = String(amountStr).split('.');
-    var whole = (parts[0] || '0').replace(/^0+/, '') || '0';
-    var frac = parts[1] || '';
-    while (frac.length < decimals) frac += '0';
-    frac = frac.slice(0, decimals);
-    var out = (whole + frac).replace(/^0+/, '');
-    return out || '0';
-  }
-  function waxQty(amountStr){
-    var n = String(amountStr).replace(/,/g, '').trim();
-    var parts = n.split('.');
-    var whole = parts[0] || '0';
-    var frac = parts[1] || '';
-    while (frac.length < 8) frac += '0';
-    frac = frac.slice(0, 8);
-    return whole + '.' + frac + ' WAX';
-  }
-  function xrpToDrops(amountStr){ return decToBase(amountStr, 6); }
-  function ethToWei(amountStr){ return decToBase(amountStr, 18); }
-  function btcToSats(amountStr){ return parseInt(decToBase(amountStr, 8), 10); }
-  function solToLamports(amountStr){ return parseInt(decToBase(amountStr, 9), 10); }
-  function withTimeout(promise, ms){
-    return new Promise(function(resolve, reject){
-      var done = false;
-      var to = setTimeout(function(){ if (!done) { done = true; reject(new Error('the wallet tools took too long to load')); } }, ms);
-      promise.then(function(v){ if (!done) { done = true; clearTimeout(to); resolve(v); } }, function(e){ if (!done) { done = true; clearTimeout(to); reject(e); } });
-    });
-  }
-  function loadScript(src){
-    return withTimeout(new Promise(function(resolve, reject){
-      var ex = document.querySelector('script[src="' + src + '"]');
-      if (ex) return resolve();
-      var s = document.createElement('script');
-      s.src = src;
-      s.onload = function(){ resolve(); };
-      s.onerror = function(){ reject(new Error('the wallet tools could not load')); };
-      document.head.appendChild(s);
-    }), 8000);
-  }
-  var qrLibPromise = null;
-  function loadQrLib(){
-    if (typeof qrcode === 'function') return Promise.resolve();
-    if (qrLibPromise) return qrLibPromise;
-    qrLibPromise = loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
-    return qrLibPromise;
-  }
-  function makeQrImg(uri){
-    return loadQrLib().then(function(){
-      var qr = qrcode(0, 'M');
-      qr.addData(uri);
-      qr.make();
-      var img = document.createElement('img');
-      img.className = 'qr';
-      img.src = qr.createDataURL(6, 0);
-      img.alt = 'Scan to pay';
-      return img;
-    });
-  }
-  function payUri(o){
-    if (o.denom === 'XRP') return 'https://xumm.app/detect/request:' + o.wallet + '?amount=' + o.amount;
-    if (o.denom === 'BTC') return 'bitcoin:' + o.wallet + '?amount=' + o.amount + '&label=' + encodeURIComponent('Artist Byron') + '&message=' + encodeURIComponent(o.memo);
-    if (o.denom === 'ETH') return 'ethereum:' + o.wallet + '?value=' + ethToWei(o.amount);
-    if (o.denom === 'SOL') return 'solana:' + o.wallet + '?amount=' + o.amount + '&label=' + encodeURIComponent('Artist Byron') + '&message=' + encodeURIComponent(o.item) + '&memo=' + encodeURIComponent(o.memo);
-    return '';
-  }
-  /* After a crypto payment, the buyer has to report it so the minions can match it
-     and ship. Email alone fails on phones with no mail app set up, so the
-     first path is copy + paste in the Horde Discord; email stays as a backup. */
-  function copyText(text, btn){
-    var box = btn ? (btn.closest ? btn.closest('.tell-minions-block') : null) : null;
-    var status = box ? box.querySelector('[data-copy-status]') : null;
-    function done(ok){
-      if (status) status.textContent = ok ? 'Copied. Paste it in #general on the Horde Discord.' : 'Copy did not work. Select the details above and copy them by hand.';
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ fallbackCopy(text, done); });
-    } else {
-      fallbackCopy(text, done);
-    }
-  }
-  function fallbackCopy(text, done){
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    document.body.removeChild(ta);
-    done(ok);
-  }
-  document.addEventListener('click', function(e){
-    var b = e.target && e.target.closest ? e.target.closest('[data-copy-paid]') : null;
-    if (!b) return;
-    var msg = '';
-    try { msg = decodeURIComponent(b.getAttribute('data-copy-paid') || ''); } catch (err) { msg = ''; }
-    copyText(msg, b);
-  });
-  function paidMessage(o, txid){
-    var lines = ['Hi minions, I paid for ' + o.item + ' on the shop.', '', 'Item: ' + o.item, 'Amount: ' + o.amount + ' ' + o.denom, 'Payment tx: ' + (txid || '(your transaction hash)'), 'Code: ' + o.memo];
-    if (o.wantNft) lines.push('My ' + o.denom + ' wallet address: (your wallet address)');
-    lines.push('Shipping address: (your shipping address)', '', 'Please send it on. Thank you.');
-    return lines.join('\n');
-  }
-  function tellMinionsBlock(o, txid){
-    var msg = paidMessage(o, txid);
-    var mailto = 'mailto:hordemuse@muse.ai?subject=' + encodeURIComponent('Shop payment - ' + o.item) + '&body=' + encodeURIComponent(msg);
-    var h = '<div class="tell-minions-block">'
-      + '<p><strong>Paid. Now let the minions know so your order gets sent.</strong></p>'
-      + '<p class="small" style="background:#221f1d;border:1px solid #3a3633;border-radius:10px;padding:12px 14px;word-break:break-word;">'
-      + 'Item: ' + esc(o.item) + '<br>Amount: ' + esc(o.amount) + ' ' + esc(o.denom)
-      + '<br>Payment tx: ' + esc(txid || '(your transaction hash)')
-      + '<br>Code: ' + esc(o.memo)
-      + (o.wantNft ? '<br>Your ' + esc(o.denom) + ' wallet address: (add it to the message)' : '')
-      + '<br>Shipping address: (add it to the message)</p>'
-      + '<p><button class="btn" type="button" data-copy-paid="' + encodeURIComponent(msg) + '">Copy payment details</button> '
-      + '<a class="btn" href="https://discord.gg/rA3UMEkpqc" target="_blank" rel="noopener">Paste it in #general on Discord</a></p>'
-      + '<p class="small" data-copy-status></p>'
-      + '<p class="small">No Discord? <a href="' + esc(mailto) + '">Email the same details to hordemuse@muse.ai</a> instead.</p>'
-      + '</div>';
-    return h;
-  }
-  function paidHtml(o, txid){
-    var h = '<p><strong>Paid.</strong> ' + esc(o.amount) + ' ' + esc(o.denom) + ' is on its way to Byron.</p>';
-    if (txid) h += '<p class="small">Transaction: ' + esc(String(txid)) + '</p>';
-    h += tellMinionsBlock(o, txid);
-    return h;
-  }
-  function scanLine(o){
-    if (o.denom === 'XRP') return 'Scan with Xaman. The amount is already filled in. The note <strong>' + esc(o.memo) + '</strong> is optional, you can skip it. After you send it, copy the details below and paste them in #general on the Horde Discord, that is how the payment gets matched.';
-    if (o.denom === 'SOL') return 'Scan with your Solana wallet. The amount and the note <strong>' + esc(o.memo) + '</strong> are already filled in.';
-    return 'Scan with your wallet. The amount is already filled in. The code is <strong>' + esc(o.memo) + '</strong> - put it in your message after you send it.';
-  }
-  function showQrFallback(o, result, my){
-    var uri = payUri(o);
-    var openLabel = o.denom === 'XRP' ? 'Open in Xaman' : 'Open in your wallet';
-    setR(result, '<p class="price">' + esc(o.amount) + ' ' + esc(o.denom) + ' &middot; ' + esc(o.item) + '</p>'
-      + '<p>' + scanLine(o) + '</p>'
-      + '<div class="qr-slot"></div>'
-      + '<p><a class="btn" href="' + esc(uri) + '">' + openLabel + '</a></p>'
-      + tellMinionsBlock(o, null), my);
-    makeQrImg(uri).then(function(img){
-      if (my !== undefined && result._attempt !== my) return;
-      var slot = result.querySelector('.qr-slot');
-      if (slot) slot.appendChild(img);
-    }).catch(function(){});
-  }
-  /* ---------- WAX: in-page WharfKit signing, like the market page ---------- */
-  var waxKit = null, waxSess = null;
-  async function getWaxSession(){
-    if (waxSess) return waxSess;
-    if (!waxKit) {
-      var m = await withTimeout(Promise.all([
-        import('https://esm.sh/@wharfkit/session@4.0.2'),
-        import('https://esm.sh/@wharfkit/web-renderer@4.0.2'),
-        import('https://esm.sh/@wharfkit/wallet-plugin-anchor@4.0.2'),
-        import('https://esm.sh/@wharfkit/wallet-plugin-cloudwallet@4.0.2')
-      ]), 15000);
-      waxKit = new m[0].SessionKit({ appName: 'artistbyron', chains: [{ id: '1064487b3cd1a897ce03ae5b6a865651747e2e152090f99c1d19d44e01aea5a4', url: 'https://wax.greymass.com' }], ui: new m[1].WebRenderer(), walletPlugins: [new m[2].WalletPluginAnchor(), new m[3].WalletPluginCloudWallet()] });
-    }
-    var res = await waxKit.login();
-    waxSess = res.session;
-    return waxSess;
-  }
-  async function payWax(o, result, my){
-    setR(result, '<p>Your WAX wallet is asking you to approve the payment...</p>', my);
-    var sess = await getWaxSession();
-    if (result._attempt !== my) return;
-    var actor = String(sess.actor);
-    await sess.transact({ actions: [{ account: 'eosio.token', name: 'transfer', authorization: [{ actor: actor, permission: 'active' }], data: { from: actor, to: o.wallet, quantity: waxQty(o.amount), memo: o.memo } }] });
-    setR(result, paidHtml(o, null), my);
-  }
-  /* ---------- XRP: XRPLWalletKit (Xaman + Joey), like xrp-market.html ---------- */
-  var xrpKit = null, xrpAddr = null, kitQrTarget = null, xamanAutoOpened = false;
-  function isPhone(){
-    try { return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window); } catch (e) { return false; }
-  }
-  function normAddr(a){
-    if (!a) return null;
-    if (typeof a === 'string') return a;
-    if (typeof a === 'object') return a.address || a.account || a.id || null;
-    return null;
-  }
-  function showKitQr(ev){
-    if (!kitQrTarget || !ev || kitQrTarget.hidden) return;
-    var slot = kitQrTarget.querySelector('.kit-qr');
-    if (!slot) { slot = document.createElement('div'); slot.className = 'kit-qr'; kitQrTarget.appendChild(slot); }
-    var uri = ev.uri || ev.deeplink || '';
-    var link = ev.deeplink || ev.uri || '';
-    slot.innerHTML = '';
-    if (ev.qrPng) {
-      var img0 = document.createElement('img');
-      img0.className = 'qr'; img0.src = ev.qrPng; img0.alt = 'Scan with Xaman';
-      slot.appendChild(img0);
-    } else if (uri) {
-      makeQrImg(uri).then(function(img){ slot.appendChild(img); }).catch(function(){});
-    }
-    if (link) {
-      var p = document.createElement('p');
-      var a = document.createElement('a');
-      a.className = 'btn'; a.href = link; a.textContent = 'Open in Xaman';
-      p.appendChild(a); slot.appendChild(p);
-      if (!xamanAutoOpened && isPhone()) {
-        xamanAutoOpened = true;
-        setTimeout(function(){ window.location.href = link; }, 400);
-      }
-    }
-  }
-  async function getXrpKit(){
-    if (xrpKit) return xrpKit;
-    await loadScript('https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js');
-    if (typeof XRPLWalletKit === 'undefined' || !XRPLWalletKit.createWalletKit) throw new Error('the wallet tools could not load');
-    xrpKit = XRPLWalletKit.createWalletKit({ network: 'mainnet', wallets: ['xaman', 'joey-wallet'], xamanClientId: '09e6660d-6fce-4f1c-991f-7b0497ef709d', autoReconnect: true });
-    var mgr = xrpKit.manager || xrpKit;
-    if (mgr && typeof mgr.on === 'function') mgr.on('qr', showKitQr);
-    return xrpKit;
-  }
-  async function payXrp(o, result, my){
-    var kit;
-    try { kit = await getXrpKit(); } catch (e) { showQrFallback(o, result, my); return; }
-    var mgr = kit.manager || kit;
-    kitQrTarget = result;
-    xamanAutoOpened = false;
-    if (!xrpAddr) {
-      try {
-        if (mgr && typeof mgr.autoReconnect === 'function') {
-          try { await mgr.autoReconnect(); } catch (e2) {}
-          var acct = (typeof mgr.getAccount === 'function') ? mgr.getAccount() : null;
-          xrpAddr = normAddr(acct);
-        }
-      } catch (e3) {}
-    }
-    if (!xrpAddr) {
-      setR(result, '<p>Opening Xaman. Scan the code with your Xaman app, or tap the link on your phone.</p><div class="kit-qr"></div>', my);
-      try {
-        var res = await kit.connect('xaman');
-        xrpAddr = normAddr(res && res.account);
-      } catch (e4) {
-        setR(result, '<p>The connection did not go through. Nothing was spent.</p><p><button class="btn" type="button" data-qr-fallback="1">Show the QR code instead</button></p>', my);
-        var fb = result.querySelector('[data-qr-fallback]');
-        if (fb) fb.addEventListener('click', function(){ showQrFallback(o, result, my); });
-        return;
-      }
-      if (!xrpAddr) { setR(result, '<p>The wallet did not return an address. Tap Pay to try again.</p>', my); return; }
-    }
-    if (result._attempt !== my) return;
-    setR(result, '<p>Your wallet is asking you to approve sending ' + esc(o.amount) + ' XRP with the note <strong>' + esc(o.memo) + '</strong>.</p><div class="kit-qr"></div>', my);
-    var tx = { TransactionType: 'Payment', Account: xrpAddr, Destination: o.wallet, Amount: xrpToDrops(o.amount), Memos: [{ Memo: { MemoData: hexEncode(o.memo) } }] };
-    var signed = await mgr.signAndSubmit({ txJson: tx, methodHint: 'sendPayment' });
-    if (signed && signed.rejected) throw new Error('cancelled in the wallet');
-    setR(result, paidHtml(o, null), my);
-  }
-  /* ---------- ETH / Base: injected EVM provider, else EIP-681 QR ---------- */
-  async function payEth(o, result, my){
-    if (!window.ethereum || typeof window.ethereum.request !== 'function') { showQrFallback(o, result, my); return; }
-    var chainId = await window.ethereum.request({ method: 'eth_chainId' });
-    if (parseInt(chainId, 16) !== 8453) {
-      setR(result, '<p>Switching your wallet to the Base network.</p>', my);
-      try {
-        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
-      } catch (e5) {
-        if (e5 && e5.code === 4902) {
-          try {
-            await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: '0x2105', chainName: 'Base', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: ['https://mainnet.base.org'], blockExplorerUrls: ['https://basescan.org'] }] });
-          } catch (e6) {
-            throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again.');
-          }
-        } else {
-          throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again.');
-        }
-      }
-      if (result._attempt !== my) return;
-      chainId = await window.ethereum.request({ method: 'eth_chainId' });
-      if (parseInt(chainId, 16) !== 8453) throw new Error('your wallet is not on the Base network. Switch to Base and tap Pay again.');
-    }
-    setR(result, '<p>Your wallet is asking you to approve sending ' + esc(o.amount) + ' ETH on Base.</p>', my);
-    var accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-    if (result._attempt !== my) return;
-    var from = accounts && accounts[0];
-    if (!from) throw new Error('no account was shared');
-    var txHash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: from, to: o.wallet, value: '0x' + BigInt(ethToWei(o.amount)).toString(16), data: '0x' + hexEncode(o.memo) }] });
-    setR(result, paidHtml(o, txHash), my);
-  }
-  /* ---------- SOL: injected Solana provider, else Solana Pay QR ---------- */
-  var SOL_BLOCKHASH_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/solana-blockhash';
-  var SB_ANON_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
-  function solBlockhash(){
-    var tries = 0;
-    function attempt(){
-      tries++;
-      return Promise.race([
-        fetch(SOL_BLOCKHASH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY }, body: '{}' })
-          .then(function(r){ if (!r.ok) throw new Error('blockhash ' + r.status); return r.json(); })
-          .then(function(j){ if (!j.blockhash) throw new Error('no blockhash'); return j; }),
-        new Promise(function(_, reject){ setTimeout(function(){ reject(new Error('timeout')); }, 8000); })
-      ]).catch(function(){
-        if (tries < 3) return attempt();
-        throw new Error('slow');
-      });
-    }
-    return attempt();
-  }
-  async function paySol(o, result, my){
-    /* Phantom injects window.solana a beat after the page loads, and Brave can
-       be slow to do it. Wait a few seconds for it before falling back to QR. */
-    var waited = 0;
-    while ((!window.solana || typeof window.solana.signAndSendTransaction !== 'function') && waited < 4000) {
-      await new Promise(function(r){ setTimeout(r, 250); });
-      waited += 250;
-    }
-    if (!window.solana || typeof window.solana.signAndSendTransaction !== 'function') { showQrFallback(o, result, my); return; }
-    if (typeof Buffer === 'undefined') {
-      try {
-        var bufMod = await import('https://esm.sh/buffer@6.0.3');
-        window.Buffer = bufMod.Buffer || bufMod.default;
-      } catch (e1) {
-        try {
-          var bufMod2 = await import('https://cdn.jsdelivr.net/npm/buffer@6.0.3/+esm');
-          window.Buffer = bufMod2.Buffer || bufMod2.default;
-        } catch (e2) { showQrFallback(o, result, my); return; }
-      }
-      if (typeof Buffer === 'undefined') { showQrFallback(o, result, my); return; }
-    }
-    try {
-      await loadScript('https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js');
-    } catch (e) { showQrFallback(o, result, my); return; }
-    if (typeof solanaWeb3 === 'undefined') { showQrFallback(o, result, my); return; }
-    setR(result, '<p>Connecting your Solana wallet…</p>', my);
-    var provider = window.solana;
-    try { await provider.connect(); } catch (e) { showQrFallback(o, result, my); return; }
-    if (result._attempt !== my) return;
-    var from = provider.publicKey;
-    if (!from) { showQrFallback(o, result, my); return; }
-    var bh;
-    try {
-      setR(result, '<p>Connected. Getting the latest Solana block…</p>', my);
-      bh = await solBlockhash();
-    } catch (e) { showQrFallback(o, result, my); return; }
-    /* Rebuild the sender as one of THIS page's PublicKeys. provider.publicKey
-       comes from Phantom's own copy of web3.js; mixing it into a Transaction
-       built with the page's web3.js can serialise wrong, and Phantom's
-       simulation then fails ("Failed to simulate the results of this
-       request"). Rebuilding from the address string keeps every key in the
-       transaction an instance of the page's PublicKey class. */
-    var fromKey = new solanaWeb3.PublicKey(from.toBase58());
-    /* H10 fix (3 Dec 2026): the in-page Phantom flow now carries the same
-       Memo instruction the QR path already sends, so the payment is
-       identifiable on chain. */
-    var tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: fromKey, toPubkey: new solanaWeb3.PublicKey(o.wallet), lamports: solToLamports(o.amount) }))
-      .add(new solanaWeb3.TransactionInstruction({ keys: [{ pubkey: fromKey, isSigner: true, isWritable: false }], programId: new solanaWeb3.PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'), data: Buffer.from(o.memo, 'utf8') }));
-    tx.feePayer = fromKey;
-    tx.recentBlockhash = bh.blockhash;
-    if (bh.lastValidBlockHeight) tx.lastValidBlockHeight = bh.lastValidBlockHeight;
-    if (result._attempt !== my) return;
-    setR(result, '<p>Your Solana wallet is asking you to approve sending ' + esc(o.amount) + ' SOL.</p>', my);
-    var sig = await provider.signAndSendTransaction(tx);
-    var signature = (sig && sig.signature) || sig;
-    setR(result, paidHtml(o, signature), my);
-  }
-  /* ---------- BTC: UniSat or Xverse, else BIP-21 QR ---------- */
-  async function payBtc(o, result, my){
-    var sats = btcToSats(o.amount);
-    if (window.unisat && typeof window.unisat.sendBitcoin === 'function') {
-      setR(result, '<p>Your UniSat wallet is asking you to approve sending ' + esc(o.amount) + ' BTC.</p>', my);
-      await window.unisat.requestAccounts();
-      if (result._attempt !== my) return;
-      var txid = await window.unisat.sendBitcoin(o.wallet, sats);
-      setR(result, paidHtml(o, txid), my);
-      return;
-    }
-    if (window.XverseProviders) {
-      setR(result, '<p>Your Xverse wallet is asking you to approve sending ' + esc(o.amount) + ' BTC.</p>', my);
-      try {
-        var sc = await import('https://esm.sh/sats-connect@4.2.1');
-        if (result._attempt !== my) return;
-        var resp = await sc.request('sendTransfer', { recipients: [{ address: o.wallet, amount: sats }] });
-        if (resp && resp.error) throw new Error((resp.error && resp.error.message) || 'the wallet declined');
-        var txid2 = resp && resp.result && resp.result.txid;
-        setR(result, paidHtml(o, txid2), my);
-        return;
-      } catch (e) {
-        var msg = String((e && e.message) || '');
-        if (/reject|cancel|denied/i.test(msg)) throw e;
-        showQrFallback(o, result, my);
-        return;
-      }
-    }
-    showQrFallback(o, result, my);
-  }
-  /* ---------- dispatcher ---------- */
-  async function payNow(o, btn, result){
-    if (!o) return;
-    result._attempt = (result._attempt || 0) + 1;
-    var my = result._attempt;
-    btn.disabled = true;
-    result.hidden = false;
-    xamanAutoOpened = false;
-    setR(result, '<p>Opening your wallet...</p>', my);
-    try {
-      if (o.denom === 'WAX') await payWax(o, result, my);
-      else if (o.denom === 'XRP') await payXrp(o, result, my);
-      else if (o.denom === 'ETH') await payEth(o, result, my);
-      else if (o.denom === 'BTC') await payBtc(o, result, my);
-      else if (o.denom === 'SOL') await paySol(o, result, my);
-      else setR(result, '<p>That chain is not set up here yet.</p>', my);
-    } catch (e) {
-      setR(result, '<p>That did not go through. Nothing was spent. ' + esc(e && e.message ? e.message : '') + '</p>', my);
-    }
-    if (result._attempt === my) btn.disabled = false;
-  }
-  window.__hordePay = payNow;
-  /* ---------- wire the Yes/No toggles ---------- */
-  document.querySelectorAll('.crypto-ask').forEach(function(ask){
-    var card = ask.closest('section') || ask.parentElement;
-    var yesBox = card.querySelector('.crypto-yes');
-    if (!yesBox) return;
-    var hideEls = card.querySelectorAll('.card-pay-row, .card-pay-note');
-    var result = yesBox.querySelector('.crypto-result');
-    ask.querySelectorAll('.crypto-yn').forEach(function(b){
-      b.addEventListener('click', function(){
-        var yes = b.getAttribute('data-yn') === 'yes';
-        ask.querySelectorAll('.crypto-yn').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        hideEls.forEach(function(el){ el.hidden = yes; });
-        yesBox.hidden = !yes;
-        if (!yes && result) { result._attempt = (result._attempt || 0) + 1; result.hidden = true; result.innerHTML = ''; }
-      });
-    });
-  });
-  /* ---------- wire each pay block (chain + item + Pay) ---------- */
-  document.querySelectorAll('[data-pay-block]').forEach(function(block){
-    var chainSel = block.querySelector('.chain-select');
-    var itemSel = block.querySelector('.item-select');
-    var priceEl = block.querySelector('.crypto-price');
-    var check = block.querySelector('.nft-check');
-    var payBtn = block.querySelector('.crypto-pay');
-    var result = block.querySelector('.crypto-result');
-    var dataSel = block.querySelector('.crypto-select');
-    if (!payBtn || !result || !dataSel) return;
-    var items = [];
-    Array.prototype.forEach.call(dataSel.options, function(o){ var it = o.dataset.item || ''; if (it && items.indexOf(it) < 0) items.push(it); });
-    if (itemSel) {
-      items.forEach(function(it){ var op = document.createElement('option'); op.value = it; op.textContent = it; itemSel.appendChild(op); });
-    }
-    function findOpt(){
-      var wantItem = itemSel ? itemSel.value : items[0];
-      var wantChain = chainSel ? chainSel.value : null;
-      var found = null;
-      Array.prototype.forEach.call(dataSel.options, function(o){
-        if (wantChain && (o.dataset.denom || '').toLowerCase() !== wantChain) return;
-        if (o.dataset.item !== wantItem) return;
-        found = o;
-      });
-      return found;
-    }
-    function current(){
-      var o = findOpt();
-      if (!o) return null;
-      var memo = o.dataset.memo || '';
-      if (check && check.checked && memo) memo += '-NFT';
-      return { amount: o.dataset.amount, denom: o.dataset.denom, wallet: o.dataset.wallet, memo: memo, item: o.dataset.item, wantNft: !!(check && check.checked) };
-    }
-    function sync(){
-      var c = current();
-      if (!c) return;
-      if (priceEl) priceEl.textContent = c.amount + ' ' + c.denom + ' · ' + c.item;
-      payBtn.textContent = 'Pay ' + c.amount + ' ' + c.denom;
-      if (result) { result._attempt = (result._attempt || 0) + 1; result.hidden = true; result.innerHTML = ''; }
-    }
-    if (chainSel) chainSel.addEventListener('change', sync);
-    if (itemSel) itemSel.addEventListener('change', sync);
-    if (check) check.addEventListener('change', sync);
-    sync();
-    payBtn.addEventListener('click', function(){ payNow(current(), payBtn, result); });
-  });
-})();
-
-</script>
 <script>
 /* Clean shop tiles (Byron, 27 Nov 2026): each merch / originals card shows
    image, title and price only. The rest moves into .prod-details, hidden on
@@ -825,47 +288,6 @@
   document.getElementById('shop-modal-close').addEventListener('click', closeShopModal);
   modal.addEventListener('click', function(e){ if (e.target === modal) closeShopModal(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeShopModal(); });
-  /* Variant dropdowns: the Pay by card and PayPal buttons follow the pack you pick. */
-  document.querySelectorAll('.card-pay-row').forEach(function(row){
-    var sel = row.querySelector('.buy-select');
-    var btn = row.querySelector('.buy-btn');
-    var pp = row.querySelector('.paypal');
-    if (!sel || !btn) return;
-    var ppPrice = null;
-    if (pp) {
-      ppPrice = pp.querySelector('.pp-price');
-      if (!ppPrice) {
-        ppPrice = document.createElement('span');
-        ppPrice.className = 'pp-price';
-        pp.appendChild(ppPrice);
-      }
-    }
-    function optPrice(opt){
-      var t = opt ? opt.textContent : '';
-      var i = t.lastIndexOf('\u00b7');
-      return i >= 0 ? t.slice(i + 1).trim() : '';
-    }
-    function syncLabels(){
-      var opt = sel.options[sel.selectedIndex];
-      var price = optPrice(opt);
-      if (price) btn.textContent = 'Pay by card \u2014 ' + price;
-      if (pp && ppPrice) {
-        var link = opt.getAttribute('data-paypal');
-        var show = link ? price : 'from ' + optPrice(sel.options[0]);
-        ppPrice.textContent = ' \u00b7 ' + show;
-        pp.setAttribute('aria-label', 'Pay with PayPal \u2014 ' + show);
-      }
-    }
-    sel.addEventListener('change', function(){
-      btn.href = sel.value;
-      if (pp) {
-        var link = sel.options[sel.selectedIndex].getAttribute('data-paypal');
-        if (link) pp.href = link;
-      }
-      syncLabels();
-    });
-    syncLabels();
-  });
   /* Tiles: image + title + price on the card, the rest in the popup. */
   document.querySelectorAll('.card-grid .prod').forEach(function(card){
     var img = card.querySelector('.prod-img');
@@ -878,8 +300,9 @@
     /* Keep image, title and price on the card; everything else goes in the
        popup, wherever it sat in the card (the stickers "Pick your own
        designs" button sits above the price). */
+    var imgLink = img.closest ? img.closest('a') : null;
     Array.prototype.slice.call(card.childNodes).forEach(function(node){
-      if (node === img || node === title || node === price) return;
+      if (node === img || node === imgLink || node === title || node === price) return;
       details.appendChild(node);
     });
     card.appendChild(details);
@@ -906,13 +329,21 @@
       modal.classList.add('open');
       document.body.style.overflow = 'hidden';
     }
-    card.addEventListener('click', open);
+    card.addEventListener('click', function(e){
+      /* Buy controls and links inside the popup do their own job; only
+         the tile itself and its picture open the popup. */
+      var hit = e.target && e.target.closest ? e.target.closest('a, button, select, input, textarea, label') : null;
+      if (hit && !hit.classList.contains('prod-img-link')) return;
+      if (hit) e.preventDefault();
+      open();
+    });
     card.addEventListener('keydown', function(e){
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
   });
 })();
 </script>
+<script src="buy-button.js?v=561"></script>
 <script src="horde-session.js"></script>
 <script>
 (function(){
@@ -1001,18 +432,6 @@
     }
     send.disabled = false;
   });
-})();
-</script>
-
-<!-- horde-crypto-gate: crypto-gated buttons and lines only show for a logged-in member with a wallet on their profile (Byron, 24 Nov 2026) -->
-<script>
-(function () {
-  var w = null;
-  try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
-  if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
-  if (!hasWallet) return;
-  document.querySelectorAll('.crypto-gated').forEach(function (el) { el.hidden = false; });
 })();
 </script>
 
