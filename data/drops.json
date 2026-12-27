@@ -1,6 +1,45 @@
 {
   "drops": [
     {
+      "art_cid": "QmeSTkLx1wRr9MLkS8WBWRnNsW31G4ncy373tsi9dGsfwF",
+      "counter_file": "data/diy-lobotomy-counter.json",
+      "double_at": "2026-12-29T14:00:00-05:00",
+      "free_end": "2026-12-28T14:00:00-05:00",
+      "free_launch": "2026-12-27T14:00:00-05:00",
+      "info": "We have the technology, we can fix ourselves",
+      "lifecycle": "auto",
+      "medium": "Ink on paper",
+      "notes": "Uncapped 24h free drop (Byron confirmed 27 Dec 2026 13:12 EST): free members Sun 27 Dec 14:00 to Mon 28 Dec 14:00 EST, however many claim is the edition size, then closed for good. supply 666 is the standing ceiling only. No paid leg ever: prices are validator placeholders, paid_off true, wax_drops null (no hordedrop421 rows created). double_at is a placeholder, never used.",
+      "paid_off": true,
+      "prices": {
+        "dhc": 1900,
+        "eth": 0.0006,
+        "horde": 28000000,
+        "sol": 0.0136,
+        "wax": 300,
+        "xrp": 1.05,
+        "xtz": 10
+      },
+      "prices_doubled": {
+        "dhc": 3800,
+        "eth": 0.0012,
+        "horde": 56000000,
+        "sol": 0.0272,
+        "wax": 600,
+        "xrp": 2.1,
+        "xtz": 20
+      },
+      "slug": "diy-lobotomy",
+      "status": "free",
+      "supply": 666,
+      "title": "DIY Lobotomy",
+      "uncapped": true,
+      "wax_drops": null,
+      "wax_template": 913935,
+      "xrp_memo": "DIY-LOBOTOMY",
+      "xrp_taxon": 66639
+    },
+    {
       "art_cid": "QmXXSb8q4Anjko3sSdydPcxU9UQGraVSzkD1vfQZnaNCEG",
       "counter_file": "data/the-very-next-day-counter.json",
       "double_at": "2026-12-28T14:00:00-05:00",
