@@ -425,6 +425,7 @@
 </script>
 
 <script src="drops-shared.js?v=524"></script>
+<script src="live-drops.js?v=573"></script>
 <script>
 /* Drop hero: reads data/drops.json and shows the newest live drop (status
    free or paid, not sold out). Same two-phase countdown as before: OPENS IN
@@ -572,8 +573,7 @@
   try { ctl = new AbortController(); } catch (e) {}
   var to = null;
   if (ctl) to = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 8000);
-  fetch('data/drops.json?t=' + Date.now(), ctl ? { signal: ctl.signal } : {})
-    .then(function(r){ if (!r.ok) throw new Error('drops.json not available'); return r.json(); })
+  HordeLiveDrops.fetchLiveJson('drops.json')
     .then(function(cfg){
       if (to) clearTimeout(to);
       var drop = DropsShared.pickHero((cfg && cfg.drops) || []);

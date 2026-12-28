@@ -105,6 +105,7 @@ function imgFallback(im){
   else { im.onerror = null; im.src = 'art/horde-h-black.png'; }
 }
 </script>
+<script src="live-drops.js?v=573"></script>
 <script>
 // ===== GENERIC DROP PAY: chain comes from ?chain=, drop from ?d=.
 // Prices, memo and taxon come from data/drops.json. Pay-to addresses
@@ -894,10 +895,7 @@ function buildPayConfigs(drop, prices){
   }
   return configs;
 }
-fetch('data/drops.json?t=' + Date.now()).then(function(r){
-  if (!r.ok) throw new Error('drops.json ' + r.status);
-  return r.json();
-}).then(function(cfg){
+HordeLiveDrops.fetchLiveJson('drops.json').then(function(cfg){
   var drops = (cfg && cfg.drops) || [];
   for (var i = 0; i < drops.length; i++) if (drops[i].slug === DROP_SLUG) DROP = drops[i];
   ALL_DROPS = drops; /* for the shared-taxon check in findDropToken */

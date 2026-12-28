@@ -78,6 +78,7 @@
 </main>
 <div id="lb" role="dialog" aria-modal="true"><div class="lb-box"><img id="lb-img" src="" alt=""><p id="lb-cap" style="margin:10px 0 0"></p><p><button class="btn" id="lb-close">Close</button></p></div></div>
 <script src="horde-books.js?v=346"></script>
+<script src="live-drops.js?v=573"></script>
 <script>
 /* Art Collection — dashboard + paged binder (Byron, 3 Dec 2026, v354;
    renamed from Sticker Book 7 Dec 2026).
@@ -360,8 +361,7 @@ async function renderBook(){
     var cfgR = await fetch('data/sticker-book.json');
     var cfg = await cfgR.json();
     try {
-      var dropsR = await fetch('data/drops.json?v=' + Date.now());
-      var drops = await dropsR.json();
+      var drops = await HordeLiveDrops.fetchLiveJson('drops.json');
       mergeDropsIntoSuperRare(cfg, drops.drops || []);
     } catch (e) { /* drops.json unreadable: the hand list stands */ }
     var profileNo = (s && s.profile_no != null) ? s.profile_no : (me.profile && me.profile.profile_no);

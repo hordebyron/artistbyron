@@ -191,6 +191,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js" integrity="sha384-acWZn6DZtTePbDtlGERnidyUR6W0HY2cFZdiAhoq7g6fbZyIxnk68BrGphU0hNbi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
 <script src="drops-shared.js?v=524"></script>
+<script src="live-drops.js?v=573"></script>
 <script>
 (function(){
   'use strict';
@@ -338,8 +339,7 @@
       try { ctl = new AbortController(); } catch (e) {}
       var to = null;
       if (ctl) to = setTimeout(function(){ try { ctl.abort(); } catch (e) {} }, 8000);
-      fetch('data/drops.json?t=' + Date.now(), ctl ? { signal: ctl.signal } : {})
-        .then(function(r){ if (!r.ok) throw new Error('drops.json not available'); return r.json(); })
+      HordeLiveDrops.fetchLiveJson('drops.json')
         .then(function(cfg){
           if (to) clearTimeout(to);
           var rows = ((cfg && cfg.drops) || []).filter(function(d){ return DropsShared.isLive(d); }).map(function(d){ return DropsShared.toXrpRow(d); });

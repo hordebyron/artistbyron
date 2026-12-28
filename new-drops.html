@@ -51,6 +51,7 @@
 .coming-when{color:#b9b9c4;font-size:.9em;margin:0 0 8px}
 </style>
 <script src="drops-shared.js?v=524"></script>
+<script src="live-drops.js?v=573"></script>
 <script>
 (function(){
   var grid = document.getElementById('drops-grid');
@@ -443,7 +444,7 @@
      whose slug is in the config is skipped, the config row wins). If
      drops.json fails to load, the page still renders the two JSONs the old
      way, with plain Claim buttons and no timers. */
-  Promise.all([loadJSON('data/drops.json'), loadJSON('data/wax-drops.json'), loadJSON('data/xrp-drops.json')]).then(function(res){
+  Promise.all([HordeLiveDrops.fetchLiveJson('drops.json').catch(function(){return null;}), HordeLiveDrops.fetchLiveJson('wax-drops.json').catch(function(){return null;}), HordeLiveDrops.fetchLiveJson('xrp-drops.json').catch(function(){return null;})]).then(function(res){
     renderComingSoon(res[0] && res[0].drops);
     var drops = DropsShared.mergeDrops(res[0] && res[0].drops, res[1], res[2]);
     /* Per-drop identifiers the merged rows do not carry: WAX template

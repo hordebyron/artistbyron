@@ -223,6 +223,7 @@ function imgFallback(im){
   else { im.onerror = null; im.src = 'art/horde-h-black.png'; }
 }
 </script>
+<script src="live-drops.js?v=573"></script>
 <script>
 /* Generic drop page (auto-drop): free for registered members (one per
    member, their pick of XRP, WAX or Base), paid for anyone on WAX, DHC,
@@ -658,10 +659,7 @@ function imgFallback(im){
     if (card) card.hidden = false;
     document.title = 'No drop at this link - Artist Byron';
   }
-  fetch('data/drops.json?t=' + Date.now()).then(function(r){
-    if (!r.ok) throw new Error('drops.json ' + r.status);
-    return r.json();
-  }).then(function(cfg){
+  HordeLiveDrops.fetchLiveJson('drops.json').then(function(cfg){
     var drops = (cfg && cfg.drops) || [];
     for (var i = 0; i < drops.length; i++) if (drops[i].slug === slug) drop = drops[i];
     if (!drop) { showNoDrop(); return; }
