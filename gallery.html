@@ -9,7 +9,7 @@
 
 
 
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=577">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -17,11 +17,22 @@
 <body>
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html" class="active">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
-<h1>The Gallery</h1><p>Zombies, skulls, and creepy portraits, in ink and paint. No labels, just the art. Click a picture to see it bigger. Prints and originals are sold through <a href="shop.html">the shop</a>.</p><p class="filters" role="group" aria-label="Filter the gallery"><button class="chip is-active" data-filter="all">All 17</button><button class="chip" data-filter="painting">Paintings</button><button class="chip" data-filter="ink">Ink</button><button class="chip" data-filter="skull">Skulls</button><button class="chip" data-filter="cat">Cats</button><button class="chip" data-filter="face">Faces</button></p><div class="work-grid gallery-grid">
+<h1>The Gallery</h1><p>Zombies, skulls, and creepy portraits, in ink and paint. No labels, just the art. Click a picture to see it bigger. Prints and originals are sold through <a href="shop.html">the shop</a>.</p><style>
+.newest-drawing{margin:18px 0 6px}
+.newest-drawing h2{margin:0 0 10px}
+.newest-drawing-card{display:block;max-width:520px;text-decoration:none;color:inherit}
+.newest-drawing-card img{width:100%;height:auto;display:block;border-radius:8px;background:#e9e1cf}
+.newest-drawing-title{display:block;font-weight:700;font-size:1.15rem;margin-top:8px}
+</style>
+<section class="newest-drawing" id="newest-drawing" hidden>
+<h2>Newest drawing</h2>
+<a class="newest-drawing-card" id="newest-drawing-link" href="new-drops.html"><img id="newest-drawing-img" src="" alt="" loading="lazy"><span class="newest-drawing-title" id="newest-drawing-title"></span></a>
+</section>
+<p class="filters" role="group" aria-label="Filter the gallery"><button class="chip is-active" data-filter="all">All 17</button><button class="chip" data-filter="painting">Paintings</button><button class="chip" data-filter="ink">Ink</button><button class="chip" data-filter="skull">Skulls</button><button class="chip" data-filter="cat">Cats</button><button class="chip" data-filter="face">Faces</button></p><div class="work-grid gallery-grid" id="gallery-grid">
 <a class="work pic" href="art/gallery/blue-eyes-scruffy-cat.jpg" data-cat="painting cat face"><img src="art/gallery/blue-eyes-scruffy-cat.jpg" alt="Scruffy cat with big blue eyes, painting" loading="lazy"></a>
 <a class="work pic" href="art/gallery/green-cat-red-eyes.jpg" data-cat="painting cat"><img src="art/gallery/green-cat-red-eyes.jpg" alt="Green cat with red eyes, painting" loading="lazy"></a>
-<a class="work pic" href="art/gallery/orange-one-eyed-cat.jpg" data-cat="ink cat"><img src="art/gallery/orange-one-eyed-cat.jpg" alt="Orange one-eyed cat, drawing" loading="lazy"></a>
-<a class="work pic" href="art/gallery/blue-batman-cat.jpg" data-cat="ink cat"><img src="art/gallery/blue-batman-cat.jpg" alt="Blue cat with a bat symbol, drawing" loading="lazy"></a>
+<a class="work pic" href="art/gallery/orange-one-eyed-cat.jpg" data-cat="painting cat"><img src="art/gallery/orange-one-eyed-cat.jpg" alt="Orange one-eyed cat, painting" loading="lazy"></a>
+<a class="work pic" href="art/gallery/blue-batman-cat.jpg" data-cat="painting cat"><img src="art/gallery/blue-batman-cat.jpg" alt="Blue cat with a bat symbol, painting" loading="lazy"></a>
 <a class="work pic" href="art/gallery/grey-skull-green-slime.jpg" data-cat="painting skull"><img src="art/gallery/grey-skull-green-slime.jpg" alt="Grey skull in green slime, painting" loading="lazy"></a>
 <a class="work pic" href="art/gallery/face-with-glasses-spiral-eyes.jpg" data-cat="ink face"><img src="art/gallery/face-with-glasses-spiral-eyes.jpg" alt="Ink drawing of a face with glasses and spiral eyes" loading="lazy"></a>
 <a class="work pic" href="art/gallery/grinning-man-brick-wall.jpg" data-cat="ink face"><img src="art/gallery/grinning-man-brick-wall.jpg" alt="Ink drawing of a grinning man against a brick wall" loading="lazy"></a>
@@ -75,21 +86,98 @@
   });
 })();
 </script>
+<script src="live-drops.js?v=573"></script>
 <script>
 (function(){
   var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
-  var works = Array.prototype.slice.call(document.querySelectorAll('a.work[data-cat]'));
+  var grid = document.getElementById('gallery-grid');
+  var current = 'all';
+  function applyFilter(){
+    var works = Array.prototype.slice.call(document.querySelectorAll('a.work[data-cat]'));
+    works.forEach(function(w){
+      var show = (current === 'all') || (w.getAttribute('data-cat').split(' ').indexOf(current) !== -1);
+      w.style.display = show ? '' : 'none';
+    });
+    var allChip = document.querySelector('.chip[data-filter="all"]');
+    if (allChip) allChip.textContent = 'All ' + works.length;
+  }
   chips.forEach(function(chip){
     chip.addEventListener('click', function(){
       chips.forEach(function(c){ c.classList.remove('is-active'); });
       chip.classList.add('is-active');
-      var f = chip.getAttribute('data-filter');
-      works.forEach(function(w){
-        var show = (f === 'all') || (w.getAttribute('data-cat').split(' ').indexOf(f) !== -1);
-        w.style.display = show ? '' : 'none';
-      });
+      current = chip.getAttribute('data-filter');
+      applyFilter();
     });
   });
+  applyFilter();
+
+  /* Ink drops join the Ink section by themselves (Byron, 28 Dec 2026):
+     read the live drop list from the bucket (live-drops.js, GitHub
+     fallback), newest first, no daily push. Test and future drops stay
+     out; the newest one also fills the Newest drawing feature above. */
+  if (!grid || !window.HordeLiveDrops) return;
+  function thumbUrl(slug){
+    return 'https://tuzzavnacfzveucwhdeq.supabase.co/storage/v1/object/public/live/thumbs/' + slug + '-800.jpg';
+  }
+  function artImg(drop, alt){
+    var img = document.createElement('img');
+    img.src = thumbUrl(drop.slug);
+    img.alt = alt;
+    img.loading = 'lazy';
+    img.onerror = function(){
+      img.onerror = null;
+      if (drop.art_cid) img.src = 'https://gateway.pinata.cloud/ipfs/' + drop.art_cid;
+    };
+    return img;
+  }
+  window.HordeLiveDrops.fetchLiveJson('drops.json').then(function(j){
+    var now = Date.now();
+    var ink = (j.drops || []).filter(function(d){
+      if (!d || d.test) return false;
+      if (d.status !== 'free' && d.status !== 'closed') return false;
+      if (!/ink/i.test(String(d.medium || ''))) return false;
+      if (!/^[a-z0-9-]+$/.test(String(d.slug || '')) || !d.title) return false;
+      var t = Date.parse(d.free_launch || '');
+      return isNaN(t) || t <= now;
+    }).sort(function(a, b){
+      return (Date.parse(b.free_launch || '') || 0) - (Date.parse(a.free_launch || '') || 0);
+    });
+    if (!ink.length) return;
+
+    var newest = ink[0];
+    var section = document.getElementById('newest-drawing');
+    var link = document.getElementById('newest-drawing-link');
+    var title = document.getElementById('newest-drawing-title');
+    if (section && link && title) {
+      link.href = 'drop.html?d=' + newest.slug;
+      var old = document.getElementById('newest-drawing-img');
+      var img = artImg(newest, newest.title + ', ink on paper');
+      img.id = 'newest-drawing-img';
+      if (old) old.parentNode.replaceChild(img, old);
+      title.textContent = newest.title;
+      section.hidden = false;
+    }
+
+    var seen = {};
+    Array.prototype.forEach.call(grid.querySelectorAll('[data-drop]'), function(a){
+      seen[a.getAttribute('data-drop')] = 1;
+    });
+    var frag = document.createDocumentFragment();
+    ink.slice(0, 90).forEach(function(d){
+      if (seen[d.slug]) return;
+      seen[d.slug] = 1;
+      var a = document.createElement('a');
+      a.className = 'work pic';
+      a.href = 'drop.html?d=' + d.slug;
+      a.setAttribute('data-cat', 'ink');
+      a.setAttribute('data-drop', d.slug);
+      a.title = d.title;
+      a.appendChild(artImg(d, d.title + ', ink on paper'));
+      frag.appendChild(a);
+    });
+    grid.insertBefore(frag, grid.firstChild);
+    applyFilter();
+  }).catch(function(){ /* bucket and fallback both down: static gallery stands */ });
 })();
 </script>
 
