@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=575">
+<link rel="stylesheet" href="style.css?v=576">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -336,7 +336,7 @@
     <p class="small" id="link-wallets-teaser" hidden>Into crypto? <button class="btn ghost" type="button" id="link-wallets-show">Add your wallets here</button></p>
     <div id="link-wallets">
       <h3>Link your wallets</h3>
-      <p class="small">Your WAX, XRP and Tezos wallets are how the site counts your pieces and your level. Link one here, then prove it is yours with one tiny send. One wallet per chain. If a wallet is already on another profile, it cannot be linked here.</p>
+      <p class="small">Your WAX, XRP and Tezos wallets are how the site counts your pieces and your level. Link one here, then prove it is yours by signing a message, or with one tiny send. One wallet per chain. If a wallet is already on another profile, it cannot be linked here.</p>
       <p><label for="link-wax">WAX name</label>
       <input type="text" id="link-wax" placeholder="e.g. ylab4.wam" autocomplete="off" spellcheck="false" maxlength="12">
       <button class="btn ghost" type="button" id="link-wax-btn">Prove and link</button></p>
@@ -344,17 +344,28 @@
       <p class="small">Never used WAX? <a href="wax-wallet.html">Get a wallet first</a>.</p>
       <p><label for="link-xrp">XRPL address</label>
       <input type="text" id="link-xrp" placeholder="r..." autocomplete="off" spellcheck="false">
-      <button class="btn ghost" type="button" id="link-xrp-btn">Prove and link</button></p>
+      <button class="btn sign-link-btn" type="button" id="sign-xrp-btn" data-chain="xrp" hidden>Sign with Xaman</button> <button class="btn ghost" type="button" id="link-xrp-btn">Prove and link</button></p>
       <p class="small" id="link-xrp-status"></p>
       <p><label for="link-tezos">Tezos address</label>
       <input type="text" id="link-tezos" placeholder="tz1..." autocomplete="off" spellcheck="false" maxlength="36">
-      <button class="btn ghost" type="button" id="link-tezos-btn">Prove and link</button></p>
+      <button class="btn sign-link-btn" type="button" id="sign-tezos-btn" data-chain="tezos" hidden>Sign with Tezos wallet</button> <button class="btn ghost" type="button" id="link-tezos-btn">Prove and link</button></p>
       <p class="small" id="link-tezos-status"></p>
       <p><label for="link-hedera">Hedera account (HashPack)</label>
       <input type="text" id="link-hedera" placeholder="0.0.1234567" autocomplete="off" spellcheck="false" maxlength="20">
-      <button class="btn ghost" type="button" id="link-hedera-btn">Prove and link</button></p>
+      <button class="btn sign-link-btn" type="button" id="sign-hedera-btn" data-chain="hedera" hidden>Sign with HashPack</button> <button class="btn ghost" type="button" id="link-hedera-btn">Prove and link</button></p>
       <p class="small" id="link-hedera-status"></p>
-      <p class="small">HashPack tip: turn on Unlimited Auto Association in settings so free Hedera pieces land right away instead of waiting as a pending airdrop.</p>
+            <p><label for="link-base">Base wallet</label>
+      <input type="text" id="link-base" placeholder="0x..." autocomplete="off" spellcheck="false" maxlength="42">
+      <button class="btn sign-link-btn" type="button" id="sign-base-btn" data-chain="base" hidden>Sign with Base wallet</button>
+      <button class="btn ghost" type="button" id="link-base-btn">Prove and link</button></p>
+      <p class="small" id="link-base-status"></p>
+      <p><label for="link-sol">Solana wallet</label>
+      <input type="text" id="link-sol" placeholder="Your Solana address" autocomplete="off" spellcheck="false" maxlength="44">
+      <button class="btn sign-link-btn" type="button" id="sign-sol-btn" data-chain="sol" hidden>Sign with Solana wallet</button>
+      <button class="btn ghost" type="button" id="link-sol-btn">Prove and link</button></p>
+      <p class="small" id="link-sol-status"></p>
+      <p class="small" id="sign-link-note" hidden>Signing is free and moves no money. It only proves the wallet is yours. The tiny-send proof stays below every sign button as a fallback.</p>
+<p class="small">HashPack tip: turn on Unlimited Auto Association in settings so free Hedera pieces land right away instead of waiting as a pending airdrop.</p>
       <div id="link-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
         <p style="margin-top:0"><strong>One small proof, then it is linked.</strong></p>
         <p class="small" id="link-text"></p>
@@ -1596,6 +1607,42 @@ async function beginLinkProof(chain, address, st){
     box.scrollIntoView({ behavior: 'smooth' });
     return;
   }
+  if (chain === 'base' || chain === 'sol') {
+    /* Base/Solana dust fallback: nonce in tx input data (Base) or a
+       Memo (Solana), paste the tx hash/signature, checker verifies
+       on chain. Signing above is the easy road; this stays for
+       wallets that cannot sign here. */
+    txt.textContent = chain === 'base'
+      ? 'From your Base wallet ' + address + ', send up to 0.01 ETH to ' + (ch.send_to || '') + ' with this code hex in the transaction data: ' + (ch.nonce_hex || '') + '. Then paste the transaction hash below.'
+      : 'From your Solana wallet ' + address + ', send up to 0.01 SOL to ' + (ch.send_to || '') + ' with exactly this code as the memo. Then paste the transaction signature below.';
+    lst.textContent = 'Send the dust payment first, then paste its transaction hash.';
+    var ophRowB = document.getElementById('link-ophash-row');
+    if (ophRowB) ophRowB.hidden = false;
+    var ophBtnB = document.getElementById('link-ophash-btn');
+    if (ophBtnB) ophBtnB.onclick = async function(){
+      var txh = (document.getElementById('link-ophash').value || '').trim();
+      if (!txh) { lst.textContent = 'Paste the transaction hash first.'; return; }
+      lst.textContent = 'Checking the payment on the chain\u2026';
+      var res;
+      try { res = await checkerPost({ action: 'check', nonce: ch.nonce, tx_hash: txh }); }
+      catch (e) { lst.textContent = 'The checker could not be reached just now. Try again in a minute.'; return; }
+      if (!res || res.status !== 'proven') { lst.textContent = 'No matching payment seen yet. Check the hash and the code, and try again in a minute.'; return; }
+      lst.textContent = 'Proof seen. Linking it to your profile\u2026';
+      var lk;
+      try { lk = await checkerPost({ action: 'link', token: state.session.token, chain: chain, address: address, nonce: ch.nonce, tx_hash: txh }); }
+      catch (e) { lst.textContent = 'Link could not be reached just now. Tap Check the payment again.'; return; }
+      if (lk && lk.ok) {
+        lst.textContent = lk.status === 'already_linked' ? 'That wallet is already linked to your profile.' : 'Linked. Your profile now counts this wallet.';
+        st.textContent = 'Linked.';
+        var row = await sbByNo(state.session.profile_no);
+        if (row) await renderProfile(row);
+      } else {
+        lst.textContent = (lk && lk.error) || 'Link did not go through. Try again.';
+      }
+    };
+    box.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
   if (chain === 'tezos') {
     /* XTZ has no memo, so the code does NOT travel in the payment
        and there is nothing to watch for: the member sends the dust
@@ -1704,6 +1751,217 @@ document.getElementById('link-hedera-btn').addEventListener('click', function(){
   var v = document.getElementById('link-hedera').value.trim();
   if (!/^0\.0\.\d+$/.test(v)) { st.textContent = 'That Hedera account does not look right. It should look like 0.0.1234567.'; return; }
   beginLinkProof('hedera', v, st);
+});
+/* Sign-linking (28 Dec 2026): sign a message instead of sending dust.
+   Buttons stay hidden until the update-profile function answers the
+   sign-capable probe, so this page is safe before Byron pastes the
+   new function: old function = dust only, unchanged. Hedera also
+   needs the public Reown/WalletConnect project id below (Byron
+   creates it free, allowlists artistbyron.ca; it is public, not a
+   secret). Empty = HashPack sign button stays hidden, dust works.
+   Xaman button shows only when the function reports its secrets set. */
+var HORDE_WC_PROJECT_ID = '';
+var signCapable = null;
+function walletTimeout(promise, ms, label) {
+  return Promise.race([promise, new Promise(function(_, reject) {
+    setTimeout(function() { reject(new Error(label + ' did not answer. Make sure the wallet is unlocked and connected to this site, then tap again. Or use the tiny-send proof.')); }, ms);
+  })]);
+}
+var lazyScriptPromises = {};
+function loadLazyScript(src) {
+  if (!lazyScriptPromises[src]) {
+    lazyScriptPromises[src] = new Promise(function(resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = function() { reject(new Error('That wallet helper could not load. Check your connection and tap again, or use the tiny-send proof.')); };
+      document.head.appendChild(s);
+    });
+  }
+  return lazyScriptPromises[src];
+}
+function signStatusEl(chain) { return document.getElementById('link-' + chain + '-status'); }
+async function signChallenge(chain, address) {
+  var ch = await checkerPost({ action: 'sign-challenge', token: state.session.token, chain: chain, address: address || '' });
+  if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'The sign code could not be made. Try again in a minute.');
+  return ch;
+}
+async function signFinish(chain, payload, st) {
+  st.textContent = 'Signature in. Linking it to your profile…';
+  var res = await checkerPost(Object.assign({ action: 'sign-link', token: state.session.token }, payload));
+  if (res && res.ok) {
+    st.textContent = res.status === 'already_linked' ? 'That wallet is already linked to your profile.' : 'Linked. Your profile now counts this wallet.';
+    var row = await sbByNo(state.session.profile_no);
+    if (row) await renderProfile(row);
+    return true;
+  }
+  throw new Error((res && res.error) || 'Link did not go through. Try again.');
+}
+function showSignQr(payload, caption) {
+  var box = document.getElementById('link-box');
+  var txt = document.getElementById('link-text');
+  var code = document.getElementById('link-code');
+  if (box) box.hidden = false;
+  if (code) code.style.display = 'none';
+  if (txt) txt.textContent = caption;
+  showProofQrPayload(payload, caption);
+}
+function showProofQrPayload(payload, caption) {
+  var row = document.getElementById('link-qr-row');
+  var slot = document.getElementById('link-qr-img');
+  var cap = document.getElementById('link-qr-caption');
+  if (!row || !slot || !cap) return;
+  loadProofQrLib().then(function() {
+    var qr = qrcode(0, 'M');
+    qr.addData(payload);
+    qr.make();
+    var img = document.createElement('img');
+    img.src = qr.createDataURL(6, 0);
+    img.alt = 'Scan with your wallet';
+    img.width = 220; img.height = 220;
+    img.style.background = '#fff'; img.style.padding = '8px'; img.style.borderRadius = '8px';
+    slot.innerHTML = ''; slot.appendChild(img);
+    cap.textContent = caption;
+    row.hidden = false;
+  }).catch(function() { /* wallet app link / manual fallback remains */ });
+}
+async function signLinkBase(st) {
+  var eth = window.ethereum;
+  if (!eth) throw new Error('No Base wallet found in this browser. Open this page in your wallet browser, or use the tiny-send proof.');
+  st.textContent = 'Connecting your Base wallet…';
+  var accounts = await walletTimeout(eth.request({ method: 'eth_requestAccounts' }), 30000, 'Your Base wallet');
+  var address = accounts && accounts[0];
+  if (!address) throw new Error('No Base account came back. Unlock your wallet and tap again.');
+  document.getElementById('link-base').value = address;
+  var ch = await signChallenge('base', address);
+  st.textContent = 'Approve the sign message in your wallet. It moves no money.';
+  var hexMsg = '0x' + Array.from(new TextEncoder().encode(ch.message)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+  var signature = await walletTimeout(eth.request({ method: 'personal_sign', params: [hexMsg, address] }), 120000, 'Your Base wallet');
+  await signFinish('base', { nonce: ch.nonce, address: address, signature: signature }, st);
+}
+async function signLinkSol(st) {
+  var provider = (window.phantom && window.phantom.solana) || window.solana;
+  if (!provider) throw new Error('No Solana wallet found in this browser. Open this page in your wallet browser, or use the tiny-send proof.');
+  st.textContent = 'Connecting your Solana wallet…';
+  var resp = await walletTimeout(provider.connect(), 30000, 'Your Solana wallet');
+  var address = String((resp && resp.publicKey) || provider.publicKey || '');
+  if (!address) throw new Error('No Solana account came back. Unlock your wallet and tap again.');
+  document.getElementById('link-sol').value = address;
+  var ch = await signChallenge('sol', address);
+  st.textContent = 'Approve the sign message in your wallet. It moves no money.';
+  var signed = await walletTimeout(provider.signMessage(new TextEncoder().encode(ch.message), 'utf8'), 120000, 'Your Solana wallet');
+  var sig = signed && signed.signature ? Array.from(signed.signature) : null;
+  if (!sig) throw new Error('Your Solana wallet did not return a signature.');
+  await signFinish('sol', { nonce: ch.nonce, address: address, signature: sig }, st);
+}
+async function signLinkTezos(st) {
+  st.textContent = 'Loading the Tezos wallet helper…';
+  await loadLazyScript('wallet-sign-tezos.js?v=576');
+  st.textContent = 'Connect your Tezos wallet. A pairing code may show.';
+  var account = await walletTimeout(window.__hordeTezosSign.connect(), 180000, 'Your Tezos wallet');
+  if (/^tz[23]/.test(account.address)) throw new Error('Sign-linking only works for tz1 Tezos wallets right now. Yours starts with ' + account.address.slice(0, 3) + ', so use the tiny-send proof instead.');
+  document.getElementById('link-tezos').value = account.address;
+  var ch = await signChallenge('tezos', account.address);
+  var bytes = new TextEncoder().encode(ch.message);
+  var payloadHex = '0501' + bytes.length.toString(16).padStart(8, '0') + Array.from(bytes).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+  st.textContent = 'Approve the sign message in your Tezos wallet. It moves no money.';
+  var signature = await walletTimeout(window.__hordeTezosSign.signMicheline(account.address, payloadHex), 180000, 'Your Tezos wallet');
+  await signFinish('tezos', { nonce: ch.nonce, address: account.address, signature: signature, public_key: account.publicKey }, st);
+}
+async function signLinkHedera(st) {
+  if (!HORDE_WC_PROJECT_ID) throw new Error('HashPack signing is not switched on yet. Use the tiny-send proof.');
+  st.textContent = 'Loading the HashPack helper…';
+  await loadLazyScript('wallet-sign-hedera.js?v=576');
+  st.textContent = 'Connect HashPack. Scan the code with HashPack if it shows.';
+  var address = await walletTimeout(window.__hordeHederaSign.connect(HORDE_WC_PROJECT_ID, function(uri) {
+    showSignQr(uri, 'Scan this with HashPack to connect, then approve the sign message. It moves no money.');
+  }), 180000, 'HashPack');
+  document.getElementById('link-hedera').value = address;
+  var ch = await signChallenge('hedera', address);
+  st.textContent = 'Approve the sign message in HashPack. It moves no money.';
+  var signatureMap = await walletTimeout(window.__hordeHederaSign.signMessage(address, ch.message), 180000, 'HashPack');
+  await signFinish('hedera', { nonce: ch.nonce, address: address, signature_map: signatureMap }, st);
+}
+async function signLinkXrp(st) {
+  var typed = document.getElementById('link-xrp').value.trim();
+  var ch = await signChallenge('xrp', typed);
+  var box = document.getElementById('link-box');
+  var txt = document.getElementById('link-text');
+  var code = document.getElementById('link-code');
+  if (box) box.hidden = false;
+  if (code) code.style.display = 'none';
+  if (txt) {
+    txt.innerHTML = 'Approve the sign-in in Xaman. It moves no money.' +
+      (ch.link ? ' <a href="' + esc(ch.link) + '">Open Xaman</a>' : '');
+  }
+  if (ch.qr) {
+    var row = document.getElementById('link-qr-row');
+    var slot = document.getElementById('link-qr-img');
+    var cap = document.getElementById('link-qr-caption');
+    if (row && slot && cap) {
+      slot.innerHTML = '<img src="' + esc(ch.qr) + '" alt="Scan with Xaman" width="220" height="220" style="background:#fff;padding:8px;border-radius:8px">';
+      cap.textContent = 'Scan with Xaman, or tap Open Xaman on this phone.';
+      row.hidden = false;
+    }
+  }
+  st.textContent = 'Waiting for your Xaman approval…';
+  var deadline = Date.now() + 14 * 60000;
+  while (Date.now() < deadline) {
+    await new Promise(function(r) { setTimeout(r, 4000); });
+    var res;
+    try { res = await checkerPost({ action: 'sign-link', token: state.session.token, nonce: ch.nonce, address: typed, payload_uuid: ch.payload_uuid }); }
+    catch (e) { continue; }
+    if (res && res.ok) {
+      st.textContent = res.status === 'already_linked' ? 'That wallet is already linked to your profile.' : 'Linked. Your profile now counts this wallet.';
+      var row2 = await sbByNo(state.session.profile_no);
+      if (row2) await renderProfile(row2);
+      return;
+    }
+    if (res && res.error && !/not approved|not been approved/.test(res.error)) throw new Error(res.error);
+  }
+  throw new Error('That sign code ran out of time. Tap Sign with Xaman again for a fresh code.');
+}
+var SIGN_LINKERS = { base: signLinkBase, sol: signLinkSol, tezos: signLinkTezos, hedera: signLinkHedera, xrp: signLinkXrp };
+document.querySelectorAll('.sign-link-btn').forEach(function(btn) {
+  btn.addEventListener('click', async function() {
+    var chain = btn.getAttribute('data-chain');
+    var st = signStatusEl(chain);
+    if (!state.session || !state.mine) { st.textContent = 'This device is not unlocked for this profile. Unlock above first.'; return; }
+    btn.disabled = true;
+    try { await SIGN_LINKERS[chain](st); }
+    catch (e) { st.textContent = (e && e.message) || 'Signing did not go through. Try again, or use the tiny-send proof.'; }
+    btn.disabled = false;
+  });
+});
+async function probeSignCapable() {
+  try {
+    var res = await checkerPost({ action: 'sign-capable' });
+    if (!res || !res.sign_capable) return;
+    signCapable = res;
+    var chains = res.chains || [];
+    document.querySelectorAll('.sign-link-btn').forEach(function(btn) {
+      var chain = btn.getAttribute('data-chain');
+      if (!chains.includes(chain)) return;
+      if (chain === 'hedera' && !HORDE_WC_PROJECT_ID) return;
+      if (chain === 'xrp' && !res.xaman) return;
+      btn.hidden = false;
+    });
+    var note = document.getElementById('sign-link-note');
+    if (note) note.hidden = false;
+  } catch (e) { /* dust only */ }
+}
+probeSignCapable();
+document.getElementById('link-base-btn').addEventListener('click', function() {
+  var st = document.getElementById('link-base-status');
+  var v = document.getElementById('link-base').value.trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(v)) { st.textContent = 'That Base wallet does not look right. It should start with 0x.'; return; }
+  beginLinkProof('base', v, st);
+});
+document.getElementById('link-sol-btn').addEventListener('click', function() {
+  var st = document.getElementById('link-sol-status');
+  var v = document.getElementById('link-sol').value.trim();
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)) { st.textContent = 'That Solana address does not look right.'; return; }
+  beginLinkProof('sol', v, st);
 });
 /* Profile picture upload. The picture is shrunk to 512px in this
    browser first, then sent to the checker function, which stores it
