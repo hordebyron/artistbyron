@@ -55,6 +55,7 @@
   var LAUNCH = CFG.launch ? new Date(CFG.launch).getTime() : 0;
   var FREE_OPEN = !!CFG.freeOpen;
   var TEZOS_OPEN = !!CFG.tezos; /* the drop carries a Tezos price (drop-free.html sets it from the config) */
+  var HEDERA_OPEN = !!CFG.hedera;
   var ENDED_TEXT = CFG.endedText || 'The free window has ended.';
   var PENDING_KEY = CFG.pendingKey || (DROP + '_pending_claim');
 
@@ -67,7 +68,8 @@
     xrp: { label: 'XRP', note: 'On XRP your piece arrives as a free offer. Watch for it in Xaman and accept it, that is how it lands.', walletKey: 'xrp', placeholder: 'r...' },
     wax: { label: 'WAX', note: 'On WAX your piece mints straight to your WAX account.', walletKey: 'wax', placeholder: 'yourname.wam' },
     base: { label: 'Base (ETH)', note: 'On Base your piece mints straight to your Base wallet.', walletKey: 'base', placeholder: '0x...' },
-    tezos: { label: 'Tezos', note: 'On Tezos your piece mints straight to your Tezos wallet.', walletKey: 'tezos', placeholder: 'tz1...' }
+    tezos: { label: 'Tezos', note: 'On Tezos your piece mints straight to your Tezos wallet.', walletKey: 'tezos', placeholder: 'tz1...' },
+    hedera: { label: 'Hedera', note: 'On Hedera your piece is sent to your HashPack account. Turn on Unlimited Auto Association in HashPack settings first so it lands right away. If it is off, the piece waits in your wallet as a pending airdrop for you to claim.', walletKey: 'hedera', placeholder: '0.0.1234567' }
   };
 
   var params = new URLSearchParams(location.search);
@@ -96,6 +98,7 @@
     if (chain === 'wax') return /^[a-z1-5.]{1,12}$/.test(a || '');
     if (chain === 'base') return /^0x[0-9a-fA-F]{40}$/.test(a || '');
     if (chain === 'tezos') return /^tz1[1-9A-HJ-NP-Za-km-z]{33}$/.test(a || '');
+    if (chain === 'hedera') return /^0\.0\.\d+$/.test(a || '');
     return false;
   }
   function readLocal(key) {
@@ -157,7 +160,7 @@
     } catch (e) { return null; }
   }
   function writePending(s) {
-    if (CHAIN === 'base' || CHAIN === 'tezos') return;
+    if (CHAIN === 'base' || CHAIN === 'tezos' || CHAIN === 'hedera') return;
     try {
       var v = { drop: DROP, chain: CHAIN, ts: Date.now() };
       /* Once the login returns, the marker carries the session too,
@@ -333,7 +336,7 @@
      tapped Claim. --- */
   var resumeAttempted = false;
   async function resumeInterruptedLogin() {
-    if (resumeAttempted || claimedDone || CHAIN === 'base' || CHAIN === 'tezos') return;
+    if (resumeAttempted || claimedDone || CHAIN === 'base' || CHAIN === 'tezos' || CHAIN === 'hedera') return;
     resumeAttempted = true;
     /* Lock the button from the start: the restore loads the wallet
        kit, and a tap in that window would run a second login. */
@@ -375,7 +378,7 @@
      switch. If the sign-in itself was cut off (no session saved),
      it says so and waits for a tap. --- */
   function maybeResumeClaim() {
-    if (CHAIN === 'base' || CHAIN === 'tezos') return;
+    if (CHAIN === 'base' || CHAIN === 'tezos' || CHAIN === 'hedera') return;
     if (claimedDone) return;
     var pm = readPending();
     if (!pm) return;
@@ -471,6 +474,12 @@
       setStatus('Tezos is not open for this drop yet. Pick another chain on the drop page.');
       return;
     }
+    if (CHAIN === 'hedera' && !HEDERA_OPEN) {
+      document.getElementById('pay-blurb').textContent = 'Hedera is not open for this drop yet.';
+      claimBtn.disabled = true;
+      setStatus('Hedera is not open for this drop yet. Pick another chain on the drop page.');
+      return;
+    }
     document.getElementById('addr-label').textContent = C.label;
     document.getElementById('addr-label2').textContent = C.label;
     document.getElementById('chain-note').textContent = C.note;
@@ -508,7 +517,7 @@
         /* A tap was cut off before any token was saved. Restore the
            wallet session and finish the login and the claim now. */
         resumeInterruptedLogin();
-      } else if (CHAIN === 'base' || CHAIN === 'tezos') {
+      } else if (CHAIN === 'base' || CHAIN === 'tezos' || CHAIN === 'hedera') {
         /* No wallet sign in on this page for Base or Tezos: members
            sign in by email first, then link the wallet on their profile. */
         setStatus('Tap Claim to sign in by email first, then link your ' + C.label + ' wallet on your profile. One free per registered member.');
@@ -532,7 +541,7 @@
        pending flag is set by signInForChain above, never by WAX/XRP. */
     var pending = null;
     try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null'); } catch (e) {}
-    if (pending && pending.chain === CHAIN && (CHAIN === 'base' || CHAIN === 'tezos')) {
+    if (pending && pending.chain === CHAIN && (CHAIN === 'base' || CHAIN === 'tezos' || CHAIN === 'hedera')) {
       try { sessionStorage.removeItem(PENDING_KEY); } catch (e) {}
       if (sess && sess.token && (sess.wallet || validAddr(CHAIN, typedAddr()))) {
         if (!sess.wallet) sess.wallet = typedAddr();

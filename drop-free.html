@@ -17,7 +17,7 @@
      free leg yet; Tezos mints straight to the wallet. -->
 <title>Claim your free one - Artist Byron</title>
 <meta id="meta-desc" name="description" content="Registered Horde members get one free piece, their pick of XRP, WAX, Base or Tezos. One per member.">
-<link rel="stylesheet" href="style.css?v=492">
+<link rel="stylesheet" href="style.css?v=574">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -93,7 +93,7 @@ function imgFallback(im){
      (or XRP, WAX, Base) even before drops.json loads or the claim
      script runs. free-claim.js sets it again to the same value. */
   var chainParam = (new URLSearchParams(location.search).get('chain') || '').toLowerCase();
-  var CHAIN_LABELS = { xrp: 'XRP', wax: 'WAX', base: 'Base (ETH)', tezos: 'Tezos' };
+  var CHAIN_LABELS = { xrp: 'XRP', wax: 'WAX', base: 'Base (ETH)', tezos: 'Tezos', hedera: 'Hedera' };
   if (CHAIN_LABELS[chainParam]) setText('info-chain', CHAIN_LABELS[chainParam]);
   var claimBtn = document.getElementById('claim-btn');
   var claimStatus = document.getElementById('claim-status');
@@ -153,11 +153,12 @@ function imgFallback(im){
       freeOpen: Date.now() < new Date(drop.free_end).getTime(),
       endedText: 'The free window has ended.',
       pendingKey: slug.replace(/-/g, '_') + '_pending_claim',
-      tezos: !!(drop.prices && drop.prices.xtz)
+      tezos: !!(drop.prices && drop.prices.xtz),
+      hedera: !!(drop.prices && drop.prices.hbar)
     };
     return loadScript('wallet-login.js?v=6')
       .then(function(){ return loadScript('wallet-login-qr.js?v=2'); })
-      .then(function(){ return loadScript('free-claim.js?v=8'); });
+      .then(function(){ return loadScript('free-claim.js?v=9'); });
   }).catch(function(){
     showError('Could not load this drop. Try again in a bit.');
   });

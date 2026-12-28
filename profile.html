@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=562">
+<link rel="stylesheet" href="style.css?v=574">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -350,6 +350,11 @@
       <input type="text" id="link-tezos" placeholder="tz1..." autocomplete="off" spellcheck="false" maxlength="36">
       <button class="btn ghost" type="button" id="link-tezos-btn">Prove and link</button></p>
       <p class="small" id="link-tezos-status"></p>
+      <p><label for="link-hedera">Hedera account (HashPack)</label>
+      <input type="text" id="link-hedera" placeholder="0.0.1234567" autocomplete="off" spellcheck="false" maxlength="20">
+      <button class="btn ghost" type="button" id="link-hedera-btn">Prove and link</button></p>
+      <p class="small" id="link-hedera-status"></p>
+      <p class="small">HashPack tip: turn on Unlimited Auto Association in settings so free Hedera pieces land right away instead of waiting as a pending airdrop.</p>
       <div id="link-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
         <p style="margin-top:0"><strong>One small proof, then it is linked.</strong></p>
         <p class="small" id="link-text"></p>
@@ -1502,6 +1507,39 @@ async function beginLinkProof(chain, address, st){
     return;
   }
   code.textContent = ch.nonce;
+  if (chain === 'hedera') {
+    /* Hedera: memo carries the code. Member sends up to 0.01 HBAR
+       with the code as memo, pastes transaction id, checker verifies
+       on mirror node. Same paste box as Tezos. */
+    txt.textContent = 'From your HashPack account ' + address + ', send up to 0.01 HBAR to ' + (ch.send_to || '') + ' with exactly this code as the memo. Then paste the transaction id your wallet shows you below and tap Check the payment.';
+    lst.textContent = 'Send the dust payment first, then paste its transaction id.';
+    var ophRowH = document.getElementById('link-ophash-row');
+    if (ophRowH) ophRowH.hidden = false;
+    var ophBtnH = document.getElementById('link-ophash-btn');
+    if (ophBtnH) ophBtnH.onclick = async function(){
+      var txid = (document.getElementById('link-ophash').value || '').trim();
+      if (!txid) { lst.textContent = 'Paste the transaction id first.'; return; }
+      lst.textContent = 'Checking the payment on the chain\u2026';
+      var res;
+      try { res = await checkerPost({ action: 'check', nonce: ch.nonce, tx_hash: txid }); }
+      catch (e) { lst.textContent = 'The checker could not be reached just now. Try again in a minute.'; return; }
+      if (!res || res.status !== 'proven') { lst.textContent = 'No matching payment seen yet. Check the id, the memo code, and try again in a minute.'; return; }
+      lst.textContent = 'Proof seen. Linking it to your profile\u2026';
+      var lk;
+      try { lk = await checkerPost({ action: 'link', token: state.session.token, chain: chain, address: address, nonce: ch.nonce, tx_hash: txid }); }
+      catch (e) { lst.textContent = 'Link could not be reached just now. Tap Check the payment again.'; return; }
+      if (lk && lk.ok) {
+        lst.textContent = lk.status === 'already_linked' ? 'That wallet is already linked to your profile.' : 'Linked. Your profile now counts this wallet.';
+        st.textContent = 'Linked.';
+        var row = await sbByNo(state.session.profile_no);
+        if (row) await renderProfile(row);
+      } else {
+        lst.textContent = (lk && lk.error) || 'Link did not go through. Try again.';
+      }
+    };
+    box.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
   if (chain === 'tezos') {
     /* XTZ has no memo, so the code does NOT travel in the payment
        and there is nothing to watch for: the member sends the dust
@@ -1604,6 +1642,12 @@ document.getElementById('link-tezos-btn').addEventListener('click', function(){
   var v = document.getElementById('link-tezos').value.trim();
   if (!/^tz1[1-9A-HJ-NP-Za-km-z]{33}$/.test(v)) { st.textContent = 'That Tezos address does not look right. It should start with tz1.'; return; }
   beginLinkProof('tezos', v, st);
+});
+document.getElementById('link-hedera-btn').addEventListener('click', function(){
+  var st = document.getElementById('link-hedera-status');
+  var v = document.getElementById('link-hedera').value.trim();
+  if (!/^0\.0\.\d+$/.test(v)) { st.textContent = 'That Hedera account does not look right. It should look like 0.0.1234567.'; return; }
+  beginLinkProof('hedera', v, st);
 });
 /* Profile picture upload. The picture is shrunk to 512px in this
    browser first, then sent to the checker function, which stores it
