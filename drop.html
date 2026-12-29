@@ -117,7 +117,7 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=574">
+<link rel="stylesheet" href="style.css?v=583">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -182,6 +182,7 @@
       <button class="btn free-btn" type="button" data-free="base">Free on Base</button>
       <button class="btn free-btn" type="button" data-free="tezos" style="display:none">Free on Tezos</button>
       <button class="btn free-btn" type="button" data-free="hedera" style="display:none">Free on Hedera</button>
+      <button class="btn free-btn" type="button" data-free="stargaze" style="display:none">Free on Stargaze</button>
     </div>
     <p class="small" id="free-status">Log in with your Horde profile to claim your free one.</p>
     <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
@@ -375,6 +376,7 @@ function imgFallback(im){
     document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){
       if (btn.getAttribute('data-free') === 'tezos' && !(PRICES && PRICES.xtz)) { btn.style.display = 'none'; return; }
       if (btn.getAttribute('data-free') === 'hedera' && !(PRICES && PRICES.hbar)) { btn.style.display = 'none'; return; }
+      if (btn.getAttribute('data-free') === 'stargaze' && !(PRICES && PRICES.atom)) { btn.style.display = 'none'; return; }
       // Free buttons are NEVER dead before launch: tapping one takes the
       // visitor to the free page, which shows the launch time and the
       // sign-in prompt. No claim can post early, the free page gates the

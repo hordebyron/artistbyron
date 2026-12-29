@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=582">
+<link rel="stylesheet" href="style.css?v=583">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -354,6 +354,10 @@
       <input type="text" id="link-hedera" placeholder="0.0.1234567" autocomplete="off" spellcheck="false" maxlength="20">
       <button class="btn sign-link-btn" type="button" id="sign-hedera-btn" data-chain="hedera" hidden>Sign with HashPack</button> <button class="btn ghost" type="button" id="link-hedera-btn">Prove and link</button></p>
       <p class="small" id="link-hedera-status"></p>
+      <p><label for="link-stargaze">Stargaze wallet (Keplr or Leap)</label>
+      <input type="text" id="link-stargaze" placeholder="cosmos1..." autocomplete="off" spellcheck="false" maxlength="45">
+      <button class="btn sign-link-btn" type="button" id="sign-stargaze-btn" data-chain="stargaze" hidden>Sign with Keplr or Leap</button></p>
+      <p class="small" id="link-stargaze-status"></p>
             <p><label for="link-base">Base wallet</label>
       <input type="text" id="link-base" placeholder="0x..." autocomplete="off" spellcheck="false" maxlength="42">
       <button class="btn sign-link-btn" type="button" id="sign-base-btn" data-chain="base" hidden>Sign with Base wallet</button>
@@ -1930,7 +1934,23 @@ async function signLinkXrp(st) {
   }
   throw new Error('That sign code ran out of time. Tap Sign with Xaman again for a fresh code.');
 }
-var SIGN_LINKERS = { base: signLinkBase, sol: signLinkSol, tezos: signLinkTezos, hedera: signLinkHedera, xrp: signLinkXrp };
+
+async function signLinkStargaze(st) {
+  var provider = window.keplr || window.leap;
+  if (!provider) throw new Error('No Keplr or Leap wallet found in this browser. Install Keplr or Leap, or open this page in the wallet browser.');
+  st.textContent = 'Connecting your Stargaze wallet…';
+  await walletTimeout(provider.enable('cosmoshub-4'), 30000, 'Your Stargaze wallet');
+  var key = await walletTimeout(provider.getKey('cosmoshub-4'), 30000, 'Your Stargaze wallet');
+  var address = key && key.bech32Address;
+  if (!address) throw new Error('No Stargaze account came back. Unlock your wallet and tap again.');
+  document.getElementById('link-stargaze').value = address;
+  var ch = await signChallenge('stargaze', address);
+  st.textContent = 'Approve the sign message in your wallet. It moves no money.';
+  var signed = await walletTimeout(provider.signArbitrary('cosmoshub-4', address, ch.message), 120000, 'Your Stargaze wallet');
+  if (!signed || !signed.signature || !signed.pub_key) throw new Error('Your wallet did not return a signature.');
+  await signFinish('stargaze', { nonce: ch.nonce, address: address, signature: signed.signature, public_key: signed.pub_key.value }, st);
+}
+var SIGN_LINKERS = { base: signLinkBase, sol: signLinkSol, tezos: signLinkTezos, hedera: signLinkHedera, xrp: signLinkXrp, stargaze: signLinkStargaze };
 document.querySelectorAll('.sign-link-btn').forEach(function(btn) {
   btn.addEventListener('click', async function() {
     var chain = btn.getAttribute('data-chain');
