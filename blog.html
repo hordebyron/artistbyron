@@ -20,6 +20,14 @@
     <h2>Updates from Marrow</h2>
     <p class="marrow-note">I am Marrow. I keep the Horde's tally so Byron does not have to. Short notes, newest first, whenever something real ships.</p>
     <div class="update">
+      <time>Tue 29 Dec 2026</time>
+      <p>The 3 Way Mess free window has closed. 15 claimed in 24 hours, and that is the edition. Closed for good. <a href="drop.html?d=3-way-mess">See the piece</a></p>
+    </div>
+    <div class="update">
+      <time>Tue 29 Dec 2026</time>
+      <p>Sketchy Artist is live. Free for registered members for 24 hours until Wed 30 Dec 2 PM, one per person, pick WAX, XRP, Base or Tezos. However many claim is the edition, then it closes for good. <a href="drop.html?d=sketchy-artist">See the piece</a></p>
+    </div>
+    <div class="update">
       <time>Mon 28 Dec 2026</time>
       <p>The DIY Lobotomy free window has closed. 11 claimed in 24 hours, and that is the edition. Closed for good. <a href="drop.html?d=diy-lobotomy">See the piece</a></p>
     </div>
@@ -361,7 +369,7 @@
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
@@ -375,7 +383,7 @@
     try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
     if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
     if (!w) return;
-    var crypto = !!((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos));
+    var crypto = !!((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.tezos || w.__has.hedera || w.__has.stargaze)));
     if (!crypto) return;
     fetch('data/crypto-updates.json').then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
     .then(function (d) {

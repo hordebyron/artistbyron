@@ -9,7 +9,7 @@
 
 
 
-<link rel="stylesheet" href="style.css?v=411">
+<link rel="stylesheet" href="style.css?v=584">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -56,13 +56,13 @@
       <p><label for="reg-xrp">XRPL address, if you have one</label>
       <input type="text" id="reg-xrp" placeholder="r..." autocomplete="off" spellcheck="false">
       <span class="small">Starts with r. Leave it blank if you do not have one yet.</span></p>
-      <p class="small">Free mints and whitelists: we use the wallets on your profile to send you free mints and to build whitelists on every chain. Add every wallet you have. No wallet on a chain, no free mint on that chain.</p>
+      <p class="small">Free mints and whitelists: we use the wallets on your profile to send you free mints and to build whitelists. Add your WAX, XRP and Base wallets here. Tezos, Hedera and Stargaze wallets link on your profile after you join. No wallet on a chain, no free mint on that chain.</p>
       <p><label for="reg-base">Base address, if you have one</label>
       <input type="text" id="reg-base" placeholder="0x..." autocomplete="off" spellcheck="false">
       <span class="small">Starts with 0x. In wallets like Phantom this is the same address as your Ethereum one. Leave it blank if you do not have one yet.</span></p>
-      <p><label for="reg-sol">Solana address, if you have one</label>
+      <p><label for="reg-sol">Solana address, if you have one (free mints not open yet)</label>
       <input type="text" id="reg-sol" placeholder="Your Solana address" autocomplete="off" spellcheck="false">
-      <span class="small">Leave it blank if you do not have one yet.</span></p>
+      <span class="small">Free mints on Solana are not open yet. Leave it blank if you do not have one yet.</span></p>
       </div>
 
       <p><button class="btn" type="submit">Register me</button>
@@ -267,7 +267,7 @@ document.getElementById('reg-clear').addEventListener('click', function(){
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });

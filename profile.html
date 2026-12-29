@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
-<meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=583">
+<meta name="description" content="Your Horde profile. One person, one profile, your wallets across WAX, XRP, Base, Tezos, Hedera and Stargaze tied together, with a profile picture and your links.">
+<link rel="stylesheet" href="style.css?v=584">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -308,12 +308,6 @@
           <input type="text" id="pf-discord" placeholder="Your Discord name" autocomplete="off" maxlength="40"></p>
           <p><label for="pf-x">X handle</label>
           <input type="text" id="pf-x" placeholder="@yourname" autocomplete="off" maxlength="40"></p>
-          <p><label for="pf-base">Base wallet</label>
-          <input type="text" id="pf-base" placeholder="0x..." autocomplete="off" spellcheck="false" maxlength="42">
-          <span class="small">Free mints on Base get sent to this wallet.</span></p>
-          <p><label for="pf-sol">Solana wallet</label>
-          <input type="text" id="pf-sol" placeholder="Your Solana address" autocomplete="off" spellcheck="false" maxlength="44">
-          <span class="small">Free mints on Solana get sent to this wallet.</span></p>
 <p><label for="pf-preferred-currency">How you like to pay</label>
 <select id="pf-preferred-currency">
   <option value="usd">Card, US dollars</option>
@@ -336,7 +330,7 @@
     <p class="small" id="link-wallets-teaser" hidden>Into crypto? <button class="btn ghost" type="button" id="link-wallets-show">Add your wallets here</button></p>
     <div id="link-wallets">
       <h3>Link your wallets</h3>
-      <p class="small">Your WAX, XRP and Tezos wallets are how the site counts your pieces and your level. Link one here, then prove it is yours by signing a message, or with one tiny send. One wallet per chain. If a wallet is already on another profile, it cannot be linked here.</p>
+      <p class="small">Your WAX, XRP, Base, Tezos, Hedera and Stargaze wallets are how the site counts your pieces and your level. Link one here, then prove it is yours by signing a message, or with one tiny send. One wallet per chain. If a wallet is already on another profile, it cannot be linked here.</p>
       <p><label for="link-wax">WAX name</label>
       <input type="text" id="link-wax" placeholder="e.g. ylab4.wam" autocomplete="off" spellcheck="false" maxlength="12">
       <button class="btn ghost" type="button" id="link-wax-btn">Prove and link</button></p>
@@ -363,12 +357,12 @@
       <button class="btn sign-link-btn" type="button" id="sign-base-btn" data-chain="base" hidden>Sign with Base wallet</button>
       <button class="btn ghost" type="button" id="link-base-btn">Prove and link</button></p>
       <p class="small" id="link-base-status"></p>
-      <p><label for="link-sol">Solana wallet</label>
+      <p><label for="link-sol">Solana wallet (free mints not open yet)</label>
       <input type="text" id="link-sol" placeholder="Your Solana address" autocomplete="off" spellcheck="false" maxlength="44">
       <button class="btn sign-link-btn" type="button" id="sign-sol-btn" data-chain="sol" hidden>Sign with Solana wallet</button>
       <button class="btn ghost" type="button" id="link-sol-btn">Prove and link</button></p>
       <p class="small" id="link-sol-status"></p>
-      <p class="small" id="sign-link-note" hidden>Signing is free and moves no money. It only proves the wallet is yours. The tiny-send proof stays below every sign button as a fallback.</p>
+      <p class="small" id="sign-link-note" hidden>Signing is free and moves no money. It only proves the wallet is yours. The tiny-send proof stays as a fallback for the other chains. Stargaze is sign only, no tiny send.</p>
 <p class="small">HashPack tip: turn on Unlimited Auto Association in settings so free Hedera pieces land right away instead of waiting as a pending airdrop.</p>
       <div id="link-box" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px">
         <p style="margin-top:0"><strong>One small proof, then it is linked.</strong></p>
@@ -647,8 +641,8 @@ function fillForm(p){
   document.getElementById('pf-about').value = p.about || '';
   document.getElementById('pf-discord').value = p.discord || '';
   document.getElementById('pf-x').value = p.x || '';
-  document.getElementById('pf-base').value = p.base || '';
-  document.getElementById('pf-sol').value = p.sol || '';
+  document.getElementById('link-base').value = p.base || '';
+  document.getElementById('link-sol').value = p.sol || '';
   document.getElementById('link-wax').value = p.wax || '';
   document.getElementById('link-xrp').value = p.xrp || '';
   document.getElementById('pfp-preview').src = pfpSrc(p.pfp);
@@ -1469,8 +1463,6 @@ document.getElementById('profile-form').addEventListener('submit', async functio
     about: document.getElementById('pf-about').value.trim(),
     discord: document.getElementById('pf-discord').value.trim(),
     x_handle: document.getElementById('pf-x').value.trim(),
-    base: document.getElementById('pf-base').value.trim(),
-    sol: document.getElementById('pf-sol').value.trim(),
     show_pieces: document.getElementById('pf-show-pieces').checked
   };
   if (window.__pendingPfp) fields.pfp = window.__pendingPfp;
@@ -2045,7 +2037,7 @@ document.getElementById('pfp-upload-btn').addEventListener('click', async functi
 });
 /* Unlock options: crypto members unlock with their wallet first,
    email is the second door for people without a wallet. If the
-   profile being viewed has a wallet (WAX, XRP, Base, Solana or Tezos),
+   profile being viewed has a wallet (WAX, XRP, Base, Solana, Tezos, Hedera or Stargaze),
    the wallet button shows first and the email unlock is labelled for
    people without one. If it has no wallet at all, only the email unlock shows.
    No profile loaded yet: offer both, the wallet login finds the
@@ -2057,7 +2049,7 @@ function setupUnlockCard(){
   var p = state.row ? rowToP(state.row) : null;
   var hasWallet;
   if (p) {
-    hasWallet = !!(p.wax || p.xrp || p.base || p.sol || (p.has && (p.has.wax || p.has.xrp || p.has.base || p.has.sol || p.has.tezos)));
+    hasWallet = !!(p.wax || p.xrp || p.base || p.sol || (p.has && (p.has.wax || p.has.xrp || p.has.base || p.has.sol || p.has.tezos || p.has.hedera || p.has.stargaze)));
   } else {
     hasWallet = true;
   }
@@ -2269,7 +2261,7 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
@@ -2284,7 +2276,7 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   var box = document.getElementById('link-wallets');
   var teaser = document.getElementById('link-wallets-teaser');
   if (!box || !teaser) return;
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.has && w.has.tezos) || (w.__has && w.__has.tezos)));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
   var intoCrypto = !!(w && w.crypto === 'yes');
   if (hasWallet || intoCrypto) return;
   box.hidden = true;
