@@ -17,7 +17,7 @@
      script already threw on load (missing #drop-status element), so
      no working behaviour is lost. -->
 <title>Drop - Artist Byron</title>
-<meta id="meta-desc" name="description" content="A Horde drop across WAX, XRP, Base and Solana. One free for registered members, your pick of chain.">
+<meta id="meta-desc" name="description" content="A Horde drop. One free for registered members, your pick of the chains shown on the page.">
 <style>
 .conq-art{display:block;width:100%;max-width:520px;height:auto;border-radius:var(--radius);border:1px solid var(--line);margin:0 auto 14px}
 .conq-sub{font-size:1.05rem;color:var(--muted);margin-top:-8px}
@@ -117,13 +117,13 @@
 .buy-section h2{margin-bottom:4px}
 .buy-section .small{margin-top:0}
 </style>
-<link rel="stylesheet" href="style.css?v=583">
+<link rel="stylesheet" href="style.css?v=585">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
-<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="base-market.html">Base Market</a><a href="solana-market.html">Solana Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <section class="card" id="nodrop-card" hidden>
     <h2>No drop at this link</h2>
@@ -136,8 +136,8 @@
       <p class="conq-sub" id="drop-medium"></p>
       <p class="mint-count" id="conq-count">… of … minted</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="conq-bar-fill" style="width:0%"></div></div>
-      <p class="small" id="conq-breakdown">… on WAX &middot; … on XRP &middot; … on Base &middot; … on Solana</p>
-      <div class="badges"><span class="badge" id="badge-supply">… editions</span><span class="badge">Horde Art Gallery</span><span class="badge" id="badge-chains">WAX, XRP, Base, Solana</span><span class="badge" id="badge-free">One free for members</span><span class="badge">Human-made, no AI</span></div>
+      <p class="small" id="conq-breakdown">… claimed</p>
+      <div class="badges"><span class="badge" id="badge-supply">… editions</span><span class="badge">Horde Art Gallery</span><span class="badge" id="badge-chains">Chains loading</span><span class="badge" id="badge-free">One free for members</span><span class="badge">Human-made, no AI</span></div>
       <p class="small" id="conq-note"><strong>Loading the drop…</strong></p>
       <div class="chain-btns" id="hero-pay-btns">
         <div class="chain-col">
@@ -175,7 +175,7 @@
 
   <section class="card buy-section" id="free-section">
     <h2>Free for registered members</h2>
-    <p class="small" id="free-intro">One free piece per member, and it is your pick of chain: XRP, WAX or Base. Once you pick one, that is your free one, the other chains stay paid. Free is not possible on Solana yet.</p>
+    <p class="small" id="free-intro">One free piece per member, and it is your pick of the chains shown below.</p>
     <div class="chain-btns">
       <button class="btn free-btn" type="button" data-free="xrp">Free on XRP</button>
       <button class="btn free-btn" type="button" data-free="wax">Free on WAX</button>
@@ -202,7 +202,7 @@
 
     <section class="card info-box">
       <h2>One pool, every chain</h2>
-      <p id="pool-text">One shared pool across WAX, XRP, Base and Solana, free claims included. Every claim on any chain counts against the same pool, and when it hits zero the piece closes everywhere at once.</p>
+      <p id="pool-text">One shared pool across the chains shown above, free claims included. Every claim on any chain counts against the same pool, and when it hits zero the piece closes everywhere at once.</p>
     </section>
 
     <section class="card info-box">
@@ -211,7 +211,7 @@
     </section>
   </div>
 </main>
-<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the monthly free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
+<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the daily free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script>
 /* Pinata-first image fallback (same pattern as wax-gallery.html): if the
    Pinata gateway does not answer, try Filebase, then ipfs.io, then the
@@ -258,7 +258,7 @@ function imgFallback(im){
      The bucket files are public, no key needed. */
   var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
   var LIVE_COUNTERS_URL = SB_URL + '/storage/v1/object/public/live/counters/';
-  var lastXrp = 0, lastBase = 0, lastSol = 0, lastTez = 0; /* last good live counts */
+  var lastXrp = 0, lastBase = 0, lastSol = 0, lastTez = 0, lastHedera = 0, lastStargaze = 0; /* last good live counts */
   var waxBusy = {}, dropLive = {};
   var timerDone = false;
 
@@ -399,7 +399,7 @@ function imgFallback(im){
     }
   }
   async function refreshCount(){
-    var wax = 0, xrp = lastXrp, base = lastBase, sol = lastSol, tez = lastTez;
+    var wax = 0, xrp = lastXrp, base = lastBase, sol = lastSol, tez = lastTez, hed = lastHedera, star = lastStargaze;
     try {
       var res = await fetch('https://wax.greymass.com/v1/chain/get_table_rows', {
         method: 'POST',
@@ -422,7 +422,7 @@ function imgFallback(im){
       var j2 = await r2.json();
       if (j2) {
         var legs = j2.minted || j2;
-        xrp = Number(legs.xrp) || 0; base = Number(legs.base) || 0; sol = Number(legs.solana) || 0; tez = Number(legs.tezos) || 0;
+        xrp = Number(legs.xrp) || 0; base = Number(legs.base) || 0; sol = Number(legs.solana) || 0; tez = Number(legs.tezos) || 0; hed = Number(legs.hedera) || 0; star = Number(legs.stargaze) || 0;
         gotLive = true;
       }
     } catch (e2) { /* fall through to the counter file */ }
@@ -433,17 +433,17 @@ function imgFallback(im){
         var j3 = await r3.json();
         if (j3) {
           var legs3 = j3.minted || j3;
-          xrp = Number(legs3.xrp) || 0; base = Number(legs3.base) || 0; sol = Number(legs3.solana) || 0; tez = Number(legs3.tezos) || 0;
+          xrp = Number(legs3.xrp) || 0; base = Number(legs3.base) || 0; sol = Number(legs3.solana) || 0; tez = Number(legs3.tezos) || 0; hed = Number(legs3.hedera) || 0; star = Number(legs3.stargaze) || 0;
           gotLive = true;
         }
       } catch (e3) { /* the live count is not there yet, keep the last counts */ }
     }
-    if (gotLive) { lastXrp = xrp; lastBase = base; lastSol = sol; lastTez = tez; }
-    totalMinted = wax + xrp + base + sol + tez;
+    if (gotLive) { lastXrp = xrp; lastBase = base; lastSol = sol; lastTez = tez; lastHedera = hed; lastStargaze = star; }
+    totalMinted = wax + xrp + base + sol + tez + hed + star;
     if (!(drop && drop.uncapped) && totalMinted > MAX_SUPPLY) totalMinted = MAX_SUPPLY;
     if (countEl) countEl.textContent = (drop && drop.uncapped) ? totalMinted + ' claimed' : totalMinted + ' of ' + MAX_SUPPLY + ' minted';
     if (barFill) barFill.style.width = (drop && drop.uncapped) ? '100%' : (totalMinted / MAX_SUPPLY * 100) + '%';
-    if (breakdownEl) breakdownEl.textContent = wax + ' on WAX \u00b7 ' + xrp + ' on XRP \u00b7 ' + base + ' on Base \u00b7 ' + sol + ' on Solana' + ((PRICES && PRICES.xtz) ? ' \u00b7 ' + tez + ' on Tezos' : '');
+    if (breakdownEl) { var bp = []; if (PRICES && PRICES.wax) bp.push(wax + ' on WAX'); if (PRICES && PRICES.xrp) bp.push(xrp + ' on XRP'); if (PRICES && PRICES.eth) bp.push(base + ' on Base'); if (PRICES && PRICES.xtz) bp.push(tez + ' on Tezos'); if (PRICES && PRICES.hbar) bp.push(hed + ' on Hedera'); if (PRICES && PRICES.atom) bp.push(star + ' on Stargaze'); breakdownEl.textContent = bp.join(' \u00b7 '); }
     renderButtons();
   }
 
@@ -620,13 +620,14 @@ function imgFallback(im){
   function setText(id, text){ var el = document.getElementById(id); if (el) el.textContent = text; }
   function fillPage(){
     document.title = drop.title + ' - Artist Byron';
-    var chainsTxt = (PRICES && PRICES.xtz) ? 'WAX, XRP, Base, Solana and Tezos' : 'WAX, XRP, Base and Solana';
+    var chainNames = []; if (PRICES && PRICES.wax) chainNames.push('WAX'); if (PRICES && PRICES.xrp) chainNames.push('XRP'); if (PRICES && PRICES.eth) chainNames.push('Base'); if (PRICES && PRICES.xtz) chainNames.push('Tezos'); if (PRICES && PRICES.hbar) chainNames.push('Hedera'); if (PRICES && PRICES.atom) chainNames.push('Stargaze');
+    var chainsTxt = chainNames.join(', ');
     var meta = document.getElementById('meta-desc');
     if (meta) meta.setAttribute('content', drop.title + ', ' + drop.medium + '. ' + MAX_SUPPLY + ' editions across ' + chainsTxt + '. One free for registered members, your pick of chain.');
     var badgeChains = document.getElementById('badge-chains');
     if (badgeChains) badgeChains.textContent = chainsTxt;
     var freeIntro = document.getElementById('free-intro');
-    if (freeIntro && PRICES && PRICES.xtz) freeIntro.textContent = 'One free piece per member, and it is your pick of chain: XRP, WAX, Base or Tezos. Once you pick one, that is your free one, the other chains stay paid. Free is not possible on Solana yet.';
+    if (freeIntro) freeIntro.textContent = 'One free piece per member, and it is your pick of chain: ' + chainsTxt + '. Once you pick one, that is your free one.';
     setText('drop-title', drop.title);
     setText('drop-medium', drop.medium);
     setText('badge-supply', drop.uncapped ? 'Free for 24 hours' : MAX_SUPPLY + ' editions');
@@ -651,7 +652,7 @@ function imgFallback(im){
     }
     if (link) link.href = 'https://gateway.pinata.cloud/ipfs/' + drop.art_cid;
     if (meta && drop.uncapped) meta.setAttribute('content', drop.title + ', ' + drop.medium + '. Free for members for 24 hours, however many claim is the edition size.');
-    if (freeIntro && drop.paid_off) freeIntro.textContent = 'One free piece per member, and it is your pick of chain: XRP, WAX, Base or Tezos. Free for 24 hours, then it closes for good.';
+    if (freeIntro && drop.paid_off) freeIntro.textContent = 'One free piece per member, and it is your pick of chain: ' + chainsTxt + '. Free for 24 hours, then it closes for good.';
     if (countEl) countEl.textContent = drop.uncapped ? totalMinted + ' claimed' : totalMinted + ' of ' + MAX_SUPPLY + ' minted';
   }
   function showNoDrop(){
@@ -665,7 +666,7 @@ function imgFallback(im){
   }
   HordeLiveDrops.fetchLiveJson('drops.json').then(function(cfg){
     var drops = (cfg && cfg.drops) || [];
-    for (var i = 0; i < drops.length; i++) if (drops[i].slug === slug) drop = drops[i];
+    for (var i = 0; i < drops.length; i++) if (drops[i].slug === slug && !drops[i].test) drop = drops[i];
     if (!drop) { showNoDrop(); return; }
     /* Current price rule: status free or paid -> prices; doubled -> prices_doubled. */
     PRICES = drop.status === 'doubled' ? drop.prices_doubled : drop.prices;

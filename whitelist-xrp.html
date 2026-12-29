@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free XRP NFT Whitelist</title>
+<meta name="description" content="Sign up for the free XRP NFT whitelist. Pick a name, add your XRPL address, and we will know you. No seed, ever.">
+
+
+
+
+<link rel="stylesheet" href="style.css?v=585">
+<link rel="icon" type="image/png" href="art/horde-h-black.png">
+<link rel="shortcut icon" href="art/horde-h-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><a href="gallery.html">Gallery</a><a href="shop.html">SHOP</a><a class="nav-cta" href="https://discord.gg/rA3UMEkpqc">Horde's Discord</a><a href="crypto.html">Blockchain</a></nav></div></header>
+<main class="wrap">
+<main class="wrap">
+  <h1>Free XRP NFT whitelist</h1>
+  <p>Want in on the next free XRP NFT? Put your name and your XRPL address here, and you are on the whitelist list. One name, one XRPL address. No password, no seed, ever.</p>
+  <p class="small">Wallet addresses are public on the chain already, anyone can see them. Your name here is your choice, use a nickname if you like. We never ask for a seed, a private key, or a wallet password.</p>
+
+  <section class="card" id="register-card">
+    <h2>Register</h2>
+    <form id="register-form">
+      <p><label for="reg-name">What should we call you?</label>
+      <input type="text" id="reg-name" placeholder="e.g. Tony" autocomplete="off" maxlength="40" required></p>
+            <p><label for="reg-xrp">XRPL address</label>
+      <input type="text" id="reg-xrp" placeholder="r..." autocomplete="off" spellcheck="false">
+      <span class="small">Starts with r. Required, this is how we whitelist you.</span></p>
+            <p><label for="reg-discord">Discord name, if you are in the Horde server</label>
+      <input type="text" id="reg-discord" placeholder="Your Discord name" autocomplete="off" maxlength="40"></p>
+      <p><button class="btn" type="submit">Register me</button>
+      <button class="btn ghost" type="button" id="reg-clear">Start over</button></p>
+    </form>
+        <p class="small">Your XRPL address is public on the chain already, anyone can see it. We never ask for a seed, a private key, or a wallet password.</p>
+    <div id="register-result" class="result" aria-live="polite" hidden></div>
+  </section>
+
+  <section class="card" id="horde-card" hidden>
+    <h2>Your Horde card</h2>
+    <div id="horde-card-body"></div>
+    <p><a class="btn" href="wallet.html">See my Horde Wallet</a></p>
+  </section>
+
+  <section class="card">
+    <h2>How to join the shared list</h2>
+    <p>Right now this page saves your signup on this device. To join the shared whitelist, copy the text below after you sign up and paste it in Discord to Marrow, or in a Ko-fi message to Byron. Marrow writes names down, and Byron adds them to the shared whitelist.</p>
+    <p class="small">Next piece, when Byron says go: a small shared database, so signup follows you to any device, no copy and paste needed. That is the only part this page cannot do on its own, because GitHub Pages has no database.</p>
+    <p><label for="reg-share">Your registration, copy and paste</label>
+    <textarea id="reg-share" rows="4" readonly style="width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0f0f14;color:var(--ink);font-size:1rem" placeholder="Register first, then your text to share will show here."></textarea></p>
+    <p><button class="btn" type="button" id="reg-copy">Copy my registration</button></p>
+    <p class="small" id="reg-copy-status"></p>
+  </section>
+
+  <section class="card">
+    <h2>What happens next</h2>
+    <ul class="tight">
+      <li>Come back here, or to My Horde Wallet, and the page greets you by name and shows what you hold.</li>
+      <li>Your rank comes from what you hold. Points and ranks stay quiet until after Monday 16 Nov, then they show on your Horde card.</li>
+      <li>If you only have one wallet, register that one. You can add the other one later, same name, same page.</li>
+    </ul>
+  </section>
+</main>
+<p class="small">ArtistByron · The Horde · Register, no seed, ever. Saved on this device for now, shared list via Marrow in Discord.</p>
+</main>
+<footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><a href="gallery.html">Gallery</a> &middot; <a href="crypto.html">Blockchain</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="game.html">Play the Game</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p></div></footer>
+<script>
+/* Register page. v1 saves on this device only (localStorage, key horde_registration),
+   and gives a copy and paste text for Discord / Ko-fi so Marrow and Byron can add
+   the person to the shared list. No seed, no keys, no password, ever. */
+var KEY = 'horde_xrp_whitelist';
+var form = document.getElementById('register-form');
+var resultEl = document.getElementById('register-result');
+var cardEl = document.getElementById('horde-card');
+var cardBody = document.getElementById('horde-card-body');
+var shareEl = document.getElementById('reg-share');
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function validWax(v){ return !v || /^[a-z1-5.]{1,12}$/.test(v); }
+function validXrp(v){ return !v || /^r[0-9a-zA-Z]{24,34}$/.test(v); }
+function shareText(r){
+  var parts = ['Hey Marrow, whitelist me for the free XRP NFT.', 'Name: ' + r.name];
+  
+  if (r.xrp) parts.push('XRPL: ' + r.xrp);
+  if (r.discord) parts.push('Discord: ' + r.discord);
+  return parts.join('\n');
+}
+function showReg(r){
+  resultEl.hidden = false;
+  resultEl.innerHTML = '<p><strong>Registered. Hey ' + esc(r.name) + ', welcome to the Horde.</strong></p>'
+    + '<p class="small">Saved on this device. Come back here and we will know you.</p>';
+  cardEl.hidden = false;
+  cardBody.innerHTML = '<p><strong>Hey ' + esc(r.name) + ', welcome to the Horde.</strong></p>'
+    + (r.xrp ? '<p>XRPL: <strong>' + esc(r.xrp) + '</strong></p>' : '<p>XRPL: not added yet.</p>')
+    + (r.discord ? '<p>Discord: ' + esc(r.discord) + '</p>' : '')
+    + '<p class="small">Your rank shows here after Monday, once points go live.</p>';
+  shareEl.value = shareText(r);
+}
+function loadReg(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) { return null; }
+}
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  var r = {
+    name: document.getElementById('reg-name').value.trim(),
+    xrp: document.getElementById('reg-xrp').value.trim(),
+    discord: document.getElementById('reg-discord').value.trim(),
+    registered: new Date().toISOString().slice(0,10)
+  };
+  if (!r.name) { resultEl.hidden = false; resultEl.innerHTML = '<p>Pick a name first, that is the only required bit.</p>'; return; }
+  
+  if (!validXrp(r.xrp)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That XRPL address does not look right. It should start with r.</p>'; return; }
+  if (!r.xrp) { resultEl.hidden = false; resultEl.innerHTML = '<p>Add your XRPL address, it should start with r.</p>'; return; }
+  try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (err) {}
+  showReg(r);
+});
+document.getElementById('reg-clear').addEventListener('click', function(){
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  form.reset(); shareEl.value = ''; cardEl.hidden = true;
+  resultEl.hidden = false; resultEl.innerHTML = '<p>Started over. Your saved registration on this device is cleared.</p>';
+});
+document.getElementById('reg-copy').addEventListener('click', async function(){
+  if (!shareEl.value) { document.getElementById('reg-copy-status').textContent = 'Register first, then copy.'; return; }
+  try { await navigator.clipboard.writeText(shareEl.value); document.getElementById('reg-copy-status').textContent = 'Copied. Paste it in Discord to Marrow, or in a Ko-fi message to Byron.'; }
+  catch (err) { shareEl.select(); document.getElementById('reg-copy-status').textContent = 'Copy did not work in this browser, select the text above and copy it by hand.'; }
+});
+/* If they registered before, greet them and fill the form in. */
+(function(){
+  var r = loadReg();
+  if (!r) return;
+  document.getElementById('reg-name').value = r.name || '';
+  document.getElementById('reg-xrp').value = r.xrp || '';
+  document.getElementById('reg-discord').value = r.discord || '';
+  showReg(r);
+})();
+</script>
+
+</body>
+</html>
