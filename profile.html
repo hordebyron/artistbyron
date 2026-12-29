@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Horde Profile</title>
 <meta name="description" content="Your Horde profile. One person, one profile, WAX and XRPL wallets tied together, with a profile picture and your links.">
-<link rel="stylesheet" href="style.css?v=576">
+<link rel="stylesheet" href="style.css?v=581">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -373,8 +373,8 @@
         <p id="link-qr-row" hidden style="margin:8px 0"><span id="link-qr-img"></span><br>
         <span class="small" id="link-qr-caption"></span></p>
         <p class="small" id="link-status" aria-live="polite"></p>
-        <p id="link-ophash-row" hidden><label for="link-ophash">Operation hash from your Tezos wallet</label><br>
-        <input type="text" id="link-ophash" placeholder="o..." autocomplete="off" spellcheck="false" maxlength="51" style="width:100%;max-width:520px;">
+        <p id="link-ophash-row" hidden><label for="link-ophash" id="link-ophash-label">Operation hash from your Tezos wallet</label><br>
+        <input type="text" id="link-ophash" placeholder="o..." autocomplete="off" spellcheck="false" maxlength="100" style="width:100%;max-width:520px;">
         <button class="btn ghost" type="button" id="link-ophash-btn">Check the payment</button></p>
       </div>
     </div>
@@ -1582,6 +1582,9 @@ async function beginLinkProof(chain, address, st){
     lst.textContent = 'Send the dust payment first, then paste its transaction id.';
     var ophRowH = document.getElementById('link-ophash-row');
     if (ophRowH) ophRowH.hidden = false;
+    var ophLabH = document.getElementById('link-ophash-label');
+    if (ophLabH) ophLabH.textContent = 'Transaction id from your HashPack wallet';
+    document.getElementById('link-ophash').placeholder = '0.0.12345-1234567890-123456789';
     var ophBtnH = document.getElementById('link-ophash-btn');
     if (ophBtnH) ophBtnH.onclick = async function(){
       var txid = (document.getElementById('link-ophash').value || '').trim();
@@ -1618,6 +1621,9 @@ async function beginLinkProof(chain, address, st){
     lst.textContent = 'Send the dust payment first, then paste its transaction hash.';
     var ophRowB = document.getElementById('link-ophash-row');
     if (ophRowB) ophRowB.hidden = false;
+    var ophLabB = document.getElementById('link-ophash-label');
+    if (ophLabB) ophLabB.textContent = chain === 'base' ? 'Transaction hash from your Base wallet' : 'Transaction signature from your Solana wallet';
+    document.getElementById('link-ophash').placeholder = chain === 'base' ? '0x...' : 'signature';
     var ophBtnB = document.getElementById('link-ophash-btn');
     if (ophBtnB) ophBtnB.onclick = async function(){
       var txh = (document.getElementById('link-ophash').value || '').trim();
@@ -1655,6 +1661,9 @@ async function beginLinkProof(chain, address, st){
     lst.textContent = 'Send the dust payment first, then paste its operation hash.';
     var ophRow = document.getElementById('link-ophash-row');
     if (ophRow) ophRow.hidden = false;
+    var ophLab = document.getElementById('link-ophash-label');
+    if (ophLab) ophLab.textContent = 'Operation hash from your Tezos wallet';
+    document.getElementById('link-ophash').placeholder = 'o...';
     var ophBtn = document.getElementById('link-ophash-btn');
     if (ophBtn) ophBtn.onclick = async function(){
       var oph = (document.getElementById('link-ophash').value || '').trim();
