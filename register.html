@@ -212,9 +212,22 @@ function loadReg(){
     return JSON.parse(raw);
   } catch (e) { return null; }
 }
+/* Crypto pay options only when into crypto (Byron, 30 Dec 2026):
+   No shows card/PayPal only, and a crypto pick resets to card. */
+var CRYPTO_PAY = ['xrp', 'wax', 'eth', 'atom'];
+function syncPayOptions(){
+  var intoCrypto = document.getElementById('reg-holder').value === 'yes';
+  var pay = document.getElementById('reg-pay');
+  Array.prototype.forEach.call(pay.options, function(o){
+    if (CRYPTO_PAY.indexOf(o.value) !== -1) { o.hidden = !intoCrypto; o.disabled = !intoCrypto; }
+  });
+  if (!intoCrypto && CRYPTO_PAY.indexOf(pay.value) !== -1) pay.value = 'usd';
+}
 document.getElementById('reg-holder').addEventListener('change', function(){
   document.getElementById('reg-wallets').hidden = this.value !== 'yes';
+  syncPayOptions();
 });
+syncPayOptions();
 form.addEventListener('submit', function(e){
   e.preventDefault();
   var r = {
@@ -226,7 +239,7 @@ form.addEventListener('submit', function(e){
     email: document.getElementById('reg-email').value.trim().toLowerCase(),
     discord: document.getElementById('reg-discord').value.trim(),
     crypto: document.getElementById('reg-holder').value,
-    preferred_currency: document.getElementById('reg-pay').value,
+    preferred_currency: (document.getElementById('reg-holder').value === 'yes' || CRYPTO_PAY.indexOf(document.getElementById('reg-pay').value) === -1) ? document.getElementById('reg-pay').value : 'usd',
     registered: new Date().toISOString().slice(0,10)
   };
   if (!r.name) { resultEl.hidden = false; resultEl.innerHTML = '<p>Pick a name first, that is the only required bit.</p>'; return; }
@@ -241,7 +254,7 @@ form.addEventListener('submit', function(e){
 });
 document.getElementById('reg-clear').addEventListener('click', function(){
   try { localStorage.removeItem(KEY); } catch (e) {}
-  form.reset(); document.getElementById('reg-wallets').hidden = true; cardEl.hidden = true;
+  form.reset(); document.getElementById('reg-wallets').hidden = true; syncPayOptions(); cardEl.hidden = true;
   resultEl.hidden = false; resultEl.innerHTML = '<p>Started over. Your saved registration on this device is cleared.</p>';
 });
 /* If they registered before, greet them and fill the form in. */
@@ -256,6 +269,7 @@ document.getElementById('reg-clear').addEventListener('click', function(){
   document.getElementById('reg-sol').value = r.sol || '';
   document.getElementById('reg-discord').value = r.discord || '';
   if (r.preferred_currency) document.getElementById('reg-pay').value = r.preferred_currency;
+  syncPayOptions();
   showReg(r);
 })();
 /* QR claim door (30 Dec 2026): proven wallet arrives prefilled.
@@ -270,6 +284,7 @@ document.getElementById('reg-clear').addEventListener('click', function(){
   var field = { wax: 'reg-wax', xrp: 'reg-xrp', base: 'reg-base', sol: 'reg-sol' }[chain];
   document.getElementById('reg-holder').value = 'yes';
   document.getElementById('reg-wallets').hidden = false;
+  syncPayOptions();
   if (field) document.getElementById(field).value = wallet;
   var note = document.createElement('p');
   note.className = 'small';
