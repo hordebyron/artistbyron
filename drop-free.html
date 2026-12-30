@@ -176,7 +176,7 @@ function imgFallback(im){
       hedera: !!(drop.prices && drop.prices.hbar),
       stargaze: !!(drop.prices && drop.prices.atom)
     };
-    return loadScript('wallet-login.js?v=600')
+    return loadScript('wallet-login.js?v=601')
       .then(function(){ return loadScript('wallet-login-qr.js?v=2'); })
       .then(function(){ return loadScript('free-claim.js?v=16'); });
   }).catch(function(){

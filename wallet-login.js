@@ -158,7 +158,7 @@
   function xrpTagForNonce(nonce) {
     var h = 2166136261, str = String(nonce || '').toUpperCase();
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return (h >>> 0) || 1;
+    return 1 + ((h >>> 0) % 999999999); /* Xaman shows NaN for big uint32 tags: keep 1..999999999 */
   }
   /* SHA-256, sync, for Base58Check checksums (crypto.subtle is
      async and the QR renders in one pass). Verified in
