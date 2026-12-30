@@ -19,7 +19,7 @@ stargaze:async function(st){var p=window.keplr||window.leap;if(!p)throw new Erro
 document.querySelectorAll('.sign-login-btn').forEach(function(btn){
  btn.addEventListener('click',async function(){var chain=btn.getAttribute('data-chain');var st=document.getElementById('sign-login-status');btn.disabled=true;
   try{var sess=await signers[chain](st);if(window.HordeWalletLogin)window.HordeWalletLogin.saveSession(sess);else localStorage.setItem('horde_session',JSON.stringify({token:sess.token,profile_no:sess.profile_no,name:sess.name||'',wallet:sess.wallet||''}));
-   st.textContent='Signed in. Welcome back, '+(sess.name||'')+'.';setTimeout(function(){location.href='profile.html';},800);}
+   st.textContent='Signed in. Welcome back, '+(sess.name||'')+'.';if(window.__hordeSignLoginDone){await window.__hordeSignLoginDone(sess);}else{setTimeout(function(){location.href='profile.html';},800);}}
   catch(e){st.textContent=(e&&e.message)||'Sign in did not go through.';}btn.disabled=false;});
 });
 call({action:'sign-login-capable'}).then(function(j){if(!j||!j.sign_login)return;document.querySelectorAll('.sign-login-btn').forEach(function(b){if((j.chains||[]).includes(b.getAttribute('data-chain')))b.hidden=false;});var n=document.getElementById('sign-login-note');if(n)n.hidden=false;}).catch(function(){});

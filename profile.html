@@ -125,7 +125,7 @@
 <main class="wrap">
   <div id="profile-intro">
   <h1>My Horde profile</h1>
-  <p>One person, one profile, one Horde number. Your profile lives on the shared Horde list, and that list is the only copy. You log in with your email.</p>
+  <p>One person, one profile, one Horde number. Your profile lives on the shared Horde list, and that list is the only copy. You log in with your email or a linked wallet.</p>
   <p class="small">No password, no seed, ever. Wallet addresses are public on the chain already.</p>
   </div>
 
@@ -133,12 +133,23 @@
     <h2>Unlock your profile on this device</h2>
     <p>Prove it is you once and this browser stays unlocked for 30 days. Each browser needs its own unlock, once. After that, saving just writes to the shared list. No code for every little edit, ever again.</p>
     <p class="small">New here? <a href="register.html">Register free</a> first, then unlock here.</p>
-    <p id="unlock-wallet-row" hidden><button class="btn" type="button" id="unlock-wallet-btn">Unlock with your WAX wallet</button></p>
-    <p class="small" id="unlock-wallet-status" hidden></p>
+    <p class="small" id="unlock-wallet-note">Unlock with a wallet already on your profile. Pick yours:</p>
+    <div id="unlock-wallet-options">
+      <p id="unlock-xrp-row"><label for="unlock-xrp-addr">Your XRP address</label><br><input id="unlock-xrp-addr" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="r…" style="width:min(320px,100%)"> <button class="btn" type="button" id="unlock-xrp-btn">Unlock with XRP wallet</button><br><span class="small">Shows a QR code for Xaman: scan, check the memo, approve the 1 drop proof.</span></p>
+      <p id="unlock-wallet-row"><button class="btn" type="button" id="unlock-wallet-btn">Unlock with your WAX wallet</button></p>
+      <p id="sign-login-note" hidden>Or unlock by signing a message with a linked wallet. Free, moves no money:</p>
+      <p id="unlock-sign-row"><button class="btn sign-login-btn" type="button" data-chain="stargaze" hidden>Unlock with Keplr or Leap</button>
+      <button class="btn sign-login-btn" type="button" data-chain="hedera" hidden>Unlock with HashPack</button>
+      <button class="btn sign-login-btn" type="button" data-chain="base" hidden>Unlock with Base wallet</button>
+      <button class="btn sign-login-btn" type="button" data-chain="sol" hidden>Unlock with Solana wallet</button>
+      <button class="btn sign-login-btn" type="button" data-chain="tezos" hidden>Unlock with Tezos wallet</button></p>
+    </div>
+    <p class="small" id="unlock-wallet-status" aria-live="polite" style="white-space:pre-line;word-break:break-all"></p>
+    <p class="small" id="sign-login-status" aria-live="polite"></p>
     <p id="unlock-email-row"><label for="unlock-email-addr">Unlock with your email</label><br><input id="unlock-email-addr" type="email" autocomplete="email" placeholder="you@example.com" style="width:min(320px,100%)"> <button class="btn" type="button" id="unlock-email-send">Email me a code</button></p>
     <p id="unlock-email-code-row" hidden><label for="unlock-email-code">Code from your inbox</label><br><input id="unlock-email-code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="6" style="width:120px"> <button class="btn" type="button" id="unlock-email-go">Unlock</button></p>
     <p class="small" id="unlock-email-status"></p>
-    <p class="small">Use the email you registered this profile with. A different email unlocks a different profile, or none at all. Registered with no email? Use your wallet on the <a href="login.html">login page</a> instead.</p>
+    <p class="small">Use the email you registered this profile with. A different email unlocks a different profile, or none at all. Registered with no email? Use a wallet above instead. Email unlock only works for a profile registered with that email.</p>
   </section>
 
   <p class="small" id="view-note" hidden></p>
@@ -384,6 +395,7 @@
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the daily free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script src="horde-books.js?v=467"></script>
 <script src="wallet-login.js?v=592"></script>
+<script src="wallet-sign-login.js?v=593"></script>
 <script>
 /* Horde profile, clean build (live 21 Nov 2026, replaced the old page).
    The model, decided 21 Nov 2026 after the old page's save saga, and
@@ -2051,33 +2063,41 @@ document.getElementById('pfp-upload-btn').addEventListener('click', async functi
    No profile loaded yet: offer both, the wallet login finds the
    profile from the wallet. */
 function setupUnlockCard(){
-  var walletRow = document.getElementById('unlock-wallet-row');
-  var walletStatus = document.getElementById('unlock-wallet-status');
   var emailRow = document.getElementById('unlock-email-row');
   var p = state.row ? rowToP(state.row) : null;
-  var hasWallet;
-  if (p) {
-    hasWallet = !!(p.wax || p.xrp || p.base || p.sol || (p.has && (p.has.wax || p.has.xrp || p.has.base || p.has.sol || p.has.tezos || p.has.hedera || p.has.stargaze)));
-  } else {
-    hasWallet = true;
+  /* What this device already knows (registration / saved profile),
+     so a member like Alexandra (XRP, no email, 30 Dec 2026) is
+     offered her own door first instead of a WAX button and an
+     email box that can never match her profile. */
+  var dev = null;
+  try { dev = JSON.parse(localStorage.getItem('horde_profile') || 'null') || JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {}
+  var chains = {};
+  ['wax','xrp','base','sol','tezos','hedera','stargaze'].forEach(function(c){
+    chains[c] = !!((p && (p[c] || (p.has && p.has[c]))) || (dev && (dev[c] || (dev.has && dev.has[c]) || (dev.__has && dev.__has[c]))));
+  });
+  var hasWallet = Object.keys(chains).some(function(c){ return chains[c]; });
+  /* Prefill the XRP box from this device only, never from a viewed
+     public profile. */
+  var xrpBox = document.getElementById('unlock-xrp-addr');
+  if (xrpBox && !xrpBox.value && dev && dev.xrp && /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(String(dev.xrp).trim())) xrpBox.value = String(dev.xrp).trim();
+  /* Order the doors: chains on this profile/device first, the rest
+     still there as a choice (the wallet itself finds the profile). */
+  var opts = document.getElementById('unlock-wallet-options');
+  if (opts) {
+    var order = [['unlock-xrp-row','xrp'],['unlock-wallet-row','wax'],['unlock-sign-row',null]];
+    order.sort(function(a,b){ return (chains[b[1]]?1:0) - (chains[a[1]]?1:0); });
+    order.forEach(function(o){ var el=document.getElementById(o[0]); if(el) opts.appendChild(el); });
+    var note = document.getElementById('sign-login-note');
+    if (note) opts.insertBefore(note, document.getElementById('unlock-sign-row'));
   }
-  /* The unlock button here is WAX only. Showing it to an XRP-only
-     member (Alexandra #60, 30 Dec 2026) sends them into a wallet
-     they do not have; point them at the login page instead, where
-     every chain's sign-in lives. */
-  var hasWax = !!(p && (p.wax || (p.has && p.has.wax)));
-  if (walletRow) walletRow.hidden = !(hasWallet && (hasWax || !p));
-  if (walletStatus) {
-    if (hasWallet && p && !hasWax) {
-      walletStatus.hidden = false;
-      walletStatus.innerHTML = 'This profile has a wallet but no WAX. <a href="login.html">Sign in with your wallet on the login page</a>, then come back here.';
-    } else {
-      walletStatus.hidden = !hasWallet;
-      if (!walletStatus.textContent) walletStatus.textContent = '';
-    }
+  var walletNote = document.getElementById('unlock-wallet-note');
+  if (walletNote) {
+    walletNote.textContent = hasWallet
+      ? 'Unlock with a wallet already on your profile. Yours is listed first:'
+      : 'Unlock with a wallet already on your profile. Pick yours:';
   }
   var label = emailRow ? emailRow.querySelector('label') : null;
-  if (label) label.textContent = hasWallet ? 'No wallet? Unlock with your email' : 'Unlock with your email';
+  if (label) label.textContent = hasWallet ? 'No wallet handy? Unlock with your email' : 'Unlock with your email';
 }
 
 /* Email unlock: same code flow as the login page, mints the 30 day
@@ -2136,28 +2156,52 @@ document.getElementById('unlock-email-go').addEventListener('click', async funct
   if (vc) vc.scrollIntoView({ behavior: 'smooth' });
 });
 
-/* Wallet unlock: one tap with the WAX wallet on this profile, same
-   dust proof as the login page. Mints the 30 day session in place
-   and unlocks the profile on this device, no email, no reload. */
-document.getElementById('unlock-wallet-btn').addEventListener('click', async function(){
-  var st = document.getElementById('unlock-wallet-status');
-  var WL = window.HordeWalletLogin;
-  if (!WL) { st.textContent = 'Wallet sign in could not load just now. Try again in a bit.'; return; }
-  st.textContent = 'Opening your wallet…';
-  var sess;
-  try { sess = await WL.loginWax(function(t){ st.textContent = t; }); }
-  catch (e) { st.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again.'; return; }
+/* Wallet unlock: WAX one tap, XRP 1-drop dust with Xaman QR, or a
+   signed message on the sign chains. All mint the same 30 day
+   session in place, no email, no reload, no trip to the login page. */
+async function finishWalletUnlock(sess, st){
   state.session = { token: sess.token, profile_no: sess.profile_no, name: sess.name || '' };
   storeSession(state.session);
-  WL.saveSession(sess);
+  if (window.HordeWalletLogin) window.HordeWalletLogin.saveSession(sess);
   st.textContent = 'Unlocked. Welcome back, ' + (sess.name || '') + '.';
   var row = await sbByNo(sess.profile_no);
   if (row) {
     try { localStorage.setItem('horde_registration', JSON.stringify({ name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '' })); } catch (e) {}
     await renderProfile(row);
   }
-  var vc2 = document.getElementById('profile-view-card');
-  if (vc2) vc2.scrollIntoView({ behavior: 'smooth' });
+  var vc = document.getElementById('profile-view-card');
+  if (vc) vc.scrollIntoView({ behavior: 'smooth' });
+}
+window.__hordeSignLoginDone = function(sess){
+  var st = document.getElementById('sign-login-status');
+  return finishWalletUnlock(sess, st);
+};
+document.getElementById('unlock-wallet-btn').addEventListener('click', async function(){
+  var st = document.getElementById('unlock-wallet-status');
+  var btn = this;
+  var WL = window.HordeWalletLogin;
+  if (!WL) { st.textContent = 'Wallet sign in could not load just now. Try again in a bit.'; return; }
+  btn.disabled = true;
+  st.textContent = 'Opening your wallet…';
+  try {
+    var sess = await WL.loginWax(function(t){ st.textContent = t; });
+    await finishWalletUnlock(sess, st);
+  } catch (e) { st.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again.'; }
+  btn.disabled = false;
+});
+document.getElementById('unlock-xrp-btn').addEventListener('click', async function(){
+  var st = document.getElementById('unlock-wallet-status');
+  var btn = this;
+  var WL = window.HordeWalletLogin;
+  var addr = document.getElementById('unlock-xrp-addr').value.trim();
+  if (!WL) { st.textContent = 'Wallet sign in could not load just now. Try again in a bit.'; return; }
+  if (!/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(addr)) { st.textContent = 'Type your XRP address first. It starts with r.'; return; }
+  btn.disabled = true;
+  try {
+    var sess = await WL.loginXrp(addr, function(t){ st.textContent = t; });
+    await finishWalletUnlock(sess, st);
+  } catch (e) { st.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again.'; }
+  btn.disabled = false;
 });
 
 /* Start: the saved copy first, then the server (5 Dec 2026 speed
