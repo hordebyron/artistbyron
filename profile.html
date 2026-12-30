@@ -394,7 +394,7 @@
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the daily free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script src="horde-books.js?v=467"></script>
-<script src="wallet-login.js?v=592"></script>
+<script src="wallet-login.js?v=594"></script>
 <script src="wallet-sign-login.js?v=593"></script>
 <script>
 /* Horde profile, clean build (live 21 Nov 2026, replaced the old page).
@@ -1541,7 +1541,7 @@ function showProofQr(chain, ch){
     caption = 'Scan with HashPack to fill in the address, then enter up to 0.01 HBAR and the code above as the memo.';
   } else if (chain === 'xrp' && ch.send_to) {
     payload = window.HordeWalletLogin ? window.HordeWalletLogin.xrpDustUri(ch.send_to, ch.nonce) : ch.send_to;
-    caption = 'Scan with Xaman, or tap Open in Xaman below. Amount, address and memo are filled in. Check the memo shows before you approve; if it does not, add the code above as the memo by hand.';
+    caption = 'Scan with Xaman, or tap Open in Xaman below. Amount and address are filled in. Xaman does not fill the memo: add the code above as the memo before you approve, or the proof will not count.';
   } else if (chain === 'tezos' && ch.send_to) {
     payload = 'tezos:' + ch.send_to + '?amount=0.01';
     caption = 'Scan with your Tezos wallet to fill in the address and amount.';

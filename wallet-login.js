@@ -173,7 +173,7 @@
     var uri = xrpDustUri(sendTo, nonce);
     el.innerHTML = '';
     var cap = document.createElement('p');
-    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Amount, address and memo are filled in. Check the memo shows before you approve; if it does not, add the code above as the memo by hand.';
+    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Amount and address are filled in. Xaman does not fill the memo: add the code above as the memo before you approve, or the proof will not count.';
     cap.style.cssText = 'margin:8px 0;font-size:0.9rem;';
     el.appendChild(cap);
     var linkP = document.createElement('p');
