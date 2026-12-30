@@ -8,17 +8,45 @@
 <link rel="stylesheet" href="style.css?v=588">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
-.door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
-.door-row:last-child{border-bottom:none}
-.door-row .dt{flex:1}
-.door-row .dt b{display:block;font-size:1.05rem}
-.door-row .dt span{color:var(--muted);font-size:.92rem}
+.login-wrap{max-width:600px}
+.login-wrap>h1{text-align:center;font-size:clamp(2rem,6vw,2.7rem);margin:.6em 0 .1em}
+.login-sub{text-align:center;color:var(--muted);margin:0 0 6px}
+#doors-card,#known-card{padding:26px 28px}
+#doors-card h2{border:none;font-family:inherit;font-size:1.15rem;font-weight:800;margin:0 0 14px;padding:0}
+.login-sec{padding:18px 0;border-top:1px solid var(--line)}
+.login-sec:first-of-type{border-top:none;padding-top:2px}
+.login-sec h3{margin:0 0 4px;font-size:1rem}
+.login-sec .hint{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.login-field{display:flex;gap:8px;flex-wrap:wrap}
+.login-field input{flex:1 1 220px;min-width:0;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:#100f0e;color:var(--ink);font-size:1rem;font-family:inherit}
+.login-field input:focus{outline:2px solid var(--red2);outline-offset:1px}
+.login-field .btn{padding:12px 18px;font-size:.98rem}
+#email-login-code{flex:0 1 150px;letter-spacing:.25em;text-align:center}
+.login-status{font-size:.9rem;color:var(--muted);margin:10px 0 0;white-space:pre-line;word-break:break-word}
+.login-status:empty{display:none}
+.login-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.12em;margin:2px 0}
+.login-or:before,.login-or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.wallet-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.wallet-grid .btn{width:100%;padding:13px 10px;font-size:.97rem;text-align:center}
+.wallet-grid .btn.ghost:hover{border-color:var(--red2)}
+#sign-login-note{color:var(--muted);font-size:.9rem;margin:14px 0 9px}
+.login-foot{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;border-top:1px solid var(--line);padding-top:16px;font-size:.93rem}
+.login-foot .id-lookup{display:flex;gap:7px;align-items:center;color:var(--muted)}
+.login-foot .id-lookup input{width:74px;padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:#100f0e;color:var(--ink);font-family:inherit}
+.login-foot .id-lookup .btn{padding:8px 13px}
+#switch-account-row{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 16px}
+#switch-account-row .btn{margin-left:8px;padding:6px 12px}
+.login-notes{margin-top:14px;color:var(--muted);font-size:.9rem}
+.login-notes summary{cursor:pointer;color:var(--ink);font-weight:700}
+.login-notes p{margin:.7em 0 0}
+@media(max-width:560px){#doors-card,#known-card{padding:20px 16px}.wallet-grid{grid-template-columns:1fr}.login-field .btn{flex:1}}
 </style>
 </head>
 <body>
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="base-market.html">Base Market</a><a href="solana-market.html">Solana Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" class="active" id="nav-login">Log in</a></nav></div></header>
-<main class="wrap">
+<main class="wrap login-wrap">
   <h1>Log in to the Horde</h1>
+  <p class="login-sub">No password. Email code or your wallet, in for 30 days.</p>
 
   <div class="card" id="pending-find-note" style="border-left:4px solid var(--gold)" hidden></div>
   <script>
@@ -50,34 +78,52 @@
   </section>
 
   <section class="card" id="doors-card">
-    <h2>You are not logged in on this device</h2>
-    <p class="small" id="switch-account-row" hidden>This device last used <strong id="switch-account-name"></strong>. Not you, or switching back to your normal account? <button class="btn ghost" type="button" id="switch-account-btn">Switch account</button><br>Switching only clears this device. It does not log that account out everywhere.</p>
-    <p>Not yet a member? <a class="btn" href="register.html">Click here to register</a></p>
-    <p>Already registered? Enter your ID: <input id="login-no" inputmode="numeric" placeholder="No." style="width:84px"> <button class="btn" type="button" id="login-no-btn">Go</button></p>
-    <p class="small" id="login-no-status"></p>
-    <p>Log in with your email:</p>
-    <p><label for="email-login-addr">Your email</label><br><input id="email-login-addr" type="email" autocomplete="email" placeholder="you@example.com" style="width:min(320px,100%)"> <button class="btn" type="button" id="email-login-send">Email me a code</button></p>
-    <p id="email-login-code-row" hidden><label for="email-login-code">Code from your inbox</label><br><input id="email-login-code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="6" style="width:120px"> <button class="btn" type="button" id="email-login-go">Sign in</button></p>
-    <p class="small" id="email-login-status"></p>
-    <p id="email-login-done" hidden><a class="btn" id="email-login-profile" href="profile.html">Go to my profile</a></p>
-    <p>Or log in with your wallet. No email needed. Once you are in, you stay in for 30 days, so the next drop is one tap.</p>
-    <p class="small">We never hold your keys and we can't access your wallet. This site only triggers the mint. You stay in control.</p>
-    <p><button class="btn" type="button" id="wallet-login-wax-btn">Log in with WAX wallet</button></p>
-    <p class="small" id="wallet-login-wax-status"></p>
-    <p class="small">Never used WAX? <a href="wax-wallet.html">Get a wallet first</a>. It takes a couple of minutes, then come back here.</p>
-    <p><button class="btn" type="button" id="wallet-login-xrp-btn">Log in with XRP wallet</button></p>
-    <p class="small">Tap, scan the QR code with Xaman, tap the XRP row under Pay with, approve the exact small amount shown. That odd amount is your code. No memo, no tag. No address to type: the site finds your wallet from the payment.</p>
-    <p class="small" id="wallet-login-xrp-status" aria-live="polite" style="white-space:pre-line;word-break:break-all"></p>
-    <p id="sign-login-note" hidden>Or sign in by signing a message with a linked wallet. Free, moves no money:</p>
-    <p><button class="btn sign-login-btn" type="button" data-chain="stargaze" hidden>Sign in with Keplr or Leap</button>
-    <button class="btn sign-login-btn" type="button" data-chain="hedera" hidden>Sign in with HashPack</button>
-    <button class="btn sign-login-btn" type="button" data-chain="base" hidden>Sign in with Base wallet</button>
-    <button class="btn sign-login-btn" type="button" data-chain="sol" hidden>Sign in with Solana wallet</button>
-    <button class="btn sign-login-btn" type="button" data-chain="tezos" hidden>Sign in with Tezos wallet</button></p>
-    <p class="small" id="sign-login-status"></p>
-    <p id="wallet-login-done" hidden><a class="btn" id="wallet-login-profile" href="profile.html">Go to my profile</a></p>
-    <p class="small">Your profile number only views a profile, it does not log you in. A code from your inbox is what makes this device yours.</p>
-    <p class="small">Note: email sign in only works if you registered with that email. New here counts as not registered, use the register button above first, then the email sign in will know you. Wallet login works the same way: the wallet has to be on your profile already.</p>
+    <p class="small" id="switch-account-row" hidden>This device last used <strong id="switch-account-name"></strong>. Not you? <button class="btn ghost" type="button" id="switch-account-btn">Switch account</button></p>
+
+    <div class="login-sec">
+      <h3>Email</h3>
+      <p class="hint">We email you a 6-digit code. No password to remember.</p>
+      <div class="login-field"><input id="email-login-addr" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Your email"><button class="btn" type="button" id="email-login-send">Email me a code</button></div>
+      <div class="login-field" id="email-login-code-row" hidden style="margin-top:9px"><input id="email-login-code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="6" aria-label="Code from your inbox"><button class="btn" type="button" id="email-login-go">Sign in</button></div>
+      <p class="login-status" id="email-login-status" aria-live="polite"></p>
+      <p id="email-login-done" hidden><a class="btn" id="email-login-profile" href="profile.html">Go to my profile</a></p>
+    </div>
+
+    <div class="login-or">or wallet</div>
+
+    <div class="login-sec" style="border-top:none">
+      <p class="hint">Wallet already on your profile? One tap, no email needed.</p>
+      <div class="wallet-grid">
+        <button class="btn" type="button" id="wallet-login-wax-btn">Log in with WAX wallet</button>
+        <button class="btn" type="button" id="wallet-login-xrp-btn">Log in with XRP wallet</button>
+      </div>
+      <p class="login-status" id="wallet-login-wax-status" aria-live="polite"></p>
+      <p class="login-status" id="wallet-login-xrp-status" aria-live="polite"></p>
+      <p id="sign-login-note" hidden>Or sign a message with a linked wallet. Free, moves no money:</p>
+      <div class="wallet-grid">
+        <button class="btn ghost sign-login-btn" type="button" data-chain="stargaze" hidden>Sign in with Keplr or Leap</button>
+        <button class="btn ghost sign-login-btn" type="button" data-chain="hedera" hidden>Sign in with HashPack</button>
+        <button class="btn ghost sign-login-btn" type="button" data-chain="base" hidden>Sign in with Base wallet</button>
+        <button class="btn ghost sign-login-btn" type="button" data-chain="sol" hidden>Sign in with Solana wallet</button>
+        <button class="btn ghost sign-login-btn" type="button" data-chain="tezos" hidden>Sign in with Tezos wallet</button>
+      </div>
+      <p class="login-status" id="sign-login-status" aria-live="polite"></p>
+      <p id="wallet-login-done" hidden><a class="btn" id="wallet-login-profile" href="profile.html">Go to my profile</a></p>
+    </div>
+
+    <div class="login-foot">
+      <span>New here? <a href="register.html"><strong>Register</strong></a></span>
+      <span class="id-lookup">View a profile by number <input id="login-no" inputmode="numeric" placeholder="No." aria-label="Profile number"><button class="btn ghost" type="button" id="login-no-btn">Go</button></span>
+    </div>
+    <p class="login-status" id="login-no-status" aria-live="polite"></p>
+
+    <details class="login-notes">
+      <summary>How wallet login works</summary>
+      <p>WAX and XRP prove the wallet with a speck of dust. XRP: scan the QR with Xaman, tap the XRP row under Pay with, approve the exact small amount shown. That odd amount is your code. No memo, no tag, no address to type.</p>
+      <p>Keplr, HashPack, Base, Solana and Tezos just sign a message. Free, moves no money.</p>
+      <p>We never hold your keys and cannot access your wallet. Your profile number only views a profile, it does not log you in. Email and wallet login only work if that email or wallet is already on your profile, so register first if you are new. Never used WAX? <a href="wax-wallet.html">Get a wallet first</a>.</p>
+      <p>Switching account only clears this device. It does not log that account out everywhere.</p>
+    </details>
   </section>
 
 
