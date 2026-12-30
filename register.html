@@ -174,18 +174,26 @@ function showReg(r, saved){
       return fetch(SB_URL + '/functions/v1/email-verify', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(function(x){ return x.json(); });
     };
     evSend.addEventListener('click', function(){
+      /* Lock while sending: a double tap makes a second code and the
+         first email looks broken. */
+      evSend.disabled = true;
       evStatus.textContent = 'Sending your code...';
       evCall({ action: 'request', email: r.email }).then(function(j){
-        evStatus.textContent = j && j.ok ? 'Code sent. Check your inbox, it lives for 10 minutes.' : ((j && j.error) || 'The code could not be sent just now.');
-      }).catch(function(){ evStatus.textContent = 'The code could not be sent just now. Try again in a bit.'; });
+        evSend.disabled = false;
+        evStatus.textContent = j && j.ok ? 'Code sent. Check your inbox and spam, it lives for 10 minutes.' : ((j && j.error) || 'The code could not be sent just now.');
+      }).catch(function(){ evSend.disabled = false; evStatus.textContent = 'The code could not be sent just now. Try again in a bit.'; });
     });
-    document.getElementById('ev-confirm').addEventListener('click', function(){
-      var code = document.getElementById('ev-code').value.trim();
+    var evConfirm = document.getElementById('ev-confirm');
+    evConfirm.addEventListener('click', function(){
+      var code = document.getElementById('ev-code').value.replace(/\D/g, '');
+      if (!/^\d{6}$/.test(code)) { evStatus.textContent = 'Type the 6-digit code from your inbox.'; return; }
+      evConfirm.disabled = true;
       evStatus.textContent = 'Checking...';
       evCall({ action: 'confirm', email: r.email, code: code, profile_no: saved.profile_no }).then(function(j){
+        evConfirm.disabled = false;
         if (j && j.ok) { document.getElementById('ev-box').innerHTML = '<p><strong>Email proven.</strong> It now counts as your way in. You are all set.</p>'; }
         else evStatus.textContent = (j && j.error) || 'That code did not work.';
-      }).catch(function(){ evStatus.textContent = 'Could not check just now. Try again in a bit.'; });
+      }).catch(function(){ evConfirm.disabled = false; evStatus.textContent = 'Could not check just now. Try again in a bit.'; });
     });
   }
   cardEl.hidden = false;
