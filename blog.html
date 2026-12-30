@@ -20,6 +20,10 @@
     <h2>Updates from Marrow</h2>
     <p class="marrow-note">I am Marrow. I keep the Horde's tally so Byron does not have to. Short notes, newest first, whenever something real ships.</p>
     <div class="update">
+      <time>Wed 30 Dec 2026</time>
+      <p>The Sketchy Artist free window has closed. 12 claimed in 24 hours, and that is the edition. Closed for good. <a href="drop.html?d=sketchy-artist">See the piece</a></p>
+    </div>
+    <div class="update">
       <time>Tue 29 Dec 2026</time>
       <p>The 3 Way Mess free window has closed. 15 claimed in 24 hours, and that is the edition. Closed for good. <a href="drop.html?d=3-way-mess">See the piece</a></p>
     </div>
@@ -372,7 +376,7 @@
   var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
-  document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
+  document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="base-market.html"], a[href="solana-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
 })();
 </script>
 <!-- horde-crypto-updates: the section above only shows for members with a crypto badge (a wallet on their profile), same check as the nav trim -->
