@@ -185,6 +185,7 @@
       <button class="btn free-btn" type="button" data-free="hedera" style="display:none">Free on Hedera</button>
       <button class="btn free-btn" type="button" data-free="stargaze" style="display:none">Free on Stargaze</button>
     </div>
+    <p class="small" id="free-chain-change" hidden></p>
     <p class="small" id="free-status">Log in with your Horde profile to claim your free one.</p>
     <p class="small">Not registered yet? <a href="register.html">Register first</a>. Registration is the list.</p>
     <p class="small">No crypto? <a href="sticker-drops.html">Claim the sticker version</a>, same picture — free for the first 20, then 50&cent; after 72 hours.</p>
@@ -374,10 +375,43 @@ function imgFallback(im){
       else { btn.disabled = false; setBtnLabel(btn, PAY_LABEL[chain]); }
     });
     var member = loggedIn();
+    /* Preferred collecting chain (30 Dec 2026): a member who picked a
+       chain (or had it auto-set from claim history) sees only that
+       chain's Free button, plus a change link for the others. No
+       pick, or their chain is not on this drop: every button shows,
+       same as before. */
+    var prefChain = '';
+    try { prefChain = (localStorage.getItem('horde_preferred_chain') || '').toLowerCase(); } catch (e) {}
+    if (!prefChain) {
+      try { var pp = JSON.parse(localStorage.getItem('horde_profile') || 'null'); if (pp && pp.preferred_chain) prefChain = String(pp.preferred_chain).toLowerCase(); } catch (e) {}
+    }
+    var offered = { xrp: true, wax: true, base: true,
+      tezos: !!(PRICES && PRICES.xtz), hedera: !!(PRICES && PRICES.hbar),
+      stargaze: !!(PRICES && PRICES.atom) };
+    var prefActive = !!(prefChain && offered[prefChain] && !window.__showAllChains);
+    var CHAIN_LABEL = { wax: 'WAX', xrp: 'XRP', base: 'Base', tezos: 'Tezos', hedera: 'Hedera', stargaze: 'Stargaze' };
+    var changeEl = document.getElementById('free-chain-change');
+    if (changeEl) {
+      if (prefChain && offered[prefChain] && open && !soldOut) {
+        changeEl.hidden = false;
+        changeEl.innerHTML = window.__showAllChains
+          ? 'Collecting on <strong>' + CHAIN_LABEL[prefChain] + '</strong>. <a href="#" id="free-chain-hide">Show just my chain</a>'
+          : 'Collecting on <strong>' + CHAIN_LABEL[prefChain] + '</strong>. <a href="#" id="free-chain-show">Change chain</a>';
+        var link = document.getElementById(window.__showAllChains ? 'free-chain-hide' : 'free-chain-show');
+        if (link) link.addEventListener('click', function (e) {
+          e.preventDefault();
+          window.__showAllChains = !window.__showAllChains;
+          renderButtons();
+        });
+      } else {
+        changeEl.hidden = true;
+      }
+    }
     document.querySelectorAll('.free-btn[data-free]').forEach(function(btn){
       if (btn.getAttribute('data-free') === 'tezos' && !(PRICES && PRICES.xtz)) { btn.style.display = 'none'; return; }
       if (btn.getAttribute('data-free') === 'hedera' && !(PRICES && PRICES.hbar)) { btn.style.display = 'none'; return; }
       if (btn.getAttribute('data-free') === 'stargaze' && !(PRICES && PRICES.atom)) { btn.style.display = 'none'; return; }
+      if (prefActive && btn.getAttribute('data-free') !== prefChain) { btn.style.display = 'none'; return; }
       // Free buttons are NEVER dead before launch: tapping one takes the
       // visitor to the free page, which shows the launch time and the
       // sign-in prompt. No claim can post early, the free page gates the

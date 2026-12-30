@@ -333,6 +333,18 @@
 </select>
 <span class="small">Buy buttons will offer this first, like "Buy now, $17 worth of XRP". Prices stay in US dollars and the exact amount shows before you pay. It follows you across devices.</span></p>
 <p class="small" id="pf-preferred-currency-status" aria-live="polite"></p>
+<p><label for="pf-preferred-chain">Chain you collect on</label>
+<select id="pf-preferred-chain">
+  <option value="">Show me every chain</option>
+  <option value="xrp">XRP</option>
+  <option value="wax">WAX</option>
+  <option value="base">Base</option>
+  <option value="tezos">Tezos</option>
+  <option value="hedera">Hedera</option>
+  <option value="stargaze">Stargaze</option>
+</select>
+<span class="small">Free drops will show just this chain's button, with a change link for the others. You can change it any time.</span></p>
+<p class="small" id="pf-preferred-chain-status" aria-live="polite"></p>
           <p><strong>What other people see</strong><br><span class="small">It starts off. Only you see the full thing until you switch it on.</span></p>
           <p><label><input type="checkbox" id="pf-show-pieces"> Show my piece count and level on my public profile</label></p>
           <p><button class="btn" type="submit">Save</button></p>
@@ -2587,6 +2599,58 @@ document.getElementById('unlock-xrp-btn').addEventListener('click', async functi
     } catch (err) {
       mirrorDevice(value);
       if (status) status.textContent = 'Saved on this device only. We could not reach your profile just now, so it will not follow you to other devices yet. Try again in a minute.';
+    }
+    sel.disabled = false;
+  });
+})();
+</script>
+<script>
+/* Preferred collecting chain (30 Dec 2026): same save pattern as
+   preferred currency. Device copy drives the drop page button. */
+(function () {
+  var sel = document.getElementById('pf-preferred-chain');
+  var status = document.getElementById('pf-preferred-chain-status');
+  if (!sel) return;
+  var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
+  var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
+  var ALLOWED = ['wax','xrp','base','tezos','hedera','stargaze'];
+  function parse(key){ try { var r=localStorage.getItem(key); return r?JSON.parse(r):null; } catch(e){ return null; } }
+  function clean(v){ v=String(v||'').trim().toLowerCase(); return ALLOWED.indexOf(v)>=0?v:''; }
+  function mirror(value){
+    try { if(value) localStorage.setItem('horde_preferred_chain', value); else localStorage.removeItem('horde_preferred_chain'); } catch(e){}
+    try { var c=parse('horde_profile'); if(c){ c.preferred_chain=value||null; localStorage.setItem('horde_profile', JSON.stringify(c)); } } catch(e){}
+  }
+  var prof = parse('horde_profile');
+  var initial = clean(prof && prof.preferred_chain);
+  if (!initial) { try { initial = clean(localStorage.getItem('horde_preferred_chain')); } catch(e){} }
+  sel.value = initial;
+  if (initial) mirror(initial);
+  sel.addEventListener('change', async function(){
+    var value = clean(sel.value);
+    var sess = parse('horde_session');
+    if (!sess || !sess.token) {
+      mirror(value);
+      if (status) status.textContent = 'Saved on this device only. Log in and pick again to save it to your profile.';
+      return;
+    }
+    sel.disabled = true;
+    if (status) status.textContent = 'Saving...';
+    try {
+      var r = await fetch(SB_URL + '/functions/v1/update-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+        body: JSON.stringify({ action: 'save', token: sess.token, fields: { preferred_chain: value } })
+      });
+      var res = await r.json();
+      mirror(value);
+      if (res && res.ok && Array.isArray(res.saved) && res.saved.indexOf('preferred_chain') >= 0) {
+        if (status) status.textContent = value ? 'Saved. Free drops will show your chain first, on every device.' : 'Saved. Free drops will show every chain.';
+      } else {
+        if (status) status.textContent = 'Saved on this device only. It did not save to your profile yet. Try again in a minute.';
+      }
+    } catch (err) {
+      mirror(value);
+      if (status) status.textContent = 'Saved on this device only. We could not reach your profile just now.';
     }
     sel.disabled = false;
   });

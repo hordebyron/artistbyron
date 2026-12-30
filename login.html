@@ -85,6 +85,12 @@
   <section class="card" id="doors-card">
     <p class="small" id="switch-account-row" hidden>This device last used <strong id="switch-account-name"></strong>. Not you? <button class="btn ghost" type="button" id="switch-account-btn">Switch account</button></p>
 
+    <div id="google-login-wrap" hidden style="text-align:center;margin:0 0 14px">
+      <div id="google-login-btn" style="display:flex;justify-content:center"></div>
+      <p class="login-status" id="google-login-status" aria-live="polite"></p>
+      <div class="login-or" style="margin-top:14px">or</div>
+    </div>
+
     <div class="login-choices" role="group" aria-label="How do you want to log in?">
       <button class="login-choice" type="button" id="login-choice-email" aria-expanded="false" aria-controls="email-panel">Log in by email<small>We send you a code</small></button>
       <button class="login-choice" type="button" id="login-choice-wallet" aria-expanded="false" aria-controls="wallet-panel">Log in by wallet<small>Pick your wallet</small></button>
@@ -285,7 +291,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   st.textContent = 'Signed in. Welcome back, ' + (j.name || '') + '.';
   document.getElementById('email-login-done').hidden = false;
   var row = await sbOwn(j.token);
-  if (row) { sbMirrorLocal(row); try { localStorage.setItem('horde_profile', JSON.stringify(row)); } catch (e) {} }
+  if (row) { sbMirrorLocal(row); try { localStorage.setItem('horde_profile', JSON.stringify(row)); if (row.preferred_chain) localStorage.setItem('horde_preferred_chain', row.preferred_chain); } catch (e) {} }
   goNext();
 });
 </script>
@@ -387,6 +393,27 @@ document.getElementById('email-login-go').addEventListener('click', async functi
       if (xst && xst.textContent.trim()) show('wallet');
     }
   } catch(e) {}
+})();
+</script>
+<script src="google-auth.js?v=612"></script>
+<script>
+/* Google sign-in (30 Dec 2026): button stays hidden until the server
+   probe says it is switched on. New Google account goes to register
+   to pick a name and collecting chain. Wallet login below stays as
+   the fallback; wallet proof mainly happens at claim time now. */
+(function(){
+  var wrap=document.getElementById('google-login-wrap');
+  var st=document.getElementById('google-login-status');
+  if(!wrap||!window.HordeGoogle) return;
+  HordeGoogle.probe().then(function(p){ if(p&&p.enabled) wrap.hidden=false; });
+  HordeGoogle.mount(document.getElementById('google-login-btn'), {
+    onSession:function(j){
+      st.textContent='Signed in. Welcome back, '+(j.name||'')+'.';
+      if(!goNext()) setTimeout(function(){ location.href='profile.html'; },800);
+    },
+    onNeedsRegister:function(){ location.href='register.html?google=1'; },
+    onError:function(m){ st.textContent=m; }
+  });
 })();
 </script>
 <script src="horde-session.js?v=595"></script>
@@ -512,7 +539,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
     document.getElementById('email-login-done').hidden = false;
     setTimeout(goNext, 800);
     sbOwn(j.token).then(function(row){
-      if (row) { sbMirrorLocal(row); try { localStorage.setItem('horde_profile', JSON.stringify(row)); } catch (e) {} }
+      if (row) { sbMirrorLocal(row); try { localStorage.setItem('horde_profile', JSON.stringify(row)); if (row.preferred_chain) localStorage.setItem('horde_preferred_chain', row.preferred_chain); } catch (e) {} }
     });
   })
   .catch(function(){ st.textContent = 'Could not connect just now. Try again in a bit.'; });
