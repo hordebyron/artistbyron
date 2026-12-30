@@ -91,10 +91,10 @@
       <div class="login-or" style="margin-top:14px">or</div>
     </div>
 
-    <div class="login-choices" role="group" aria-label="How do you want to log in?">
+    <div class="login-choices" role="group" aria-label="How do you want to log in?" style="grid-template-columns:1fr">
       <button class="login-choice" type="button" id="login-choice-email" aria-expanded="false" aria-controls="email-panel">Log in by email<small>We send you a code</small></button>
-      <button class="login-choice" type="button" id="login-choice-wallet" aria-expanded="false" aria-controls="wallet-panel">Log in by wallet<small>Pick your wallet</small></button>
     </div>
+    <p class="small" style="text-align:center;margin:2px 0 0">No email on your profile? <button type="button" id="login-choice-wallet" aria-expanded="false" aria-controls="wallet-panel" style="background:none;border:none;color:var(--muted);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer;padding:2px">Log in by wallet</button></p>
 
     <div class="login-sec" id="email-panel" hidden>
       <h3>Email</h3>
