@@ -420,7 +420,7 @@
       var ch = await fnPost('update-profile', { action: 'challenge', chain: CHAIN, address: addr, token: sess.token });
       if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'That wallet could not be linked.');
       proofBox(CHAIN === 'xrp'
-        ? 'Scan the code or tap Open in Xaman. It sends exactly <b>' + (window.HordeWalletLogin && window.HordeWalletLogin.xrpAmountForNonce ? window.HordeWalletLogin.xrpAmountForNonce(ch.nonce) : '') + ' XRP</b> from <b>' + esc(addr) + '</b> to <b>' + esc(ch.send_to || '') + '</b>. That odd amount is your code, do not change it. Tap the XRP row under Pay with in Xaman, that un-greys the slide, then slide. No memo, no tag. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
+        ? 'Scan the code or tap Open in Xaman. It sends exactly <b>' + (window.HordeWalletLogin && window.HordeWalletLogin.xrpAmountForNonce ? window.HordeWalletLogin.xrpAmountForNonce(ch.nonce) : '') + ' XRP</b> from <b>' + esc(addr) + '</b> to <b>' + esc(ch.send_to || '') + '</b>. That odd amount is your code, do not change it. In Xaman, under Pay with, choose XRP as the payment method. Do not choose $HORDE or any token. Then slide to accept. No memo, no tag. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
         : 'From your WAX wallet <b>' + esc(addr) + '</b>, send <b>0.0001 WAX</b> to <b>' + esc(ch.send_to || 'hordesmuse42') + '</b> with exactly this code as the memo: <b>' + esc(ch.nonce) + '</b>. Watching for it now, usually under a minute.');
       if (CHAIN === 'xrp' && window.HordeWalletLogin) window.HordeWalletLogin.renderXrpDust(el('xrp-dust-qr'), ch.send_to, ch.nonce);
       setStatus('Watching the chain for your proof…');
@@ -592,7 +592,7 @@
       var ch = await fnPost('wallet-login', { action: 'claim-door-challenge', chain: CHAIN, drop: DROP });
       if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'The claim door is not open yet. Log in by email instead.');
       proofBox(CHAIN === 'xrp'
-        ? 'Scan the code or tap Open in Xaman. It sends exactly <b>' + (window.HordeWalletLogin && window.HordeWalletLogin.xrpAmountForNonce ? window.HordeWalletLogin.xrpAmountForNonce(ch.nonce) : '') + ' XRP</b> to <b>' + esc(ch.send_to || '') + '</b>. That odd amount is your code, do not change it. Tap the XRP row under Pay with in Xaman, that un-greys the slide, then slide. No memo, no tag. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
+        ? 'Scan the code or tap Open in Xaman. It sends exactly <b>' + (window.HordeWalletLogin && window.HordeWalletLogin.xrpAmountForNonce ? window.HordeWalletLogin.xrpAmountForNonce(ch.nonce) : '') + ' XRP</b> to <b>' + esc(ch.send_to || '') + '</b>. That odd amount is your code, do not change it. In Xaman, under Pay with, choose XRP as the payment method. Do not choose $HORDE or any token. Then slide to accept. No memo, no tag. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
         : 'From your WAX wallet, send <b>0.0001 WAX</b> to <b>' + esc(ch.send_to || 'hordesmuse42') + '</b> with exactly this code as the memo: <b>' + esc(ch.nonce) + '</b>. Watching for it now, usually under a minute.');
       if (CHAIN === 'xrp' && window.HordeWalletLogin) window.HordeWalletLogin.renderXrpDust(el('xrp-dust-qr'), ch.send_to, ch.nonce);
       setStatus('Watching the chain for your proof…');

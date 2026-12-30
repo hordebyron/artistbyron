@@ -268,7 +268,7 @@
     var uri = xrpDustUri(sendTo, nonce);
     el.innerHTML = '';
     var cap = document.createElement('p');
-    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Address and amount are filled in: exactly ' + xrpAmountForNonce(nonce) + ' XRP. That odd amount is your code, do not change it. In Xaman tap the XRP row under Pay with (not a token), that un-greys the slide, then slide. No memo, no tag.';
+    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Address and amount are filled in: exactly ' + xrpAmountForNonce(nonce) + ' XRP. That odd amount is your code, do not change it. In Xaman, under Pay with, choose XRP as the payment method. Do not choose $HORDE or any token. Then slide to accept. No memo, no tag.';
     cap.style.cssText = 'margin:8px 0;font-size:0.9rem;';
     el.appendChild(cap);
     var linkP = document.createElement('p');
@@ -443,7 +443,7 @@
         : await walletLoginCall({ action: 'nonce', chain: 'xrp', wallet: addr });
       if (!ch || !ch.ok) throw new Error((ch && ch.error) || 'Could not start the login just now. Try again in a bit.');
       var instruction = 'Scan the code or tap Open in Xaman. It sends exactly ' + xrpAmountForNonce(ch.nonce) + ' XRP to:\n' + ch.send_to +
-        '\nThat odd amount is your code, do not change it. In Xaman tap the XRP row under Pay with, that un-greys the slide, then slide. No memo, no tag. Then wait here. Do not tap the button again.';
+        '\nThat odd amount is your code, do not change it. In Xaman, under Pay with, choose XRP as the payment method. Do not choose $HORDE or any token. Then slide to accept. No memo, no tag. Then wait here. Do not tap the button again.';
       st(instruction);
       try { ensurePopup(); renderXrpDust(popupQrEl, ch.send_to, ch.nonce); } catch (e) {}
       await pollProven(ch.nonce, st, instruction, door ? 'claim-door-check' : 'check');
