@@ -322,7 +322,8 @@
     var accept = el('step-accept');
     if (accept && CHAIN !== 'xrp') accept.textContent = '4. It lands in your wallet';
   }
-  function showHelperBtns(login, link, sign, claim) {
+  function showHelperBtns(login, link, sign, claim, door) {
+    if (el('helper-door-btn')) el('helper-door-btn').hidden = !door;
     if (el('helper-login-btn')) el('helper-login-btn').hidden = !login;
     if (el('helper-link-btn')) el('helper-link-btn').hidden = !link;
     if (el('helper-sign-btn')) el('helper-sign-btn').hidden = !sign;
@@ -332,13 +333,18 @@
     if (!C || claimedDone) return;
     if (!FREE_OPEN || (LAUNCH && Date.now() < LAUNCH)) { showHelperBtns(false, false, false, true); return; }
     if (!sess || !sess.token) {
-      setStep(1, 'Step 1: log in. Email or wallet, then you come straight back here.');
+      /* QR claim door (Byron, 30 Dec 2026): no login first. Prove
+         the wallet, server checks if it is registered, claim goes
+         in or register opens prefilled. Email login stays as the
+         small fallback. */
+      setStep(1, 'Step 1: prove your ' + C.label + ' wallet. No login first. If it is registered, your free one goes in. If not, register opens with it filled in.');
       var lb = el('helper-login-btn');
       if (lb) lb.href = 'login.html?next=' + encodeURIComponent('drop-free.html?d=' + DROP + '&chain=' + CHAIN);
+      var db = el('helper-door-btn');
+      if (db) db.textContent = claimLabel() + ' - prove wallet';
       showWallet('');
       if (el('addr-edit')) el('addr-edit').hidden = true;
-      /* A cut-off wallet tap still gets its Claim button to finish. */
-      showHelperBtns(true, false, false, !!readPending());
+      showHelperBtns(true, false, false, !!readPending(), !readPending());
       return;
     }
     if (!linkedWallet) {
@@ -469,16 +475,12 @@
   }
   /* Base/Tezos/Hedera/Stargaze link: sign a message, no payment.
      Same sign-challenge/sign-link the profile page uses. */
-  async function linkSign() {
-    var btn = el('helper-sign-btn');
-    if (btn) btn.disabled = true;
-    try {
+  /* Connect + sign, shared by link-after-login and the QR claim
+     door. challengeFn(address) returns {nonce, message}; returns
+     {address, payload} ready for sign-link or claim-door-login. */
+  async function signProof(challengeFn) {
       var address = '', payload = null;
-      async function challenge(addr) {
-        var ch = await fnPost('update-profile', { action: 'sign-challenge', token: sess.token, chain: CHAIN, address: addr });
-        if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'The sign code could not be made. Try again in a minute.');
-        return ch;
-      }
+      var challenge = challengeFn;
       if (CHAIN === 'base') {
         if (!window.ethereum) throw new Error('No Base wallet in this browser. Open this page in your wallet browser, or link it on your profile.');
         setStatus('Connecting your Base wallet…');
@@ -527,10 +529,21 @@
         var map = await walletTimeout(window.__hordeHederaSign.signMessage(address, chH.message), 180000, 'HashPack');
         payload = { nonce: chH.nonce, address: address, signature_map: map };
       }
+      return { address: address, payload: payload };
+  }
+  async function linkSign() {
+    var btn = el('helper-sign-btn');
+    if (btn) btn.disabled = true;
+    try {
+      var got = await signProof(async function (addr) {
+        var ch = await fnPost('update-profile', { action: 'sign-challenge', token: sess.token, chain: CHAIN, address: addr });
+        if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'The sign code could not be made. Try again in a minute.');
+        return ch;
+      });
       setStatus('Signature in. Linking it to your profile…');
-      var res = await fnPost('update-profile', Object.assign({ action: 'sign-link', token: sess.token }, payload));
+      var res = await fnPost('update-profile', Object.assign({ action: 'sign-link', token: sess.token }, got.payload));
       if (res && res.ok) {
-        linkedWallet = address;
+        linkedWallet = got.address;
         if (el('link-proof')) el('link-proof').hidden = true;
         setStatus('Linked. Now tap ' + claimLabel() + '.');
         renderHelper();
@@ -542,6 +555,99 @@
     } finally {
       if (btn) btn.disabled = false;
     }
+  }
+
+  /* --- QR claim door (Byron, 30 Dec 2026) ---
+     Logged out, tap Free: prove the wallet first (XRP/WAX dust QR,
+     sender found on chain; sign chains sign a drop-bound message).
+     Server answers registered (session minted, claim goes in through
+     the normal claim-drop checks) or not registered (register page
+     opens with the proven wallet prefilled). Fail-closed until the
+     wallet-login paste with claim-door actions is deployed: the
+     challenge call errors plainly and nothing is claimed. */
+  var doorPollTimer = null;
+  function doorRegister(wallet) {
+    setStep(2, 'That wallet is not registered yet. Register first, it is filled in for you, then come back and claim.');
+    proofBox('This ' + esc(C.label) + ' wallet is not registered yet:<br><b>' + esc(wallet) + '</b><br>' +
+      '<a class="btn" href="register.html?chain=' + encodeURIComponent(CHAIN) + '&wallet=' + encodeURIComponent(wallet) +
+      '&drop=' + encodeURIComponent(DROP) + '">Register with this wallet</a>');
+    setStatus('Not registered yet. Tap Register, your wallet is filled in.');
+  }
+  async function doorFinish(res) {
+    if (!res || !res.ok) throw new Error((res && res.error) || 'The claim door did not answer. Try again in a bit.');
+    if (!res.registered) { doorRegister(res.wallet); return; }
+    sess = { token: res.token, wallet: res.wallet, profile_no: res.profile_no };
+    saveSession(sess);
+    linkedWallet = res.wallet;
+    if (el('link-proof')) el('link-proof').hidden = true;
+    setStatus('Registered. Claiming your free one…');
+    renderHelper();
+    await submitClaim(sess);
+  }
+  async function doorDust() {
+    var btn = el('helper-door-btn');
+    if (btn) btn.disabled = true;
+    try {
+      setStatus('Getting your one-time code…');
+      var ch = await fnPost('wallet-login', { action: 'claim-door-challenge', chain: CHAIN, drop: DROP });
+      if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'The claim door is not open yet. Log in by email instead.');
+      proofBox(CHAIN === 'xrp'
+        ? 'Scan the code or tap Open in Xaman. It sends <b>1 drop</b> (0.000001 XRP) to <b>' + esc(ch.send_to || '') + '</b>. <b>Add this code as the memo by hand in Xaman before you approve</b> (Xaman does not fill it in): <b>' + esc(ch.nonce) + '</b>. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
+        : 'From your WAX wallet, send <b>0.0001 WAX</b> to <b>' + esc(ch.send_to || 'hordesmuse42') + '</b> with exactly this code as the memo: <b>' + esc(ch.nonce) + '</b>. Watching for it now, usually under a minute.');
+      if (CHAIN === 'xrp' && window.HordeWalletLogin) window.HordeWalletLogin.renderXrpDust(el('xrp-dust-qr'), ch.send_to, ch.nonce);
+      setStatus('Watching the chain for your proof…');
+      var tries = 0;
+      if (doorPollTimer) clearInterval(doorPollTimer);
+      doorPollTimer = setInterval(async function () {
+        tries++;
+        var res = null;
+        try { res = await fnPost('wallet-login', { action: 'claim-door-check', nonce: ch.nonce }); } catch (e) { return; }
+        if (!res) return;
+        if (res.status === 'proven') {
+          clearInterval(doorPollTimer); doorPollTimer = null;
+          setStatus('Proof seen. Checking if that wallet is registered…');
+          try {
+            var fin = await fnPost('wallet-login', { action: 'claim-door-login', nonce: ch.nonce });
+            await doorFinish(fin);
+          } catch (e) { setStatus(plainErr(e)); }
+          if (btn) btn.disabled = false;
+        } else if (res.status === 'expired' || res.status === 'used' || res.status === 'unknown') {
+          clearInterval(doorPollTimer); doorPollTimer = null;
+          setStatus('That code is done. Tap ' + claimLabel() + ' again for a fresh code.');
+          if (btn) btn.disabled = false;
+        } else if (tries > 60) {
+          clearInterval(doorPollTimer); doorPollTimer = null;
+          setStatus('Still no proof seen. Check the memo code matches exactly, then tap again. Nothing is lost.');
+          if (btn) btn.disabled = false;
+        }
+      }, 4000);
+    } catch (e) {
+      setStatus(plainErr(e));
+      if (btn) btn.disabled = false;
+    }
+  }
+  async function doorSign() {
+    var btn = el('helper-door-btn');
+    if (btn) btn.disabled = true;
+    try {
+      var got = await signProof(async function (addr) {
+        var ch = await fnPost('wallet-login', { action: 'claim-door-challenge', chain: CHAIN, drop: DROP, wallet: addr });
+        if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'The claim door is not open yet. Log in by email instead.');
+        return ch;
+      });
+      setStatus('Signature in. Checking if that wallet is registered…');
+      var fin = await fnPost('wallet-login', Object.assign({ action: 'claim-door-login' }, got.payload));
+      await doorFinish(fin);
+    } catch (e) {
+      setStatus(plainErr(e));
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+  function onDoorTap() {
+    if (busy || claimedDone || !C || !FREE_OPEN) return;
+    if (CHAIN === 'xrp' || CHAIN === 'wax') doorDust();
+    else doorSign();
   }
   /* XRP landed check: read-only XRPL account_nfts on the member's
      own wallet. Found = accepted and in the wallet. */
@@ -817,9 +923,9 @@
       } else if (CHAIN === 'base' || CHAIN === 'tezos' || CHAIN === 'hedera' || CHAIN === 'stargaze') {
         /* No wallet sign in on this page for Base or Tezos: members
            sign in by email first, then link the wallet on their profile. */
-        setStatus('Tap Claim to sign in by email first, then link your ' + C.label + ' wallet on your profile. One free per registered member.');
+        setStatus('Tap ' + claimLabel() + ' and sign with your ' + C.label + ' wallet. No login first. One free per registered member.');
       } else {
-        setStatus('Tap Claim to sign in with your ' + C.label + ' wallet, then your free one goes in right away. One free per registered member.');
+        setStatus('Tap ' + claimLabel() + ', scan the code, prove your ' + C.label + ' wallet. No login first. One free per registered member.');
       }
     } else {
       setStatus('Ready. One free per member, and this is yours if you have not claimed one yet.');
@@ -851,6 +957,7 @@
     }
   }
 
+  if (el('helper-door-btn')) el('helper-door-btn').addEventListener('click', onDoorTap);
   if (el('helper-link-btn')) el('helper-link-btn').addEventListener('click', linkDust);
   if (el('helper-sign-btn')) el('helper-sign-btn').addEventListener('click', linkSign);
   if (el('check-landed-btn')) el('check-landed-btn').addEventListener('click', checkLanded);

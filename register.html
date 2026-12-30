@@ -258,6 +258,30 @@ document.getElementById('reg-clear').addEventListener('click', function(){
   if (r.preferred_currency) document.getElementById('reg-pay').value = r.preferred_currency;
   showReg(r);
 })();
+/* QR claim door (30 Dec 2026): proven wallet arrives prefilled.
+   Prefill only, the form still submits through member-lookup
+   dedupe; Tezos/Hedera/Stargaze link on profile after joining. */
+(function(){
+  var q = new URLSearchParams(location.search);
+  var chain = (q.get('chain') || '').toLowerCase();
+  var wallet = (q.get('wallet') || '').trim();
+  var drop = (q.get('drop') || '').trim();
+  if (!chain || !wallet) return;
+  var field = { wax: 'reg-wax', xrp: 'reg-xrp', base: 'reg-base', sol: 'reg-sol' }[chain];
+  document.getElementById('reg-holder').value = 'yes';
+  document.getElementById('reg-wallets').hidden = false;
+  if (field) document.getElementById(field).value = wallet;
+  var note = document.createElement('p');
+  note.className = 'small';
+  note.style.cssText = 'border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  note.innerHTML = 'Your proven wallet is filled in below: <strong></strong>. ' +
+    (field ? 'Register, log in, then claim your free one.' :
+      'Register, log in, link this wallet on your profile, then claim your free one.') +
+    (drop ? ' <a href="drop-free.html?d=' + encodeURIComponent(drop) + '&chain=' + encodeURIComponent(chain) + '">Back to the free drop</a>' : '');
+  note.querySelector('strong').textContent = wallet;
+  var form = document.getElementById('reg-holder').closest('form') || document.querySelector('form');
+  if (form) form.insertBefore(note, form.firstChild);
+})();
 </script>
 <script src="horde-session.js"></script>
 <script>

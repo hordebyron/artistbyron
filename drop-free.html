@@ -43,7 +43,7 @@
          only the next step. free-claim.js drives the stepper and the
          buttons from the real session, linked wallet and claim row. -->
     <ol id="claim-steps" style="display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0;font-weight:700">
-      <li data-step="1" style="border:2px solid #555;border-radius:999px;padding:6px 12px;opacity:.55">1. Log in</li>
+      <li data-step="1" style="border:2px solid #555;border-radius:999px;padding:6px 12px;opacity:.55">1. Prove wallet</li>
       <li data-step="2" style="border:2px solid #555;border-radius:999px;padding:6px 12px;opacity:.55">2. Link wallet</li>
       <li data-step="3" style="border:2px solid #555;border-radius:999px;padding:6px 12px;opacity:.55">3. Claim free</li>
       <li data-step="4" id="step-accept" style="border:2px solid #555;border-radius:999px;padding:6px 12px;opacity:.55">4. Accept offer</li>
@@ -55,7 +55,8 @@
     <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="" style="width:100%;max-width:520px;"></p>
     <p id="link-proof" class="small" hidden></p>
     <p>
-      <a class="btn" id="helper-login-btn" href="login.html" hidden>Log in</a>
+      <button class="btn" type="button" id="helper-door-btn" hidden>Free</button>
+      <a class="btn ghost" id="helper-login-btn" href="login.html" hidden>Log in by email</a>
       <button class="btn" type="button" id="helper-link-btn" hidden>Link my wallet</button>
       <button class="btn" type="button" id="helper-sign-btn" hidden>Sign to link, no payment</button>
       <button class="btn" type="button" id="claim-btn">Claim my free one</button>
@@ -177,7 +178,7 @@ function imgFallback(im){
     };
     return loadScript('wallet-login.js?v=594')
       .then(function(){ return loadScript('wallet-login-qr.js?v=2'); })
-      .then(function(){ return loadScript('free-claim.js?v=13'); });
+      .then(function(){ return loadScript('free-claim.js?v=14'); });
   }).catch(function(){
     showError('Could not load this drop. Try again in a bit.');
   });
