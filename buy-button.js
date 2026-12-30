@@ -152,10 +152,10 @@
     if (serverMessage && String(serverMessage).trim()) return String(serverMessage).trim();
     var cur = normalizeCurrency(METHOD_TO_CURRENCY[method] || method);
     var name = cur ? CURRENCIES[cur].label : 'That way to pay';
-    if (method === 'sol') return 'Solana payments are not open yet. Card, PayPal, XRP, WAX and ETH on Base all work.';
-    if (method === 'xtz') return 'Tezos payments are not open yet. Card, PayPal, XRP, WAX and ETH on Base all work.';
-    if (method === 'card') return 'Card payments are not open right now. PayPal, XRP, WAX and ETH on Base still work.';
-    if (method === 'paypal') return 'PayPal is not open right now. Card, XRP, WAX and ETH on Base still work.';
+    if (method === 'sol') return 'Solana payments are not open yet. Card, PayPal, XRP, WAX, ETH on Base and ATOM all work.';
+    if (method === 'xtz') return 'Tezos payments are not open yet. Card, PayPal, XRP, WAX, ETH on Base and ATOM all work.';
+    if (method === 'card') return 'Card payments are not open right now. PayPal, XRP, WAX, ETH on Base and ATOM still work.';
+    if (method === 'paypal') return 'PayPal is not open right now. Card, XRP, WAX, ETH on Base and ATOM still work.';
     return name + ' payments are not open right now. Pick another way to pay below, nothing was charged.';
   }
 
@@ -560,6 +560,7 @@
     var pref = readPreference();
     ensureModal();
     state = {
+      expandMethods: false,
       item: item,
       preference: pref.currency,
       method: methodForPreference(pref.currency),
@@ -631,13 +632,14 @@
       + '<h3 id="horde-buy-title">' + esc(item.title) + '</h3>'
       + '<p class="horde-buy-exact">US' + esc(formatUsd(variant.price_usd)) + '</p>'
       + (item.note ? '<p class="horde-buy-small">' + esc(item.note) + '</p>' : '')
+      + '<p class="horde-buy-label">Paying with: ' + esc(preferenceLabel(METHOD_TO_CURRENCY[state.method])) + '</p>'
+      + '<p><button type="button" class="btn ghost" id="horde-buy-another" aria-expanded="false">Pay another way</button></p>'
+      + '<div id="horde-buy-method-wrap" hidden><div class="horde-buy-methods">' + methodRows() + '</div>'
+      + '<p><label><input type="checkbox" id="horde-buy-remember" checked> Remember this as how I like to pay</label></p></div>'
       + variantHtml
       + fieldRows()
       + (item.physical ? shipHtml() : '')
       + deliverHtml()
-      + '<p class="horde-buy-label">Change payment method</p>'
-      + '<p class="horde-buy-small">Your saved choice is picked for you. Pick a different one for this order if you want, card included.</p>'
-      + '<div class="horde-buy-methods">' + methodRows() + '</div>'
       + '<p class="horde-buy-status" aria-live="polite">' + esc(message || '')
         .replace('&lt;a href=&quot;login.html&quot;&gt;Log in&lt;/a&gt;', '<a href="login.html">Log in</a>') + '</p>'
       + '<div class="horde-buy-actions"><button class="btn" type="button" id="horde-buy-continue">'
@@ -656,10 +658,18 @@
       el.addEventListener('change', function () { readFields(); });
       el.addEventListener('input', function () { readFields(); });
     });
+    var another = bodyEl().querySelector('#horde-buy-another');
+    if (another) another.addEventListener('click', function () {
+      var wrap = bodyEl().querySelector('#horde-buy-method-wrap');
+      wrap.hidden = !wrap.hidden;
+      another.setAttribute('aria-expanded', wrap.hidden ? 'false' : 'true');
+    });
     bodyEl().querySelectorAll('input[name="horde-buy-method"]').forEach(function (radio) {
       radio.addEventListener('change', function () {
         state.method = radio.value;
         state.idemKey = newIdemKey();
+        var rem = bodyEl().querySelector('#horde-buy-remember');
+        if (rem && rem.checked) setPreference(METHOD_TO_CURRENCY[radio.value]);
         var btn = bodyEl().querySelector('#horde-buy-continue');
         if (btn) btn.textContent = continueLabel();
       });
@@ -859,6 +869,7 @@
     if (code === 'rail_unavailable' || (res && res._http === 503 && code !== 'rate_unavailable')) {
       state.unavailable[method] = unavailableMessage(method, message);
       pickAnotherMethod();
+      state.expandMethods = true;
       state.idemKey = newIdemKey();
       renderChoose(state.unavailable[method]);
       return;
@@ -1372,6 +1383,70 @@
     });
   }
 
+
+  /* Preferred-first (Byron, 29 Dec 2026): one money choice, remembered.
+     Guest: browser. Member: profile via update-profile (fail-closed:
+     until backend allowlist lands, device copy still works and we say so
+     in the return value, never silently). */
+  /* update-profile is a different endpoint than buy-order; savePreference
+     posts there directly. */
+  function savePreferenceProfile(currency) {
+    var cur = normalizeCurrency(currency); var token = sessionToken();
+    if (!cur || !token) return Promise.resolve(false);
+    var cfg = config();
+    return withTimeout(fetch(SB_URL + '/functions/v1/update-profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey },
+      body: JSON.stringify({ action: 'save', token: token, fields: { preferred_currency: cur } })
+    }), 20000, 'slow').then(function (r) { return r.json(); }).then(function (res) {
+      var saved = !!(res && res.ok && Array.isArray(res.saved) && res.saved.indexOf('preferred_currency') >= 0);
+      if (saved) {
+        try { var c = parseLocal('horde_profile'); if (c) { c.preferred_currency = cur; global.localStorage.setItem('horde_profile', JSON.stringify(c)); } } catch (e) {}
+      }
+      return saved;
+    }).catch(function () { return false; });
+  }
+  function setPreference(currency) {
+    var cur = normalizeCurrency(currency);
+    if (!cur) return Promise.resolve({ ok: false });
+    try { global.localStorage.setItem(PREF_KEY, cur); } catch (e) {}
+    try { var reg = parseLocal('horde_registration'); if (reg) { reg.preferred_currency = cur; global.localStorage.setItem('horde_registration', JSON.stringify(reg)); } } catch (e) {}
+    /* Profile copy would outrank device in readPreference; update it too
+       so the button changes now even before server save lands. */
+    try { var prof = parseLocal('horde_profile'); if (prof) { prof.preferred_currency = cur; global.localStorage.setItem('horde_profile', JSON.stringify(prof)); } } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent('horde:preferred-currency', { detail: { currency: cur } })); } catch (e) {}
+    relabelAll(); renderPayStrips();
+    return savePreferenceProfile(cur).then(function (saved) {
+      return { ok: true, where: saved ? 'profile' : 'device' };
+    });
+  }
+  function preferenceLabel(currency) {
+    var cur = normalizeCurrency(currency) || readPreference().currency;
+    return cur === 'usd' ? 'Card' : CURRENCIES[cur].short;
+  }
+  /* Shop top strip: <div data-pay-strip></div> renders
+     "Paying with: ATOM · Change" and a collapsed choice list. */
+  function renderPayStrips() {
+    document.querySelectorAll('[data-pay-strip]').forEach(function (el) {
+      var cur = readPreference().currency;
+      var opts = DAY_ONE_METHODS.map(function (m) {
+        var c = METHOD_TO_CURRENCY[m];
+        return '<option value="' + c + '"' + (c === cur ? ' selected' : '') + '>' + esc(CURRENCIES[c].label) + '</option>';
+      }).join('');
+      el.innerHTML = '<p class="pay-strip">Paying with: <strong>' + esc(preferenceLabel(cur)) + '</strong> '
+        + '<button type="button" class="pay-change" aria-expanded="false">Change</button> '
+        + '<span class="pay-choose" hidden><label>How do you like to pay? <select class="pay-select">' + opts + '</select></label> '
+        + '<span class="small">Buy buttons use this. Prices stay in US dollars, exact amount shows before you pay.</span></span></p>';
+      var btn = el.querySelector('.pay-change'), choose = el.querySelector('.pay-choose'), sel = el.querySelector('.pay-select');
+      btn.addEventListener('click', function () {
+        choose.hidden = !choose.hidden;
+        btn.setAttribute('aria-expanded', choose.hidden ? 'false' : 'true');
+        if (!choose.hidden) sel.focus();
+      });
+      sel.addEventListener('change', function () { setPreference(sel.value); });
+    });
+  }
+
   /* ---------------- button wiring ---------------- */
 
   function labelButton(btn) {
@@ -1414,14 +1489,18 @@
     relabelAll: relabelAll,
     openCheckout: openCheckout,
     readPreference: readPreference,
+    setPreference: setPreference,
+    preferenceLabel: preferenceLabel,
+    renderPayStrips: renderPayStrips,
     pure: pure
   };
 
   document.addEventListener('horde:preferred-currency', relabelAll);
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { wire(document); handleReturn(); });
+    document.addEventListener('DOMContentLoaded', function () { wire(document); renderPayStrips(); handleReturn(); });
   } else {
     wire(document);
+    renderPayStrips();
     handleReturn();
   }
 })(typeof window !== 'undefined' ? window : globalThis);

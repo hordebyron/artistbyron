@@ -21,7 +21,7 @@
 .pick-guard-line{font-size:1.15rem;font-weight:700;word-break:break-all;border:1px dashed var(--line);border-radius:8px;padding:10px}
 .pick-guard-box .btn-row{flex-wrap:wrap}
 </style>
-<link rel="stylesheet" href="style.css?v=585">
+<link rel="stylesheet" href="style.css?v=587">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html" class="active">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="base-market.html">Base Market</a><a href="solana-market.html">Solana Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1>Pick your stickers</h1>
-  <p>Tap a sticker to add it to your pack. Doubles allowed, tap again for another of the same one. Your picks become a number line below. Copy it and paste it into the note at checkout, so Sasha knows exactly which stickers to pack.</p>
+  <p>Tap a sticker to add it to your pack. Doubles allowed, tap again for another of the same one. Your picks become a number line below. Your picks carry into checkout below by themselves.</p>
   <p class="price">1 for CA$5 &middot; 3 for CA$11 &middot; 5 for CA$13 &middot; 10 for CA$19 &middot; 50 for CA$75 &middot; 100 for CA$125, shipping included</p>
   <div class="sticker-grid" id="sticker-grid">
     <figure class="sticker-card" data-num="1" tabindex="0"><span class="sticker-num">1</span><span class="sticker-count" hidden></span><img src="art/stickers/aron.jpg" alt="Sticker 1" loading="lazy"><button class="sticker-minus" type="button" hidden>&minus; one</button></figure>
@@ -67,17 +67,15 @@
     <p class="btn-row"><button class="btn" id="copy-picks" type="button" disabled>Copy my number line</button><button class="btn" id="clear-picks" type="button" disabled>Clear picks</button></p>
   </div>
   <h2>Check out</h2>
-  <p>Pick your pack size. Your picks copy themselves when you tap a pay button, and card checkout asks for them in a box before you can pay, so Sasha always knows which ones to pack.</p>
-  <p class="btn-row"><a class="btn checkout-btn" data-pack="1" href="https://buy.stripe.com/6oU4gAgrYdrJfd46Hf8IU1h">1 sticker &mdash; CA$5</a><a class="btn checkout-btn" data-pack="3" href="https://buy.stripe.com/5kQdRagrY87p6Gy8Pn8IU1i">Pack of 3 &mdash; CA$11</a><a class="btn checkout-btn" data-pack="5" href="https://buy.stripe.com/7sYfZifnU4Vd7KC0iR8IU1j">Pack of 5 &mdash; CA$13</a><a class="btn checkout-btn" data-pack="10" href="https://buy.stripe.com/4gM4gA5NkdrJc0S8Pn8IU1k">Pack of 10 &mdash; CA$19</a><a class="btn checkout-btn" data-pack="50" href="https://buy.stripe.com/cNifZib7EevNaWO7Lj8IU1l">Pack of 50 &mdash; CA$75</a><a class="btn checkout-btn" data-pack="100" href="https://buy.stripe.com/aFabJ20t0afx2qic1z8IU1m">Pack of 100 &mdash; CA$125</a><a class="btn paypal checkout-btn" href="https://www.paypal.com/ncp/payment/TGGJG6ERUGN2C" aria-label="Pay with PayPal &mdash; from CA$5"><span class="pp"><span class="pp-a">Pay</span><span class="pp-b">Pal</span></span> &middot; from CA$5</a></p>
-  <p class="small">All six pack sizes take card or PayPal. Card buttons open Stripe's secure checkout.</p>
-  <div class="pick-guard" id="pick-guard" hidden>
-    <div class="pick-guard-box" role="alertdialog" aria-labelledby="pick-guard-title" aria-describedby="pick-guard-msg">
-      <h3 id="pick-guard-title">Hold on</h3>
-      <p id="pick-guard-msg"></p>
-      <p class="pick-guard-line" id="pick-guard-line" hidden></p>
-      <p class="btn-row"><button class="btn" id="pick-guard-copy" type="button">Copy my picks and continue</button><button class="btn" id="pick-guard-continue" type="button">Continue anyway</button><button class="btn" id="pick-guard-close" type="button">Let me fix it</button></p>
-    </div>
-  </div>
+  <div data-pay-strip></div>
+  <section data-buy-item="stickers" data-buy-title="STICKERS!!" data-buy-note="Shipping included, worldwide." data-buy-physical="yes">
+    <p>Pick your pack size. Your design picks above carry into checkout by themselves, so your pack is packed exactly right.</p>
+    <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose a sticker pack"><option value="sticker-1" data-price-usd="3.50" data-label="1 sticker">1 sticker &middot; US$3.50</option><option value="sticker-3" data-price-usd="7.50" data-label="Pack of 3">Pack of 3 &middot; US$7.50</option><option value="sticker-5" data-price-usd="9" data-label="Pack of 5">Pack of 5 &middot; US$9</option><option value="sticker-10" data-price-usd="13" data-label="Pack of 10">Pack of 10 &middot; US$13</option><option value="sticker-50" data-price-usd="52" data-label="Pack of 50">Pack of 50 &middot; US$52</option><option value="sticker-100" data-price-usd="87" data-label="Pack of 100">Pack of 100 &middot; US$87</option></select></p>
+    <p><label>Your design picks<br><input type="text" id="sticker-designs" data-buy-field="designs" data-buy-label="Your design picks" data-buy-required placeholder="Tap stickers above" autocomplete="off" style="width:100%"></label></p>
+    <p><label><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
+    <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
+    <p class="small">Prices in US dollars, shipping included. Exact amount shows before you pay.</p>
+  </section>
   <p><a href="shop.html#merch">Back to the shop</a></p>
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the daily free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
@@ -108,6 +106,7 @@
     var t = total();
     totalEl.textContent = t;
     line.textContent = t ? numberLine() : 'Nothing picked yet. Tap a sticker above.';
+    var dEl = document.getElementById('sticker-designs'); if (dEl) dEl.value = t ? numberLine() : '';
     copyBtn.disabled = !t;
     clearBtn.disabled = !t;
     if (!t) { hint.textContent = ''; }
@@ -216,13 +215,13 @@
       var nl = numberLine();
       if (!t) {
         pendingHref = null;
-        showGuard('No stickers picked yet', 'Tap some stickers above first, then check out, so Sasha knows which ones to pack.', '', false, false);
+        showGuard('No stickers picked yet', 'Tap some stickers above first, then check out, so the right ones get packed.', '', false, false);
         return;
       }
       var pack = btn.getAttribute('data-pack');
       if (pack && Number(pack) !== t) {
         pendingHref = href;
-        showGuard('That is ' + t + ' sticker' + (t === 1 ? '' : 's') + ', not a pack of ' + pack, 'Your number line has ' + t + ' pick' + (t === 1 ? '' : 's') + '. Sasha packs exactly what is in your number line, so check the count before you pay.', nl, true, true);
+        showGuard('That is ' + t + ' sticker' + (t === 1 ? '' : 's') + ', not a pack of ' + pack, 'Your number line has ' + t + ' pick' + (t === 1 ? '' : 's') + '. Your pack is packed exactly from your number line, so check the count before you pay.', nl, true, true);
         return;
       }
       if (!pack && PACKS.indexOf(t) === -1) {
@@ -266,5 +265,6 @@
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
 })();
 </script>
+<script src="buy-button.js?v=587"></script>
 </body>
 </html>

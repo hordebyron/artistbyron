@@ -311,6 +311,8 @@
 <p><label for="pf-preferred-currency">How you like to pay</label>
 <select id="pf-preferred-currency">
   <option value="usd">Card, US dollars</option>
+  <option value="paypal">PayPal</option>
+  <option value="atom">ATOM on Cosmos Hub</option>
   <option value="xrp">XRP</option>
   <option value="wax">WAX</option>
   <option value="eth">ETH on Base</option>
@@ -695,7 +697,7 @@ async function renderProfile(row){
   // The edit row always shows on a loaded profile. On your own unlocked
   // profile it carries Edit and Log out; on any other view it carries
   // the road to editing, an Unlock button, so the button is never
-  // simply missing (Sasha hunted for it, 21 Nov).
+  // simply missing (hunted for it, 21 Nov).
   document.getElementById('edit-row').hidden = false;
   document.getElementById('edit-toggle').hidden = !state.mine;
   document.getElementById('view-fanart').hidden = !state.mine;
@@ -2396,7 +2398,7 @@ document.getElementById('unlock-wallet-btn').addEventListener('click', async fun
   if (!sel) return;
   var SB_URL = 'https://tuzzavnacfzveucwhdeq.supabase.co';
   var SB_KEY = 'sb_publishable_YBqWUrDOLRuRb-XmBWLN6Q_JcNQ2Xn-';
-  var ALLOWED = ['usd', 'xrp', 'wax', 'eth', 'sol', 'xtz'];
+  var ALLOWED = ['usd', 'paypal', 'xrp', 'wax', 'eth', 'atom', 'sol', 'xtz'];
 
   function parse(key) {
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }

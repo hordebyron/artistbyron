@@ -1,7 +1,7 @@
 /* Horde Books: the Colouring Book and the Stamp Book (Byron, 2 Dec 2026).
    Members find pages and stamps hiding around the site and they stick in
    their book. Storage is TWO places, and the union wins (8 Dec 2026,
-   Sasha's case: her book showed 1 of 27 on one device while she knew she
+   A member case: their book showed 1 of 27 on one device while she knew she
    had another stamp on another device):
    - this device: localStorage key 'horde_books_<profile_no>' (fast, and
      the only store for guests);

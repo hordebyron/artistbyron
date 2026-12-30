@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop - Artist Byron</title>
-<meta name="description" content="Shop Artist Byron: original paintings, stickers, pins and memberships. Prices in US dollars. Pay by card, PayPal, XRP, WAX or ETH on Base.">
+<meta name="description" content="Shop Artist Byron: original paintings, stickers, pins and memberships. Prices in US dollars. Pay by card, PayPal, XRP, WAX, ETH on Base or ATOM on Cosmos Hub.">
 <style>
 .prod img{width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--line);display:block;margin-bottom:10px}
 .prod h3{margin-top:0}
@@ -28,7 +28,7 @@
 .mkt-modal-box .prod-details{display:block}
 .mkt-modal-box .shop-modal-img{width:100%;max-height:52vh;object-fit:contain;background:var(--panel2);border-radius:10px;margin-bottom:10px}
 </style>
-<link rel="stylesheet" href="style.css?v=586">
+<link rel="stylesheet" href="style.css?v=587">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -37,8 +37,9 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html" class="active">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="base-market.html">Base Market</a><a href="solana-market.html">Solana Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1>Shop</h1>
-  <p>Everything here is physical and ships from Byron's desk. Tap a card to see it bigger, with the full story and the buy button. Prices are in US dollars, shipping included where the card says so. One buy button takes card, PayPal, XRP, WAX and ETH on Base, and the exact crypto amount is shown before your wallet opens.</p>
+  <p>Everything here is physical and ships from Byron's desk. Tap a card to see it bigger, with the full story and the buy button. Prices are in US dollars, shipping included where the card says so. One buy button uses how you like to pay: card, PayPal, XRP, WAX, ETH on Base or ATOM on Cosmos Hub. The exact amount is shown before your wallet opens.</p>
 
+  <div data-pay-strip></div>
   <div class="badges"><span class="badge">Original, one of one</span><span class="badge">Ships from Canada and the USA</span><span class="badge">Secure checkout</span><span class="badge">Human-made, no AI</span></div>
 
   <h2 id="merch">Merch</h2>
@@ -52,7 +53,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose a sticker pack"><option value="sticker-1" data-price-usd="3.50" data-label="1 sticker">1 sticker &middot; US$3.50</option><option value="sticker-3" data-price-usd="7.50" data-label="Pack of 3">Pack of 3 &middot; US$7.50</option><option value="sticker-5" data-price-usd="9" data-label="Pack of 5">Pack of 5 &middot; US$9</option><option value="sticker-10" data-price-usd="13" data-label="Pack of 10">Pack of 10 &middot; US$13</option><option value="sticker-50" data-price-usd="52" data-label="Pack of 50">Pack of 50 &middot; US$52</option><option value="sticker-100" data-price-usd="87" data-label="Pack of 100">Pack of 100 &middot; US$87</option></select></p>
       <p><label>Your design picks <span class="small">(the number line from the design picker)</span><br><input type="text" data-buy-field="designs" data-buy-label="Your design picks" placeholder="e.g. 3, 7, 12" autocomplete="off" style="width:100%"></label></p><p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="zombie-pin" data-buy-item="zombie-pin" data-buy-title="Zombie Enamel Pin" data-buy-note="Shipping included." data-buy-physical="yes">
       <a class="prod-img-link" href="#zombie-pin" aria-label="Zombie Enamel Pin, see more"><img class="prod-img" src="art/zombie-pin.jpg" alt="Zombie enamel pin"></a>
@@ -62,7 +62,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose pin and shipping"><option value="zombie-pin-usa" data-price-usd="17" data-label="Pin only, USA">Pin only, USA &middot; US$17</option><option value="zombie-pin-canada" data-price-usd="19" data-label="Pin only, Canada">Pin only, Canada &middot; US$19</option><option value="zombie-pin-lanyard-usa" data-price-usd="21" data-label="Pin + lanyard, USA">Pin + lanyard, USA &middot; US$21</option><option value="zombie-pin-lanyard-canada" data-price-usd="23" data-label="Pin + lanyard, Canada">Pin + lanyard, Canada &middot; US$23</option></select></p>
       <p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="logo-pin" data-buy-item="logo-pin" data-buy-title="Horde Logo Enamel Pin" data-buy-note="Shipping included." data-buy-physical="yes">
       <a class="prod-img-link" href="#logo-pin" aria-label="Horde Logo Enamel Pin, see more"><img class="prod-img" src="art/logo-pin.jpg" alt="Horde logo enamel pin"></a>
@@ -72,7 +71,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose pin and shipping"><option value="horde-pin-usa" data-price-usd="17" data-label="USA">USA &middot; US$17</option><option value="horde-pin-canada" data-price-usd="19" data-label="Canada">Canada &middot; US$19</option></select></p>
       <p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="christmas-tree-pin" data-buy-item="christmas-tree-pin" data-buy-title="Zombie Christmas Tree Pin" data-buy-note="Free shipping." data-buy-physical="yes">
       <a class="prod-img-link" href="#christmas-tree-pin" aria-label="Zombie Christmas Tree Pin, see more"><img class="prod-img" src="art/christmas-tree-pin.png" alt="Zombie Christmas Tree enamel pin"></a>
@@ -82,7 +80,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose pin and shipping"><option value="xmas-pin-usa" data-price-usd="15" data-label="USA">USA &middot; US$15</option><option value="xmas-pin-canada" data-price-usd="15" data-label="Canada">Canada &middot; US$15</option></select></p>
       <p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="lanyard" data-buy-item="lanyard" data-buy-title="The Horde Lanyard" data-buy-note="Shipping included." data-buy-physical="yes">
       <a class="prod-img-link" href="#lanyard" aria-label="The Horde Lanyard, see more"><img class="prod-img" src="art/lanyard.jpg" alt="The Horde lanyard"></a>
@@ -92,7 +89,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose lanyard and shipping"><option value="lanyard-usa" data-price-usd="9" data-label="USA">USA &middot; US$9</option><option value="lanyard-canada" data-price-usd="11" data-label="Canada">Canada &middot; US$11</option></select></p>
       <p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod">
       <a class="prod-img-link" href="magnets.html" aria-label="Magnets, pick your own designs"><img class="prod-img" src="art/stickers/cthulhukitty.jpg" alt="Byron's magnets"></a>
@@ -114,7 +110,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose t-shirt and shipping"><option value="shirt-usa" data-price-usd="19" data-label="USA">USA &middot; US$19</option><option value="shirt-elsewhere" data-price-usd="26" data-label="Elsewhere">Elsewhere &middot; US$26</option></select></p>
       <p><label>Your design pick <span class="small">(from the design picker)</span><br><input type="text" data-buy-field="design" data-buy-label="Your design pick" data-buy-required placeholder="Design name or number" autocomplete="off" style="width:100%"></label></p><p><label>Shirt size<br><input type="text" data-buy-field="size" data-buy-label="Shirt size" data-buy-required placeholder="e.g. Large" autocomplete="off" style="width:100%"></label></p><p><label>Shirt colour<br><input type="text" data-buy-field="colour" data-buy-label="Shirt colour" data-buy-required placeholder="e.g. Black" autocomplete="off" style="width:100%"></label></p><p><label class="nft-opt"><input type="checkbox" data-buy-field="nft_addon" data-buy-label="Add the NFT, free"> Add the NFT, free</label></p>
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
   </div>
 
@@ -131,7 +126,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-blazing-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-blazing-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
       
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="i-feel-fine" data-buy-item="painting-i-feel-fine" data-buy-title="I Feel Fine" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
       <a class="prod-img-link" href="#i-feel-fine" aria-label="I Feel Fine, see more"><img class="prod-img" src="art/i-feel-fine.jpg" alt="I Feel Fine, original painting"></a>
@@ -143,7 +137,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-i-feel-fine-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-i-feel-fine-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
       
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="overthinking-brain" data-buy-item="painting-overthinking-brain" data-buy-title="The Overthinking Brain" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
       <a class="prod-img-link" href="#overthinking-brain" aria-label="The Overthinking Brain, see more"><img class="prod-img" src="art/overthinking-brain.jpg" alt="The Overthinking Brain, original painting"></a>
@@ -155,7 +148,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-overthinking-brain-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-overthinking-brain-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
       
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="in-your-face" data-buy-item="painting-in-your-face" data-buy-title="In Your Face" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
       <a class="prod-img-link" href="#in-your-face" aria-label="In Your Face, see more"><img class="prod-img" src="art/gallery/spiral-eyes-skull-rainbow.jpg" alt="Skull with two big spiral eyes on a rainbow striped background, painting"></a>
@@ -167,7 +159,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-in-your-face-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-in-your-face-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
       
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="skull-on-blue" data-buy-item="painting-skull-on-blue" data-buy-title="Skull on Blue" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
       <a class="prod-img-link" href="#skull-on-blue" aria-label="Skull on Blue, see more"><img class="prod-img" src="art/gallery/gold-skull-blue-background.jpg" alt="Gold skull with a green eye on a deep blue background, painting"></a>
@@ -179,7 +170,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-skull-on-blue-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-skull-on-blue-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
       
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="joy-on-pink" data-buy-item="painting-joy-on-pink" data-buy-title="Joy on Pink" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
       <a class="prod-img-link" href="#joy-on-pink" aria-label="Joy on Pink, see more"><img class="prod-img" src="art/gallery/green-skull-pink-background.jpg" alt="Green skull painting on a pink background"></a>
@@ -191,7 +181,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-joy-on-pink-canada" data-price-usd="218" data-label="Canada">Canada &middot; US$218</option><option value="painting-joy-on-pink-elsewhere" data-price-usd="235" data-label="Elsewhere">Elsewhere &middot; US$235</option></select></p>
       
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="the-gaze" data-buy-item="painting-the-gaze" data-buy-title="The Gaze" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
       <a class="prod-img-link" href="#the-gaze" aria-label="The Gaze, see more"><img class="prod-img" src="art/the-gaze.jpg" alt="The Gaze, original painting"></a>
@@ -203,7 +192,6 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-the-gaze-canada" data-price-usd="218" data-label="Canada">Canada &middot; US$218</option><option value="painting-the-gaze-elsewhere" data-price-usd="235" data-label="Elsewhere">Elsewhere &middot; US$235</option></select></p>
       
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
     <section class="card prod" id="dark-slant" data-buy-item="painting-dark-slant" data-buy-title="Dark Slant" data-buy-note="Original, one of one. Trackable shipping included in Canada, standard shipping elsewhere." data-buy-physical="yes">
       <a class="prod-img-link" href="#dark-slant" aria-label="Dark Slant, see more"><img class="prod-img" src="art/dark-slant.jpg" alt="Dark Slant, original painting"></a>
@@ -215,10 +203,13 @@
       <p class="btn-row"><select class="buy-select" data-buy-variant aria-label="Choose shipping"><option value="painting-dark-slant-canada" data-price-usd="205" data-label="Canada">Canada &middot; US$205</option><option value="painting-dark-slant-elsewhere" data-price-usd="222" data-label="Elsewhere">Elsewhere &middot; US$222</option></select></p>
       
       <p class="btn-row"><button class="btn" type="button" data-buy-button>Buy now</button></p>
-      <p class="small">One button: card, PayPal, XRP, WAX or ETH on Base. The exact amount shows before you pay.</p>
     </section>
   </div>
 
+
+  <h2 id="small-originals">Small originals, 4x6</h2>
+  <p>Finished ink and watercolour pieces on 4x6 inch watercolour paper, some from years back. They are being photographed and listed in batches of ten, ink and watercolour, each one of one. When a batch lands it shows here with its own buy button. US buyers: import duty can apply to original art shipped from Canada, it is yours to pay if charged.</p>
+  <p class="small">No small originals listed yet. First batch coming.</p>
 
   <h2>Gone to good homes</h2>
   <p>Crate two sold out completely. These are earlier crates in their new homes, photos by the buyers:</p>
@@ -307,10 +298,16 @@
        popup, wherever it sat in the card (the stickers "Pick your own
        designs" button sits above the price). */
     var imgLink = img.closest ? img.closest('a') : null;
+    var buyBtn = card.querySelector('[data-buy-button]');
+    var buyRow = buyBtn ? buyBtn.closest('p') : null;
     Array.prototype.slice.call(card.childNodes).forEach(function(node){
-      if (node === img || node === imgLink || node === title || node === price) return;
+      if (node === img || node === imgLink || node === title || node === price || node === buyRow) return;
       details.appendChild(node);
     });
+    if (buyRow) {
+      var popupRow = buyRow.cloneNode(true);
+      details.appendChild(popupRow);
+    }
     card.appendChild(details);
     card.setAttribute('tabindex', '0');
     card.setAttribute('role', 'button');
@@ -349,7 +346,7 @@
   });
 })();
 </script>
-<script src="buy-button.js?v=586"></script>
+<script src="buy-button.js?v=587"></script>
 <script src="horde-session.js"></script>
 <script>
 (function(){
