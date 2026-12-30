@@ -289,8 +289,8 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   goNext();
 });
 </script>
-<script src="wallet-login.js?v=607"></script>
-<script src="wallet-login-qr.js?v=2"></script>
+<script src="wallet-login.js?v=608"></script>
+<script src="wallet-login-qr.js?v=3"></script>
 <script src="wallet-sign-login.js?v=588"></script>
 <script>
 /* Wallet login: sign in with a WAX or XRP wallet instead of an email
@@ -344,6 +344,21 @@ document.getElementById('email-login-go').addEventListener('click', async functi
     }
     btn.disabled = false;
   });
+  /* Returning from Xaman can reload this tab mid-proof. If a
+     pending XRP login was saved, finish it now instead of leaving
+     the member signed out with the proof already on chain. */
+  if (WL && WL.resumeXrpLogin) {
+    var rst = document.getElementById('wallet-login-xrp-status');
+    WL.resumeXrpLogin(function(t){ rst.textContent = t; }).then(function(sess){
+      if (!sess) return;
+      var wp = document.getElementById('wallet-panel'); if (wp) wp.hidden = false;
+      rst.textContent = 'Signed in. Welcome back, ' + (sess.name || '') + '.';
+      done(sess);
+    }).catch(function(e){
+      var wp2 = document.getElementById('wallet-panel'); if (wp2) wp2.hidden = false;
+      rst.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again.';
+    });
+  }
 })();
 </script>
 <script>

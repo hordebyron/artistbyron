@@ -259,6 +259,7 @@
     loginWaxQr: loginWaxQr,
     loginWaxDust: dustLogin || function () { return Promise.reject(new Error('The classic sign-in is not loaded on this page.')); },
     loginXrp: prev ? prev.loginXrp : function () { return Promise.reject(new Error('The classic sign-in is not loaded on this page, so XRP sign-in is not here either.')); },
+    resumeXrpLogin: prev && prev.resumeXrpLogin ? prev.resumeXrpLogin : function () { return Promise.resolve(null); },
     restoreWax: restoreWax,
     restoreWaxQr: restoreWaxQr,
     saveSession: saveSession,

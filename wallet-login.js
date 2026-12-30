@@ -115,7 +115,7 @@
     cancelBtn.id = 'horde-wallet-popup-cancel';
     cancelBtn.textContent = 'Cancel sign-in';
     cancelBtn.style.cssText = 'background:transparent;color:#b9b9c4;border:1px solid #33333f;border-radius:8px;padding:10px 18px;font-size:1rem;cursor:pointer;margin-left:8px;';
-    cancelBtn.addEventListener('click', function () { cancelRequested = true; hidePopup(); });
+    cancelBtn.addEventListener('click', function () { cancelRequested = true; try { localStorage.removeItem('horde_pending_xrp_login'); } catch (e) {} hidePopup(); });
     popupQrEl = document.createElement('div');
     popupQrEl.id = 'horde-wallet-popup-qr';
     card.appendChild(title);
@@ -425,6 +425,52 @@
      and the server finds the sender on chain (claim-door sender
      lookup, drop bound to "login", no claim made). Legacy callers
      that already know the wallet may still pass an address. --- */
+  /* Pending XRP door login (30 Dec 2026, Sasha): returning from
+     Xaman can reload/background the tab, killing the poll while the
+     proof lands on chain. The nonce is saved before polling, so a
+     fresh login page can resume and finish instead of stranding a
+     paid proof. Cleared on success or a final refusal. */
+  var PENDING_XRP_KEY = 'horde_pending_xrp_login';
+  function savePendingXrp(nonce) {
+    try { localStorage.setItem(PENDING_XRP_KEY, JSON.stringify({ nonce: nonce, ts: Date.now() })); } catch (e) {}
+  }
+  function clearPendingXrp() {
+    try { if (localStorage.removeItem) localStorage.removeItem(PENDING_XRP_KEY); } catch (e) {}
+  }
+  function loadPendingXrp() {
+    try {
+      var v = JSON.parse(localStorage.getItem(PENDING_XRP_KEY) || 'null');
+      if (!v || !v.nonce || !v.ts || Date.now() - v.ts > 15 * 60 * 1000) { clearPendingXrp(); return null; }
+      return v;
+    } catch (e) { return null; }
+  }
+  async function resumeXrpLogin(onStatus) {
+    var pending = loadPendingXrp();
+    if (!pending) return null;
+    var outer = onStatus || function () {};
+    var st = function (t) { updatePopup(t); outer(t); };
+    cancelRequested = false;
+    showPopup('Finishing your XRP sign-in…');
+    try {
+      st('Finishing your XRP sign-in. Checking the chain for your proof…');
+      await pollProven(pending.nonce, st, null, 'claim-door-check');
+      var j = await walletLoginCall({ action: 'claim-door-login', nonce: pending.nonce });
+      if (!j || !j.ok) throw new Error((j && j.error) || 'Sign in did not go through. Try again.');
+      clearPendingXrp();
+      if (j.registered === false) {
+        var unreg = new Error('That XRP wallet is not registered yet. Register first, then log in with it.');
+        unreg.wallet = j.wallet || ''; unreg.unregistered = true;
+        throw unreg;
+      }
+      var out = { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: j.wallet || '', chain: 'xrp', expires_at: j.expires_at || '' };
+      saveSession(out);
+      return out;
+    } catch (e) {
+      if (e && /expired|already used|unknown/.test(e.message || '')) { clearPendingXrp(); return null; }
+      throw e;
+    } finally { hidePopup(); }
+  }
+
   async function loginXrp(address, onStatus) {
     var door = typeof address === 'function' || !address;
     var outer = (door ? address : onStatus) || function () {};
@@ -446,12 +492,14 @@
         '\nThat odd amount is your code, do not change it. In Xaman, under Pay with, choose XRP as the payment method. Do not choose $HORDE or any token. Then slide to accept. No memo, no tag. Then wait here. Do not tap the button again.';
       st(instruction);
       try { ensurePopup(); renderXrpDust(popupQrEl, ch.send_to, ch.nonce); } catch (e) {}
+      if (door) savePendingXrp(ch.nonce);
       await pollProven(ch.nonce, st, instruction, door ? 'claim-door-check' : 'check');
       st('Proof seen. Signing you in…');
       var j = door
         ? await walletLoginCall({ action: 'claim-door-login', nonce: ch.nonce })
         : await walletLoginCall({ action: 'login', chain: 'xrp', wallet: addr, nonce: ch.nonce });
       if (!j || !j.ok) throw new Error((j && j.error) || 'Sign in did not go through. Try again.');
+      if (door) clearPendingXrp();
       if (door && j.registered === false) {
         var unreg = new Error('That XRP wallet is not registered yet. Register first, then log in with it.');
         unreg.wallet = j.wallet || '';
@@ -488,6 +536,7 @@
     walletLoginCall: walletLoginCall,
     loginWax: loginWax,
     loginXrp: loginXrp,
+    resumeXrpLogin: resumeXrpLogin,
     restoreWax: restoreWax,
     saveSession: saveSession,
     showPopup: showPopup,
