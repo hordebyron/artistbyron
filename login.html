@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Artist Byron</title>
-<meta name="description" content="Log in to the Horde. One login, one profile. Email, WAX or XRP wallet.">
-<link rel="stylesheet" href="style.css?v=585">
+<meta name="description" content="Log in to the Horde. One login, one profile. Email or linked wallet.">
+<link rel="stylesheet" href="style.css?v=588">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <style>
 .door-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
@@ -66,6 +66,13 @@
     <p class="small">Never used WAX? <a href="wax-wallet.html">Get a wallet first</a>. It takes a couple of minutes, then come back here.</p>
     <p><label for="wallet-login-xrp">Your XRP address</label><br><input id="wallet-login-xrp" type="text" autocapitalize="off" autocomplete="off" placeholder="r…" style="width:min(320px,100%)"> <button class="btn" type="button" id="wallet-login-xrp-btn">Log in with XRP wallet</button></p>
     <p class="small" id="wallet-login-xrp-status"></p>
+    <p id="sign-login-note" hidden>Or sign in by signing a message with a linked wallet. Free, moves no money:</p>
+    <p><button class="btn sign-login-btn" type="button" data-chain="stargaze" hidden>Sign in with Keplr or Leap</button>
+    <button class="btn sign-login-btn" type="button" data-chain="hedera" hidden>Sign in with HashPack</button>
+    <button class="btn sign-login-btn" type="button" data-chain="base" hidden>Sign in with Base wallet</button>
+    <button class="btn sign-login-btn" type="button" data-chain="sol" hidden>Sign in with Solana wallet</button>
+    <button class="btn sign-login-btn" type="button" data-chain="tezos" hidden>Sign in with Tezos wallet</button></p>
+    <p class="small" id="sign-login-status"></p>
     <p id="wallet-login-done" hidden><a class="btn" id="wallet-login-profile" href="profile.html">Go to my profile</a></p>
     <p class="small">Your profile number only views a profile, it does not log you in. A code from your inbox is what makes this device yours.</p>
     <p class="small">Note: email sign in only works if you registered with that email. New here counts as not registered, use the register button above first, then the email sign in will know you. Wallet login works the same way: the wallet has to be on your profile already.</p>
@@ -214,6 +221,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
 </script>
 <script src="wallet-login.js?v=6"></script>
 <script src="wallet-login-qr.js?v=2"></script>
+<script src="wallet-sign-login.js?v=588"></script>
 <script>
 /* Wallet login: sign in with a WAX or XRP wallet instead of an email
    code. The wallet proves itself with a speck of dust, the server
