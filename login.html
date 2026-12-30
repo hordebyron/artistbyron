@@ -65,7 +65,7 @@
     <p class="small" id="wallet-login-wax-status"></p>
     <p class="small">Never used WAX? <a href="wax-wallet.html">Get a wallet first</a>. It takes a couple of minutes, then come back here.</p>
     <p><label for="wallet-login-xrp">Your XRP address</label><br><input id="wallet-login-xrp" type="text" autocapitalize="off" autocomplete="off" placeholder="r…" style="width:min(320px,100%)"> <button class="btn" type="button" id="wallet-login-xrp-btn">Log in with XRP wallet</button></p>
-    <p class="small" id="wallet-login-xrp-status"></p>
+    <p class="small" id="wallet-login-xrp-status" aria-live="polite" style="white-space:pre-line;word-break:break-all"></p>
     <p id="sign-login-note" hidden>Or sign in by signing a message with a linked wallet. Free, moves no money:</p>
     <p><button class="btn sign-login-btn" type="button" data-chain="stargaze" hidden>Sign in with Keplr or Leap</button>
     <button class="btn sign-login-btn" type="button" data-chain="hedera" hidden>Sign in with HashPack</button>
@@ -116,8 +116,17 @@ async function sbOwn(token){
     return (j && j.ok) ? j.profile : null;
   } catch (e) { return null; }
 }
+/* Fail fast: no sign-in fetch may hang forever (30 Dec 2026). */
+function postJson(url, body){
+  var ctrl = null;
+  try { ctrl = new AbortController(); } catch (e) {}
+  var timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 12000) : null;
+  return fetch(url, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (timer) clearTimeout(timer); return j; }, function(e){ if (timer) clearTimeout(timer); throw new Error('The sign-in service did not answer in time. Check your connection, then try again.'); });
+}
 function lookupPost(body){
-  return fetch(SB_URL + '/functions/v1/member-lookup', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+  return postJson(SB_URL + '/functions/v1/member-lookup', body);
 }
 function sbMirrorLocal(r){
   try { localStorage.setItem('horde_registration', JSON.stringify({ name: r.name || '', wax: r.wax || '', xrp: r.xrp || '', discord: r.discord || '', kofi: r.kofi || '' })); } catch (e) {}
@@ -132,6 +141,14 @@ function sbMirrorLocal(r){
     var sess = null;
     try { sess = JSON.parse(localStorage.getItem('horde_session') || 'null'); } catch (e) {}
     if (!sess || !sess.token) return;
+    /* Sessions last 30 days. An expired one used to look like being
+       logged out for no reason; say so plainly instead. */
+    if (sess.expires_at && Date.parse(sess.expires_at) < Date.now()) {
+      try { localStorage.removeItem('horde_session'); } catch (e) {}
+      var xst = document.getElementById('wallet-login-xrp-status');
+      if (xst) xst.textContent = 'Your last sign-in ran out (they last 30 days). Sign in again below and you are back in.';
+      return;
+    }
     var prof = JSON.parse(localStorage.getItem('horde_profile') || 'null');
     var reg = JSON.parse(localStorage.getItem('horde_registration') || 'null');
     var who = prof || reg;
@@ -163,7 +180,7 @@ document.getElementById('login-no-btn').addEventListener('click', async function
 /* Email sign in: the box above had no button wired up at all, so the
    button did nothing. Now it sends the code and signs you in. */
 function emailLoginCall(body) {
-  return fetch(SB_URL + '/functions/v1/email-verify', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+  return postJson(SB_URL + '/functions/v1/email-verify', body);
 }
 /* ?next= : a page that needs a login (the free claim) sends the member
    here first. After any sign-in below succeeds, go straight back there.
@@ -189,28 +206,36 @@ function goNext(){
 })();
 document.getElementById('email-login-send').addEventListener('click', async function(){
   var st = document.getElementById('email-login-status');
+  var btn = document.getElementById('email-login-send');
   var em = document.getElementById('email-login-addr').value.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { st.textContent = 'Type your email address first.'; return; }
+  /* Lock while sending: a double tap makes a second code, and only
+     the newest code works, so the first email looks broken. */
+  btn.disabled = true;
   st.textContent = 'Sending your code…';
   var j;
   try { j = await emailLoginCall({ action: 'request', email: em }); }
-  catch (e) { st.textContent = 'The code could not be sent just now. Try again in a bit.'; return; }
+  catch (e) { st.textContent = (e && e.message) || 'The code could not be sent just now. Try again in a bit.'; btn.disabled = false; return; }
+  btn.disabled = false;
   if (!j || !j.ok) { st.textContent = (j && j.error) || 'The code could not be sent just now. Try again in a bit.'; return; }
   document.getElementById('email-login-code-row').hidden = false;
-  st.textContent = 'Code sent to ' + em + '. It lives for 10 minutes.';
+  st.textContent = 'Code sent to ' + em + '. It lives for 10 minutes, and only the newest code works. Check spam if it is not there in a minute.';
   document.getElementById('email-login-code').focus();
 });
 document.getElementById('email-login-go').addEventListener('click', async function(){
   var st = document.getElementById('email-login-status');
+  var btn = document.getElementById('email-login-go');
   var em = document.getElementById('email-login-addr').value.trim().toLowerCase();
-  var code = document.getElementById('email-login-code').value.trim();
+  var code = document.getElementById('email-login-code').value.replace(/\D/g, '');
   if (!/^\d{6}$/.test(code)) { st.textContent = 'Type the 6-digit code from your inbox.'; return; }
+  btn.disabled = true;
   st.textContent = 'Signing in…';
   var j;
   try { j = await emailLoginCall({ action: 'login', email: em, code: code }); }
-  catch (e) { st.textContent = 'Sign in could not be reached just now. Try again in a bit.'; return; }
+  catch (e) { st.textContent = (e && e.message) || 'Sign in could not be reached just now. Try again in a bit.'; btn.disabled = false; return; }
+  btn.disabled = false;
   if (!j || !j.ok) { st.textContent = (j && j.error) || 'Sign in did not go through. Try again.'; return; }
-  try { localStorage.setItem('horde_session', JSON.stringify({ token: j.token, profile_no: j.profile_no, name: j.name || '' })); } catch (e) {}
+  try { localStorage.setItem('horde_session', JSON.stringify({ token: j.token, profile_no: j.profile_no, name: j.name || '', expires_at: j.expires_at || '' })); } catch (e) {}
   try { localStorage.setItem('horde_email_login', em); } catch (e) {}
   st.textContent = 'Signed in. Welcome back, ' + (j.name || '') + '.';
   document.getElementById('email-login-done').hidden = false;
@@ -219,7 +244,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   goNext();
 });
 </script>
-<script src="wallet-login.js?v=6"></script>
+<script src="wallet-login.js?v=590"></script>
 <script src="wallet-login-qr.js?v=2"></script>
 <script src="wallet-sign-login.js?v=588"></script>
 <script>
@@ -231,6 +256,19 @@ document.getElementById('email-login-go').addEventListener('click', async functi
    clean 3 Dec 2026 (v4): same helper as the free-claim pages. */
 (function(){
   var WL = window.HordeWalletLogin;
+  /* Prefill the XRP box from this device's known profile, so a member
+     coming back does not have to paste their own address again. */
+  try {
+    var knownXrp = '';
+    ['horde_profile', 'horde_registration', 'horde_session'].forEach(function (k) {
+      if (knownXrp) return;
+      var v = JSON.parse(localStorage.getItem(k) || 'null');
+      var cand = v && (v.xrp || v.wallet);
+      if (cand && /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(String(cand).trim())) knownXrp = String(cand).trim();
+    });
+    var xrpBox = document.getElementById('wallet-login-xrp');
+    if (knownXrp && xrpBox && !xrpBox.value) xrpBox.value = knownXrp;
+  } catch (e) {}
   function done(sess){
     WL.saveSession(sess);
     document.getElementById('wallet-login-done').hidden = false;

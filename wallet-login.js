@@ -37,16 +37,51 @@
   var WAX_RPC = 'https://wax.greymass.com';
   var POLL_EVERY_MS = 4000;
   var POLL_TRIES = 60; /* 4 minutes, same as the profile link watch */
+  /* Fail fast (30 Dec 2026, Sasha's XRP sign-in sat a minute on
+     "Still loading"): no fetch and no wallet wait may hang forever.
+     A promise that never settles is a dead button with no error. */
+  var FETCH_TIMEOUT_MS = 12000;
+  var WALLET_TIMEOUT_MS = 120000;
+  var cancelRequested = false;
+  function testOverride(name, fallback) {
+    try { var v = Number(window[name]); return v > 0 ? v : fallback; } catch (e) { return fallback; }
+  }
 
   function walletLoginCall(body) {
+    var ctrl = null;
+    try { ctrl = new AbortController(); } catch (e) {}
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, testOverride('__HORDE_WALLET_TIMEOUT_MS', FETCH_TIMEOUT_MS)) : null;
     return fetch(WALLET_FN, {
       method: 'POST',
       headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    }).then(function (r) { return r.json(); });
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (timer) clearTimeout(timer);
+      return j;
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw new Error('The sign-in service did not answer in time. Check your connection, then try again.');
+    });
   }
 
   function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  /* Sleep that wakes at once when the member taps Cancel. */
+  async function sleepOrCancel(ms) {
+    var left = ms;
+    while (left > 0) {
+      if (cancelRequested) return;
+      var step = Math.min(250, left);
+      await sleep(step);
+      left -= step;
+    }
+  }
+  function withTimeout(promise, ms, message) {
+    return Promise.race([
+      promise,
+      sleep(ms).then(function () { throw new Error(message); })
+    ]);
+  }
 
   /* --- Loading popup: one centred box while the proof travels. --- */
   var popupEl = null;
@@ -64,7 +99,7 @@
     popupStatusEl = document.createElement('p');
     popupStatusEl.id = 'horde-wallet-popup-status';
     popupStatusEl.textContent = 'Waiting for the chain…';
-    popupStatusEl.style.cssText = 'margin:0 0 10px;color:#e8e8ee;';
+    popupStatusEl.style.cssText = 'margin:0 0 10px;color:#e8e8ee;white-space:pre-line;word-break:break-all;';
     var zombies = document.createElement('p');
     zombies.textContent = 'The zombies are a bit slow today. Give it a few seconds.';
     zombies.style.cssText = 'margin:0 0 14px;color:#b9b9c4;font-size:0.9rem;';
@@ -73,10 +108,17 @@
     hideBtn.textContent = 'Hide this box';
     hideBtn.style.cssText = 'background:#c1272d;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:1rem;cursor:pointer;';
     hideBtn.addEventListener('click', function () { hidePopup(); });
+    var cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.id = 'horde-wallet-popup-cancel';
+    cancelBtn.textContent = 'Cancel sign-in';
+    cancelBtn.style.cssText = 'background:transparent;color:#b9b9c4;border:1px solid #33333f;border-radius:8px;padding:10px 18px;font-size:1rem;cursor:pointer;margin-left:8px;';
+    cancelBtn.addEventListener('click', function () { cancelRequested = true; hidePopup(); });
     card.appendChild(title);
     card.appendChild(popupStatusEl);
     card.appendChild(zombies);
     card.appendChild(hideBtn);
+    card.appendChild(cancelBtn);
     overlay.appendChild(card);
     overlay.addEventListener('click', function (ev) { if (ev.target === overlay) hidePopup(); });
     document.body.appendChild(overlay);
@@ -99,19 +141,34 @@
 
   /* Wait until the dust proof is found on chain, or give up with a
      plain reason. Returns when proven. */
-  async function pollProven(nonce, onStatus) {
+  async function pollProven(nonce, onStatus, instruction) {
+    var every = testOverride('__HORDE_WALLET_POLL_MS', POLL_EVERY_MS);
+    var misses = 0;
     for (var i = 0; i < POLL_TRIES; i++) {
+      if (cancelRequested) throw new Error('Sign-in cancelled. Nothing was charged beyond any speck you already sent. Tap the button to start again.');
       var j = null;
-      try { j = await walletLoginCall({ action: 'check', nonce: nonce }); } catch (e) {}
+      try { j = await walletLoginCall({ action: 'check', nonce: nonce }); misses = 0; } catch (e) {
+        misses++;
+        if (misses >= 3) throw new Error('The sign-in service stopped answering, so we stopped waiting instead of hanging. Check your connection, then tap the button to start again with a fresh code.');
+      }
       if (j && j.status === 'proven') return;
       if (j && j.status === 'expired') throw new Error('That login code has expired. Start the login again.');
       if (j && j.status === 'used') throw new Error('That login code was already used. Start the login again.');
       if (j && j.status === 'unknown') throw new Error('That login code is unknown. Start the login again.');
-      if (onStatus && i === 0) onStatus('Waiting for the chain to see your proof…');
-      if (onStatus && i === 3) onStatus('Still loading… it is a bit slow, blame the zombies.');
-      await sleep(POLL_EVERY_MS);
+      if (onStatus) {
+        var waited = Math.round(i * every / 1000);
+        var line = waited < 20
+          ? 'Waiting for the chain to see your proof…'
+          : 'Still waiting (' + waited + ' seconds). The chain has not shown your proof yet.';
+        if (waited >= 45) line += '\nCheck: exactly the amount shown, to the address shown, memo copied exactly. If one is wrong, Cancel and start again for a fresh code.';
+        /* The send instruction stays on screen the whole wait. The old
+           code replaced it within seconds, so a manual XRP sender
+           never saw the address or memo and waited on a dead box. */
+        onStatus(instruction ? instruction + '\n' + line : line);
+      }
+      await sleepOrCancel(every);
     }
-    throw new Error('The chain has not shown your proof yet. Check the payment went out, then try again.');
+    throw new Error('The chain has not shown your proof after 4 minutes, so we stopped waiting. Check the payment went out with the exact memo, then start again for a fresh code.');
   }
 
   /* --- WAX wallet, one tap through WharfKit. --- */
@@ -173,11 +230,16 @@
   async function loginWax(onStatus) {
     var outer = onStatus || function () {};
     var st = function (t) { updatePopup(t); outer(t); };
+    cancelRequested = false;
     showPopup('Opening your wallet…');
     try {
       st('Opening your wallet…');
       var sess;
-      try { sess = await waxSession(); } catch (e) {
+      try {
+        sess = await withTimeout(waxSession(), WALLET_TIMEOUT_MS,
+          'Your WAX wallet did not answer in 2 minutes, so we stopped waiting. Make sure the wallet is unlocked, then tap the button again.');
+      } catch (e) {
+        if (e && /did not answer/.test(e.message)) throw e;
         throw new Error('WAX login could not load, or was cancelled. Try again.');
       }
       var actor = String(sess.actor);
@@ -185,14 +247,18 @@
       var ch = await walletLoginCall({ action: 'nonce', chain: 'wax', wallet: actor });
       if (!ch || !ch.ok) throw new Error((ch && ch.error) || 'Could not start the login just now. Try again in a bit.');
       st('Sending the proof (0.0001 WAX)…');
-      try { await sendWaxProof(sess, ch.send_to, ch.nonce); } catch (e) {
+      try {
+        await withTimeout(sendWaxProof(sess, ch.send_to, ch.nonce), WALLET_TIMEOUT_MS,
+          'Your WAX wallet did not answer in 2 minutes, so we stopped waiting. If the wallet is still open, approve there, then tap the button again.');
+      } catch (e) {
+        if (e && /did not answer/.test(e.message)) throw e;
         throw new Error('The proof payment was cancelled or failed. Try again.');
       }
       await pollProven(ch.nonce, st);
       st('Signing you in…');
       var j = await walletLoginCall({ action: 'login', chain: 'wax', wallet: actor, nonce: ch.nonce });
       if (!j || !j.ok) throw new Error((j && j.error) || 'Sign in did not go through. Try again.');
-      var out = { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: actor, chain: 'wax' };
+      var out = { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: actor, chain: 'wax', expires_at: j.expires_at || '' };
       /* Persist the token the moment the server returns it, before
          the caller runs anything. On iOS the tab can die between
          here and the claim, and a fresh tab can only resume from
@@ -210,21 +276,25 @@
   async function loginXrp(address, onStatus) {
     var outer = onStatus || function () {};
     var st = function (t) { updatePopup(t); outer(t); };
+    cancelRequested = false;
     showPopup('Getting your login code…');
     try {
       var addr = String(address || '').trim();
       if (!/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(addr)) {
-        throw new Error('That XRP address does not look right.');
+        throw new Error('That XRP address does not look right. Paste your full r-address, then tap again.');
       }
       st('Getting your login code…');
       var ch = await walletLoginCall({ action: 'nonce', chain: 'xrp', wallet: addr });
       if (!ch || !ch.ok) throw new Error((ch && ch.error) || 'Could not start the login just now. Try again in a bit.');
-      st('Send 1 drop to ' + ch.send_to + ' with memo ' + ch.nonce + ' in Xaman, then wait here.');
-      await pollProven(ch.nonce, st);
-      st('Signing you in…');
+      var instruction = 'In Xaman, send exactly 1 drop (0.000001 XRP) to:\n' + ch.send_to +
+        '\nMemo, copy exactly:\n' + ch.nonce +
+        '\nThen wait here. Do not tap the button again.';
+      st(instruction);
+      await pollProven(ch.nonce, st, instruction);
+      st('Proof seen. Signing you in…');
       var j = await walletLoginCall({ action: 'login', chain: 'xrp', wallet: addr, nonce: ch.nonce });
       if (!j || !j.ok) throw new Error((j && j.error) || 'Sign in did not go through. Try again.');
-      var outx = { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: addr, chain: 'xrp' };
+      var outx = { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: addr, chain: 'xrp', expires_at: j.expires_at || '' };
       /* Persist the token the moment the server returns it, before
          the caller runs anything (same reason as loginWax). */
       saveSession(outx);
@@ -243,7 +313,7 @@
        has the token but no profile copy on that device, and without
        the wallet it stalls asking the member to type an address the
        page already proved. Old readers ignore the extra field. */
-    try { localStorage.setItem('horde_session', JSON.stringify({ token: sess.token, profile_no: sess.profile_no, name: sess.name || '', wallet: sess.wallet || '' })); } catch (e) {}
+    try { localStorage.setItem('horde_session', JSON.stringify({ token: sess.token, profile_no: sess.profile_no, name: sess.name || '', wallet: sess.wallet || '', expires_at: sess.expires_at || '' })); } catch (e) {}
     try { localStorage.setItem('horde_proven', sess.wallet || ''); } catch (e) {}
     if (sess.profile) {
       try { localStorage.setItem('horde_profile', JSON.stringify(sess.profile)); } catch (e) {}
