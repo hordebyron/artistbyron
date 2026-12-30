@@ -40,9 +40,6 @@
       <p><label for="reg-email">Email, the easiest way to prove it is you</label>
       <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email" maxlength="80">
       <span class="small">After you register we send one short code to this inbox to prove it is yours. No spam, and it does not sign you up for any list.</span></p>
-      <p class="small" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px">No Discord? Your email works: register with it below, we send a short code to that inbox, you type it back, done. That proves the mailbox is yours.</p>
-      <p><label for="reg-discord">Discord name, if you are in the Horde server</label>
-      <input type="text" id="reg-discord" placeholder="Your Discord name" autocomplete="off" maxlength="40"></p>
       <p><label for="reg-holder">Are you into crypto?</label>
       <select id="reg-holder" style="width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0f0f14;color:var(--ink);font-size:1rem">
         <option value="no">No</option>
@@ -65,7 +62,7 @@
       <span class="small">Free mints on Solana are not open yet. Leave it blank if you do not have one yet.</span></p>
       </div>
 
-      <p><label for="reg-pay">How do you like to pay? <span class="small">(optional, buy buttons will use this)</span></label>
+      <p><label for="reg-pay">How do you like to pay? <span class="small">(optional, buy buttons will use this. You can always change this later on your profile.)</span></label>
       <select id="reg-pay" style="width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0f0f14;color:var(--ink);font-size:1rem">
         <option value="usd">Card, US dollars</option>
         <option value="paypal">PayPal</option>
@@ -144,7 +141,7 @@ function showReg(r, saved){
      email sign in instead of showing the welcome as if it worked. */
   if (saved && saved.existing) {
     resultEl.innerHTML = '<p><strong>You are already on the Horde list.</strong></p>'
-      + '<p>That name, email, wallet or Discord name is already registered. <a href="login.html">Sign in with your email on the login page</a> instead — if your profile has no email yet, the "Joined before email login?" box there links one.</p>';
+      + '<p>That name, email or wallet is already registered. <a href="login.html">Sign in with your email on the login page</a> instead — if your profile has no email yet, the "Joined before email login?" box there links one.</p>';
     return;
   }
   /* A null save means the server refused or could not be reached
@@ -237,7 +234,7 @@ form.addEventListener('submit', function(e){
     base: document.getElementById('reg-holder').value === 'yes' ? document.getElementById('reg-base').value.trim() : '',
     sol: document.getElementById('reg-holder').value === 'yes' ? document.getElementById('reg-sol').value.trim() : '',
     email: document.getElementById('reg-email').value.trim().toLowerCase(),
-    discord: document.getElementById('reg-discord').value.trim(),
+    discord: '',
     crypto: document.getElementById('reg-holder').value,
     preferred_currency: (document.getElementById('reg-holder').value === 'yes' || CRYPTO_PAY.indexOf(document.getElementById('reg-pay').value) === -1) ? document.getElementById('reg-pay').value : 'usd',
     registered: new Date().toISOString().slice(0,10)
@@ -247,8 +244,8 @@ form.addEventListener('submit', function(e){
   if (!validXrp(r.xrp)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That XRPL address does not look right. It should start with r.</p>'; return; }
   if (!validBase(r.base)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That Base address does not look right. It should start with 0x and be 42 characters long.</p>'; return; }
   if (!validSol(r.sol)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That Solana address does not look right. Check it and try again.</p>'; return; }
-  if (r.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.email)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That email does not look right. Check it, or clear it and use a wallet or Discord name instead.</p>'; return; }
-  if (!r.wax && !r.xrp && !r.discord && !r.email) { resultEl.hidden = false; resultEl.innerHTML = '<p>Add at least one way for us to know you: a WAX or XRP wallet, your Discord name, or your email.</p>'; return; }
+  if (r.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.email)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That email does not look right. Check it, or clear it and use a wallet instead.</p>'; return; }
+  if (!r.wax && !r.xrp && !r.discord && !r.email) { resultEl.hidden = false; resultEl.innerHTML = '<p>Add at least one way for us to know you: a WAX or XRP wallet, or your email.</p>'; return; }
   try { localStorage.setItem(KEY, JSON.stringify(r)); localStorage.setItem('horde_preferred_currency', r.preferred_currency); } catch (err) {}
   sbSaveProfile({ preferred_currency: r.preferred_currency, name: r.name, wax: r.wax || null, xrp: r.xrp || null, discord: r.discord || null, base: r.base || null, sol: r.sol || null, email: r.email || null }).then(function(saved){ showReg(r, saved); });
 });
@@ -267,7 +264,6 @@ document.getElementById('reg-clear').addEventListener('click', function(){
   document.getElementById('reg-xrp').value = r.xrp || '';
   document.getElementById('reg-base').value = r.base || '';
   document.getElementById('reg-sol').value = r.sol || '';
-  document.getElementById('reg-discord').value = r.discord || '';
   if (r.preferred_currency) document.getElementById('reg-pay').value = r.preferred_currency;
   syncPayOptions();
   showReg(r);
