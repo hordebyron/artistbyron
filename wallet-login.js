@@ -146,13 +146,19 @@
 
 
   /* --- Xaman QR dust (Byron, 30 Dec 2026): scan or tap instead of
-     copying address, amount and memo by hand. The link carries all
-     three; manual details stay on screen as fallback, and copy
-     tells the member to check the memo shows in Xaman before
-     approving, adding it by hand if their app version drops it. */
+     copying address and amount by hand. Xaman drops the memo param
+     and its review screen has no memo field (Sasha + Byron scans,
+     30 Dec), so the code rides as the destination tag instead: a
+     number derived from the nonce, same derivation on the server.
+     Memo stays in the link as a harmless extra for other wallets. */
+  function xrpTagForNonce(nonce) {
+    var h = 2166136261, str = String(nonce || '').toUpperCase();
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) || 1;
+  }
   function xrpDustUri(sendTo, nonce) {
     return 'https://xaman.app/detect/request:' + encodeURIComponent(sendTo) +
-      '?amount=0.000001&memo=' + encodeURIComponent(nonce);
+      '?amount=0.000001&dt=' + xrpTagForNonce(nonce) + '&memo=' + encodeURIComponent(nonce);
   }
   var qrLibPromise = null;
   function loadQrLib() {
@@ -174,7 +180,7 @@
     var uri = xrpDustUri(sendTo, nonce);
     el.innerHTML = '';
     var cap = document.createElement('p');
-    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Amount and address are filled in. Xaman does not fill the memo: add the code above as the memo before you approve, or the proof will not count.';
+    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Amount, address and destination tag ' + xrpTagForNonce(nonce) + ' are filled in. In Xaman tap the XRP row under Pay with (not a token), check the destination tag shows, then slide. No memo needed.';
     cap.style.cssText = 'margin:8px 0;font-size:0.9rem;';
     el.appendChild(cap);
     var linkP = document.createElement('p');
@@ -349,8 +355,8 @@
         : await walletLoginCall({ action: 'nonce', chain: 'xrp', wallet: addr });
       if (!ch || !ch.ok) throw new Error((ch && ch.error) || 'Could not start the login just now. Try again in a bit.');
       var instruction = 'Scan the code or tap Open in Xaman. It sends exactly 1 drop (0.000001 XRP) to:\n' + ch.send_to +
-        '\nMemo:\n' + ch.nonce +
-        '\nThen wait here. Do not tap the button again.';
+        '\nDestination tag:\n' + xrpTagForNonce(ch.nonce) +
+        '\nIn Xaman tap the XRP row under Pay with, check the tag shows, then slide. No memo needed. Then wait here. Do not tap the button again.';
       st(instruction);
       try { ensurePopup(); renderXrpDust(popupQrEl, ch.send_to, ch.nonce); } catch (e) {}
       await pollProven(ch.nonce, st, instruction, door ? 'claim-door-check' : 'check');
@@ -400,6 +406,7 @@
     showPopup: showPopup,
     hidePopup: hidePopup,
     xrpDustUri: xrpDustUri,
+    xrpTagForNonce: xrpTagForNonce,
     renderXrpDust: renderXrpDust
   };
 })();
