@@ -51,6 +51,7 @@
 
   <section class="card" id="doors-card">
     <h2>You are not logged in on this device</h2>
+    <p class="small" id="switch-account-row" hidden>This device last used <strong id="switch-account-name"></strong>. Not you, or switching back to your normal account? <button class="btn ghost" type="button" id="switch-account-btn">Switch account</button><br>Switching only clears this device. It does not log that account out everywhere.</p>
     <p>Not yet a member? <a class="btn" href="register.html">Click here to register</a></p>
     <p>Already registered? Enter your ID: <input id="login-no" inputmode="numeric" placeholder="No." style="width:84px"> <button class="btn" type="button" id="login-no-btn">Go</button></p>
     <p class="small" id="login-no-status"></p>
@@ -308,7 +309,21 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   });
 })();
 </script>
-<script src="horde-session.js"></script>
+<script src="horde-session.js?v=595"></script>
+<script>
+(function(){
+  var who=null;
+  try { who=JSON.parse(localStorage.getItem('horde_profile')||'null')||JSON.parse(localStorage.getItem('horde_registration')||'null')||JSON.parse(localStorage.getItem('horde_session')||'null'); } catch(e) {}
+  if(!who||!(who.name||who.profile_no)) return;
+  var row=document.getElementById('switch-account-row'); if(!row) return;
+  document.getElementById('switch-account-name').textContent=(who.name||'another profile')+(who.profile_no?' (#'+who.profile_no+')':'');
+  row.hidden=false;
+  document.getElementById('switch-account-btn').addEventListener('click',function(){
+    ['horde_profile','horde_registration','horde_proven','horde_session','horde_email_login'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+    location.href='login.html';
+  });
+})();
+</script>
 <script>
 (function(){
   var links = document.querySelectorAll('#nav-login'); if (!links.length) return;

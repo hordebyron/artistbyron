@@ -133,6 +133,7 @@
     <h2>Unlock your profile on this device</h2>
     <p>Prove it is you once and this browser stays unlocked for 30 days. Each browser needs its own unlock, once. After that, saving just writes to the shared list. No code for every little edit, ever again.</p>
     <p class="small">New here? <a href="register.html">Register free</a> first, then unlock here.</p>
+    <p class="small" id="switch-account-row" hidden>This device last used <strong id="switch-account-name"></strong>. Switching back to your normal account? <button class="btn ghost" type="button" id="switch-account-btn">Switch account</button><br>Switching only clears this device. It does not log that account out everywhere.</p>
     <p class="small" id="unlock-wallet-note">Unlock with a wallet already on your profile. Pick yours:</p>
     <div id="unlock-wallet-options">
       <p id="unlock-xrp-row"><label for="unlock-xrp-addr">Your XRP address</label><br><input id="unlock-xrp-addr" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="r…" style="width:min(320px,100%)"> <button class="btn" type="button" id="unlock-xrp-btn">Unlock with XRP wallet</button><br><span class="small">Shows a QR code for Xaman: scan, check the memo, approve the 1 drop proof.</span></p>
@@ -2314,7 +2315,21 @@ document.getElementById('unlock-xrp-btn').addEventListener('click', async functi
   };
 })();
 </script>
-<script src="horde-session.js"></script>
+<script src="horde-session.js?v=595"></script>
+<script>
+(function(){
+  var who=null;
+  try { who=JSON.parse(localStorage.getItem('horde_profile')||'null')||JSON.parse(localStorage.getItem('horde_registration')||'null')||JSON.parse(localStorage.getItem('horde_session')||'null'); } catch(e) {}
+  if(!who||!(who.name||who.profile_no)) return;
+  var row=document.getElementById('switch-account-row'); if(!row) return;
+  document.getElementById('switch-account-name').textContent=(who.name||'another profile')+(who.profile_no?' (#'+who.profile_no+')':'');
+  row.hidden=false;
+  document.getElementById('switch-account-btn').addEventListener('click',function(){
+    ['horde_profile','horde_registration','horde_proven','horde_session','horde_email_login'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+    location.href='login.html';
+  });
+})();
+</script>
 <script>
 (function(){
   var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
