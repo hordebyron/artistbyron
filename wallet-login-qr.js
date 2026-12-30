@@ -144,14 +144,23 @@
        catches that and falls back to the dust login. */
     var mods = await loadAnchorLink();
     var link = makeLink(mods);
-    st('Showing the QR code — scan it in Anchor…');
-    var identity;
-    try {
-      identity = await link.login(APP_NAME);
-    } catch (e) {
-      throw new Error('QR sign-in was cancelled or Anchor did not answer. Try again.');
+    /* Restore first (30 Dec 2026, Byron signed twice): link.login is
+       its own Anchor approval, and the proof transfer is a second.
+       A saved Anchor session skips the connect approval, so a
+       returning member signs once, for the proof only. First time
+       on a device still takes both: connect, then proof. */
+    var session = null;
+    try { session = await link.restoreSession(APP_NAME); } catch (e) { session = null; }
+    if (!session || !session.auth || !session.auth.actor) {
+      st('Showing the QR code. Scan it in Anchor. First time here, Anchor asks twice: connect, then approve the proof.');
+      var identity;
+      try {
+        identity = await link.login(APP_NAME);
+      } catch (e) {
+        throw new Error('QR sign-in was cancelled or Anchor did not answer. Try again.');
+      }
+      session = identity && identity.session;
     }
-    var session = identity && identity.session;
     var auth = session && session.auth;
     var actor = auth && auth.actor ? String(auth.actor) : '';
     if (!session || !actor) throw new Error('Anchor signed in but gave no account. Try again.');
