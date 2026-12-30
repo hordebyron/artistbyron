@@ -383,7 +383,7 @@
 </main>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://ko-fi.com/artistbyron">Ko-fi</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the daily free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
 <script src="horde-books.js?v=467"></script>
-<script src="wallet-login.js?v=590"></script>
+<script src="wallet-login.js?v=592"></script>
 <script>
 /* Horde profile, clean build (live 21 Nov 2026, replaced the old page).
    The model, decided 21 Nov 2026 after the old page's save saga, and
@@ -1528,8 +1528,8 @@ function showProofQr(chain, ch){
     payload = ch.send_to;
     caption = 'Scan with HashPack to fill in the address, then enter up to 0.01 HBAR and the code above as the memo.';
   } else if (chain === 'xrp' && ch.send_to) {
-    payload = ch.send_to;
-    caption = 'Scan with Xaman to fill in the address, then enter 1 drop and the code above as the memo.';
+    payload = window.HordeWalletLogin ? window.HordeWalletLogin.xrpDustUri(ch.send_to, ch.nonce) : ch.send_to;
+    caption = 'Scan with Xaman, or tap Open in Xaman below. Amount, address and memo are filled in. Check the memo shows before you approve; if it does not, add the code above as the memo by hand.';
   } else if (chain === 'tezos' && ch.send_to) {
     payload = 'tezos:' + ch.send_to + '?amount=0.01';
     caption = 'Scan with your Tezos wallet to fill in the address and amount.';
@@ -1546,6 +1546,12 @@ function showProofQr(chain, ch){
     img.style.background = '#fff'; img.style.padding = '8px'; img.style.borderRadius = '8px';
     slot.appendChild(img);
     cap.textContent = caption;
+    if (chain === 'xrp' && window.HordeWalletLogin) {
+      var lp = document.createElement('p');
+      var la = document.createElement('a');
+      la.className = 'btn'; la.href = payload; la.textContent = 'Open in Xaman';
+      lp.appendChild(la); cap.appendChild(lp);
+    }
     row.hidden = false;
   }).catch(function(){ /* manual fields remain */ });
 }
@@ -1700,7 +1706,7 @@ async function beginLinkProof(chain, address, st){
   } else {
     txt.textContent = chain === 'wax'
       ? 'From your WAX wallet ' + address + ', send 0.0001 WAX to hordesmuse42 with exactly this code as the memo.'
-      : 'From your XRP wallet ' + address + ', send 1 drop (0.000001 XRP) to ' + ch.send_to + ' with exactly this code as the memo. In Xaman the memo is called a tag or note on some screens, use the one labelled memo.';
+      : 'Scan the code or tap Open in Xaman. It sends 1 drop (0.000001 XRP) from ' + address + ' to ' + ch.send_to + ' with this code as the memo.';
     lst.textContent = 'Watching the chain for your proof.';
   }
   box.scrollIntoView({ behavior: 'smooth' });

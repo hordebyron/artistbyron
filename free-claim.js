@@ -414,8 +414,9 @@
       var ch = await fnPost('update-profile', { action: 'challenge', chain: CHAIN, address: addr, token: sess.token });
       if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'That wallet could not be linked.');
       proofBox(CHAIN === 'xrp'
-        ? 'From your XRP wallet <b>' + esc(addr) + '</b>, send <b>1 drop</b> (0.000001 XRP) to <b>' + esc(ch.send_to || '') + '</b> with exactly this code as the memo: <b>' + esc(ch.nonce) + '</b>. In Xaman the memo may be labelled note. Watching for it now, usually under a minute.'
+        ? 'Scan the code or tap Open in Xaman. It sends <b>1 drop</b> (0.000001 XRP) from <b>' + esc(addr) + '</b> to <b>' + esc(ch.send_to || '') + '</b> with this code as the memo: <b>' + esc(ch.nonce) + '</b>. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
         : 'From your WAX wallet <b>' + esc(addr) + '</b>, send <b>0.0001 WAX</b> to <b>' + esc(ch.send_to || 'hordesmuse42') + '</b> with exactly this code as the memo: <b>' + esc(ch.nonce) + '</b>. Watching for it now, usually under a minute.');
+      if (CHAIN === 'xrp' && window.HordeWalletLogin) window.HordeWalletLogin.renderXrpDust(el('xrp-dust-qr'), ch.send_to, ch.nonce);
       setStatus('Watching the chain for your proof…');
       var tries = 0;
       if (linkPollTimer) clearInterval(linkPollTimer);

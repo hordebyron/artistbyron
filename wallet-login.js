@@ -86,6 +86,7 @@
   /* --- Loading popup: one centred box while the proof travels. --- */
   var popupEl = null;
   var popupStatusEl = null;
+  var popupQrEl = null;
   function ensurePopup() {
     if (popupEl) return popupEl;
     var overlay = document.createElement('div');
@@ -114,8 +115,11 @@
     cancelBtn.textContent = 'Cancel sign-in';
     cancelBtn.style.cssText = 'background:transparent;color:#b9b9c4;border:1px solid #33333f;border-radius:8px;padding:10px 18px;font-size:1rem;cursor:pointer;margin-left:8px;';
     cancelBtn.addEventListener('click', function () { cancelRequested = true; hidePopup(); });
+    popupQrEl = document.createElement('div');
+    popupQrEl.id = 'horde-wallet-popup-qr';
     card.appendChild(title);
     card.appendChild(popupStatusEl);
+    card.appendChild(popupQrEl);
     card.appendChild(zombies);
     card.appendChild(hideBtn);
     card.appendChild(cancelBtn);
@@ -137,6 +141,57 @@
   }
   function hidePopup() {
     try { if (popupEl) popupEl.style.display = 'none'; } catch (e) {}
+  }
+
+
+  /* --- Xaman QR dust (Byron, 30 Dec 2026): scan or tap instead of
+     copying address, amount and memo by hand. The link carries all
+     three; manual details stay on screen as fallback, and copy
+     tells the member to check the memo shows in Xaman before
+     approving, adding it by hand if their app version drops it. */
+  function xrpDustUri(sendTo, nonce) {
+    return 'https://xaman.app/detect/request:' + encodeURIComponent(sendTo) +
+      '?amount=0.000001&memo=' + encodeURIComponent(nonce);
+  }
+  var qrLibPromise = null;
+  function loadQrLib() {
+    if (typeof window.qrcode === 'function') return Promise.resolve();
+    if (!qrLibPromise) {
+      qrLibPromise = new Promise(function (resolve, reject) {
+        var sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+        sc.integrity = 'sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz';
+        sc.crossOrigin = 'anonymous';
+        sc.onload = resolve; sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+    }
+    return qrLibPromise;
+  }
+  function renderXrpDust(el, sendTo, nonce) {
+    if (!el || !sendTo || !nonce) return;
+    var uri = xrpDustUri(sendTo, nonce);
+    el.innerHTML = '';
+    var cap = document.createElement('p');
+    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Amount, address and memo are filled in. Check the memo shows before you approve; if it does not, add the code above as the memo by hand.';
+    cap.style.cssText = 'margin:8px 0;font-size:0.9rem;';
+    el.appendChild(cap);
+    var linkP = document.createElement('p');
+    var a = document.createElement('a');
+    a.href = uri; a.textContent = 'Open in Xaman';
+    a.className = 'btn';
+    a.style.cssText = 'display:inline-block;background:#c1272d;color:#fff;border-radius:8px;padding:10px 18px;text-decoration:none;';
+    linkP.appendChild(a); el.appendChild(linkP);
+    loadQrLib().then(function () {
+      var qr = window.qrcode(0, 'M');
+      qr.addData(uri); qr.make();
+      var img = document.createElement('img');
+      img.src = qr.createDataURL(6, 0);
+      img.alt = 'Scan with Xaman to send the 1 drop proof';
+      img.width = 180; img.height = 180;
+      img.style.cssText = 'background:#fff;padding:8px;border-radius:8px;';
+      el.insertBefore(img, cap);
+    }).catch(function () { /* tap link + manual details remain */ });
   }
 
   /* Wait until the dust proof is found on chain, or give up with a
@@ -278,6 +333,7 @@
     var st = function (t) { updatePopup(t); outer(t); };
     cancelRequested = false;
     showPopup('Getting your login code…');
+    try { if (popupQrEl) popupQrEl.innerHTML = ''; } catch (e) {}
     try {
       var addr = String(address || '').trim();
       if (!/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(addr)) {
@@ -286,10 +342,11 @@
       st('Getting your login code…');
       var ch = await walletLoginCall({ action: 'nonce', chain: 'xrp', wallet: addr });
       if (!ch || !ch.ok) throw new Error((ch && ch.error) || 'Could not start the login just now. Try again in a bit.');
-      var instruction = 'In Xaman, send exactly 1 drop (0.000001 XRP) to:\n' + ch.send_to +
-        '\nMemo, copy exactly:\n' + ch.nonce +
+      var instruction = 'Scan the code or tap Open in Xaman. It sends exactly 1 drop (0.000001 XRP) to:\n' + ch.send_to +
+        '\nMemo:\n' + ch.nonce +
         '\nThen wait here. Do not tap the button again.';
       st(instruction);
+      try { ensurePopup(); renderXrpDust(popupQrEl, ch.send_to, ch.nonce); } catch (e) {}
       await pollProven(ch.nonce, st, instruction);
       st('Proof seen. Signing you in…');
       var j = await walletLoginCall({ action: 'login', chain: 'xrp', wallet: addr, nonce: ch.nonce });
@@ -327,6 +384,8 @@
     restoreWax: restoreWax,
     saveSession: saveSession,
     showPopup: showPopup,
-    hidePopup: hidePopup
+    hidePopup: hidePopup,
+    xrpDustUri: xrpDustUri,
+    renderXrpDust: renderXrpDust
   };
 })();
