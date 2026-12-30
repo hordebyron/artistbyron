@@ -155,6 +155,12 @@
      DestinationTag == derived tag (manual memo sends still count).
      Xaman decodes the X-address itself, so the tag cannot be
      dropped by a query param it ignores. */
+  function xrpDropsForNonce(nonce) {
+    var h = 2166136261, str = String(nonce || '').toUpperCase();
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 100 + ((h >>> 0) % 9900); /* 100..9999 drops, amount is the code */
+  }
+  function xrpAmountForNonce(nonce) { return (xrpDropsForNonce(nonce) / 1000000).toFixed(6); }
   function xrpTagForNonce(nonce) {
     var h = 2166136261, str = String(nonce || '').toUpperCase();
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -234,13 +240,13 @@
       [1, tag & 255, (tag >>> 8) & 255, (tag >>> 16) & 255, (tag >>> 24) & 255, 0, 0, 0, 0]);
     return b58Encode(payload.concat(sha256(sha256(payload)).slice(0, 4)));
   }
+  /* Amount-as-code (30 Dec 2026): Xaman drops memo + dt params and
+     shows Destination tag: NaN for a valid X-address, so the code
+     rides the amount, the one field Xaman always fills. Classic
+     address, exact derived amount, nothing else to mangle. */
   function xrpDustUri(sendTo, nonce) {
-    var x = xrpXAddress(sendTo, xrpTagForNonce(nonce));
-    if (!x) { /* server sent something odd: old form, manual tag still counts */
-      return 'https://xaman.app/detect/request:' + encodeURIComponent(sendTo) +
-        '?amount=0.000001&dt=' + xrpTagForNonce(nonce) + '&memo=' + encodeURIComponent(nonce);
-    }
-    return 'https://xaman.app/detect/request:' + encodeURIComponent(x) + '?amount=0.000001';
+    return 'https://xaman.app/detect/request:' + encodeURIComponent(sendTo) +
+      '?amount=' + xrpAmountForNonce(nonce) + '&network=XRPL';
   }
   var qrLibPromise = null;
   function loadQrLib() {
@@ -262,7 +268,7 @@
     var uri = xrpDustUri(sendTo, nonce);
     el.innerHTML = '';
     var cap = document.createElement('p');
-    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Amount and address are filled in, and destination tag ' + xrpTagForNonce(nonce) + ' is built into the address. In Xaman tap the XRP row under Pay with (not a token), that un-greys the slide. Check destination tag ' + xrpTagForNonce(nonce) + ' shows, then slide. If no tag shows, close it and do not slide. No memo needed.';
+    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Address and amount are filled in: exactly ' + xrpAmountForNonce(nonce) + ' XRP. That odd amount is your code, do not change it. In Xaman tap the XRP row under Pay with (not a token), that un-greys the slide, then slide. No memo, no tag.';
     cap.style.cssText = 'margin:8px 0;font-size:0.9rem;';
     el.appendChild(cap);
     var linkP = document.createElement('p');
@@ -276,7 +282,7 @@
       qr.addData(uri); qr.make();
       var img = document.createElement('img');
       img.src = qr.createDataURL(6, 0);
-      img.alt = 'Scan with Xaman to send the 1 drop proof';
+      img.alt = 'Scan with Xaman to send the XRP proof';
       img.width = 180; img.height = 180;
       img.style.cssText = 'background:#fff;padding:8px;border-radius:8px;';
       el.insertBefore(img, cap);
@@ -436,9 +442,8 @@
         ? await walletLoginCall({ action: 'claim-door-challenge', chain: 'xrp', drop: 'login' })
         : await walletLoginCall({ action: 'nonce', chain: 'xrp', wallet: addr });
       if (!ch || !ch.ok) throw new Error((ch && ch.error) || 'Could not start the login just now. Try again in a bit.');
-      var instruction = 'Scan the code or tap Open in Xaman. It sends exactly 1 drop (0.000001 XRP) to:\n' + ch.send_to +
-        '\nDestination tag (built into the QR address):\n' + xrpTagForNonce(ch.nonce) +
-        '\nIn Xaman tap the XRP row under Pay with, that un-greys the slide. Check the tag shows, then slide. If no tag shows, close it and do not slide. No memo needed. Then wait here. Do not tap the button again.';
+      var instruction = 'Scan the code or tap Open in Xaman. It sends exactly ' + xrpAmountForNonce(ch.nonce) + ' XRP to:\n' + ch.send_to +
+        '\nThat odd amount is your code, do not change it. In Xaman tap the XRP row under Pay with, that un-greys the slide, then slide. No memo, no tag. Then wait here. Do not tap the button again.';
       st(instruction);
       try { ensurePopup(); renderXrpDust(popupQrEl, ch.send_to, ch.nonce); } catch (e) {}
       await pollProven(ch.nonce, st, instruction, door ? 'claim-door-check' : 'check');
@@ -489,6 +494,8 @@
     hidePopup: hidePopup,
     xrpDustUri: xrpDustUri,
     xrpTagForNonce: xrpTagForNonce,
+    xrpDropsForNonce: xrpDropsForNonce,
+    xrpAmountForNonce: xrpAmountForNonce,
     xrpXAddress: xrpXAddress,
     renderXrpDust: renderXrpDust
   };

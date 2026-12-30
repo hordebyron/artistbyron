@@ -420,7 +420,7 @@
       var ch = await fnPost('update-profile', { action: 'challenge', chain: CHAIN, address: addr, token: sess.token });
       if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'That wallet could not be linked.');
       proofBox(CHAIN === 'xrp'
-        ? 'Scan the code or tap Open in Xaman. It sends <b>1 drop</b> (0.000001 XRP) from <b>' + esc(addr) + '</b> to <b>' + esc(ch.send_to || '') + '</b> with destination tag <b>' + (window.HordeWalletLogin && window.HordeWalletLogin.xrpTagForNonce ? window.HordeWalletLogin.xrpTagForNonce(ch.nonce) : '') + '</b> built into the QR address. Tap the XRP row under Pay with in Xaman, that un-greys the slide. Check the tag shows, then slide. If no tag shows, close it and do not slide. No memo needed. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
+        ? 'Scan the code or tap Open in Xaman. It sends exactly <b>' + (window.HordeWalletLogin && window.HordeWalletLogin.xrpAmountForNonce ? window.HordeWalletLogin.xrpAmountForNonce(ch.nonce) : '') + ' XRP</b> from <b>' + esc(addr) + '</b> to <b>' + esc(ch.send_to || '') + '</b>. That odd amount is your code, do not change it. Tap the XRP row under Pay with in Xaman, that un-greys the slide, then slide. No memo, no tag. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
         : 'From your WAX wallet <b>' + esc(addr) + '</b>, send <b>0.0001 WAX</b> to <b>' + esc(ch.send_to || 'hordesmuse42') + '</b> with exactly this code as the memo: <b>' + esc(ch.nonce) + '</b>. Watching for it now, usually under a minute.');
       if (CHAIN === 'xrp' && window.HordeWalletLogin) window.HordeWalletLogin.renderXrpDust(el('xrp-dust-qr'), ch.send_to, ch.nonce);
       setStatus('Watching the chain for your proof…');
@@ -451,7 +451,7 @@
           if (btn) btn.disabled = false;
         } else if (tries > 60) {
           clearInterval(linkPollTimer); linkPollTimer = null;
-          setStatus('Still no proof seen. Check you tapped the XRP row and the destination tag showed, then tap Link again. Nothing is lost.');
+          setStatus('Still no proof seen. Check you tapped the XRP row and sent the exact amount shown, then tap Link again. Nothing is lost.');
           if (btn) btn.disabled = false;
         }
       }, 4000);
@@ -592,7 +592,7 @@
       var ch = await fnPost('wallet-login', { action: 'claim-door-challenge', chain: CHAIN, drop: DROP });
       if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'The claim door is not open yet. Log in by email instead.');
       proofBox(CHAIN === 'xrp'
-        ? 'Scan the code or tap Open in Xaman. It sends <b>1 drop</b> (0.000001 XRP) to <b>' + esc(ch.send_to || '') + '</b>. Destination tag <b>' + (window.HordeWalletLogin && window.HordeWalletLogin.xrpTagForNonce ? window.HordeWalletLogin.xrpTagForNonce(ch.nonce) : '') + '</b> is built into the QR address. Tap the XRP row under Pay with in Xaman, that un-greys the slide. Check the tag shows, then slide. If no tag shows, close it and do not slide. No memo needed. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
+        ? 'Scan the code or tap Open in Xaman. It sends exactly <b>' + (window.HordeWalletLogin && window.HordeWalletLogin.xrpAmountForNonce ? window.HordeWalletLogin.xrpAmountForNonce(ch.nonce) : '') + ' XRP</b> to <b>' + esc(ch.send_to || '') + '</b>. That odd amount is your code, do not change it. Tap the XRP row under Pay with in Xaman, that un-greys the slide, then slide. No memo, no tag. Watching for it now, usually under a minute.<span id="xrp-dust-qr"></span>'
         : 'From your WAX wallet, send <b>0.0001 WAX</b> to <b>' + esc(ch.send_to || 'hordesmuse42') + '</b> with exactly this code as the memo: <b>' + esc(ch.nonce) + '</b>. Watching for it now, usually under a minute.');
       if (CHAIN === 'xrp' && window.HordeWalletLogin) window.HordeWalletLogin.renderXrpDust(el('xrp-dust-qr'), ch.send_to, ch.nonce);
       setStatus('Watching the chain for your proof…');
@@ -617,7 +617,7 @@
           if (btn) btn.disabled = false;
         } else if (tries > 60) {
           clearInterval(doorPollTimer); doorPollTimer = null;
-          setStatus('Still no proof seen. Check you tapped the XRP row and the destination tag showed, then tap again. Nothing is lost.');
+          setStatus('Still no proof seen. Check you tapped the XRP row and sent the exact amount shown, then tap again. Nothing is lost.');
           if (btn) btn.disabled = false;
         }
       }, 4000);
