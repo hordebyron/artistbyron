@@ -237,6 +237,7 @@
   }
   function showClaimed(row) {
     claimedDone = true;
+    claimRow = row;
     clearPending();
     document.getElementById('claim-card').hidden = true;
     doneCard.hidden = false;
@@ -246,7 +247,8 @@
     if (row.status === 'minted') {
       doneTitle.textContent = 'Your free one is minted';
       doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + (row.mint ? ' - Mint ' + esc(row.mint) + ' of 20' : '') + '.</strong> One free per member, and that was yours.';
-      if (row.chain === 'xrp' && row.token_id) showXrpAccept(row.token_id);
+      if (row.chain === 'xrp' && row.token_id) { showXrpAccept(row.token_id); setStep(4, 'Step 4: accept the free offer in Xaman. Then tap Check if it landed.'); checkLanded(); }
+      else setStep(5, 'Done. Your free one is minted.');
     } else {
       doneTitle.textContent = 'Your free one is on its way';
       doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + '.</strong> The minions are minting it now, usually a few minutes. One free per member, and that was yours.';
@@ -260,6 +262,7 @@
     doneCard.hidden = false;
     doneTitle.textContent = 'Claimed';
     doneInfo.innerHTML = '<strong>Your free one on ' + esc(C.label) + ' is being minted.</strong> ' + esc(C.note);
+    setStep(4, CHAIN === 'xrp' ? 'Step 4: watch Xaman for the free offer and accept it. This page checks for you.' : 'Minting now. It lands in your wallet in a few minutes.');
     startPolling();
   }
   function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
@@ -290,6 +293,288 @@
     }
   }
   function typedAddr() { return (buyerInput.value || '').trim(); }
+
+  /* --- Claim helper (Byron, 30 Dec 2026): one next step only.
+     States: logged out -> log in; logged in, wallet not linked ->
+     link it right here; linked -> Free on <chain>; claimed on XRP ->
+     accept the offer, with a landed check. All writes go through
+     session-checked Edge Functions (update-profile challenge/link/
+     sign-link, claim-drop claim). No page-to-table writes. The
+     helper markup lives on drop-free.html; older per-drop free
+     pages load this file without it, so every element is guarded. --- */
+  var linkedWallet = '';
+  var claimRow = null;
+  var linkPollTimer = null;
+  function el(id) { return document.getElementById(id); }
+  function claimLabel() { return C ? ('Free on ' + C.label) : 'Claim my free one'; }
+  function setStep(n, text) {
+    var steps = document.querySelectorAll('#claim-steps [data-step]');
+    steps.forEach(function (li) {
+      var s = parseInt(li.getAttribute('data-step'), 10);
+      var done = s < n, now = s === n;
+      li.style.opacity = done || now ? '1' : '.55';
+      li.style.borderColor = now ? 'var(--red, #c00)' : '#555';
+      li.style.background = now ? 'rgba(200,0,0,.15)' : 'transparent';
+      if (done && li.textContent.indexOf('✓') === -1) li.textContent = '✓ ' + li.textContent;
+    });
+    var next = el('helper-next');
+    if (next && text) next.innerHTML = '<strong>' + esc(text) + '</strong>';
+    var accept = el('step-accept');
+    if (accept && CHAIN !== 'xrp') accept.textContent = '4. It lands in your wallet';
+  }
+  function showHelperBtns(login, link, sign, claim) {
+    if (el('helper-login-btn')) el('helper-login-btn').hidden = !login;
+    if (el('helper-link-btn')) el('helper-link-btn').hidden = !link;
+    if (el('helper-sign-btn')) el('helper-sign-btn').hidden = !sign;
+    if (claimBtn) claimBtn.hidden = !claim;
+  }
+  function renderHelper() {
+    if (!C || claimedDone) return;
+    if (!FREE_OPEN || (LAUNCH && Date.now() < LAUNCH)) { showHelperBtns(false, false, false, true); return; }
+    if (!sess || !sess.token) {
+      setStep(1, 'Step 1: log in. Email or wallet, then you come straight back here.');
+      var lb = el('helper-login-btn');
+      if (lb) lb.href = 'login.html?next=' + encodeURIComponent('drop-free.html?d=' + DROP + '&chain=' + CHAIN);
+      showWallet('');
+      if (el('addr-edit')) el('addr-edit').hidden = true;
+      /* A cut-off wallet tap still gets its Claim button to finish. */
+      showHelperBtns(true, false, false, !!readPending());
+      return;
+    }
+    if (!linkedWallet) {
+      setStep(2, 'Step 2: link your ' + C.label + ' wallet. Paste the address, then prove it is yours. One time only.');
+      showWallet('');
+      var dust = CHAIN === 'xrp' || CHAIN === 'wax';
+      var sign = CHAIN === 'base' || CHAIN === 'tezos' || CHAIN === 'hedera' || CHAIN === 'stargaze';
+      if (el('helper-link-btn')) el('helper-link-btn').textContent = 'Link my ' + C.label + ' wallet';
+      if (el('helper-sign-btn')) el('helper-sign-btn').textContent =
+        CHAIN === 'stargaze' ? 'Sign with Keplr or Leap, no payment' :
+        CHAIN === 'hedera' ? 'Sign with HashPack, no payment' :
+        'Sign with your ' + C.label + ' wallet, no payment';
+      showHelperBtns(false, dust, sign, false);
+      return;
+    }
+    setStep(3, 'Step 3: you are ready. Tap Free on ' + C.label + '.');
+    sess.wallet = linkedWallet;
+    showWallet(linkedWallet);
+    claimBtn.textContent = claimLabel();
+    showHelperBtns(false, false, false, true);
+  }
+  async function fnPost(fn, body) {
+    var r = await fetch('https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/' + fn, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    var j = await r.json().catch(function () { return null; });
+    if (r.status === 401) { var e = new Error('Sign in has gone stale.'); e.status = 401; throw e; }
+    return j;
+  }
+  /* The linked wallet, from the server, not just this device: a
+     member who linked on their phone is ready on the laptop too. */
+  async function fetchLinkedWallet() {
+    if (!sess || !sess.token || !C) return '';
+    try {
+      var j = await fnPost('member-lookup', { action: 'read-own', token: sess.token });
+      if (!j || !j.ok) return '';
+      var p = j.profile || {};
+      var w = p[C.walletKey] || '';
+      if (!w && j.wallets) {
+        for (var i = 0; i < j.wallets.length; i++) {
+          if (j.wallets[i] && j.wallets[i].chain === CHAIN && j.wallets[i].address) { w = j.wallets[i].address; break; }
+        }
+      }
+      return validAddr(CHAIN, w) ? w : '';
+    } catch (e) { return ''; }
+  }
+  async function refreshHelper() {
+    if (!sess || !sess.token) { renderHelper(); return; }
+    linkedWallet = await fetchLinkedWallet();
+    if (!linkedWallet && sess.wallet && validAddr(CHAIN, sess.wallet)) {
+      /* Local copy only: claim-drop still checks the profile server
+         side, so a stale local wallet fails safe with a plain error. */
+      linkedWallet = sess.wallet;
+    }
+    renderHelper();
+  }
+  function proofBox(html) {
+    var box = el('link-proof');
+    if (box) { box.hidden = false; box.innerHTML = html; }
+  }
+  /* XRP/WAX link: tiny-send proof, same challenge/check/link the
+     profile page uses, polled here so there is no profile hunting. */
+  async function linkDust() {
+    var addr = typedAddr();
+    if (CHAIN === 'wax') addr = addr.toLowerCase();
+    if (!validAddr(CHAIN, addr)) { setStatus('That does not look like a ' + C.label + ' address. Check it and try again.'); return; }
+    var btn = el('helper-link-btn');
+    if (btn) btn.disabled = true;
+    try {
+      setStatus('Getting your one-time code…');
+      var ch = await fnPost('update-profile', { action: 'challenge', chain: CHAIN, address: addr, token: sess.token });
+      if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'That wallet could not be linked.');
+      proofBox(CHAIN === 'xrp'
+        ? 'From your XRP wallet <b>' + esc(addr) + '</b>, send <b>1 drop</b> (0.000001 XRP) to <b>' + esc(ch.send_to || '') + '</b> with exactly this code as the memo: <b>' + esc(ch.nonce) + '</b>. In Xaman the memo may be labelled note. Watching for it now, usually under a minute.'
+        : 'From your WAX wallet <b>' + esc(addr) + '</b>, send <b>0.0001 WAX</b> to <b>' + esc(ch.send_to || 'hordesmuse42') + '</b> with exactly this code as the memo: <b>' + esc(ch.nonce) + '</b>. Watching for it now, usually under a minute.');
+      setStatus('Watching the chain for your proof…');
+      var tries = 0;
+      if (linkPollTimer) clearInterval(linkPollTimer);
+      linkPollTimer = setInterval(async function () {
+        tries++;
+        var res = null;
+        try { res = await fnPost('update-profile', { action: 'check', nonce: ch.nonce }); } catch (e) { return; }
+        if (!res) return;
+        if (res.status === 'proven') {
+          clearInterval(linkPollTimer); linkPollTimer = null;
+          setStatus('Proof seen. Linking it to your profile…');
+          var lk = await fnPost('update-profile', { action: 'link', token: sess.token, chain: CHAIN, address: addr, nonce: ch.nonce }).catch(function () { return null; });
+          if (lk && lk.ok) {
+            linkedWallet = addr;
+            proofBox('');
+            if (el('link-proof')) el('link-proof').hidden = true;
+            setStatus('Linked. Now tap ' + claimLabel() + '.');
+            renderHelper();
+          } else {
+            setStatus((lk && lk.error) || 'Link did not go through. Tap Link again.');
+            if (btn) btn.disabled = false;
+          }
+        } else if (res.status === 'expired' || res.status === 'used' || res.status === 'unknown') {
+          clearInterval(linkPollTimer); linkPollTimer = null;
+          setStatus('That code is done. Tap Link again for a fresh code.');
+          if (btn) btn.disabled = false;
+        } else if (tries > 60) {
+          clearInterval(linkPollTimer); linkPollTimer = null;
+          setStatus('Still no proof seen. Check the memo code matches exactly, then tap Link again. Nothing is lost.');
+          if (btn) btn.disabled = false;
+        }
+      }, 4000);
+    } catch (e) {
+      setStatus(plainErr(e));
+      if (btn) btn.disabled = false;
+    }
+  }
+  function walletTimeout(promise, ms, label) {
+    return Promise.race([promise, new Promise(function (_, reject) {
+      setTimeout(function () { reject(new Error(label + ' did not answer. Make sure the wallet is unlocked and connected to this site, then tap again.')); }, ms);
+    })]);
+  }
+  function loadLazy(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = resolve;
+      s.onerror = function () { reject(new Error('That wallet helper could not load. Check your connection and tap again.')); };
+      document.head.appendChild(s);
+    });
+  }
+  /* Base/Tezos/Hedera/Stargaze link: sign a message, no payment.
+     Same sign-challenge/sign-link the profile page uses. */
+  async function linkSign() {
+    var btn = el('helper-sign-btn');
+    if (btn) btn.disabled = true;
+    try {
+      var address = '', payload = null;
+      async function challenge(addr) {
+        var ch = await fnPost('update-profile', { action: 'sign-challenge', token: sess.token, chain: CHAIN, address: addr });
+        if (!ch || !ch.nonce) throw new Error((ch && ch.error) || 'The sign code could not be made. Try again in a minute.');
+        return ch;
+      }
+      if (CHAIN === 'base') {
+        if (!window.ethereum) throw new Error('No Base wallet in this browser. Open this page in your wallet browser, or link it on your profile.');
+        setStatus('Connecting your Base wallet…');
+        var accts = await walletTimeout(window.ethereum.request({ method: 'eth_requestAccounts' }), 30000, 'Your Base wallet');
+        address = accts && accts[0];
+        if (!address) throw new Error('No Base account came back. Unlock your wallet and tap again.');
+        var chB = await challenge(address);
+        setStatus('Approve the sign message in your wallet. It moves no money.');
+        var hex = '0x' + Array.from(new TextEncoder().encode(chB.message)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        var sigB = await walletTimeout(window.ethereum.request({ method: 'personal_sign', params: [hex, address] }), 120000, 'Your Base wallet');
+        payload = { nonce: chB.nonce, address: address, signature: sigB };
+      } else if (CHAIN === 'stargaze') {
+        var prov = window.keplr || window.leap;
+        if (!prov) throw new Error('No Keplr or Leap in this browser. Install one, or open this page in the wallet browser.');
+        setStatus('Connecting your Keplr or Leap wallet…');
+        await walletTimeout(prov.enable('cosmoshub-4'), 30000, 'Your wallet');
+        var key = await walletTimeout(prov.getKey('cosmoshub-4'), 30000, 'Your wallet');
+        address = key && key.bech32Address;
+        if (!address) throw new Error('No Stargaze account came back. Unlock your wallet and tap again.');
+        var chS = await challenge(address);
+        setStatus('Approve the sign message in your wallet. It moves no money.');
+        var signed = await walletTimeout(prov.signArbitrary('cosmoshub-4', address, chS.message), 120000, 'Your wallet');
+        payload = { nonce: chS.nonce, address: address, signature: signed.signature, public_key: signed.pub_key.value };
+      } else if (CHAIN === 'tezos') {
+        setStatus('Loading the Tezos wallet helper…');
+        await loadLazy('wallet-sign-tezos.js?v=576');
+        setStatus('Connect your Tezos wallet. A pairing code may show.');
+        var acct = await walletTimeout(window.__hordeTezosSign.connect(), 180000, 'Your Tezos wallet');
+        if (/^tz[23]/.test(acct.address)) throw new Error('Sign-linking works for tz1 Tezos wallets. Link yours on your profile with the tiny-send proof.');
+        address = acct.address;
+        var chT = await challenge(address);
+        var bytes = new TextEncoder().encode(chT.message);
+        var payloadHex = '0501' + bytes.length.toString(16).padStart(8, '0') + Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        setStatus('Approve the sign message in your Tezos wallet. It moves no money.');
+        var sigT = await walletTimeout(window.__hordeTezosSign.signMicheline(address, payloadHex), 180000, 'Your Tezos wallet');
+        payload = { nonce: chT.nonce, address: address, signature: sigT, public_key: acct.publicKey };
+      } else if (CHAIN === 'hedera') {
+        setStatus('Loading the HashPack helper…');
+        await loadLazy('wallet-sign-hedera.js?v=576');
+        setStatus('Connect HashPack. Scan the code with HashPack if it shows.');
+        address = await walletTimeout(window.__hordeHederaSign.connect('ce5be8b24fea43980be66d39c989a5af', function (uri) {
+          proofBox('Scan this with HashPack to connect, then approve the sign message. It moves no money.<br><a href="' + esc(uri) + '">Open HashPack</a>');
+        }), 180000, 'HashPack');
+        var chH = await challenge(address);
+        setStatus('Approve the sign message in HashPack. It moves no money.');
+        var map = await walletTimeout(window.__hordeHederaSign.signMessage(address, chH.message), 180000, 'HashPack');
+        payload = { nonce: chH.nonce, address: address, signature_map: map };
+      }
+      setStatus('Signature in. Linking it to your profile…');
+      var res = await fnPost('update-profile', Object.assign({ action: 'sign-link', token: sess.token }, payload));
+      if (res && res.ok) {
+        linkedWallet = address;
+        if (el('link-proof')) el('link-proof').hidden = true;
+        setStatus('Linked. Now tap ' + claimLabel() + '.');
+        renderHelper();
+      } else {
+        throw new Error((res && res.error) || 'Link did not go through. Try again.');
+      }
+    } catch (e) {
+      setStatus(plainErr(e));
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+  /* XRP landed check: read-only XRPL account_nfts on the member's
+     own wallet. Found = accepted and in the wallet. */
+  async function checkLanded() {
+    var st = el('landed-status');
+    var tokenId = claimRow && claimRow.token_id;
+    var wallet = (claimRow && claimRow.wallet) || linkedWallet || (sess && sess.wallet) || '';
+    if (!tokenId || !wallet) { if (st) st.textContent = 'No token to check yet. Give the mint a few minutes.'; return; }
+    if (st) st.textContent = 'Checking your XRP wallet…';
+    try {
+      var marker = null, found = false;
+      for (var page = 0; page < 5 && !found; page++) {
+        var params = { account: wallet, limit: 400 };
+        if (marker) params.marker = marker;
+        var r = await fetch('https://xrplcluster.com', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ method: 'account_nfts', params: [params] })
+        });
+        var j = await r.json();
+        var res = j && j.result;
+        if (!res || res.status === 'error') throw new Error('ledger');
+        var nfts = res.account_nfts || [];
+        for (var i = 0; i < nfts.length; i++) if (nfts[i].NFTokenID === tokenId) { found = true; break; }
+        marker = res.marker;
+        if (!marker) break;
+      }
+      if (st) st.textContent = found
+        ? 'It landed. The piece is in your XRP wallet now. ✓'
+        : 'Not in your wallet yet. Open Xaman, search the token ID above, and tap Accept on the free offer. Then check again.';
+      if (found) setStep(5, 'Done. Your free one is in your wallet.');
+    } catch (e) {
+      if (st) st.textContent = 'The ledger did not answer just now. Try the check again in a minute.';
+    }
+  }
 
   /* --- Sign in, on this page, on this chain. Returns the session.
      WAX: one tap, WharfKit. XRP: the typed address, 1 drop in Xaman.
@@ -370,7 +655,7 @@
       busy = false;
       if (!claimedDone) {
         claimBtn.disabled = false;
-        claimBtn.textContent = 'Claim my free one';
+        claimBtn.textContent = claimLabel();
       }
     }
   }
@@ -424,6 +709,7 @@
          without a wallet for this chain (signed in by email, no
          profile copy on this device) still claims fine once the
          member types the address that is on their profile. */
+      if (linkedWallet) sess.wallet = linkedWallet;
       if (!sess.wallet || !validAddr(CHAIN, sess.wallet)) {
         var typed = typedAddr();
         if (!validAddr(CHAIN, typed)) {
@@ -453,7 +739,7 @@
       busy = false;
       if (!claimedDone) {
         claimBtn.disabled = false;
-        claimBtn.textContent = 'Claim my free one';
+        claimBtn.textContent = claimLabel();
       }
     }
   }
@@ -496,6 +782,7 @@
 
     sess = loadStoredSession() || sessionFromMarker();
     if (sess && sess.wallet) showWallet(sess.wallet);
+    refreshHelper();
 
     if (!FREE_OPEN) {
       /* Window ended. No new claims. The button stays dead, but a
@@ -563,6 +850,9 @@
     }
   }
 
+  if (el('helper-link-btn')) el('helper-link-btn').addEventListener('click', linkDust);
+  if (el('helper-sign-btn')) el('helper-sign-btn').addEventListener('click', linkSign);
+  if (el('check-landed-btn')) el('check-landed-btn').addEventListener('click', checkLanded);
   claimBtn.addEventListener('click', onClaimTap);
   init();
 })();

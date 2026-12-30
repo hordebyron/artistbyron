@@ -176,6 +176,7 @@
   <section class="card buy-section" id="free-section">
     <h2>Free for registered members</h2>
     <p class="small" id="free-intro">One free piece per member, and it is your pick of the chains shown below.</p>
+    <p id="claim-helper-line"><strong>How it works:</strong> 1. Log in &nbsp; 2. Link your wallet &nbsp; 3. Tap Free on your chain &nbsp; 4. XRP only: accept the offer in Xaman. The claim page walks you through your next step.</p>
     <div class="chain-btns">
       <button class="btn free-btn" type="button" data-free="xrp">Free on XRP</button>
       <button class="btn free-btn" type="button" data-free="wax">Free on WAX</button>
@@ -394,8 +395,8 @@ function imgFallback(im){
         ? 'The free window has ended. The price has doubled, and the piece is still for sale until it sells out.'
         : 'The free window has ended. The piece is still for sale at the paid price until ' + fmtDay(drop.double_at) + ', then the price doubles.';
       else if (!live) freeStatus.textContent = 'Opens ' + fmtShort(drop.free_launch) + '. Log in with your Horde profile to claim your free one.';
-      else if (!member) freeStatus.textContent = 'Tap your chain for your free one. If you are not logged in yet, you will sign in first, then your claim goes in right away.';
-      else freeStatus.textContent = 'You are logged in. Pick your chain for your free one, one per member.';
+      else if (!member) freeStatus.textContent = 'Step 1 is log in. Tap your chain and the claim page walks you through it, one step at a time.';
+      else freeStatus.textContent = 'You are logged in. Pick your chain, the claim page shows your next step. One free per member.';
     }
   }
   async function refreshCount(){

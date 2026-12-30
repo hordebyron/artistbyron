@@ -39,11 +39,27 @@
 
   <section class="card" id="claim-card">
     <h2>Claim your free one</h2>
+    <!-- Claim helper (Byron, 30 Dec 2026, Jordan XRP friction): show
+         only the next step. free-claim.js drives the stepper and the
+         buttons from the real session, linked wallet and claim row. -->
+    <ol id="claim-steps" style="display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0;font-weight:700">
+      <li data-step="1" style="border:2px solid #555;border-radius:999px;padding:6px 12px;opacity:.55">1. Log in</li>
+      <li data-step="2" style="border:2px solid #555;border-radius:999px;padding:6px 12px;opacity:.55">2. Link wallet</li>
+      <li data-step="3" style="border:2px solid #555;border-radius:999px;padding:6px 12px;opacity:.55">3. Claim free</li>
+      <li data-step="4" id="step-accept" style="border:2px solid #555;border-radius:999px;padding:6px 12px;opacity:.55">4. Accept offer</li>
+    </ol>
+    <p id="helper-next" style="font-size:1.1rem"><strong>Checking where you are…</strong></p>
     <p class="small">Your piece goes straight to the wallet on your profile.</p>
-    <p id="addr-line" hidden>Going to your <span id="addr-label2">wallet</span> account: <b id="addr-shown"></b></p>
+    <p id="addr-line" hidden>Going to your <span id="addr-label2">wallet</span> account: <b id="addr-shown" style="word-break:break-all"></b></p>
     <p id="addr-edit"><label for="buyer-addr">Your <span id="addr-label">wallet</span> address</label><br>
     <input type="text" id="buyer-addr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="" style="width:100%;max-width:520px;"></p>
-    <p><button class="btn" type="button" id="claim-btn">Claim my free one</button></p>
+    <p id="link-proof" class="small" hidden></p>
+    <p>
+      <a class="btn" id="helper-login-btn" href="login.html" hidden>Log in</a>
+      <button class="btn" type="button" id="helper-link-btn" hidden>Link my wallet</button>
+      <button class="btn" type="button" id="helper-sign-btn" hidden>Sign to link, no payment</button>
+      <button class="btn" type="button" id="claim-btn">Claim my free one</button>
+    </p>
     <p class="small">We never hold your keys and we can't access your wallet. This site only triggers the mint. You stay in control.</p>
     <p class="small" id="claim-status">Ready.</p>
   </section>
@@ -56,8 +72,10 @@
       <p>On XRP your piece waits as a free offer. It is not in your wallet until you accept it, and it will not show in your own NFT list yet, because you do not own it until you accept. Open Xaman, search this token ID, and tap Accept. It costs only the tiny transaction fee, and the offer never expires.</p>
       <p><code id="xrp-token-id" style="word-break:break-all"></code></p>
       <p><button class="btn" type="button" id="copy-token-btn">Copy token ID</button>
-      <a class="btn" id="xrp-offers-link" href="#" target="_blank" rel="noopener">See the offer</a></p>
+      <a class="btn" id="xrp-offers-link" href="#" target="_blank" rel="noopener">See the offer</a>
+      <button class="btn" type="button" id="check-landed-btn">Check if it landed</button></p>
       <p class="small" id="copy-token-status"></p>
+      <p class="small" id="landed-status"></p>
     </div>
     <p><a class="back-link" href="new-drops.html">&larr; Back to the drop</a></p>
   </section>
@@ -159,7 +177,7 @@ function imgFallback(im){
     };
     return loadScript('wallet-login.js?v=6')
       .then(function(){ return loadScript('wallet-login-qr.js?v=2'); })
-      .then(function(){ return loadScript('free-claim.js?v=11'); });
+      .then(function(){ return loadScript('free-claim.js?v=12'); });
   }).catch(function(){
     showError('Could not load this drop. Try again in a bit.');
   });
