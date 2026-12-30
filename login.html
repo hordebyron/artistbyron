@@ -65,7 +65,8 @@
     <p><button class="btn" type="button" id="wallet-login-wax-btn">Log in with WAX wallet</button></p>
     <p class="small" id="wallet-login-wax-status"></p>
     <p class="small">Never used WAX? <a href="wax-wallet.html">Get a wallet first</a>. It takes a couple of minutes, then come back here.</p>
-    <p><label for="wallet-login-xrp">Your XRP address</label><br><input id="wallet-login-xrp" type="text" autocapitalize="off" autocomplete="off" placeholder="r…" style="width:min(320px,100%)"> <button class="btn" type="button" id="wallet-login-xrp-btn">Log in with XRP wallet</button></p>
+    <p><button class="btn" type="button" id="wallet-login-xrp-btn">Log in with XRP wallet</button></p>
+    <p class="small">Tap, scan the QR code with Xaman, add the memo code shown, approve 1 drop. No address to type: the site finds your wallet from the payment.</p>
     <p class="small" id="wallet-login-xrp-status" aria-live="polite" style="white-space:pre-line;word-break:break-all"></p>
     <p id="sign-login-note" hidden>Or sign in by signing a message with a linked wallet. Free, moves no money:</p>
     <p><button class="btn sign-login-btn" type="button" data-chain="stargaze" hidden>Sign in with Keplr or Leap</button>
@@ -245,7 +246,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   goNext();
 });
 </script>
-<script src="wallet-login.js?v=594"></script>
+<script src="wallet-login.js?v=597"></script>
 <script src="wallet-login-qr.js?v=2"></script>
 <script src="wallet-sign-login.js?v=588"></script>
 <script>
@@ -257,19 +258,6 @@ document.getElementById('email-login-go').addEventListener('click', async functi
    clean 3 Dec 2026 (v4): same helper as the free-claim pages. */
 (function(){
   var WL = window.HordeWalletLogin;
-  /* Prefill the XRP box from this device's known profile, so a member
-     coming back does not have to paste their own address again. */
-  try {
-    var knownXrp = '';
-    ['horde_profile', 'horde_registration', 'horde_session'].forEach(function (k) {
-      if (knownXrp) return;
-      var v = JSON.parse(localStorage.getItem(k) || 'null');
-      var cand = v && (v.xrp || v.wallet);
-      if (cand && /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(String(cand).trim())) knownXrp = String(cand).trim();
-    });
-    var xrpBox = document.getElementById('wallet-login-xrp');
-    if (knownXrp && xrpBox && !xrpBox.value) xrpBox.value = knownXrp;
-  } catch (e) {}
   function done(sess){
     WL.saveSession(sess);
     document.getElementById('wallet-login-done').hidden = false;
@@ -296,14 +284,20 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   document.getElementById('wallet-login-xrp-btn').addEventListener('click', async function(){
     var st = document.getElementById('wallet-login-xrp-status');
     var btn = document.getElementById('wallet-login-xrp-btn');
-    var addr = document.getElementById('wallet-login-xrp').value.trim();
     btn.disabled = true;
     try {
-      var sess = await WL.loginXrp(addr, function(t){ st.textContent = t; });
+      var sess = await WL.loginXrp(function(t){ st.textContent = t; });
       st.textContent = 'Signed in. Welcome back, ' + (sess.name || '') + '.';
       done(sess);
     } catch (e) {
       st.textContent = (e && e.message) || 'Wallet sign in did not go through. Try again.';
+      if (e && e.unregistered && e.wallet) {
+        var a = document.createElement('a');
+        a.href = 'register.html?chain=xrp&wallet=' + encodeURIComponent(e.wallet);
+        a.textContent = 'Register with this wallet';
+        st.appendChild(document.createTextNode(' '));
+        st.appendChild(a);
+      }
     }
     btn.disabled = false;
   });
@@ -353,7 +347,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
-  document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
+  document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="base-market.html"], a[href="solana-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
 })();
 </script>
 <!-- horde-feedback: floating bug report / suggestion box -->

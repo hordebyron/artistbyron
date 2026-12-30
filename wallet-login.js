@@ -15,7 +15,8 @@
 
    window.HordeWalletLogin = {
      loginWax(onStatus)            -> Promise<session> (one tap, WharfKit)
-     loginXrp(address, onStatus)   -> Promise<session> (Xaman, by hand)
+     loginXrp(onStatus)            -> Promise<session> (Xaman QR, sender found)
+     loginXrp(address, onStatus)   -> Promise<session> (legacy bound wallet)
      saveSession(session)          -> saves horde_session + horde_profile
      walletLoginCall(body)         -> raw call to the wallet-login function
    }
@@ -196,13 +197,13 @@
 
   /* Wait until the dust proof is found on chain, or give up with a
      plain reason. Returns when proven. */
-  async function pollProven(nonce, onStatus, instruction) {
+  async function pollProven(nonce, onStatus, instruction, checkAction) {
     var every = testOverride('__HORDE_WALLET_POLL_MS', POLL_EVERY_MS);
     var misses = 0;
     for (var i = 0; i < POLL_TRIES; i++) {
       if (cancelRequested) throw new Error('Sign-in cancelled. Nothing was charged beyond any speck you already sent. Tap the button to start again.');
       var j = null;
-      try { j = await walletLoginCall({ action: 'check', nonce: nonce }); misses = 0; } catch (e) {
+      try { j = await walletLoginCall({ action: checkAction || 'check', nonce: nonce }); misses = 0; } catch (e) {
         misses++;
         if (misses >= 3) throw new Error('The sign-in service stopped answering, so we stopped waiting instead of hanging. Check your connection, then tap the button to start again with a fresh code.');
       }
@@ -325,33 +326,46 @@
     }
   }
 
-  /* --- XRP wallet, by hand in Xaman. The page shows the payment
-     details through onStatus, and the member sends 1 drop from
-     their XRP wallet, then this polls until it lands. --- */
+  /* --- XRP wallet in Xaman. Login page: no address box. The QR
+     code carries a nonce, the member sends 1 drop with that memo,
+     and the server finds the sender on chain (claim-door sender
+     lookup, drop bound to "login", no claim made). Legacy callers
+     that already know the wallet may still pass an address. --- */
   async function loginXrp(address, onStatus) {
-    var outer = onStatus || function () {};
+    var door = typeof address === 'function' || !address;
+    var outer = (door ? address : onStatus) || function () {};
     var st = function (t) { updatePopup(t); outer(t); };
     cancelRequested = false;
     showPopup('Getting your login code…');
     try { if (popupQrEl) popupQrEl.innerHTML = ''; } catch (e) {}
     try {
-      var addr = String(address || '').trim();
-      if (!/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(addr)) {
+      var addr = door ? '' : String(address || '').trim();
+      if (!door && !/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(addr)) {
         throw new Error('That XRP address does not look right. Paste your full r-address, then tap again.');
       }
       st('Getting your login code…');
-      var ch = await walletLoginCall({ action: 'nonce', chain: 'xrp', wallet: addr });
+      var ch = door
+        ? await walletLoginCall({ action: 'claim-door-challenge', chain: 'xrp', drop: 'login' })
+        : await walletLoginCall({ action: 'nonce', chain: 'xrp', wallet: addr });
       if (!ch || !ch.ok) throw new Error((ch && ch.error) || 'Could not start the login just now. Try again in a bit.');
       var instruction = 'Scan the code or tap Open in Xaman. It sends exactly 1 drop (0.000001 XRP) to:\n' + ch.send_to +
         '\nMemo:\n' + ch.nonce +
         '\nThen wait here. Do not tap the button again.';
       st(instruction);
       try { ensurePopup(); renderXrpDust(popupQrEl, ch.send_to, ch.nonce); } catch (e) {}
-      await pollProven(ch.nonce, st, instruction);
+      await pollProven(ch.nonce, st, instruction, door ? 'claim-door-check' : 'check');
       st('Proof seen. Signing you in…');
-      var j = await walletLoginCall({ action: 'login', chain: 'xrp', wallet: addr, nonce: ch.nonce });
+      var j = door
+        ? await walletLoginCall({ action: 'claim-door-login', nonce: ch.nonce })
+        : await walletLoginCall({ action: 'login', chain: 'xrp', wallet: addr, nonce: ch.nonce });
       if (!j || !j.ok) throw new Error((j && j.error) || 'Sign in did not go through. Try again.');
-      var outx = { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: addr, chain: 'xrp', expires_at: j.expires_at || '' };
+      if (door && j.registered === false) {
+        var unreg = new Error('That XRP wallet is not registered yet. Register first, then log in with it.');
+        unreg.wallet = j.wallet || '';
+        unreg.unregistered = true;
+        throw unreg;
+      }
+      var outx = { token: j.token, profile_no: j.profile_no, name: j.name || '', profile: j.profile || null, wallet: j.wallet || addr, chain: 'xrp', expires_at: j.expires_at || '' };
       /* Persist the token the moment the server returns it, before
          the caller runs anything (same reason as loginWax). */
       saveSession(outx);
