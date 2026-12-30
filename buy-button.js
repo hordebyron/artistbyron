@@ -43,17 +43,18 @@
     wax: { code: 'wax', label: 'WAX', short: 'WAX', method: 'wax', decimals: 0 },
     eth: { code: 'eth', label: 'ETH on Base', short: 'ETH (Base)', method: 'eth', decimals: 6 },
     sol: { code: 'sol', label: 'SOL', short: 'SOL', method: 'sol', decimals: 4 },
-    xtz: { code: 'xtz', label: 'XTZ', short: 'XTZ', method: 'xtz', decimals: 2 }
+    xtz: { code: 'xtz', label: 'XTZ', short: 'XTZ', method: 'xtz', decimals: 2 },
+    atom: { code: 'atom', label: 'ATOM (Cosmos Hub)', short: 'ATOM', method: 'atom', decimals: 4 }
   };
   /* Day-one methods, in picker order. Solana and Tezos join in phase two;
      they only appear in the picker when they are the saved preference, so
      the buyer sees an honest not-open-yet row instead of a silent swap. */
-  var DAY_ONE_METHODS = ['card', 'paypal', 'xrp', 'wax', 'eth'];
-  var METHOD_TO_CURRENCY = { card: 'usd', paypal: 'paypal', xrp: 'xrp', wax: 'wax', eth: 'eth', sol: 'sol', xtz: 'xtz' };
+  var DAY_ONE_METHODS = ['card', 'paypal', 'xrp', 'wax', 'eth', 'atom']; /* ATOM backend verified live 29 Dec 2026 */
+  var METHOD_TO_CURRENCY = { card: 'usd', paypal: 'paypal', xrp: 'xrp', wax: 'wax', eth: 'eth', sol: 'sol', xtz: 'xtz', atom: 'atom' };
   /* Canonical backend pay_currency values (buy_orders.pay_currency):
      card is "stripe", never "usd". Preference values stay currencies
      (usd/xrp/wax/eth/sol/xtz); this map is the wire shape. */
-  var METHOD_TO_PAY_CURRENCY = { card: 'stripe', paypal: 'paypal', xrp: 'xrp', wax: 'wax', eth: 'eth' };
+  var METHOD_TO_PAY_CURRENCY = { card: 'stripe', paypal: 'paypal', xrp: 'xrp', wax: 'wax', eth: 'eth', atom: 'atom' };
 
   function normalizeCurrency(value) {
     var v = String(value == null ? '' : value).trim().toLowerCase();
@@ -976,6 +977,7 @@
     else if (state.method === 'wax') run = payWax(attempt);
     else if (state.method === 'xrp') run = payXrp(attempt);
     else if (state.method === 'eth') run = payBase(attempt);
+    else if (state.method === 'atom') run = payAtom(attempt);
     else {
       state.unavailable[state.method] = unavailableMessage(state.method, '');
       pickAnotherMethod();
@@ -1249,6 +1251,21 @@
         var btn = bodyEl().querySelector('#horde-buy-pay');
         if (btn) btn.disabled = false;
       });
+  }
+
+  /* ATOM is manual-send: Keplr/Leap have no simple page popup here.
+     Buyer sends exact amount + order note memo from their own wallet,
+     taps I sent it, checker verifies memo+amount on Cosmos Hub. */
+  function payAtom(attempt) {
+    var order = state.order;
+    setStatus('Send exactly ' + esc(formatQuoteAmount(order.exact_amount, 'atom')) + ' ATOM on Cosmos Hub to <span class="horde-buy-wallet">' + esc(order.destination) + '</span> with memo <strong>' + esc(order.order_ref) + '</strong> in Keplr or Leap. The memo is how your payment is matched. Then tap below.');
+    var btn = bodyEl().querySelector('#horde-buy-pay');
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'I sent it, check my payment';
+      btn.onclick = function () { if (attempt === state.attempt) afterCryptoPayment(null); };
+    }
+    return Promise.resolve();
   }
 
   function afterCryptoPayment(txHash) {
