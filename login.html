@@ -66,7 +66,7 @@
     <p class="small" id="wallet-login-wax-status"></p>
     <p class="small">Never used WAX? <a href="wax-wallet.html">Get a wallet first</a>. It takes a couple of minutes, then come back here.</p>
     <p><button class="btn" type="button" id="wallet-login-xrp-btn">Log in with XRP wallet</button></p>
-    <p class="small">Tap, scan the QR code with Xaman, tap the XRP row under Pay with, check the destination tag shows, approve 1 drop. No memo needed. No address to type: the site finds your wallet from the payment.</p>
+    <p class="small">Tap, scan the QR code with Xaman, tap the XRP row under Pay with, check the destination tag shows, approve 1 drop. The tag is built into the QR address. No memo needed. No address to type: the site finds your wallet from the payment.</p>
     <p class="small" id="wallet-login-xrp-status" aria-live="polite" style="white-space:pre-line;word-break:break-all"></p>
     <p id="sign-login-note" hidden>Or sign in by signing a message with a linked wallet. Free, moves no money:</p>
     <p><button class="btn sign-login-btn" type="button" data-chain="stargaze" hidden>Sign in with Keplr or Leap</button>
@@ -246,7 +246,7 @@ document.getElementById('email-login-go').addEventListener('click', async functi
   goNext();
 });
 </script>
-<script src="wallet-login.js?v=599"></script>
+<script src="wallet-login.js?v=600"></script>
 <script src="wallet-login-qr.js?v=2"></script>
 <script src="wallet-sign-login.js?v=588"></script>
 <script>

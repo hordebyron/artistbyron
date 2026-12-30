@@ -176,9 +176,9 @@ function imgFallback(im){
       hedera: !!(drop.prices && drop.prices.hbar),
       stargaze: !!(drop.prices && drop.prices.atom)
     };
-    return loadScript('wallet-login.js?v=599')
+    return loadScript('wallet-login.js?v=600')
       .then(function(){ return loadScript('wallet-login-qr.js?v=2'); })
-      .then(function(){ return loadScript('free-claim.js?v=15'); });
+      .then(function(){ return loadScript('free-claim.js?v=16'); });
   }).catch(function(){
     showError('Could not load this drop. Try again in a bit.');
   });

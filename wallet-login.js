@@ -146,19 +146,101 @@
 
 
   /* --- Xaman QR dust (Byron, 30 Dec 2026): scan or tap instead of
-     copying address and amount by hand. Xaman drops the memo param
-     and its review screen has no memo field (Sasha + Byron scans,
-     30 Dec), so the code rides as the destination tag instead: a
-     number derived from the nonce, same derivation on the server.
-     Memo stays in the link as a harmless extra for other wallets. */
+     copying address and amount by hand. Xaman drops BOTH the memo
+     param and the dt param, and its review screen has no memo field
+     (Sasha + Byron scans, 30 Dec), so the code rides inside an
+     X-address (XLS-5 tagged address): classic account + destination
+     tag in one checksummed string. The tag is a number derived from
+     the nonce, same derivation on the server, which already accepts
+     DestinationTag == derived tag (manual memo sends still count).
+     Xaman decodes the X-address itself, so the tag cannot be
+     dropped by a query param it ignores. */
   function xrpTagForNonce(nonce) {
     var h = 2166136261, str = String(nonce || '').toUpperCase();
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0) || 1;
   }
+  /* SHA-256, sync, for Base58Check checksums (crypto.subtle is
+     async and the QR renders in one pass). Verified in
+     test-xaman-dust-qr.cjs against Node crypto. */
+  function sha256(bytes) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var msg = bytes.slice();
+    var bitLen = bytes.length * 8;
+    msg.push(0x80);
+    while (msg.length % 64 !== 56) msg.push(0);
+    msg.push(0, 0, 0, 0, (bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
+    var rotr = function (x, n) { return (x >>> n) | (x << (32 - n)); };
+    for (var off = 0; off < msg.length; off += 64) {
+      var w = new Array(64), i, t;
+      for (i = 0; i < 16; i++) w[i] = (msg[off + i * 4] << 24) | (msg[off + i * 4 + 1] << 16) | (msg[off + i * 4 + 2] << 8) | msg[off + i * 4 + 3];
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H = [(H[0] + a) | 0, (H[1] + b) | 0, (H[2] + c) | 0, (H[3] + d) | 0, (H[4] + e) | 0, (H[5] + f) | 0, (H[6] + g) | 0, (H[7] + h) | 0];
+    }
+    var out = [];
+    H.forEach(function (x) { out.push((x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255); });
+    return out;
+  }
+  var XRPL_B58 = 'rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz';
+  function b58Decode(str) {
+    var bytes = [0];
+    for (var i = 0; i < str.length; i++) {
+      var v = XRPL_B58.indexOf(str[i]);
+      if (v < 0) return null;
+      var carry = v;
+      for (var j = 0; j < bytes.length; j++) { carry += bytes[j] * 58; bytes[j] = carry & 255; carry >>= 8; }
+      while (carry) { bytes.push(carry & 255); carry >>= 8; }
+    }
+    for (var k = 0; k < str.length && str[k] === XRPL_B58[0]; k++) bytes.push(0);
+    return bytes.reverse();
+  }
+  function b58Encode(bytes) {
+    var digits = [0];
+    for (var i = 0; i < bytes.length; i++) {
+      var carry = bytes[i];
+      for (var j = 0; j < digits.length; j++) { carry += digits[j] << 8; digits[j] = carry % 58; carry = (carry / 58) | 0; }
+      while (carry) { digits.push(carry % 58); carry = (carry / 58) | 0; }
+    }
+    var out = '';
+    for (var k = 0; k < bytes.length && bytes[k] === 0; k++) out += XRPL_B58[0];
+    for (var m = digits.length - 1; m >= 0; m--) out += XRPL_B58[digits[m]];
+    return out;
+  }
+  /* Classic r-address + tag -> mainnet X-address, or null if the
+     classic address does not decode/checksum. XLS-5 payload:
+     [0x05,0x44] + accountID(20) + flag 0x01 + tag LE(4) + 0,0,0,0,
+     Base58Check with the XRPL alphabet. */
+  function xrpXAddress(sendTo, tag) {
+    var raw = b58Decode(String(sendTo || '').trim());
+    if (!raw || raw.length !== 25 || raw[0] !== 0) return null;
+    var check = sha256(sha256(raw.slice(0, 21))).slice(0, 4);
+    for (var i = 0; i < 4; i++) if (check[i] !== raw[21 + i]) return null;
+    var payload = [0x05, 0x44].concat(raw.slice(1, 21),
+      [1, tag & 255, (tag >>> 8) & 255, (tag >>> 16) & 255, (tag >>> 24) & 255, 0, 0, 0, 0]);
+    return b58Encode(payload.concat(sha256(sha256(payload)).slice(0, 4)));
+  }
   function xrpDustUri(sendTo, nonce) {
-    return 'https://xaman.app/detect/request:' + encodeURIComponent(sendTo) +
-      '?amount=0.000001&dt=' + xrpTagForNonce(nonce) + '&memo=' + encodeURIComponent(nonce);
+    var x = xrpXAddress(sendTo, xrpTagForNonce(nonce));
+    if (!x) { /* server sent something odd: old form, manual tag still counts */
+      return 'https://xaman.app/detect/request:' + encodeURIComponent(sendTo) +
+        '?amount=0.000001&dt=' + xrpTagForNonce(nonce) + '&memo=' + encodeURIComponent(nonce);
+    }
+    return 'https://xaman.app/detect/request:' + encodeURIComponent(x) + '?amount=0.000001';
   }
   var qrLibPromise = null;
   function loadQrLib() {
@@ -180,7 +262,7 @@
     var uri = xrpDustUri(sendTo, nonce);
     el.innerHTML = '';
     var cap = document.createElement('p');
-    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Amount, address and destination tag ' + xrpTagForNonce(nonce) + ' are filled in. In Xaman tap the XRP row under Pay with (not a token), check the destination tag shows, then slide. No memo needed.';
+    cap.textContent = 'Scan with Xaman, or tap Open in Xaman on your phone. Amount and address are filled in, and destination tag ' + xrpTagForNonce(nonce) + ' is built into the address. In Xaman tap the XRP row under Pay with (not a token), that un-greys the slide. Check destination tag ' + xrpTagForNonce(nonce) + ' shows, then slide. If no tag shows, close it and do not slide. No memo needed.';
     cap.style.cssText = 'margin:8px 0;font-size:0.9rem;';
     el.appendChild(cap);
     var linkP = document.createElement('p');
@@ -222,7 +304,7 @@
         var line = waited < 20
           ? 'Waiting for the chain to see your proof…'
           : 'Still waiting (' + waited + ' seconds). The chain has not shown your proof yet.';
-        if (waited >= 45) line += '\nCheck: exactly the amount shown, to the address shown, memo copied exactly. If one is wrong, Cancel and start again for a fresh code.';
+        if (waited >= 45) line += '\nCheck: exactly the amount shown, to the address shown, code or tag exactly as shown. If one is wrong, Cancel and start again for a fresh code.';
         /* The send instruction stays on screen the whole wait. The old
            code replaced it within seconds, so a manual XRP sender
            never saw the address or memo and waited on a dead box. */
@@ -230,7 +312,7 @@
       }
       await sleepOrCancel(every);
     }
-    throw new Error('The chain has not shown your proof after 4 minutes, so we stopped waiting. Check the payment went out with the exact memo, then start again for a fresh code.');
+    throw new Error('The chain has not shown your proof after 4 minutes, so we stopped waiting. Check the payment went out with the exact code or tag, then start again for a fresh code.');
   }
 
   /* --- WAX wallet, one tap through WharfKit. --- */
@@ -355,8 +437,8 @@
         : await walletLoginCall({ action: 'nonce', chain: 'xrp', wallet: addr });
       if (!ch || !ch.ok) throw new Error((ch && ch.error) || 'Could not start the login just now. Try again in a bit.');
       var instruction = 'Scan the code or tap Open in Xaman. It sends exactly 1 drop (0.000001 XRP) to:\n' + ch.send_to +
-        '\nDestination tag:\n' + xrpTagForNonce(ch.nonce) +
-        '\nIn Xaman tap the XRP row under Pay with, check the tag shows, then slide. No memo needed. Then wait here. Do not tap the button again.';
+        '\nDestination tag (built into the QR address):\n' + xrpTagForNonce(ch.nonce) +
+        '\nIn Xaman tap the XRP row under Pay with, that un-greys the slide. Check the tag shows, then slide. If no tag shows, close it and do not slide. No memo needed. Then wait here. Do not tap the button again.';
       st(instruction);
       try { ensurePopup(); renderXrpDust(popupQrEl, ch.send_to, ch.nonce); } catch (e) {}
       await pollProven(ch.nonce, st, instruction, door ? 'claim-door-check' : 'check');
@@ -407,6 +489,7 @@
     hidePopup: hidePopup,
     xrpDustUri: xrpDustUri,
     xrpTagForNonce: xrpTagForNonce,
+    xrpXAddress: xrpXAddress,
     renderXrpDust: renderXrpDust
   };
 })();
