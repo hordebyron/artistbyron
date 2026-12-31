@@ -9,7 +9,7 @@
 <meta property="og:title" content="Pick your magnets - Artist Byron">
 <meta property="og:url" content="https://artistbyron.ca/magnets.html">
 <meta property="og:image" content="https://artistbyron.ca/art/stickers/cthulhukitty.jpg">
-<meta name="description" content="Pick your own magnets from Byron's designs. Tap the ones you want, doubles allowed, and your picks become a number line to paste into the note at checkout.">
+<meta name="description" content="Pick your own magnets from Byron's designs. Tap the ones you want, doubles allowed, and your picks are saved on this device for checkout.">
 <style>
 .sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .sticker-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:8px;cursor:pointer;position:relative;text-align:center;margin:0}
@@ -35,7 +35,7 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html" class="active">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a><a href="market.html">WAX Market</a><a href="xrp-market.html">XRP Market</a><a href="base-market.html">Base Market</a><a href="solana-market.html">Solana Market</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1>Pick your magnets</h1>
-  <p>Tap a magnet to add it to your order. Doubles allowed, tap again for another of the same one. Your picks become a number line below. Copy it and paste it into the note at checkout, so your pack is packed exactly right.</p>
+  <p>Tap a magnet to add it to your order. Doubles allowed, tap again for another of the same one. Your picks become a number line below. They are saved on this device by themselves, so your pack is packed exactly right.</p>
   <p class="price">Magnets are new. Pick your designs now, price and checkout land next.</p>
   <div class="sticker-grid" id="sticker-grid">
 <figure class="sticker-card" data-num="1" tabindex="0"><span class="sticker-num">1</span><span class="sticker-count" hidden></span><img src="art/stickers/aron.jpg" alt="Magnet 1" loading="lazy"><button class="sticker-minus" type="button" hidden>&minus; one</button></figure>
@@ -72,7 +72,7 @@
     <p class="btn-row"><button class="btn" id="copy-picks" type="button" disabled>Copy my number line</button><button class="btn" id="clear-picks" type="button" disabled>Clear picks</button></p>
   </div>
   <h2>Check out</h2>
-  <p>Magnets are new, so the price and the pay buttons land next. Pick your designs above and copy your number line, and it will be ready to paste when checkout opens.</p>
+  <p>Magnets are new, so the price and the pay buttons land next. Pick your designs above and they stay saved on this device, ready when checkout opens.</p>
   <!-- Checkout guard lives in the picker script below. When pay buttons land, give each one class "checkout-btn" and a data-pack (pack size) so the guard auto-copies the picks and warns on a wrong count, the same as stickers.html. -->
   <div class="pick-guard" id="pick-guard" hidden>
     <div class="pick-guard-box" role="alertdialog" aria-labelledby="pick-guard-title" aria-describedby="pick-guard-msg">
@@ -112,10 +112,11 @@
     var t = total();
     totalEl.textContent = t;
     line.textContent = t ? numberLine() : 'Nothing picked yet. Tap a magnet above.';
+    try { if (t) localStorage.setItem('horde_magnet_picks', numberLine()); else localStorage.removeItem('horde_magnet_picks'); } catch (e) {}
     copyBtn.disabled = !t;
     clearBtn.disabled = !t;
     if (!t) { hint.textContent = ''; }
-    else if (PACKS.indexOf(t) > -1) { hint.textContent = 'That is a pack of ' + t + '. Pick it below and paste your number line into the note.'; }
+    else if (PACKS.indexOf(t) > -1) { hint.textContent = 'That is a pack of ' + t + '. Your picks are saved on this device and carry into checkout when it opens.'; }
     else if (PACKS.indexOf(t + 1) > -1) { hint.textContent = 'One more fills a pack of ' + (t + 1) + '.'; }
     else { hint.textContent = 'Packs are 1, 3, 5, 10, 50 and 100.'; }
     grid.querySelectorAll('.sticker-card').forEach(function (card) {
