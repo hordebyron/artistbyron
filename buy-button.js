@@ -103,6 +103,13 @@
     return 'Buy now, ' + price + ' worth of ' + CURRENCIES[cur].short;
   }
 
+  function merchMethods(preference) {
+    var methods = ['paypal', 'card'];
+    var cur = normalizeCurrency(preference);
+    if (cur && ['xrp','wax','eth','atom'].indexOf(cur) >= 0) methods.push(cur);
+    return methods;
+  }
+
   function methodForPreference(preference) {
     var cur = normalizeCurrency(preference) || 'usd';
     return CURRENCIES[cur].method;
@@ -298,6 +305,7 @@
     formatUsdCents: formatUsdCents,
     buttonLabel: buttonLabel,
     methodForPreference: methodForPreference,
+    merchMethods: merchMethods,
     pickerMethods: pickerMethods,
     formatQuoteAmount: formatQuoteAmount,
     roundUpQuote: roundUpQuote,
@@ -454,7 +462,10 @@
     '.horde-buy-modal .horde-buy-status{min-height:1.3em}',
     '.horde-buy-modal .horde-buy-qr{width:220px;height:220px;display:block;margin:10px auto;background:#fff;padding:8px;border-radius:8px}',
     '.horde-buy-modal .horde-buy-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 4px}',
-    '.horde-buy-modal .horde-buy-wallet{word-break:break-all;font-size:.92rem}'
+    '.horde-buy-modal .horde-buy-wallet{word-break:break-all;font-size:.92rem}',
+    '.horde-buy-buttons{display:grid;gap:9px;max-width:420px}',
+    '.horde-buy-buttons .horde-buy-choice{display:flex;align-items:center;gap:10px;justify-content:center;width:100%}',
+    '.horde-buy-buttons .horde-buy-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 28px;border:1px dashed currentColor;border-radius:6px;font-size:.72rem;font-weight:800}'
   ].join('\n');
 
   function ensureStyle() {
@@ -555,7 +566,7 @@
     }).join('');
   }
 
-  function openCheckout(container) {
+  function openCheckout(container, forcedMethod) {
     var item = collectItem(container);
     var pref = readPreference();
     ensureModal();
@@ -563,7 +574,7 @@
       expandMethods: false,
       item: item,
       preference: pref.currency,
-      method: methodForPreference(pref.currency),
+      method: forcedMethod || methodForPreference(pref.currency),
       unavailable: {},
       order: null,
       attempt: 0,
@@ -1454,10 +1465,39 @@
     if (!container) return;
     var item = collectItem(container);
     var variant = selectedVariant(item);
-    btn.textContent = buttonLabel(variant.price_usd, readPreference().currency);
+    var method = btn.getAttribute('data-buy-method');
+    if (!method) {
+      btn.textContent = buttonLabel(variant.price_usd, readPreference().currency);
+      return;
+    }
+    var price = formatUsd(variant.price_usd);
+    var label = method === 'paypal' ? 'PayPal, ' + price
+      : method === 'card' ? 'Credit card, ' + price
+      : CURRENCIES[method].short + ', ' + price + ' worth';
+    btn.innerHTML = '<span class="horde-buy-icon" data-pay-icon="' + method + '" aria-hidden="true"></span><span>' + esc(label) + '</span>';
+    btn.setAttribute('aria-label', 'Buy with ' + label);
+  }
+
+  function expandMerchButtons(root) {
+    ensureStyle();
+    (root || document).querySelectorAll('[data-buy-buttons="merch"] [data-buy-button]').forEach(function (btn) {
+      if (btn.getAttribute('data-buy-method')) return;
+      var group = document.createElement('div');
+      group.className = 'horde-buy-buttons';
+      merchMethods(readPreference().currency).forEach(function (method) {
+        var b = document.createElement('button');
+        b.className = 'btn horde-buy-choice' + (method === 'card' ? ' ghost' : '');
+        b.type = 'button';
+        b.setAttribute('data-buy-button', '');
+        b.setAttribute('data-buy-method', method);
+        group.appendChild(b);
+      });
+      btn.parentNode.replaceChild(group, btn);
+    });
   }
 
   function wire(root) {
+    expandMerchButtons(root);
     (root || document).querySelectorAll('[data-buy-button]').forEach(function (btn) {
       if (btn.__hordeBuyWired) { labelButton(btn); return; }
       btn.__hordeBuyWired = true;
@@ -1466,14 +1506,16 @@
         e.preventDefault();
         e.stopPropagation();
         var container = btn.closest('[data-buy-item]');
-        if (container) openCheckout(container);
+        if (container) openCheckout(container, btn.getAttribute('data-buy-method') || null);
       });
       var container = btn.closest('[data-buy-item]');
       if (container) {
         var sel = container.querySelector('[data-buy-variant]');
         if (sel && !sel.__hordeBuyWired) {
           sel.__hordeBuyWired = true;
-          sel.addEventListener('change', function () { labelButton(btn); });
+          sel.addEventListener('change', function () {
+            container.querySelectorAll('[data-buy-button]').forEach(labelButton);
+          });
           sel.addEventListener('click', function (e) { e.stopPropagation(); });
         }
       }
@@ -1481,7 +1523,15 @@
   }
 
   function relabelAll() {
-    document.querySelectorAll('[data-buy-button]').forEach(labelButton);
+    document.querySelectorAll('.horde-buy-buttons').forEach(function (group) {
+      var first = group.querySelector('[data-buy-button]');
+      if (!first) return;
+      var placeholder = document.createElement('button');
+      placeholder.type = 'button';
+      placeholder.setAttribute('data-buy-button', '');
+      group.parentNode.replaceChild(placeholder, group);
+    });
+    wire(document);
   }
 
   global.HordeBuy = {
