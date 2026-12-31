@@ -506,7 +506,7 @@
         payload = { nonce: chS.nonce, address: address, signature: signed.signature, public_key: signed.pub_key.value };
       } else if (CHAIN === 'tezos') {
         setStatus('Loading the Tezos wallet helper…');
-        await loadLazy('wallet-sign-tezos.js?v=576');
+        await loadLazy('wallet-sign-tezos.js?v=620');
         setStatus('Connect your Tezos wallet. A pairing code may show.');
         var acct = await walletTimeout(window.__hordeTezosSign.connect(), 180000, 'Your Tezos wallet');
         if (/^tz[23]/.test(acct.address)) throw new Error('Sign-linking works for tz1 Tezos wallets. Link yours on your profile with the tiny-send proof.');
