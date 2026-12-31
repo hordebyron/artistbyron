@@ -172,18 +172,52 @@
     };
   }
 
-  /* Newest live drop for the front-page hero: first config entry with
-     status free or paid. Soldout and doubled drops are not the hero.
-     Test-only entries never become the hero either. Queued drops are
-     not the hero until the 10-hour display gate opens for them. */
+  /* Front-page hero (31 Dec 2026): the drop OPEN right now wins, newest
+     launch first, so a queued drop inside the 10-hour display gate
+     (Celebrating at midnight) never pushes the live drop (Year End
+     Chaos) off the hero before it opens. With nothing open, the next
+     displayable free/paid drop is the hero (Opens in). Soldout and
+     doubled drops are not the hero; test-only entries never are.
+     Entries with no parseable dates keep the old first-match rule. */
   function pickHero(drops, nowMs) {
     var list = drops || [];
+    var now = (typeof nowMs === 'number') ? nowMs : Date.now();
+    var open = null, openLaunch = -Infinity;
+    var next = null, nextLaunch = Infinity;
+    var fallback = null;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].test) continue;
-      if (!isDisplayable(list[i], nowMs)) continue;
-      if (list[i].status === 'free' || list[i].status === 'paid') return list[i];
+      var d = list[i];
+      if (!d || d.test) continue;
+      if (d.status !== 'free' && d.status !== 'paid') continue;
+      if (!isDisplayable(d, now)) continue;
+      var launch = Date.parse(d.free_launch || '');
+      var end = Date.parse(d.free_end || '');
+      if (isNaN(launch) || isNaN(end)) { if (!fallback) fallback = d; continue; }
+      if (now >= launch && now < end) {
+        if (launch > openLaunch) { open = d; openLaunch = launch; }
+      } else if (now < launch && launch < nextLaunch) {
+        next = d; nextLaunch = launch;
+      }
     }
-    return null;
+    return open || next || fallback || null;
+  }
+  /* Next drop coming after the hero: earliest future launch inside the
+     10-hour display gate, so the hero can say what opens next without
+     announcing a drop Byron has not revealed yet. */
+  function pickNext(drops, nowMs, excludeSlug) {
+    var list = drops || [];
+    var now = (typeof nowMs === 'number') ? nowMs : Date.now();
+    var best = null, bestLaunch = Infinity;
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      if (!d || d.test || d.slug === excludeSlug) continue;
+      if (d.status !== 'free' && d.status !== 'paid') continue;
+      if (!isDisplayable(d, now)) continue;
+      var launch = Date.parse(d.free_launch || '');
+      if (isNaN(launch) || now >= launch) continue;
+      if (launch < bestLaunch) { best = d; bestLaunch = launch; }
+    }
+    return best;
   }
   /* Timer phase for a config drop: 'opens' before free_launch, 'free'
      during the free window, 'ended' once free_end has passed. */
@@ -308,6 +342,7 @@
     toXrpRow: toXrpRow,
     toNewDrop: toNewDrop,
     pickHero: pickHero,
+    pickNext: pickNext,
     timerPhase: timerPhase,
     slugOf: slugOf,
     totalFromCounter: totalFromCounter,

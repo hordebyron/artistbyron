@@ -62,27 +62,29 @@
 
 <section class="card hero-card crypto-gated" id="drop-hero" hidden>
   <div class="conq-top">
-    <a href="zombie-cat-cluster.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp" alt="Zombie Cat Cluster, ink on paper"></a>
+    <a href="drop.html?d=year-end-chaos"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/QmVgipxZQGGSMR4inRfQTjKPga194vV9mGqvLuHwhp5zYt" alt="Year End Chaos, Ink on paper"></a>
     <div class="conq-copy">
-      <h2 class="conq-title">Zombie Cat Cluster</h2>
-      <p class="conq-sub">ink on paper</p>
-      <p class="mint-count" id="drop-count">0 of 20 minted</p>
+      <h2 class="conq-title">Year End Chaos</h2>
+      <p class="conq-sub">Ink on paper</p>
+      <p class="mint-count" id="drop-count">Free for members</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="drop-bar-fill" style="width:0%"></div></div>
       <p class="small" id="drop-breakdown">0 on WAX &middot; 0 on XRP &middot; 0 on Base &middot; 0 on Tezos &middot; 0 on Hedera</p>
       <div class="badges"><span class="badge">Free for 24 hours</span><span class="badge">Horde Art Gallery</span><span class="badge">WAX, XRP, Base, Tezos, Hedera</span><span class="badge">One free for members</span><span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span></div>
       <p class="small" id="drop-note"><strong>Opens today at 2:00 PM.</strong> The button below goes live then.</p>
       <div class="conq-timer" id="drop-timer"><div class="conq-timer-label" id="drop-timer-label">Opens in</div><div class="conq-timer-digits" id="drop-timer-digits"><span id="drop-t-h">0</span><em>h</em><span id="drop-t-m">00</span><em>m</em><span id="drop-t-s">00</span><em>s</em></div></div>
-      <p class="btn-row"><a class="btn mg-claim" href="zombie-cat-cluster.html">Mint the Zombie Cat Cluster</a></p>
+      <p class="small" id="drop-next" hidden></p>
+      <p class="btn-row"><a class="btn mg-claim" href="drop.html?d=year-end-chaos">Claim Year End Chaos free</a></p>
     </div>
   </div>
 </section>
 
 <section class="card hero-card" id="sticker-hero">
   <div class="conq-top">
-    <a href="sticker-drops.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp" alt="Zombie Cat Cluster, ink on paper"></a>
+    <a href="sticker-drops.html"><img class="conq-art" src="https://gateway.pinata.cloud/ipfs/QmVgipxZQGGSMR4inRfQTjKPga194vV9mGqvLuHwhp5zYt" alt="Year End Chaos, Ink on paper"></a>
     <div class="conq-copy">
-      <h2 class="conq-title">Zombie Cat Cluster</h2>
-      <p class="conq-sub">ink on paper</p>
+      <h2 class="conq-title">Year End Chaos</h2>
+      <p class="conq-sub">Ink on paper</p>
+      <p class="small" id="sticker-live-drop">Free for members today.</p>
       <p class="mint-count" id="sticker-count"><b>20</b> FREE LEFT &middot; 0 of 20 claimed</p>
       <div class="mint-bar"><div class="mint-bar-fill" id="sticker-bar-fill" style="width:0%"></div></div>
       <p class="small">Free for the first 20, then 50 cents after 72 hours.</p>
@@ -326,9 +328,9 @@
    2:00 PM Byron time). Ticks every second, switches automatically, no reload.
    The free count paints from the sticker function (daily-sticker-claim status). */
 (function(){
-  var launchISO = '2026-12-04T14:00:00-05:00';
+  var launchISO = '2026-12-31T14:00:00-05:00';
   var launch = new Date(launchISO).getTime();
-  var end = new Date('2026-12-07T14:00:00-05:00').getTime();
+  var end = new Date('2027-01-03T14:00:00-05:00').getTime();
   var editions = 20;
   /* Byron's clock is UTC-5 fixed (same rule as the drop hero's fmtOpen):
      read the hour straight out of the ISO, never format through
@@ -428,7 +430,7 @@
 })();
 </script>
 
-<script src="drops-shared.js?v=524"></script>
+<script src="drops-shared.js?v=624"></script>
 <script src="live-drops.js?v=573"></script>
 <script>
 /* Drop hero: reads data/drops.json and shows the newest live drop (status
@@ -444,12 +446,13 @@
    script and its own flow. */
 (function(){
   var FALLBACK = {
-    slug: 'zombie-cat-cluster', title: 'Zombie Cat Cluster', medium: 'ink on paper',
-    art_cid: 'Qmaz1smgxboxbpFM2UzUiaeoPuFN6jWd5jVRWx29sAbKnp',
-    status: 'free', supply: 20,
-    free_launch: '2026-12-05T14:00:00-05:00',
-    free_end: '2026-12-06T14:00:00-05:00',
-    counter_file: 'data/zombie-cat-cluster-counter.json'
+    slug: 'year-end-chaos', title: 'Year End Chaos', medium: 'Ink on paper',
+    art_cid: 'QmVgipxZQGGSMR4inRfQTjKPga194vV9mGqvLuHwhp5zYt',
+    status: 'free', supply: 666, uncapped: true,
+    free_launch: '2026-12-31T14:00:00-05:00',
+    free_end: '2027-01-01T14:00:00-05:00',
+    counter_file: 'data/year-end-chaos-counter.json',
+    prices: { wax: 300, xrp: 1.05, eth: 0.0006, xtz: 10, hbar: 20, atom: 10 }
   };
   var hero = document.getElementById('drop-hero');
   if (!hero) return;
@@ -472,7 +475,7 @@
     } catch (e) { return ''; }
   }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
-  function applyDrop(d){
+  function applyDrop(d, next){
     var url = (window.DropsShared ? DropsShared.claimUrl(d) : 'drop.html?d=' + d.slug);
     var img = (window.DropsShared ? DropsShared.ipfsUrl(d.art_cid) : 'https://gateway.pinata.cloud/ipfs/' + d.art_cid);
     var artLink = hero.querySelector('a');
@@ -484,16 +487,26 @@
     var sub = hero.querySelector('.conq-sub');
     if (sub) sub.textContent = d.medium || '';
     var btn = hero.querySelector('.mg-claim');
-    if (btn) { btn.href = url; btn.textContent = 'Mint the ' + d.title; }
+    if (btn) { btn.href = url; btn.textContent = 'Claim ' + d.title + ' free'; }
     var badges = hero.querySelector('.badges');
     if (badges) {
       var pr = window.DropsShared ? DropsShared.currentPrices(d) : (d.prices || {});
       var chainNames = [];
       if (pr.wax) chainNames.push('WAX'); if (pr.xrp) chainNames.push('XRP'); if (pr.eth) chainNames.push('Base'); if (pr.xtz) chainNames.push('Tezos'); if (pr.hbar) chainNames.push('Hedera'); if (pr.atom) chainNames.push('Stargaze');
-      var b = '<span class="badge">' + (d.uncapped ? 'Free for 24 hours' : d.supply + ' editions') + '</span><span class="badge">Horde Art Gallery</span><span class="badge">' + chainNames.join(', ') + '</span>';
+      var b = '<span class="badge">' + (d.uncapped ? 'Free for members' : d.supply + ' editions') + '</span><span class="badge">Horde Art Gallery</span><span class="badge">' + chainNames.join(', ') + '</span>';
       if (d.status === 'free') b += '<span class="badge">One free for members</span>';
       b += '<span class="badge">Minted when purchased</span><span class="badge">Human-made, no AI</span>';
       badges.innerHTML = b;
+    }
+    var nextEl = document.getElementById('drop-next');
+    var stickerLive = document.getElementById('sticker-live-drop');
+    if (next) {
+      var nextText = 'Next: ' + next.title + ' opens ' + fmtOpen(next.free_launch) + '.';
+      if (nextEl) { nextEl.hidden = false; nextEl.innerHTML = 'Next: <a href="drop.html?d=' + next.slug + '">' + next.title + '</a> opens ' + fmtOpen(next.free_launch) + '.'; }
+      if (stickerLive) stickerLive.textContent = d.title + ' is free for members today. ' + nextText;
+    } else {
+      if (nextEl) nextEl.hidden = true;
+      if (stickerLive) stickerLive.textContent = d.title + ' is free for members today.';
     }
     startTimer(d);
     loadCounter(d);
@@ -559,6 +572,8 @@
       if (legs && typeof legs.total === 'number') {
         var pr3 = window.DropsShared ? DropsShared.currentPrices(d) : (d.prices || {});
         c.textContent = d.uncapped ? legs.total + ' claimed' : legs.total + ' of ' + d.supply + ' minted';
+        var sl = document.getElementById('sticker-live-drop');
+        if (sl && sl.textContent.indexOf(d.title) === 0) sl.textContent = d.title + ': ' + legs.total + ' claimed so far.' + (sl.textContent.indexOf(' Next:') > -1 ? sl.textContent.slice(sl.textContent.indexOf(' Next:')) : '');
         if (bar) bar.style.width = d.uncapped ? '100%' : Math.min(100, legs.total / d.supply * 100) + '%';
         if (br) { var parts = []; if (pr3.wax) parts.push((legs.wax || 0) + ' on WAX'); if (pr3.xrp) parts.push((legs.xrp || 0) + ' on XRP'); if (pr3.eth) parts.push((legs.base || 0) + ' on Base'); if (pr3.xtz) parts.push((legs.tezos || 0) + ' on Tezos'); if (pr3.hbar) parts.push((legs.hedera || 0) + ' on Hedera'); if (pr3.atom) parts.push((legs.stargaze || 0) + ' on Stargaze'); br.innerHTML = parts.join(' &middot; '); }
       }
@@ -585,7 +600,8 @@
       if (to) clearTimeout(to);
       var drop = DropsShared.pickHero((cfg && cfg.drops) || []);
       if (!drop) { hero.hidden = true; return; }
-      applyDrop(drop);
+      var next = DropsShared.pickNext ? DropsShared.pickNext((cfg && cfg.drops) || [], Date.now(), drop.slug) : null;
+      applyDrop(drop, next);
     })
     .catch(function(){ if (to) clearTimeout(to); applyDrop(FALLBACK); });
 })();
