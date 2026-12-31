@@ -347,6 +347,8 @@
 <p class="small" id="pf-preferred-chain-status" aria-live="polite"></p>
           <p><strong>What other people see</strong><br><span class="small">It starts off. Only you see the full thing until you switch it on.</span></p>
           <p><label><input type="checkbox" id="pf-show-pieces"> Show my piece count and level on my public profile</label></p>
+          <p><label><input type="checkbox" id="pf-show-wallet"> Show my wallet addresses on my public profile</label></p>
+          <p><label><input type="checkbox" id="pf-show-balances"> Show my wallet balances on my public profile</label></p>
           <p><button class="btn" type="submit">Save</button></p>
         </form>
         <p class="small" id="pf-status" aria-live="polite"></p>
@@ -356,7 +358,7 @@
     <p class="small" id="link-wallets-teaser" hidden>Into crypto? <button class="btn ghost" type="button" id="link-wallets-show">Add your wallets here</button></p>
     <div id="link-wallets">
       <h3>Link your wallets</h3>
-      <p class="small">Your WAX, XRP, Base, Tezos, Hedera and Stargaze wallets are how the site counts your pieces and your level. Link one here, then prove it is yours by signing a message, or with one tiny send. One wallet per chain. If a wallet is already on another profile, it cannot be linked here.</p>
+      <p class="small">Your WAX, XRP, Base, Tezos, Hedera and Stargaze wallets are how the site counts your pieces and your level. Link one here, then prove it is yours by signing a message, or with one tiny send. One wallet per chain, and once linked it locks in. Message Byron if one ever needs changing. If a wallet is already on another profile, it cannot be linked here.</p>
       <p><label for="link-wax">WAX name</label>
       <input type="text" id="link-wax" placeholder="e.g. ylab4.wam" autocomplete="off" spellcheck="false" maxlength="12">
       <button class="btn ghost" type="button" id="link-wax-btn">Prove and link</button></p>
@@ -488,7 +490,7 @@ async function sbOwn(token){
        on every page reads localStorage, and nothing else ever writes
        the Tezos flag there. Merge only: addresses and points on the
        cached copy are never touched here. */
-    try { var c = JSON.parse(localStorage.getItem('horde_profile') || 'null'); if (c) { c.__has = row.__has; localStorage.setItem('horde_profile', JSON.stringify(c)); } else { localStorage.setItem('horde_profile', JSON.stringify(row)); if (row.preferred_chain) localStorage.setItem('horde_preferred_chain', row.preferred_chain); } } catch (e) {}
+    try { var c = JSON.parse(localStorage.getItem('horde_profile') || 'null'); if (c) { c.__has = row.__has; c.__wallets = row.__wallets; localStorage.setItem('horde_profile', JSON.stringify(c)); } else { localStorage.setItem('horde_profile', JSON.stringify(row)); if (row.preferred_chain) localStorage.setItem('horde_preferred_chain', row.preferred_chain); } } catch (e) {}
     row.__show = j.show || {};
     row.__level = j.level || 0;
     row.__pieces = j.pieces || 0;
@@ -541,7 +543,12 @@ async function getExtras(no){
   return d;
 }
 function rowToP(row){
-  return { no: row.profile_no, name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '', email_verified: row.email_verified || false, x: row.x_handle || '', about: row.about || '', pfp: row.pfp || '', base: row.base || '', sol: row.sol || '', points: (typeof row.points === 'number' ? row.points : 0), last_daily_points: row.last_daily_points || '', has: row.__has || {}, show: row.__show || { pieces: !!row.show_pieces }, levelPub: row.__level || 0, piecesPub: row.__pieces || 0, collsPub: row.__collections || 0, hodlerPub: !!row.__hodler };
+  /* Tezos/Hedera/Stargaze live only in profile_wallets (no profiles
+     column), so their addresses ride in __wallets on your own read.
+     Public reads never set __wallets, so no address leaks here. */
+  var extra = {};
+  (row.__wallets || []).forEach(function(r){ if (r && r.chain && r.address && !extra[r.chain]) extra[r.chain] = r.address; });
+  return { no: row.profile_no, name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '', email_verified: row.email_verified || false, x: row.x_handle || '', about: row.about || '', pfp: row.pfp || '', base: row.base || '', sol: row.sol || '', tezos: extra.tezos || '', hedera: extra.hedera || '', stargaze: extra.stargaze || '', points: (typeof row.points === 'number' ? row.points : 0), last_daily_points: row.last_daily_points || '', has: row.__has || {}, show: row.__show || { wallet: !!row.show_wallet, pieces: !!row.show_pieces, balances: !!row.show_balances }, levelPub: row.__level || 0, piecesPub: row.__pieces || 0, collsPub: row.__collections || 0, hodlerPub: !!row.__hodler };
 }
 
 function pfpSrc(v){
@@ -668,13 +675,31 @@ function fillForm(p){
   document.getElementById('pf-about').value = p.about || '';
   document.getElementById('pf-discord').value = p.discord || '';
   document.getElementById('pf-x').value = p.x || '';
-  document.getElementById('link-base').value = p.base || '';
-  document.getElementById('link-sol').value = p.sol || '';
-  document.getElementById('link-wax').value = p.wax || '';
-  document.getElementById('link-xrp').value = p.xrp || '';
+  /* Linked wallets lock in (Byron, 31 Dec 2026): every chain prefills
+     from the server, a linked one is read-only with its prove/sign
+     buttons gone and a Linked note. Changing one goes through Byron,
+     so nobody can swap a wallet out from under a profile by accident. */
+  [['wax', p.wax], ['xrp', p.xrp], ['tezos', p.tezos], ['hedera', p.hedera], ['stargaze', p.stargaze], ['base', p.base], ['sol', p.sol]].forEach(function(pair){
+    var chain = pair[0], addr = pair[1] || '';
+    var input = document.getElementById('link-' + chain);
+    if (!input) return;
+    input.value = addr;
+    var locked = !!addr;
+    input.readOnly = locked;
+    input.dataset.locked = locked ? '1' : '';
+    var prove = document.getElementById('link-' + chain + '-btn');
+    if (prove) prove.hidden = locked;
+    var sign = document.getElementById('sign-' + chain + '-btn');
+    if (sign && locked) sign.hidden = true;
+    var st = document.getElementById('link-' + chain + '-status');
+    if (st && locked) st.textContent = 'Linked \u2713 locked in. Message Byron to change it.';
+    else if (st && /^Linked/.test(st.textContent)) st.textContent = '';
+  });
   document.getElementById('pfp-preview').src = pfpSrc(p.pfp);
   document.getElementById('edit-who').textContent = 'You are editing Horde profile #' + p.no + ', ' + p.name + '. These are the same words everyone sees on the shared list.';
   document.getElementById('pf-show-pieces').checked = !!(p.show && p.show.pieces);
+  document.getElementById('pf-show-wallet').checked = !!(p.show && p.show.wallet);
+  document.getElementById('pf-show-balances').checked = !!(p.show && p.show.balances);
 }
 /* Holdings cache (3 Dec 2026): my-pieces.html reads the chains and
    stores the counts, level, HODLer flag and buyer badges here. The
@@ -742,6 +767,11 @@ async function renderProfile(row){
   ['view-holdings', 'view-wallets'].forEach(function(id){
     var f = document.getElementById(id); if (f) f.hidden = !state.mine;
   });
+  // Show-wallet switch (31 Dec 2026): on someone else's profile the
+  // wallets button shows only when they switched show_wallet on.
+  if (!state.mine && p.show && p.show.wallet) {
+    var vw = document.getElementById('view-wallets'); if (vw) vw.hidden = false;
+  }
   document.getElementById('edit-card').hidden = true;
   document.getElementById('view-about').textContent = p.about || '';
   /* Wallets live behind a button now (Byron, 5 Dec 2026): the lines
@@ -756,12 +786,26 @@ async function renderProfile(row){
   else if (p.has && p.has.base) w.push('Base wallet: linked');
   if (p.sol) w.push('Solana wallet: ' + p.sol);
   else if (p.has && p.has.sol) w.push('Solana wallet: linked');
-  if (p.has && p.has.tezos) w.push('Tezos wallet: linked');
+  if (p.tezos) w.push('Tezos wallet: ' + p.tezos);
+  else if (p.has && p.has.tezos) w.push('Tezos wallet: linked');
+  if (p.hedera) w.push('Hedera account: ' + p.hedera);
+  else if (p.has && p.has.hedera) w.push('Hedera account: linked');
+  if (p.stargaze) w.push('Stargaze wallet: ' + p.stargaze);
+  else if (p.has && p.has.stargaze) w.push('Stargaze wallet: linked');
+  /* Public view with show_wallet on: the extra-chain addresses come
+     from the public wallet rows. Switch off, nothing is added here
+     even if an older server still sent the rows. */
+  if (!state.mine && p.show && p.show.wallet) {
+    var pubLabels = { tezos: 'Tezos wallet', hedera: 'Hedera account', stargaze: 'Stargaze wallet' };
+    (row.__walletsPublic || []).forEach(function(r){
+      if (r && pubLabels[r.chain] && r.address && !p[r.chain]) w.push(pubLabels[r.chain] + ': ' + r.address);
+    });
+  }
   // BTC has no column on profiles, so it reads from profile_wallets
   // chain 'btc', public rows only. There is no way to set it from this
   // page yet: the save action only takes the fields the checker knows.
   var extras = await getExtras(row.profile_no);
-  var btcRows = (extras.btc || []).filter(function(r){ return r.address && r.visibility !== 'private'; });
+  var btcRows = (state.mine || (p.show && p.show.wallet)) ? (extras.btc || []).filter(function(r){ return r.address && r.visibility !== 'private'; }) : [];
   var btcMain = null;
   btcRows.forEach(function(r){ if (r.isMain && !btcMain) btcMain = r; });
   var btcShow = btcMain || btcRows[0];
@@ -1490,7 +1534,9 @@ document.getElementById('profile-form').addEventListener('submit', async functio
     about: document.getElementById('pf-about').value.trim(),
     discord: document.getElementById('pf-discord').value.trim(),
     x_handle: document.getElementById('pf-x').value.trim(),
-    show_pieces: document.getElementById('pf-show-pieces').checked
+    show_pieces: document.getElementById('pf-show-pieces').checked,
+    show_wallet: document.getElementById('pf-show-wallet').checked,
+    show_balances: document.getElementById('pf-show-balances').checked
   };
   if (window.__pendingPfp) fields.pfp = window.__pendingPfp;
   status.textContent = 'Saving to the shared list…';
@@ -1998,6 +2044,8 @@ async function probeSignCapable() {
       if (!chains.includes(chain)) return;
       if (chain === 'hedera' && !HORDE_WC_PROJECT_ID) return;
       if (chain === 'xrp' && !res.xaman) return;
+      var inp = document.getElementById('link-' + chain);
+      if (inp && inp.dataset.locked) return;
       btn.hidden = false;
     });
     var note = document.getElementById('sign-link-note');
