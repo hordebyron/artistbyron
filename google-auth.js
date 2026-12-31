@@ -28,6 +28,33 @@
     return probeCache;
   }
 
+  /* Mirror the member's own row onto this device, same as email login
+     (30 Dec 2026): the crypto nav gate reads horde_profile wallet
+     fields, and Google sign-in alone left it empty, so a logged-in
+     member lost New Drops and the markets from the SHOP dropdown.
+     Bounded and best-effort: sign-in never waits on it for long and
+     never fails because of it. */
+  function mirrorOwn(token) {
+    var ctrl = null;
+    try { ctrl = new AbortController(); } catch (e) {}
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000) : null;
+    return fetch(SB_URL + '/functions/v1/member-lookup', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'read-own', token: token }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (timer) clearTimeout(timer);
+      if (!j || !j.ok || !j.profile) return;
+      var row = j.profile;
+      row.__has = j.has || {};
+      (j.wallets || []).forEach(function (r) { if (r && r.chain) row.__has[r.chain] = true; });
+      try { localStorage.setItem('horde_profile', JSON.stringify(row)); } catch (e) {}
+      try { localStorage.setItem('horde_registration', JSON.stringify({ name: row.name || '', wax: row.wax || '', xrp: row.xrp || '', discord: row.discord || '', kofi: row.kofi || '' })); } catch (e) {}
+      if (row.preferred_chain) { try { localStorage.setItem('horde_preferred_chain', row.preferred_chain); } catch (e) {} }
+    }).catch(function () { if (timer) clearTimeout(timer); });
+  }
+
   function saveSession(j) {
     try {
       localStorage.setItem('horde_session', JSON.stringify({
@@ -37,6 +64,7 @@
     if (j.preferred_chain) {
       try { localStorage.setItem('horde_preferred_chain', j.preferred_chain); } catch (e) {}
     }
+    return mirrorOwn(j.token);
   }
 
   var gisLoading = null;
@@ -74,8 +102,9 @@
             }
             post({ action: 'login', credential: credential }).then(function (j) {
               if (j && j.ok && j.token) {
-                saveSession(j);
-                if (handlers.onSession) handlers.onSession(j);
+                saveSession(j).then(function () {
+                  if (handlers.onSession) handlers.onSession(j);
+                });
               } else if (j && j.ok && j.needs_register) {
                 try { sessionStorage.setItem('horde_google_credential', credential); sessionStorage.setItem('horde_google_name', j.name || ''); sessionStorage.setItem('horde_google_email', j.email || ''); } catch (e) {}
                 if (handlers.onNeedsRegister) handlers.onNeedsRegister(j, credential);
@@ -106,8 +135,8 @@
       name: name || '', preferred_chain: preferredChain || ''
     }).then(function (j) {
       if (j && j.ok && j.token) {
-        saveSession(j);
         try { sessionStorage.removeItem('horde_google_credential'); } catch (e) {}
+        return saveSession(j).then(function () { return j; });
       }
       return j;
     });

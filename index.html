@@ -168,7 +168,9 @@
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.wax || w.has.xrp || w.has.base || w.has.sol || w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.wax || w.__has.xrp || w.__has.base || w.__has.sol || w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
+  /* Google/email session + a collecting chain also counts (30 Dec 2026): Google sign-in saves session + preferred chain, not wallet fields. */
+  if (!hasWallet) { var sess = null; try { sess = JSON.parse(localStorage.getItem('horde_session') || 'null'); } catch (e) {} var pref = ''; try { pref = localStorage.getItem('horde_preferred_chain') || ''; } catch (e) {} if (sess && sess.token && (pref || (w && w.preferred_chain))) hasWallet = true; }
   if (hasWallet) return;
   document.querySelectorAll('.crypto-only').forEach(function (m) { m.remove(); });
   document.querySelectorAll('a[href="market.html"], a[href="xrp-market.html"], a[href="base-market.html"], a[href="solana-market.html"], a[href="nft-gallery.html"]').forEach(function (m) { m.remove(); });
@@ -265,7 +267,9 @@
   var w = null;
   try { w = JSON.parse(localStorage.getItem('horde_profile') || 'null'); } catch (e) {}
   if (!w) { try { w = JSON.parse(localStorage.getItem('horde_registration') || 'null'); } catch (e) {} }
-  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
+  var hasWallet = !!(w && ((w.wax && String(w.wax).trim()) || (w.xrp && String(w.xrp).trim()) || (w.base && String(w.base).trim()) || (w.sol && String(w.sol).trim()) || (w.tezos && String(w.tezos).trim()) || (w.hedera && String(w.hedera).trim()) || (w.stargaze && String(w.stargaze).trim()) || (w.has && (w.has.wax || w.has.xrp || w.has.base || w.has.sol || w.has.tezos || w.has.hedera || w.has.stargaze)) || (w.__has && (w.__has.wax || w.__has.xrp || w.__has.base || w.__has.sol || w.__has.tezos || w.__has.hedera || w.__has.stargaze))));
+  /* Google/email session + a collecting chain also counts (30 Dec 2026): Google sign-in saves session + preferred chain, not wallet fields. */
+  if (!hasWallet) { var sess = null; try { sess = JSON.parse(localStorage.getItem('horde_session') || 'null'); } catch (e) {} var pref = ''; try { pref = localStorage.getItem('horde_preferred_chain') || ''; } catch (e) {} if (sess && sess.token && (pref || (w && w.preferred_chain))) hasWallet = true; }
   if (!hasWallet) return;
   document.querySelectorAll('.crypto-gated').forEach(function (el) { el.hidden = false; });
   var sh = document.getElementById('sticker-hero');
