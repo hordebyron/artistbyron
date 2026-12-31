@@ -18,7 +18,7 @@
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
   <h1>Hey, welcome to the Horde</h1>
-  <p>Register once, and we will know you when you come back. Your name and your email is all it takes.</p>
+  <p>Register once, and we will know you when you come back. Your name and your email is all it takes. A wallet is optional, add one now or later.</p>
   <p class="small">Already in the Horde? <a href="login.html">Log in instead</a>, no need to register twice.</p>
   <p class="announce">You are in the right place: the first 100 people to register are entered to win a Horde Reward. <span class="horde-count-joined">51</span> have joined so far, <span class="horde-count-left">49</span> spots left.</p>
 
@@ -59,9 +59,9 @@
     <form id="register-form">
       <p><label for="reg-name">What should we call you?</label>
       <input type="text" id="reg-name" placeholder="e.g. Tony" autocomplete="off" maxlength="40" required></p>
-      <p><label for="reg-email">Email, the easiest way to prove it is you</label>
-      <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email" maxlength="80">
-      <span class="small">After you register we send one short code to this inbox to prove it is yours. No spam, and it does not sign you up for any list.</span></p>
+      <p><label for="reg-email">Email (required, unless you join with Google above)</label>
+      <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email" maxlength="80" required>
+      <span class="small">Your email is your way back in, so every new profile needs one. After you register we send one short code to this inbox to prove it is yours. No spam, and it does not sign you up for any list. Wallets are optional.</span></p>
       <p><label for="reg-holder">Are you into crypto?</label>
       <select id="reg-holder" style="width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0f0f14;color:var(--ink);font-size:1rem">
         <option value="no">No</option>
@@ -272,13 +272,13 @@ form.addEventListener('submit', function(e){
     preferred_currency: (document.getElementById('reg-holder').value === 'yes' || CRYPTO_PAY.indexOf(document.getElementById('reg-pay').value) === -1) ? document.getElementById('reg-pay').value : 'usd',
     registered: new Date().toISOString().slice(0,10)
   };
-  if (!r.name) { resultEl.hidden = false; resultEl.innerHTML = '<p>Pick a name first, that is the only required bit.</p>'; return; }
+  if (!r.name) { resultEl.hidden = false; resultEl.innerHTML = '<p>Pick a name first.</p>'; return; }
+  if (!r.email) { resultEl.hidden = false; resultEl.innerHTML = '<p>Add your email, or join with Google above. Your email is your way back in. Wallets are optional and can be added later.</p>'; document.getElementById('reg-email').focus(); return; }
   if (!validWax(r.wax)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That WAX name does not look right. WAX names are lower case, 12 characters max, like ylab4.wam.</p>'; return; }
   if (!validXrp(r.xrp)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That XRPL address does not look right. It should start with r.</p>'; return; }
   if (!validBase(r.base)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That Base address does not look right. It should start with 0x and be 42 characters long.</p>'; return; }
   if (!validSol(r.sol)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That Solana address does not look right. Check it and try again.</p>'; return; }
-  if (r.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.email)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That email does not look right. Check it, or clear it and use a wallet instead.</p>'; return; }
-  if (!r.wax && !r.xrp && !r.discord && !r.email) { resultEl.hidden = false; resultEl.innerHTML = '<p>Add at least one way for us to know you: a WAX or XRP wallet, or your email.</p>'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.email)) { resultEl.hidden = false; resultEl.innerHTML = '<p>That email does not look right. Check it and try again, or join with Google above.</p>'; document.getElementById('reg-email').focus(); return; }
   try { localStorage.setItem(KEY, JSON.stringify(r)); localStorage.setItem('horde_preferred_currency', r.preferred_currency); if (r.preferred_chain) localStorage.setItem('horde_preferred_chain', r.preferred_chain); } catch (err) {}
   sbSaveProfile({ preferred_chain: r.preferred_chain, preferred_currency: r.preferred_currency, name: r.name, wax: r.wax || null, xrp: r.xrp || null, discord: r.discord || null, base: r.base || null, sol: r.sol || null, email: r.email || null }).then(function(saved){ showReg(r, saved); });
 });
@@ -319,8 +319,8 @@ document.getElementById('reg-clear').addEventListener('click', function(){
   note.className = 'small';
   note.style.cssText = 'border:1px solid var(--line);border-radius:10px;padding:10px 12px';
   note.innerHTML = 'Your proven wallet is filled in below: <strong></strong>. ' +
-    (field ? 'Register, log in, then claim your free one.' :
-      'Register, log in, link this wallet on your profile, then claim your free one.') +
+    (field ? 'Register with your email or Google, log in, then claim your free one.' :
+      'Register with your email or Google, log in, link this wallet on your profile, then claim your free one.') +
     (drop ? ' <a href="drop-free.html?d=' + encodeURIComponent(drop) + '&chain=' + encodeURIComponent(chain) + '">Back to the free drop</a>' : '');
   note.querySelector('strong').textContent = wallet;
   var form = document.getElementById('reg-holder').closest('form') || document.querySelector('form');
