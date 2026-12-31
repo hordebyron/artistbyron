@@ -28,6 +28,31 @@
    only. Everything else lives in .prod-details, hidden on the card and
    shown in the popup. Titles get room for two lines so prices line up. */
 .card-grid .prod h3{min-height:2.4em}
+
+/* Tight shop grid (Byron, 30 Dec 2026): merch is one compact grid, not
+   one full-width category column. Higher specificity than style.css. */
+main.shop-page h2{margin:26px 0 10px}
+main.shop-page .jump-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+main.shop-page .jump-row .btn{padding:7px 12px}
+main.shop-page .card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+main.shop-page .card-grid .card.prod{margin:0;padding:12px;min-width:0}
+main.shop-page .card-grid .prod img{margin-bottom:8px}
+main.shop-page .card-grid .prod h3{font-size:1.05rem;line-height:1.25;min-height:2.5em;margin:0 0 4px}
+main.shop-page .card-grid .prod .price{font-size:.92rem;line-height:1.35;margin:0 0 10px}
+main.shop-page .card-grid .prod>p:last-child{margin:0}
+main.shop-page .card-grid .prod .btn{display:block;text-align:center;padding:8px 10px}
+main.shop-page .prod-cat{display:block;color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0 0 3px}
+main.shop-page .shop-note{margin:4px 0 12px;color:var(--muted)}
+@media (max-width:900px){main.shop-page .card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){
+ main.shop-page{padding-left:10px;padding-right:10px}
+ main.shop-page .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ main.shop-page .card-grid .card.prod{padding:9px}
+ main.shop-page .card-grid .prod h3{font-size:.98rem;min-height:2.5em}
+ main.shop-page .card-grid .prod .price{font-size:.84rem}
+ main.shop-page .card-grid .prod .btn{font-size:.88rem;padding:8px 6px}
+ main.shop-page h2{margin-top:22px}
+}
 </style>
 <link rel="stylesheet" href="style.css?v=615">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
@@ -36,7 +61,7 @@
 </head>
 <body>
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="profile.html">My Profile</a><a href="members.html">Members</a></span></span><span class="nav-drop"><a href="shop.html" class="active">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
-<main class="wrap">
+<main class="wrap shop-page">
   <h1>Shop</h1>
   <p>Everything here is physical and ships from Canada or the USA, depending on the item. Tap a product to open its own page, with the full story, options and buy button. Prices are in US dollars. Pick your destination on the product page: the price shown includes shipping to that destination, with no extra shipping charge at checkout. Customs, import duty and taxes, if your country charges them, are extra and yours to pay. One buy button uses how you like to pay: card, PayPal, XRP, WAX, ETH on Base or ATOM on Cosmos Hub. The exact amount is shown before your wallet opens.</p>
 
@@ -44,66 +69,62 @@
   <div class="badges"><span class="badge">Original, one of one</span><span class="badge">Ships from Canada and the USA</span><span class="badge">Secure checkout</span><span class="badge">Human-made, no AI</span></div>
 
 <span id="merch"></span>
-  <nav class="jump-row" aria-label="Shop categories" style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0">
+  <nav class="jump-row" aria-label="Shop categories">
     <a class="btn" href="#prints">Prints</a><a class="btn" href="#stickers">Stickers</a><a class="btn" href="#magnets">Magnets</a><a class="btn" href="#shirts">Shirts</a><a class="btn" href="#pins">Pins</a><a class="btn" href="#original-art">Originals</a>
   </nav>
 
   <h2 id="prints">Prints</h2>
-  <p>No prints listed yet. Byron's originals are below, and the daily art lives in the <a href="gallery.html">gallery</a>. When prints land, they will show here with their own pages.</p>
+  <p class="shop-note">No prints listed yet. Originals are below, and the daily art lives in the <a href="gallery.html">gallery</a>.</p>
 
-  <h2 id="stickers-cat">Stickers</h2>
-  <div class="card-grid">
+  <h2 id="merch-grid">Merch</h2>
+  <p class="shop-note">Pins and the lanyard ship to the USA or Canada, shipping included. Zombie pin plus lanyard saves US$5 in the USA or US$7 in Canada.</p>
+  <span id="pins"></span><span id="shirts"></span>
+  <div class="card-grid merch-grid">
     <section class="card prod" id="stickers">
       <a class="prod-img-link" href="product-stickers.html" aria-label="STICKERS!!"><img class="prod-img" src="art/stickers.jpg" alt="Byron's stickers"></a>
+      <span class="prod-cat">Stickers</span>
       <h3><a href="product-stickers.html">STICKERS!!</a></h3>
       <p class="price">from US$3.50, shipping included</p>
       <p><a class="btn" href="product-stickers.html">See it and buy</a></p>
     </section>
-  </div>
-
-  <h2 id="magnets-cat">Magnets</h2>
-  <div class="card-grid">
     <section class="card prod" id="magnets">
       <a class="prod-img-link" href="product-magnets.html" aria-label="Magnets"><img class="prod-img" src="art/stickers/cthulhukitty.jpg" alt="Byron's magnets"></a>
+      <span class="prod-cat">Magnets</span>
       <h3><a href="product-magnets.html">Magnets</a></h3>
       <p class="price">Price coming soon</p>
       <p><a class="btn" href="product-magnets.html">See it and buy</a></p>
     </section>
-  </div>
-
-  <h2 id="shirts">Shirts</h2>
-  <div class="card-grid">
     <section class="card prod" id="shirt">
       <a class="prod-img-link" href="product-shirt.html" aria-label="Custom T-Shirt"><img class="prod-img" src="art/shirt.jpg" alt="Custom Horde t-shirt"></a>
+      <span class="prod-cat">Shirts</span>
       <h3><a href="product-shirt.html">Custom T-Shirt</a></h3>
       <p class="price">from US$19, shipping included</p>
       <p><a class="btn" href="product-shirt.html">See it and buy</a></p>
     </section>
-  </div>
-
-  <h2 id="pins">Pins</h2>
-  <p>Pins and the lanyard ship to the USA or Canada, shipping included in the price you pick. The zombie pin and lanyard together save US$5 in the USA or US$7 in Canada.</p>
-  <div class="card-grid">
     <section class="card prod" id="zombie-pin">
       <a class="prod-img-link" href="product-zombie-pin.html" aria-label="Zombie Enamel Pin"><img class="prod-img" src="art/zombie-pin.jpg" alt="Zombie enamel pin"></a>
+      <span class="prod-cat">Pins</span>
       <h3><a href="product-zombie-pin.html">Zombie Enamel Pin</a></h3>
       <p class="price">from US$17, shipping included</p>
       <p><a class="btn" href="product-zombie-pin.html">See it and buy</a></p>
     </section>
     <section class="card prod" id="logo-pin">
       <a class="prod-img-link" href="product-logo-pin.html" aria-label="Horde Logo Enamel Pin"><img class="prod-img" src="art/logo-pin.jpg" alt="Horde logo enamel pin"></a>
+      <span class="prod-cat">Pins</span>
       <h3><a href="product-logo-pin.html">Horde Logo Enamel Pin</a></h3>
       <p class="price">from US$17, shipping included</p>
       <p><a class="btn" href="product-logo-pin.html">See it and buy</a></p>
     </section>
     <section class="card prod" id="christmas-tree-pin">
       <a class="prod-img-link" href="product-christmas-tree-pin.html" aria-label="Zombie Christmas Tree Pin"><img class="prod-img" src="art/christmas-tree-pin.png" alt="Zombie Christmas Tree enamel pin"></a>
+      <span class="prod-cat">Pins</span>
       <h3><a href="product-christmas-tree-pin.html">Zombie Christmas Tree Pin</a></h3>
       <p class="price">US$15, shipping included to USA or Canada</p>
       <p><a class="btn" href="product-christmas-tree-pin.html">See it and buy</a></p>
     </section>
     <section class="card prod" id="lanyard">
       <a class="prod-img-link" href="product-lanyard.html" aria-label="The Horde Lanyard"><img class="prod-img" src="art/lanyard.jpg" alt="The Horde lanyard"></a>
+      <span class="prod-cat">Pins</span>
       <h3><a href="product-lanyard.html">The Horde Lanyard</a></h3>
       <p class="price">from US$9, shipping included</p>
       <p><a class="btn" href="product-lanyard.html">See it and buy</a></p>
