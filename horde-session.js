@@ -97,19 +97,24 @@ var HordeSession = (function () {
     location.href = 'index.html';
   }
 
-  /* Tony click tracker (Byron, 31 Dec 2026): "Click me Tony" sits in the
-     Profile dropdown and only Tony (profile #3) sees it as a button.
-     Clicks post his session token to the tony-click Edge Function, which
-     takes the profile number from the token, never from the caller, and
-     records the click server-side. The text walks Byron's exact
-     sequence by total count: Click me Tony, Again, Click me again,
-     again, harder, again, then gone forever after the sixth click.
-     Byron (profile #1) sees the count and last click
-     time in the same spot instead. Everyone else sees nothing. */
-  function tonyCall(action, extra) {
+  /* Member click tracker (Byron, 31 Dec 2026 Tony, generalized
+     1 Jan 2027 for Cryptozeug): "Click me <name>" sits in the
+     Profile dropdown and only that member sees it as a button.
+     Buttons carry data-click-target (profile number) and
+     data-click-name. Clicks post the session token to the
+     tony-click Edge Function, which takes the caller profile
+     number from the token, never from the caller, checks the
+     target against its server allowlist, and records the click
+     server-side. The text walks Byron's exact sequence by total
+     count: Click me <name>, Again, Click me again, again, harder,
+     again, then gone forever after the sixth click. Byron
+     (profile #1) sees each count and last click time in the same
+     spot instead. Everyone else sees nothing. Adding a member
+     later: one nav button plus one allowlist line server-side. */
+  function clickCall(action, target, extra) {
     var sess = parse(SESSION_KEY);
     if (!sess || !sess.token) return Promise.reject(new Error('no session'));
-    var body = { action: action, token: sess.token };
+    var body = { action: action, token: sess.token, target_profile_no: target };
     if (extra) for (var k in extra) body[k] = extra[k];
     return fetch(SB_URL + '/functions/v1/tony-click', {
       method: 'POST',
@@ -117,20 +122,33 @@ var HordeSession = (function () {
       body: JSON.stringify(body)
     }).then(function (r) {
       return r.json().then(function (j) {
-        if (!r.ok || !j || j.ok !== true) throw new Error('tony-click failed');
+        if (!r.ok || !j || j.ok !== true) throw new Error('member-click failed');
+        /* Before the generalized backend paste lands, the old
+           function ignores the target and answers with Tony's
+           stats and no target field. Accept that only for Tony
+           himself (target 3); for anyone else it would show the
+           wrong count, so treat it as not ready yet. */
+        if (j.target_profile_no !== undefined && Number(j.target_profile_no) !== target) {
+          throw new Error('member-click wrong target');
+        }
+        if (j.target_profile_no === undefined && target !== 3) {
+          throw new Error('member-click backend not generalized yet');
+        }
         return j;
       });
     });
   }
-  var TONY_TEXTS = ['Click me Tony', 'Again', 'Click me again', 'again', 'harder', 'again'];
-  function applyTonyCount(els, count) {
-    if (count >= TONY_TEXTS.length) {
+  function clickTexts(name) {
+    return ['Click me ' + name, 'Again', 'Click me again', 'again', 'harder', 'again'];
+  }
+  function applyClickCount(els, texts, count) {
+    if (count >= texts.length) {
       els.forEach(function (el) { el.classList.remove('show'); el.disabled = true; });
       return;
     }
-    els.forEach(function (el) { el.textContent = TONY_TEXTS[count]; });
+    els.forEach(function (el) { el.textContent = texts[count]; });
   }
-  function revealTony() {
+  function revealClickMe() {
     try {
       var r = read();
       var no = null;
@@ -138,41 +156,57 @@ var HordeSession = (function () {
       else if (r.profile && (r.profile.no || r.profile.profile_no)) no = r.profile.no || r.profile.profile_no;
       else if (r.registration && (r.registration.no || r.registration.profile_no)) no = r.registration.no || r.registration.profile_no;
       no = Number(no);
-      if (no !== 3 && no !== 1) return;
-      var els = document.querySelectorAll('.nav-tony');
-      if (!els.length) return;
-      els.forEach(function (el) { el.classList.add('show'); });
-      if (no === 1) {
-        tonyCall('status').then(function (j) {
-          var when = j.last_clicked_at ? new Date(j.last_clicked_at).toLocaleString() : 'never';
-          els.forEach(function (el) { el.textContent = 'Tony clicks: ' + j.count + ' · last ' + when; });
-        }).catch(function () {
-          els.forEach(function (el) { el.classList.remove('show'); });
-        });
-        return;
-      }
-      els.forEach(function (el) {
-        el.disabled = false;
-        el.addEventListener('click', function () {
-          if (el.disabled) return;
-          els.forEach(function (e) { e.disabled = true; });
-          var key = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
-            : Date.now() + '-' + Math.random().toString(36).slice(2);
-          tonyCall('click', { click_key: key }).then(function (j) {
-            applyTonyCount(els, j.count);
-            if (j.count < TONY_TEXTS.length) els.forEach(function (e) { e.disabled = false; });
+      if (!no) return;
+      /* Group buttons by target: a page may carry the nav twice. */
+      var groups = {};
+      document.querySelectorAll('.nav-clickme').forEach(function (el) {
+        var target = Number(el.getAttribute('data-click-target'));
+        if (!target) return;
+        if (!groups[target]) groups[target] = { name: el.getAttribute('data-click-name') || '', els: [] };
+        groups[target].els.push(el);
+      });
+      Object.keys(groups).forEach(function (key) {
+        var target = Number(key);
+        var name = groups[key].name;
+        var els = groups[key].els;
+        var texts = clickTexts(name);
+        if (no !== target && no !== 1) return;
+        els.forEach(function (el) { el.classList.add('show'); });
+        if (no === 1) {
+          clickCall('status', target).then(function (j) {
+            var when = j.last_clicked_at ? new Date(j.last_clicked_at).toLocaleString() : 'never';
+            els.forEach(function (el) { el.textContent = name + ' clicks: ' + j.count + ' \u00b7 last ' + when; });
           }).catch(function () {
-            els.forEach(function (e) { e.disabled = false; });
+            els.forEach(function (el) { el.classList.remove('show'); });
+          });
+          return;
+        }
+        els.forEach(function (el) {
+          el.addEventListener('click', function () {
+            if (el.disabled) return;
+            els.forEach(function (e) { e.disabled = true; });
+            var clickKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+              : Date.now() + '-' + Math.random().toString(36).slice(2);
+            clickCall('click', target, { click_key: clickKey }).then(function (j) {
+              applyClickCount(els, texts, j.count);
+              if (j.count < texts.length) els.forEach(function (e) { e.disabled = false; });
+            }).catch(function () {
+              els.forEach(function (e) { e.disabled = false; });
+            });
           });
         });
+        /* Stay disabled until the server count is known, so a
+           finished sequence never flashes back as clickable and
+           a not-yet-generalized backend records nothing. */
+        clickCall('status', target).then(function (j) {
+          applyClickCount(els, texts, j.count);
+          if (j.count < texts.length) els.forEach(function (e) { e.disabled = false; });
+        }).catch(function () {});
       });
-      tonyCall('status').then(function (j) {
-        applyTonyCount(els, j.count);
-      }).catch(function () {});
     } catch (e) {}
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revealTony);
-  else revealTony();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revealClickMe);
+  else revealClickMe();
 
   return {
     SB_URL: SB_URL,

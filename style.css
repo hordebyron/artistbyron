@@ -263,10 +263,10 @@ h1,h2,h3,.brand,.door-label b,.pick b{font-family:"Special Elite",Impact,"Arial 
 .nav-menu .nav-big{display:block;font-weight:700;font-size:1.15em}
 .nav-menu .nav-sub{display:block;font-size:.85em;opacity:.75}
 .nav-menu .nav-soon{display:block;padding:8px 12px;color:#a89f96;font-weight:600}
-.nav-menu .nav-tony{display:none;width:100%;padding:8px 12px;color:#f2ede6;font:inherit;font-weight:600;text-align:left;background:none;border:none;border-radius:8px;cursor:pointer}
-.nav-menu .nav-tony:disabled{cursor:default;opacity:1}
-.nav-menu .nav-tony:not(:disabled):hover{background:var(--red);color:#fff}
-.nav-menu .nav-tony.show{display:block}
+.nav-menu .nav-clickme{display:none;width:100%;padding:8px 12px;color:#f2ede6;font:inherit;font-weight:600;text-align:left;background:none;border:none;border-radius:8px;cursor:pointer}
+.nav-menu .nav-clickme:disabled{cursor:default;opacity:1}
+.nav-menu .nav-clickme:not(:disabled):hover{background:var(--red);color:#fff}
+.nav-menu .nav-clickme.show{display:block}
 .nav-toggle{display:none}
 .nav-burger{display:none;cursor:pointer;font-size:1.5rem;padding:6px 10px;margin-left:auto}
 /* Mobile dropdown toggles (Byron, 3 Dec 2026): each dropdown gets a tap
