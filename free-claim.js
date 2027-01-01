@@ -61,6 +61,10 @@
   var PENDING_KEY = CFG.pendingKey || (DROP + '_pending_claim');
 
   var CLAIM_FN = 'https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/claim-drop';
+  var HORDE_XRP_ISSUER = 'rGvSnJHaq3cpyYRSuxr7mQ1NWUXFhSMdoH';
+  function xrpOfferWarningHtml() {
+    return '<p class="small"><strong>Only accept the free offer from the Horde issuer:</strong><br><code style="word-break:break-all">' + HORDE_XRP_ISSUER + '</code><br>Check the piece name matches this drop and the amount is 0 XRP. Ignore reward, airdrop, or Xaman-reward offers. Never sign a payment to claim a free piece.</p>';
+  }
   /* The Supabase gateway rejects calls without an auth header (401
      before the function runs). The publishable key is the same one
      wallet-login.js already uses; it is public by design. */
@@ -233,6 +237,12 @@
       document.body.removeChild(ta);
       if (copyStatus) copyStatus.textContent = ok ? 'Copied. Paste it into Xaman search.' : 'Copy did not work. Select the token ID above and copy it by hand.';
     };
+    if (!document.getElementById('xrp-offer-warning')) {
+      var warning = document.createElement('div');
+      warning.id = 'xrp-offer-warning';
+      warning.innerHTML = xrpOfferWarningHtml();
+      panel.insertBefore(warning, panel.children[1] || null);
+    }
     panel.hidden = false;
   }
   function showClaimed(row) {
@@ -251,7 +261,7 @@
       else setStep(5, 'Done. Your free one is minted.');
     } else {
       doneTitle.textContent = 'Your free one is on its way';
-      doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + '.</strong> There could be up to a 10 minute delay, but your mint is on the way. One free per member, and that was yours.';
+      doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + '.</strong> There could be up to a 10 minute delay, but your mint is on the way. One free per member, and that was yours.' + (row.chain === 'xrp' ? xrpOfferWarningHtml() : '');
       startPolling();
     }
   }
@@ -261,7 +271,7 @@
     document.getElementById('claim-card').hidden = true;
     doneCard.hidden = false;
     doneTitle.textContent = 'Claimed';
-    doneInfo.innerHTML = '<strong>Your free one on ' + esc(C.label) + ' is being minted.</strong> There could be up to a 10 minute delay, but your mint is on the way. ' + esc(C.note);
+    doneInfo.innerHTML = '<strong>Your free one on ' + esc(C.label) + ' is being minted.</strong> There could be up to a 10 minute delay, but your mint is on the way. ' + esc(C.note) + (CHAIN === 'xrp' ? xrpOfferWarningHtml() : '');
     setStep(4, CHAIN === 'xrp' ? 'Step 4: watch Xaman for the free offer and accept it. This page checks for you.' : 'Minting now. There could be up to a 10 minute delay, but your mint is on the way.');
     startPolling();
   }
@@ -884,7 +894,9 @@
     }
     document.getElementById('addr-label').textContent = C.label;
     document.getElementById('addr-label2').textContent = C.label;
-    document.getElementById('chain-note').textContent = C.note;
+    var chainNote = document.getElementById('chain-note');
+    if (CHAIN === 'xrp') chainNote.innerHTML = esc(C.note) + xrpOfferWarningHtml();
+    else chainNote.textContent = C.note;
     buyerInput.placeholder = C.placeholder;
 
     sess = loadStoredSession() || sessionFromMarker();
