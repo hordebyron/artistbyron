@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Subscribers - Artist Byron</title>
+<title>Members Only - Artist Byron</title>
 <meta name="description" content="Locked content for Shambler and Ghoul subscribers: sketchbook pages, wallpapers, colouring pages, process photos and first looks.">
-<link rel="stylesheet" href="style.css?v=626">
+<link rel="stylesheet" href="style.css?v=627">
 <link rel="icon" type="image/png" href="art/horde-h-black.png">
 <link rel="shortcut icon" href="art/horde-h-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -13,25 +13,13 @@
 <body>
 <header class="topnav"><div class="topnav-inner"><a class="topnav-brand" href="index.html"><img src="art/horde-h-black.png" alt="" class="topnav-mark">Artist Byron</a><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"><label for="nav-toggle" class="nav-burger" aria-hidden="true">&#9776;</label><nav class="topnav-links" aria-label="Main"><span class="nav-drop"><a href="gallery.html">Gallery</a><input type="checkbox" id="nav-gal" class="nav-sub-toggle"><label for="nav-gal" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span><span class="nav-drop"><a href="profile.html">Profile</a><input type="checkbox" id="nav-prof" class="nav-sub-toggle"><label for="nav-prof" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="members.html">Members</a><button type="button" class="nav-tony" disabled>Click me Tony</button></span></span><span class="nav-drop"><a href="shop.html">SHOP</a><input type="checkbox" id="nav-shop" class="nav-sub-toggle"><label for="nav-shop" class="nav-arrow" aria-label="Expand">&#9662;</label><span class="nav-menu"><a href="shop.html#original-art"><span class="nav-big">Original Art</span></a><a href="shop.html#merch"><span class="nav-big">Merch</span></a><a href="subscribe.html">Subscriptions</a><a href="new-drops.html" class="crypto-only">New Drops</a></span></span><a href="blog.html">Blog</a><a href="commissions.html">Commissions</a><a href="login.html" id="nav-login">Log in</a></nav></div></header>
 <main class="wrap">
-  <h1>Subscribers</h1>
+  <h1>Members Only</h1>
   <p>This is the locked room for Shambler and Ghoul subscribers. Sketchbook pages, wallpapers, colouring pages, process photos and first looks live here, only for subscribers.</p>
-
-  <section class="card">
-    <h2>Preview this page as</h2>
-    <p class="small">For Byron checking the doors. Preview only, no real content opens here.</p>
-    <div class="btn-row">
-      <a class="btn ghost" href="subscribers.html?view=guest">New person, not logged in</a>
-      <a class="btn ghost" href="subscribers.html?view=member">Logged in, no crypto</a>
-      <a class="btn ghost" href="subscribers.html?view=subscriber">Subscriber</a>
-      <a class="btn ghost" href="subscribers.html">My real view</a>
-    </div>
-    <p id="preview-msg" class="small"></p>
-  </section>
 
   <section class="card" id="locked-box">
     <h2>Locked content</h2>
     <p id="lock-msg">Log in with the email you subscribed with, and your content unlocks here.</p>
-    <div class="btn-row">
+    <div class="btn-row" id="lock-btns">
       <a class="btn" href="login.html">Log in</a>
       <a class="btn ghost" href="subscribe.html">Not subscribed yet? Join here</a>
     </div>
@@ -41,31 +29,45 @@
   <section class="card" id="content-box" hidden>
     <h2>Your content</h2>
     <p id="welcome-msg">Welcome in.</p>
-    <p>This month's pack lands here in the same week every month. If you just joined, your first pack link also comes by email, so you never have to hunt for it.</p>
-    <ul>
-      <li>Sketchbook page set</li>
-      <li>Phone wallpaper</li>
-      <li>Colouring page, Ghoul</li>
-      <li>Process photos, Ghoul</li>
-      <li>Monthly vote, Ghoul</li>
-      <li>48-hour first look at originals, Ghoul</li>
-    </ul>
+    <p id="pack-msg">nothing here yet - come back again soon, but not to soon</p>
+    <ul id="pack-links"></ul>
   </section>
 </main>
 <script>
 (function(){
-  var w=null;
+  var FN='https://tuzzavnacfzveucwhdeq.supabase.co/functions/v1/subscriber-content';
+  var sess=null,w=null;
+  try{ sess=JSON.parse(localStorage.getItem('horde_session')||'null'); }catch(e){}
   try{ w=JSON.parse(localStorage.getItem('horde_profile')||'null'); }catch(e){}
-  if(!w){ try{ w=JSON.parse(localStorage.getItem('horde_registration')||'null'); }catch(e){} }
-  if(w && (w.name||w.email)){
-    document.getElementById('lock-msg').textContent='You are logged in. If your subscription is active, your content is below. If you just paid and it is not open yet, email hordemuse@muse.ai and one of the Horde\'s minions will open it.';
+  if(!sess||!sess.token) return;
+  fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:sess.token})})
+  .then(function(r){return r.json();})
+  .then(function(j){
+    if(!j||!j.subscribed){
+      document.getElementById('lock-msg').textContent='You are logged in. No active subscription on this profile yet.';
+      return;
+    }
+    document.getElementById('locked-box').hidden=true;
     document.getElementById('content-box').hidden=false;
-    if(w.name) document.getElementById('welcome-msg').textContent='Welcome in, '+w.name+'.';
-  }
+    var name=(w&&w.name)?w.name:'';
+    document.getElementById('welcome-msg').textContent=name?('Welcome in, '+name+'.'):('Welcome in, '+(j.tier==='ghoul'?'Ghoul':'Shambler')+'.');
+    var links=j.links||[];
+    if(links.length){
+      document.getElementById('pack-msg').textContent=j.month?('Pack '+j.month):'Your pack';
+      var ul=document.getElementById('pack-links');
+      links.forEach(function(l){
+        var li=document.createElement('li'),a=document.createElement('a');
+        a.href=l.url;a.textContent=l.file;li.appendChild(a);ul.appendChild(li);
+      });
+    }
+  })
+  .catch(function(){
+    document.getElementById('lock-msg').textContent='You are logged in. The locked room check did not answer just now, try again in a bit.';
+  });
 })();
 </script>
 <footer><div class="wrap"><p>Artist Byron &middot; The Horde &middot; Come for the art, stay for the Horde.</p><p><span class="nav-drop"><a href="gallery.html">Gallery</a><span class="nav-menu"><a href="gallery.html">The Gallery</a><a href="nft-gallery.html" class="crypto-only">NFT Gallery</a><a href="fan-art.html">Fan Art</a><a href="contests.html">Contests</a></span></span> &middot; <a href="login.html" id="nav-login">Log in</a> &middot; <a href="shop.html">Shop</a> &middot; <a href="contests.html">Contests</a> &middot; <a href="register.html">Register</a> &middot; <a href="https://discord.gg/rA3UMEkpqc">Discord</a></p><p class="small">Get first word on the daily free drop: <a href="index.html#email">join the email list</a>.</p></div></footer>
-<script src="horde-session.js?v=626"></script>
+<script src="horde-session.js?v=627"></script>
 <script>
 (function(){
   var links = document.querySelectorAll('#nav-login'); if (!links.length) return;
@@ -173,28 +175,5 @@
 </script>
 
 <script data-goatcounter="https://artistbyron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>
-(function(){
-  var view=new URLSearchParams(location.search).get('view');
-  if(!view) return;
-  var msg=document.getElementById('preview-msg');
-  var lock=document.getElementById('lock-msg');
-  var content=document.getElementById('content-box');
-  if(view==='guest'){
-    msg.textContent='Preview: new person, not logged in. They see the locked room and the join door, nothing else.';
-    lock.textContent='Log in with the email you subscribed with, and your content unlocks here.';
-    content.hidden=true;
-  } else if(view==='member'){
-    msg.textContent='Preview: logged in member with no crypto. Subscribing never needs a wallet, card and PayPal are the main door.';
-    lock.textContent='You are logged in. No wallet needed here, ever. Subscribe by card or PayPal and your content unlocks on this page.';
-    content.hidden=true;
-  } else if(view==='subscriber'){
-    msg.textContent='Preview: paid subscriber. Their pack list shows below, real files open through private links after the server check.';
-    lock.textContent='Subscription active. Your content is below.';
-    content.hidden=false;
-    document.getElementById('welcome-msg').textContent='Welcome in, subscriber.';
-  }
-})();
-</script>
 </body>
 </html>
