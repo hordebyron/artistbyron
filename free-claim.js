@@ -219,6 +219,217 @@
     return j;
   }
 
+  /* --- XRP accept button (Byron, 1 Jan 2027): members should not
+     have to hunt through Xaman for the offer. The button appears
+     only on the member's own minted claim row (statusCheck is
+     session-checked server-side), and only after the live offer is
+     verified on the ledger: sell offer, owner is the Horde issuer,
+     amount 0, destination is the claim wallet, token matches.
+     Scam offers can never be linked because nothing here reads
+     offers by destination alone. Signing uses the same
+     XRPLWalletKit + Xaman client id as xrp-market.html and
+     drop-pay-offer.html; the member signs in their own Xaman. --- */
+  var XRP_KIT_SRC = 'https://cdn.jsdelivr.net/npm/@xrpl-wallet-kit/browser@0.3.3/dist/xrpl-wallet-kit.iife.js';
+  var XRP_KIT_SRI = 'sha384-acWZn6DZtTePbDtlGERnidyUR6W0HY2cFZdiAhoq7g6fbZyIxnk68BrGphU0hNbi';
+  var QR_SRC = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+  var QR_SRI = 'sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz';
+  var XAMAN_CLIENT_ID = '09e6660d-6fce-4f1c-991f-7b0497ef709d';
+  var xrpOffer = null; /* verified { offer_index, token_id, wallet } */
+  var xrpOfferTimer = null;
+  var xrpKit = null;
+  var xrpAutoOpened = false;
+
+  async function xrplRpc(url, method, params) {
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 12000); } catch (e) {}
+    try {
+      var r = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ method: method, params: [params] }),
+        signal: ctl ? ctl.signal : undefined
+      });
+      var j = await r.json();
+      if (!j.result || j.result.error) throw new Error(method + ' failed');
+      return j.result;
+    } finally { if (timer) clearTimeout(timer); }
+  }
+  /* The one real offer, or null. Two ledger reads must agree:
+     nft_sell_offers on xrplcluster finds it, ledger_entry on
+     s1.ripple.com confirms owner, destination, amount and token. */
+  async function findVerifiedFreeOffer(tokenId, wallet) {
+    if (!tokenId || !validAddr('xrp', wallet)) return null;
+    var res = await xrplRpc('https://xrplcluster.com', 'nft_sell_offers', { nft_id: tokenId });
+    var offers = res.offers || [];
+    var hit = null;
+    for (var i = 0; i < offers.length; i++) {
+      var o = offers[i];
+      if (o.owner === HORDE_XRP_ISSUER && o.destination === wallet &&
+          String(o.amount) === '0' && (o.flags & 1)) { hit = o; break; }
+    }
+    if (!hit || !hit.nft_offer_index) return null;
+    var entry = await xrplRpc('https://s1.ripple.com:51234', 'ledger_entry', { index: hit.nft_offer_index, ledger_index: 'validated' });
+    var n = entry && entry.node;
+    if (!n || n.LedgerEntryType !== 'NFTokenOffer' || n.Owner !== HORDE_XRP_ISSUER ||
+        n.Destination !== wallet || String(n.Amount) !== '0' ||
+        n.NFTokenID !== tokenId || !(n.Flags & 1)) return null;
+    return { offer_index: hit.nft_offer_index, token_id: tokenId, wallet: wallet };
+  }
+  function acceptEls() {
+    return {
+      btn: document.getElementById('xrp-accept-btn'),
+      status: document.getElementById('xrp-accept-status'),
+      qr: document.getElementById('xrp-accept-qr')
+    };
+  }
+  function ensureAcceptButton(panel) {
+    if (document.getElementById('xrp-accept-btn')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'xrp-accept-wrap';
+    wrap.innerHTML = '<p><button class="btn" type="button" id="xrp-accept-btn" disabled>Finding your free offer…</button></p>' +
+      '<p class="small" id="xrp-accept-status">Checking the ledger for your free offer from the Horde issuer.</p>' +
+      '<div id="xrp-accept-qr"></div>';
+    var tokenP = document.getElementById('xrp-token-id');
+    var anchor = tokenP && tokenP.parentNode ? tokenP.parentNode : null;
+    if (anchor && anchor.parentNode === panel) panel.insertBefore(wrap, anchor);
+    else panel.appendChild(wrap);
+    document.getElementById('xrp-accept-btn').addEventListener('click', acceptFreeOffer);
+  }
+  function stopOfferPolling() { if (xrpOfferTimer) { clearInterval(xrpOfferTimer); xrpOfferTimer = null; } }
+  async function refreshFreeOffer(tokenId, wallet) {
+    var els = acceptEls();
+    if (!els.btn) return;
+    try {
+      var found = await findVerifiedFreeOffer(tokenId, wallet);
+      if (found) {
+        xrpOffer = found;
+        stopOfferPolling();
+        els.btn.disabled = false;
+        els.btn.textContent = 'Accept in Xaman';
+        if (els.status) els.status.textContent = 'Your free offer is ready. Tap Accept in Xaman, check the amount is 0 XRP, then slide to accept. Only the tiny network fee comes out.';
+        return;
+      }
+      xrpOffer = null;
+      els.btn.disabled = true;
+      els.btn.textContent = 'Finding your free offer…';
+      if (els.status) els.status.textContent = 'No live free offer from the Horde issuer for your wallet yet. This page keeps checking. If you already accepted, tap Check if it landed below.';
+    } catch (e) {
+      if (els.status) els.status.textContent = 'The ledger did not answer just now. This page keeps checking for your free offer.';
+    }
+  }
+  function startOfferPolling(tokenId, wallet) {
+    stopOfferPolling();
+    refreshFreeOffer(tokenId, wallet);
+    var tries = 0;
+    xrpOfferTimer = setInterval(function () {
+      tries++;
+      if (tries > 60) { stopOfferPolling(); return; }
+      if (!xrpOffer) refreshFreeOffer(tokenId, wallet);
+    }, 15000);
+  }
+  function loadSri(src, sri) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.integrity = sri; s.crossOrigin = 'anonymous';
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error('The Xaman helper could not load. Check your connection and tap again, or accept by hand in Xaman below.')); };
+      document.head.appendChild(s);
+    });
+  }
+  function showAcceptQr(ev) {
+    var els = acceptEls();
+    if (!els.qr || !ev) return;
+    var uri = ev.uri || ev.deeplink || '';
+    var link = ev.deeplink || ev.uri || '';
+    els.qr.innerHTML = '';
+    if (ev.qrPng) {
+      var img0 = document.createElement('img');
+      img0.src = ev.qrPng; img0.alt = 'Scan with Xaman';
+      img0.style.cssText = 'max-width:220px;width:100%;background:#fff;padding:8px;border-radius:8px';
+      els.qr.appendChild(img0);
+    } else if (uri && typeof qrcode === 'function') {
+      try {
+        var qr = qrcode(0, 'M'); qr.addData(uri); qr.make();
+        var img = document.createElement('img');
+        img.src = qr.createDataURL(4, 0); img.alt = 'Scan with Xaman';
+        img.style.cssText = 'max-width:220px;width:100%;background:#fff;padding:8px;border-radius:8px';
+        els.qr.appendChild(img);
+      } catch (e) { /* the Open in Xaman link below still works */ }
+    }
+    if (link) {
+      var p = document.createElement('p');
+      var a = document.createElement('a');
+      a.className = 'btn'; a.href = link; a.textContent = 'Open in Xaman';
+      p.appendChild(a); els.qr.appendChild(p);
+      var isPhone = false;
+      try { isPhone = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window); } catch (e) {}
+      if (isPhone && !xrpAutoOpened) {
+        xrpAutoOpened = true;
+        setTimeout(function () { window.location.href = link; }, 400);
+      }
+    }
+  }
+  async function getAcceptKit() {
+    if (xrpKit) return xrpKit;
+    if (typeof qrcode !== 'function') { try { await loadSri(QR_SRC, QR_SRI); } catch (e) {} }
+    if (typeof XRPLWalletKit === 'undefined') await loadSri(XRP_KIT_SRC, XRP_KIT_SRI);
+    if (typeof XRPLWalletKit === 'undefined' || !XRPLWalletKit.createWalletKit) throw new Error('The Xaman helper could not load. Accept by hand in Xaman below.');
+    xrpKit = XRPLWalletKit.createWalletKit({ network: 'mainnet', wallets: ['xaman', 'joey-wallet'], xamanClientId: XAMAN_CLIENT_ID, autoReconnect: true });
+    var mgr = xrpKit.manager || xrpKit;
+    if (mgr && typeof mgr.on === 'function') mgr.on('qr', showAcceptQr);
+    return xrpKit;
+  }
+  function normXrpAddr(a) {
+    if (!a) return null;
+    if (typeof a === 'string') return a;
+    return a.address || a.account || a.id || null;
+  }
+  async function acceptFreeOffer() {
+    var els = acceptEls();
+    if (!els.btn || els.btn.disabled) return;
+    var wallet = (claimRow && claimRow.wallet) || linkedWallet || (sess && sess.wallet) || '';
+    var tokenId = claimRow && claimRow.token_id;
+    els.btn.disabled = true;
+    els.btn.textContent = 'Opening Xaman…';
+    xrpAutoOpened = false;
+    try {
+      /* Re-verify right before signing, never trust a stale find. */
+      var offer = await findVerifiedFreeOffer(tokenId, wallet);
+      if (!offer) throw new Error('That free offer is not live any more. Tap Check if it landed below, you may already have it.');
+      xrpOffer = offer;
+      if (els.status) els.status.textContent = 'Opening Xaman. Scan the code, or tap Open in Xaman on this phone. Check the amount is 0 XRP, then slide to accept.';
+      var kit = await getAcceptKit();
+      var mgr = kit.manager || kit;
+      var fromAddr = null;
+      try {
+        if (typeof mgr.autoReconnect === 'function') { try { await walletTimeout(mgr.autoReconnect(), 30000, 'Xaman'); } catch (e2) {} }
+        fromAddr = normXrpAddr(typeof mgr.getAccount === 'function' ? mgr.getAccount() : null);
+      } catch (e3) {}
+      if (!fromAddr) {
+        var res = await walletTimeout(kit.connect('xaman'), 180000, 'Xaman');
+        fromAddr = normXrpAddr(res && res.account);
+      }
+      if (!fromAddr) throw new Error('Xaman did not return an address. Nothing was spent. Tap Accept in Xaman to try again.');
+      if (fromAddr !== wallet) throw new Error('That Xaman wallet is not the wallet this piece was claimed to. Switch to the claimed wallet in Xaman, then tap again. Nothing was spent.');
+      var tx = { TransactionType: 'NFTokenAcceptOffer', Account: fromAddr, NFTokenSellOffer: offer.offer_index };
+      var signed = await walletTimeout(mgr.signAndSubmit({ txJson: tx, methodHint: 'acceptNFTOffer' }), 180000, 'Xaman');
+      if (signed && signed.rejected) throw new Error('Cancelled in Xaman. Nothing was spent. Tap Accept in Xaman when you are ready.');
+      els.btn.textContent = 'Accepted';
+      if (els.qr) els.qr.innerHTML = '';
+      if (els.status) els.status.textContent = 'Accepted. Checking your wallet…';
+      stopOfferPolling();
+      var landed = await checkLanded();
+      if (!landed) {
+        if (els.status) els.status.textContent = 'Accepted in Xaman. It can take a few seconds to show. Tap Check if it landed below.';
+        els.btn.disabled = false;
+        els.btn.textContent = 'Accept in Xaman';
+      }
+    } catch (e) {
+      if (els.status) els.status.textContent = plainErr(e);
+      els.btn.disabled = false;
+      els.btn.textContent = 'Accept in Xaman';
+    }
+  }
+
   /* --- Done states. --- */
   function showXrpAccept(tokenId) {
     var panel = document.getElementById('xrp-accept');
@@ -243,7 +454,15 @@
       warning.innerHTML = xrpOfferWarningHtml();
       panel.insertBefore(warning, panel.children[1] || null);
     }
+    ensureAcceptButton(panel);
     panel.hidden = false;
+    var wallet = (claimRow && claimRow.wallet) || linkedWallet || (sess && sess.wallet) || '';
+    if (wallet) startOfferPolling(tokenId, wallet);
+    else {
+      var els = acceptEls();
+      if (els.status) els.status.textContent = 'Accept the free offer by hand in Xaman below.';
+      if (els.btn) els.btn.hidden = true;
+    }
   }
   function showClaimed(row) {
     claimedDone = true;
@@ -665,7 +884,7 @@
     var st = el('landed-status');
     var tokenId = claimRow && claimRow.token_id;
     var wallet = (claimRow && claimRow.wallet) || linkedWallet || (sess && sess.wallet) || '';
-    if (!tokenId || !wallet) { if (st) st.textContent = 'No token to check yet. Give the mint a few minutes.'; return; }
+    if (!tokenId || !wallet) { if (st) st.textContent = 'No token to check yet. Give the mint a few minutes.'; return false; }
     if (st) st.textContent = 'Checking your XRP wallet…';
     try {
       var marker = null, found = false;
@@ -686,10 +905,21 @@
       }
       if (st) st.textContent = found
         ? 'It landed. The piece is in your XRP wallet now. ✓'
-        : 'Not in your wallet yet. Open Xaman, search the token ID above, and tap Accept on the free offer. Then check again.';
-      if (found) setStep(5, 'Done. Your free one is in your wallet.');
+        : 'Not in your wallet yet. Tap Accept in Xaman above, check the amount is 0 XRP, and slide to accept. Then check again.';
+      if (found) {
+        setStep(5, 'Done. Your free one is in your wallet.');
+        stopOfferPolling();
+        var els = acceptEls();
+        if (els.btn) els.btn.hidden = true;
+        if (els.status) els.status.textContent = 'Done. Your free one is in your wallet.';
+        if (els.qr) els.qr.innerHTML = '';
+      } else if (!xrpOffer) {
+        refreshFreeOffer(tokenId, wallet);
+      }
+      return found;
     } catch (e) {
       if (st) st.textContent = 'The ledger did not answer just now. Try the check again in a minute.';
+      return false;
     }
   }
 
