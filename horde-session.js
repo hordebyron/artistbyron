@@ -97,6 +97,83 @@ var HordeSession = (function () {
     location.href = 'index.html';
   }
 
+  /* Tony click tracker (Byron, 31 Dec 2026): "Click me Tony" sits in the
+     Profile dropdown and only Tony (profile #3) sees it as a button.
+     Clicks post his session token to the tony-click Edge Function, which
+     takes the profile number from the token, never from the caller, and
+     records the click server-side. The text walks Byron's exact
+     sequence by total count: Click me Tony, Again, Click me again,
+     again, harder, again, then gone forever after the sixth click.
+     Byron (profile #1) sees the count and last click
+     time in the same spot instead. Everyone else sees nothing. */
+  function tonyCall(action, extra) {
+    var sess = parse(SESSION_KEY);
+    if (!sess || !sess.token) return Promise.reject(new Error('no session'));
+    var body = { action: action, token: sess.token };
+    if (extra) for (var k in extra) body[k] = extra[k];
+    return fetch(SB_URL + '/functions/v1/tony-click', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SB_KEY },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || !j || j.ok !== true) throw new Error('tony-click failed');
+        return j;
+      });
+    });
+  }
+  var TONY_TEXTS = ['Click me Tony', 'Again', 'Click me again', 'again', 'harder', 'again'];
+  function applyTonyCount(els, count) {
+    if (count >= TONY_TEXTS.length) {
+      els.forEach(function (el) { el.classList.remove('show'); el.disabled = true; });
+      return;
+    }
+    els.forEach(function (el) { el.textContent = TONY_TEXTS[count]; });
+  }
+  function revealTony() {
+    try {
+      var r = read();
+      var no = null;
+      if (r.session && r.session.profile_no) no = r.session.profile_no;
+      else if (r.profile && (r.profile.no || r.profile.profile_no)) no = r.profile.no || r.profile.profile_no;
+      else if (r.registration && (r.registration.no || r.registration.profile_no)) no = r.registration.no || r.registration.profile_no;
+      no = Number(no);
+      if (no !== 3 && no !== 1) return;
+      var els = document.querySelectorAll('.nav-tony');
+      if (!els.length) return;
+      els.forEach(function (el) { el.classList.add('show'); });
+      if (no === 1) {
+        tonyCall('status').then(function (j) {
+          var when = j.last_clicked_at ? new Date(j.last_clicked_at).toLocaleString() : 'never';
+          els.forEach(function (el) { el.textContent = 'Tony clicks: ' + j.count + ' · last ' + when; });
+        }).catch(function () {
+          els.forEach(function (el) { el.classList.remove('show'); });
+        });
+        return;
+      }
+      els.forEach(function (el) {
+        el.disabled = false;
+        el.addEventListener('click', function () {
+          if (el.disabled) return;
+          els.forEach(function (e) { e.disabled = true; });
+          var key = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+            : Date.now() + '-' + Math.random().toString(36).slice(2);
+          tonyCall('click', { click_key: key }).then(function (j) {
+            applyTonyCount(els, j.count);
+            if (j.count < TONY_TEXTS.length) els.forEach(function (e) { e.disabled = false; });
+          }).catch(function () {
+            els.forEach(function (e) { e.disabled = false; });
+          });
+        });
+      });
+      tonyCall('status').then(function (j) {
+        applyTonyCount(els, j.count);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revealTony);
+  else revealTony();
+
   return {
     SB_URL: SB_URL,
     SB_KEY: SB_KEY,
