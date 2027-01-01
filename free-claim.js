@@ -239,26 +239,58 @@
   var xrpKit = null;
   var xrpAutoOpened = false;
 
+  /* Ledger endpoints, CORS-capable first. Lesson 1 Jan 2027 (v633):
+     s1/s2.ripple.com, clio.xrpl.org and xrpl.freshdev.org send NO
+     Access-Control-Allow-Origin, so a browser fetch to them is
+     blocked before the answer is readable, however healthy the
+     node is. v632 verified the offer with ledger_entry on s1, so
+     the Accept button could never enable in a real browser, it
+     sat on "Finding your free offer" forever. xrplcluster sends
+     CORS headers and answers both reads. The others stay in the
+     list after it in case they add CORS; a blocked call fails
+     fast, and every call carries an 8 second timeout so nothing
+     awaits forever. */
+  var XRPL_ENDPOINTS = [
+    'https://xrplcluster.com',
+    'https://clio.xrpl.org',
+    'https://xrpl.freshdev.org',
+    'https://s1.ripple.com:51234',
+    'https://s2.ripple.com:51234'
+  ];
   async function xrplRpc(url, method, params) {
     var ctl = null, timer = null;
-    try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 12000); } catch (e) {}
+    try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 8000); } catch (e) {}
     try {
       var r = await fetch(url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ method: method, params: [params] }),
         signal: ctl ? ctl.signal : undefined
       });
+      if (!r.ok) throw new Error(method + ' HTTP ' + r.status);
       var j = await r.json();
-      if (!j.result || j.result.error) throw new Error(method + ' failed');
+      if (!j.result || j.result.error || j.result.status === 'error') throw new Error(method + ' failed');
       return j.result;
     } finally { if (timer) clearTimeout(timer); }
   }
+  /* First endpoint that answers wins; only throw when every
+     endpoint failed, so a null (no offer) stays distinct from a
+     ledger outage in the caller. */
+  async function xrplRpcAny(method, params) {
+    var lastErr = null;
+    for (var i = 0; i < XRPL_ENDPOINTS.length; i++) {
+      try { return await xrplRpc(XRPL_ENDPOINTS[i], method, params); }
+      catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error(method + ' failed');
+  }
   /* The one real offer, or null. Two ledger reads must agree:
-     nft_sell_offers on xrplcluster finds it, ledger_entry on
-     s1.ripple.com confirms owner, destination, amount and token. */
+     nft_sell_offers finds it, ledger_entry on the offer index
+     confirms owner, destination, amount and token in full. The
+     accept transaction names only that verified offer index, and
+     Xaman shows the amount before the member slides. */
   async function findVerifiedFreeOffer(tokenId, wallet) {
     if (!tokenId || !validAddr('xrp', wallet)) return null;
-    var res = await xrplRpc('https://xrplcluster.com', 'nft_sell_offers', { nft_id: tokenId });
+    var res = await xrplRpcAny('nft_sell_offers', { nft_id: tokenId });
     var offers = res.offers || [];
     var hit = null;
     for (var i = 0; i < offers.length; i++) {
@@ -267,7 +299,7 @@
           String(o.amount) === '0' && (o.flags & 1)) { hit = o; break; }
     }
     if (!hit || !hit.nft_offer_index) return null;
-    var entry = await xrplRpc('https://s1.ripple.com:51234', 'ledger_entry', { index: hit.nft_offer_index, ledger_index: 'validated' });
+    var entry = await xrplRpcAny('ledger_entry', { index: hit.nft_offer_index, ledger_index: 'validated' });
     var n = entry && entry.node;
     if (!n || n.LedgerEntryType !== 'NFTokenOffer' || n.Owner !== HORDE_XRP_ISSUER ||
         n.Destination !== wallet || String(n.Amount) !== '0' ||
@@ -313,7 +345,7 @@
       els.btn.textContent = 'Finding your free offer…';
       if (els.status) els.status.textContent = 'No live free offer from the Horde issuer for your wallet yet. This page keeps checking. If you already accepted, tap Check if it landed below.';
     } catch (e) {
-      if (els.status) els.status.textContent = 'The ledger did not answer just now. This page keeps checking for your free offer.';
+      if (els.status) els.status.textContent = 'The ledger did not answer just now. This page keeps checking every 15 seconds. You can also accept by hand in Xaman with the token ID below.';
     }
   }
   function startOfferPolling(tokenId, wallet) {
@@ -891,13 +923,7 @@
       for (var page = 0; page < 5 && !found; page++) {
         var params = { account: wallet, limit: 400 };
         if (marker) params.marker = marker;
-        var r = await fetch('https://xrplcluster.com', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ method: 'account_nfts', params: [params] })
-        });
-        var j = await r.json();
-        var res = j && j.result;
-        if (!res || res.status === 'error') throw new Error('ledger');
+        var res = await xrplRpcAny('account_nfts', params);
         var nfts = res.account_nfts || [];
         for (var i = 0; i < nfts.length; i++) if (nfts[i].NFTokenID === tokenId) { found = true; break; }
         marker = res.marker;
