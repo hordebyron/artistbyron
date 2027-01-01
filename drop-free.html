@@ -178,7 +178,7 @@ function imgFallback(im){
     };
     return loadScript('wallet-login.js?v=607')
       .then(function(){ return loadScript('wallet-login-qr.js?v=609'); })
-      .then(function(){ return loadScript('free-claim.js?v=607'); });
+      .then(function(){ return loadScript('free-claim.js?v=628'); });
   }).catch(function(){
     showError('Could not load this drop. Try again in a bit.');
   });

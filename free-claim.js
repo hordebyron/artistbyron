@@ -251,7 +251,7 @@
       else setStep(5, 'Done. Your free one is minted.');
     } else {
       doneTitle.textContent = 'Your free one is on its way';
-      doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + '.</strong> The minions are minting it now, usually a few minutes. One free per member, and that was yours.';
+      doneInfo.innerHTML = '<strong>You already claimed your free one, on ' + esc(chainLabel) + '.</strong> There could be up to a 10 minute delay, but your mint is on the way. One free per member, and that was yours.';
       startPolling();
     }
   }
@@ -261,8 +261,8 @@
     document.getElementById('claim-card').hidden = true;
     doneCard.hidden = false;
     doneTitle.textContent = 'Claimed';
-    doneInfo.innerHTML = '<strong>Your free one on ' + esc(C.label) + ' is being minted.</strong> ' + esc(C.note);
-    setStep(4, CHAIN === 'xrp' ? 'Step 4: watch Xaman for the free offer and accept it. This page checks for you.' : 'Minting now. It lands in your wallet in a few minutes.');
+    doneInfo.innerHTML = '<strong>Your free one on ' + esc(C.label) + ' is being minted.</strong> There could be up to a 10 minute delay, but your mint is on the way. ' + esc(C.note);
+    setStep(4, CHAIN === 'xrp' ? 'Step 4: watch Xaman for the free offer and accept it. This page checks for you.' : 'Minting now. There could be up to a 10 minute delay, but your mint is on the way.');
     startPolling();
   }
   function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
